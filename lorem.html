@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Lorem Ipsum – DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --focus: rgba(79, 70, 229, 0.35);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 20px 40px;
+      line-height: 1.5;
+    }
+    a.back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      padding: 10px 18px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    a.back-btn:hover {
+      border-color: var(--accent);
+      background: #fafafa;
+    }
+    a.back-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      margin-bottom: 28px;
+      text-align: center;
+    }
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .sub {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      max-width: 36em;
+      margin: 0 auto;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 22px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .panel-title {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .row {
+      margin-bottom: 18px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .segmented {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .segmented label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .segmented input:checked + label {
+      background: #eef2ff;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .segmented input:focus-visible + label {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .num-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="number"] {
+      width: 100%;
+      max-width: 140px;
+      padding: 10px 12px;
+      font-size: 0.9375rem;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .check-row input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    button {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 11px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg); border-color: #d1d5db; }
+    label.out-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    textarea#output {
+      width: 100%;
+      min-height: 220px;
+      padding: 16px;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      resize: vertical;
+    }
+    textarea#output:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .stats strong { color: var(--text); font-weight: 600; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      padding: 10px 20px;
+      background: var(--text);
+      color: #fff;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+  <div class="wrap">
+    <header class="header">
+      <h1>Gerador de Lorem Ipsum</h1>
+      <p class="sub">Texto placeholder em latim: escolha palavras, frases, parágrafos ou caracteres e copie com um clique.</p>
+    </header>
+
+    <div class="panel">
+      <div class="panel-title">Formato</div>
+      <div class="row">
+        <label id="unitLabel">Unidade</label>
+        <div class="segmented" role="group" aria-labelledby="unitLabel">
+          <input type="radio" name="unit" id="u-words" value="words" checked>
+          <label for="u-words">Palavras</label>
+          <input type="radio" name="unit" id="u-sentences" value="sentences">
+          <label for="u-sentences">Frases</label>
+          <input type="radio" name="unit" id="u-paras" value="paragraphs">
+          <label for="u-paras">Parágrafos</label>
+          <input type="radio" name="unit" id="u-chars" value="chars">
+          <label for="u-chars">Caracteres</label>
+        </div>
+      </div>
+      <div class="row">
+        <label for="amount">Quantidade</label>
+        <div class="num-wrap">
+          <input type="number" id="amount" value="50" min="1" max="2000" step="1">
+          <span class="hint" id="amountHint">1–2000 palavras</span>
+        </div>
+      </div>
+      <div class="row">
+        <label class="check-row">
+          <input type="checkbox" id="classicStart" checked>
+          <span>Começar com o clássico “Lorem ipsum dolor sit amet…” (quando fizer sentido)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="btnGen">Gerar</button>
+      <button type="button" class="btn-secondary" id="btnCopy">Copiar</button>
+    </div>
+
+    <div class="panel">
+      <label class="out-label" for="output">Texto gerado</label>
+      <textarea id="output" readonly placeholder="Clique em Gerar para criar o texto…" aria-label="Texto gerado"></textarea>
+      <div class="stats" id="stats" hidden>
+        <span><strong id="statWords">0</strong> palavras</span>
+        <span><strong id="statChars">0</strong> caracteres</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+(function () {
+  const WORDS = [
+    'lorem', 'ipsum', 'dolor', 'sit', 'amet', 'consectetur', 'adipiscing', 'elit', 'sed', 'do',
+    'eiusmod', 'tempor', 'incididunt', 'ut', 'labore', 'et', 'dolore', 'magna', 'aliqua', 'enim',
+    'ad', 'minim', 'veniam', 'quis', 'nostrud', 'exercitation', 'ullamco', 'laboris', 'nisi',
+    'aliquip', 'ex', 'ea', 'commodo', 'consequat', 'duis', 'aute', 'irure', 'in', 'reprehenderit',
+    'voluptate', 'velit', 'esse', 'cillum', 'fugiat', 'nulla', 'pariatur', 'excepteur', 'sint',
+    'occaecat', 'cupidatat', 'non', 'proident', 'sunt', 'culpa', 'qui', 'officia', 'deserunt',
+    'mollit', 'anim', 'id', 'est', 'laborum', 'phasellus', 'fermentum', 'mauris', 'pretium',
+    'neque', 'laoreet', 'suspendisse', 'interdum', 'consectetuer', 'vulputate', 'vitae', 'nunc',
+    'auctor', 'wisi', 'accumsan', 'facilisis', 'ornare', 'vel', 'euismod', 'erat', 'facilisi',
+    'viverra', 'maecenas', 'tincidunt', 'feugiat', 'tortor', 'dictumst', 'integer', 'rutrum',
+    'imperdiet', 'augue', 'fusce', 'eleifend', 'sapien', 'metus', 'varius', 'lectus', 'bibendum',
+    'egestas', 'fringilla', 'porttitor', 'diam', 'sollicitudin', 'ultricies', 'cras', 'purus',
+    'justo', 'vehicula', 'condimentum', 'lacinia', 'quisque', 'placerat', 'risus', 'nisl',
+    'molestie', 'gravida', 'lobortis', 'pellentesque', 'habitant', 'morbi', 'tristique', 'senectus',
+    'netus', 'fames', 'turpis', 'egestas', 'pretium', 'tellus', 'vivamus', 'semper', 'nibh',
+    'eu', 'odio', 'a', 'primis', 'faucibus', 'orci', 'luctus', 'ultrices', 'posuere', 'cubilia',
+    'curae', 'donec', 'libero', 'proin', 'sodales', 'ligula', 'volutpat', 'curabitur', 'massa',
+    'nullam', 'rutrum', 'magna', 'et', 'urna', 'vestibulum', 'commodo', 'ante', 'primis', 'in'
+  ];
+
+  const CLASSIC = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit';
+
+  function randInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  function pickWord() {
+    return WORDS[randInt(0, WORDS.length - 1)];
+  }
+
+  function buildSentence(minW, maxW) {
+    const n = randInt(minW, maxW);
+    const parts = [];
+    for (let i = 0; i < n; i++) {
+      let w = pickWord();
+      if (i === 0) w = w.charAt(0).toUpperCase() + w.slice(1);
+      if (i < n - 1 && Math.random() < 0.12) w += ',';
+      parts.push(w);
+    }
+    let s = parts.join(' ') + '.';
+    return s;
+  }
+
+  function wordCountStr(s) {
+    const t = s.trim();
+    if (!t) return 0;
+    return t.split(/\s+/).length;
+  }
+
+  function generateWords(count, classic) {
+    if (count <= 0) return '';
+    const classicTokens = CLASSIC.split(/\s+/).filter(Boolean);
+    const classicFull = CLASSIC + '.';
+
+    if (classic) {
+      if (count < classicTokens.length) {
+        return classicTokens.slice(0, count).join(' ') + '…';
+      }
+      if (count === classicTokens.length) {
+        return classicFull;
+      }
+      let s = classicFull;
+      while (wordCountStr(s) < count) {
+        s += ' ' + buildSentence(6, 14);
+      }
+      const all = s.trim().split(/\s+/);
+      return all.slice(0, count).join(' ');
+    }
+
+    let s = '';
+    while (wordCountStr(s) < count) {
+      s += (s ? ' ' : '') + buildSentence(6, 14);
+    }
+    const all = s.trim().split(/\s+/);
+    return all.slice(0, count).join(' ');
+  }
+
+  function generateSentences(n, classic) {
+    const parts = [];
+    if (classic && n > 0) {
+      parts.push(CLASSIC + '.');
+      n--;
+    }
+    for (let s = 0; s < n; s++) {
+      parts.push(buildSentence(6, 14));
+    }
+    return parts.join(' ');
+  }
+
+  function generateParagraphs(n, classic) {
+    const paras = [];
+    let classicUsed = false;
+    for (let p = 0; p < n; p++) {
+      const numSent = randInt(3, 6);
+      const sents = [];
+      for (let j = 0; j < numSent; j++) {
+        if (!classicUsed && classic && p === 0 && j === 0) {
+          sents.push(CLASSIC + '.');
+          classicUsed = true;
+        } else {
+          sents.push(buildSentence(6, 14));
+        }
+      }
+      paras.push(sents.join(' '));
+    }
+    return paras.join('\n\n');
+  }
+
+  function generateChars(n, classic) {
+    let text = '';
+    if (classic) {
+      text = CLASSIC + '. ';
+    }
+    while (text.length < n) {
+      text += buildSentence(6, 14) + ' ';
+    }
+    if (text.length <= n) return text.trim();
+    let cut = text.slice(0, n);
+    const lastSpace = cut.lastIndexOf(' ');
+    if (lastSpace > n * 0.5) cut = cut.slice(0, lastSpace);
+    return cut.trim();
+  }
+
+  function countWords(s) {
+    if (!s.trim()) return 0;
+    return s.trim().split(/\s+/).length;
+  }
+
+  const unitInputs = document.querySelectorAll('input[name="unit"]');
+  const amount = document.getElementById('amount');
+  const amountHint = document.getElementById('amountHint');
+  const classicStart = document.getElementById('classicStart');
+  const output = document.getElementById('output');
+  const stats = document.getElementById('stats');
+  const statWords = document.getElementById('statWords');
+  const statChars = document.getElementById('statChars');
+  const toast = document.getElementById('toast');
+  let toastT;
+
+  const limits = {
+    words: { min: 1, max: 2000, hint: '1–2000 palavras' },
+    sentences: { min: 1, max: 200, hint: '1–200 frases' },
+    paragraphs: { min: 1, max: 50, hint: '1–50 parágrafos' },
+    chars: { min: 50, max: 20000, hint: '50–20000 caracteres' }
+  };
+
+  function currentUnit() {
+    for (const el of unitInputs) if (el.checked) return el.value;
+    return 'words';
+  }
+
+  function syncAmountLimits() {
+    const u = currentUnit();
+    const L = limits[u];
+    amount.min = L.min;
+    amount.max = L.max;
+    let v = parseInt(amount.value, 10);
+    if (Number.isNaN(v)) v = L.min;
+    v = Math.max(L.min, Math.min(L.max, v));
+    amount.value = v;
+    amountHint.textContent = L.hint;
+  }
+
+  unitInputs.forEach(el => el.addEventListener('change', syncAmountLimits));
+
+  function runGenerate() {
+    syncAmountLimits();
+    const u = currentUnit();
+    const L = limits[u];
+    let n = parseInt(amount.value, 10);
+    if (Number.isNaN(n)) n = L.min;
+    n = Math.max(L.min, Math.min(L.max, n));
+    amount.value = n;
+    const classic = classicStart.checked;
+
+    let text = '';
+    if (u === 'words') text = generateWords(n, classic);
+    else if (u === 'sentences') text = generateSentences(n, classic);
+    else if (u === 'paragraphs') text = generateParagraphs(n, classic);
+    else text = generateChars(n, classic);
+
+    output.value = text;
+    statWords.textContent = String(countWords(text));
+    statChars.textContent = String(text.length);
+    stats.hidden = !text;
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  document.getElementById('btnGen').addEventListener('click', runGenerate);
+  document.getElementById('btnCopy').addEventListener('click', async () => {
+    const t = output.value;
+    if (!t) {
+      showToast('Gere um texto antes de copiar');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(t);
+      showToast('Copiado!');
+    } catch {
+      output.select();
+      document.execCommand('copy');
+      showToast('Copiado!');
+    }
+  });
+
+  syncAmountLimits();
+})();
+  </script>
+</body>
+</html>

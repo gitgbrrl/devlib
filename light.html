@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lights Out — DevLib</title>
+<link rel="shortcut icon" type="image/png" href="img/devlib.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0e14;
+  --surface: #141824;
+  --border: #2a3144;
+  --text: #e8eaf4;
+  --muted: #8b92a8;
+  --accent: #5d6bff;
+  --led-on: #7cffb2;
+  --led-on-glow: rgba(124, 255, 178, 0.55);
+  --led-off: #1e2435;
+  --led-off-border: #323a52;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Outfit, system-ui, sans-serif;
+  background: radial-gradient(ellipse 120% 80% at 50% -20%, #1a2240 0%, var(--bg) 55%);
+  color: var(--text);
+  min-height: 100dvh;
+  padding: 20px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: border-color 0.2s, background 0.2s;
+}
+.back-btn:hover {
+  border-color: var(--accent);
+  background: #1a2030;
+}
+
+.wrap {
+  max-width: 440px;
+  margin: 18px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.title {
+  font-size: clamp(1.45rem, 3.2vw, 1.85rem);
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hud-stats {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.hud-stats strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: filter 0.2s, border-color 0.2s;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+
+.cell {
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: var(--led-off);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+  border: 2px solid var(--led-off-border);
+  transition: background 0.15s, box-shadow 0.15s, border-color 0.15s, transform 0.1s;
+  min-height: 48px;
+}
+.cell:hover {
+  border-color: #4a5570;
+}
+.cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cell:active {
+  transform: scale(0.96);
+}
+
+.cell.on {
+  background: var(--led-on);
+  border-color: #5ae89a;
+  box-shadow:
+    0 0 20px var(--led-on-glow),
+    inset 0 0 12px rgba(255, 255, 255, 0.35);
+}
+
+.win-banner {
+  text-align: center;
+  padding: 14px;
+  margin-top: 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1a3d2e 0%, #142e24 100%);
+  border: 1px solid #2d6b4f;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #9cf5c4;
+  display: none;
+}
+.win-banner.show {
+  display: block;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 14px;
+}
+
+@media (max-width: 380px) {
+  .board { gap: 8px; }
+  .cell { min-height: 44px; border-radius: 10px; }
+}
+</style>
+</head>
+<body>
+<a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+<div class="wrap">
+  <header>
+    <h1 class="title">Lights Out</h1>
+    <p class="subtitle">Apague todas as luzes. Cada clique inverte o LED e os vizinhos em cruz.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="game-title">
+    <h2 id="game-title" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Jogo</h2>
+    <div class="hud">
+      <p class="hud-stats">Jogadas: <strong id="moves">0</strong></p>
+      <button type="button" class="btn-primary" id="newGame">Novo jogo</button>
+    </div>
+    <div class="board" id="board" role="grid" aria-label="Grade 5 por 5"></div>
+    <div class="win-banner" id="winMsg" role="status" aria-live="polite">Todas as luzes apagadas. Parabéns!</div>
+    <p class="hint">Cada partida é gerada a partir de uma configuração resolvível.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  var SIZE = 5;
+  var boardEl = document.getElementById('board');
+  var movesEl = document.getElementById('moves');
+  var winMsg = document.getElementById('winMsg');
+  var newGameBtn = document.getElementById('newGame');
+
+  var state = [];
+  var moves = 0;
+  var cells = [];
+
+  function idx(r, c) {
+    return r * SIZE + c;
+  }
+
+  function applyToggle(r, c) {
+    var dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (var i = 0; i < dirs.length; i++) {
+      var nr = r + dirs[i][0];
+      var nc = c + dirs[i][1];
+      if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+        var k = idx(nr, nc);
+        state[k] = !state[k];
+      }
+    }
+  }
+
+  function syncDom() {
+    for (var i = 0; i < SIZE * SIZE; i++) {
+      var btn = cells[i];
+      var on = state[i];
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function allOff() {
+    for (var i = 0; i < state.length; i++) {
+      if (state[i]) return false;
+    }
+    return true;
+  }
+
+  function updateWinUi() {
+    if (allOff()) {
+      winMsg.classList.add('show');
+    } else {
+      winMsg.classList.remove('show');
+    }
+  }
+
+  function onCellClick(r, c) {
+    applyToggle(r, c);
+    moves++;
+    movesEl.textContent = String(moves);
+    syncDom();
+    updateWinUi();
+  }
+
+  function buildBoard() {
+    boardEl.innerHTML = '';
+    cells = [];
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cell';
+        btn.setAttribute('role', 'gridcell');
+        btn.setAttribute('aria-label', 'LED linha ' + (r + 1) + ' coluna ' + (c + 1));
+        (function (row, col) {
+          btn.addEventListener('click', function () {
+            onCellClick(row, col);
+          });
+        })(r, c);
+        boardEl.appendChild(btn);
+        cells.push(btn);
+      }
+    }
+  }
+
+  function newGame() {
+    state = new Array(SIZE * SIZE);
+    for (var z = 0; z < state.length; z++) state[z] = false;
+    var n = 18 + Math.floor(Math.random() * 28);
+    for (var t = 0; t < n; t++) {
+      var rr = Math.floor(Math.random() * SIZE);
+      var cc = Math.floor(Math.random() * SIZE);
+      applyToggle(rr, cc);
+    }
+    while (allOff()) {
+      applyToggle(Math.floor(Math.random() * SIZE), Math.floor(Math.random() * SIZE));
+    }
+    moves = 0;
+    movesEl.textContent = '0';
+    winMsg.classList.remove('show');
+    syncDom();
+  }
+
+  buildBoard();
+  newGameBtn.addEventListener('click', newGame);
+  newGame();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>Chuva — DevLib</title>
+<link rel="icon" href="img/devlib.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@500;700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Outfit',sans-serif}
+
+body{
+  background:#0a0e14;
+  color:#e8eaf0;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+/* ── Canvas ── */
+#rain-canvas{
+  position:fixed;inset:0;
+  width:100%;height:100%;
+  display:block;
+  z-index:0;
+}
+
+/* ── Back button ── */
+.back-btn{
+  position:fixed;top:1rem;left:1rem;z-index:20;
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:500;
+  color:rgba(232,234,240,.6);
+  text-decoration:none;
+  padding:.4rem .85rem;
+  border-radius:99px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(0,0,0,.35);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  transition:color .2s,border-color .2s,background .2s;
+}
+.back-btn:hover{color:#e8eaf0;border-color:rgba(255,255,255,.25);background:rgba(0,0,0,.5)}
+
+/* ── Panel toggle ── */
+.panel-toggle{
+  position:fixed;bottom:1.25rem;right:1.25rem;z-index:20;
+  width:48px;height:48px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.15);
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:#e8eaf0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s,border-color .2s,transform .2s;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);
+}
+.panel-toggle:hover{background:rgba(0,0,0,.65);border-color:rgba(255,255,255,.3)}
+.panel-toggle.open{transform:rotate(45deg)}
+
+/* ── Settings panel ── */
+.panel{
+  position:fixed;bottom:5rem;right:1.25rem;z-index:19;
+  width:min(300px, calc(100vw - 2.5rem));
+  background:rgba(8,12,20,.88);
+  backdrop-filter:blur(20px) saturate(1.5);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:1.1rem;
+  padding:1.25rem;
+  display:flex;flex-direction:column;gap:1rem;
+  transform:translateY(10px) scale(.97);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s,transform .2s;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+.panel.visible{opacity:1;transform:translateY(0) scale(1);pointer-events:all}
+
+.panel-title{
+  font-family:'Epilogue',sans-serif;
+  font-size:.72rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;
+  color:rgba(232,234,240,.4);
+  padding-bottom:.5rem;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+
+/* ── Control groups ── */
+.ctrl{display:flex;flex-direction:column;gap:.4rem}
+.ctrl-label{font-size:.78rem;font-weight:500;color:rgba(232,234,240,.55);display:flex;justify-content:space-between;align-items:center}
+.ctrl-label span{font-family:'Epilogue',sans-serif;font-weight:700;color:#7c6bff;font-size:.82rem}
+
+/* Range */
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:5px;border-radius:99px;
+  background:rgba(255,255,255,.1);
+  outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:17px;height:17px;border-radius:50%;
+  background:#7c6bff;cursor:pointer;
+  box-shadow:0 0 0 3px rgba(124,107,255,.25);
+  transition:box-shadow .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 0 6px rgba(124,107,255,.3)}
+input[type=range]::-moz-range-thumb{
+  width:17px;height:17px;border:none;border-radius:50%;
+  background:#7c6bff;cursor:pointer;
+}
+
+/* Button groups */
+.btn-group{display:flex;gap:.4rem;flex-wrap:wrap}
+.opt-btn{
+  flex:1 1 auto;
+  font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:500;
+  padding:.35rem .6rem;min-height:32px;
+  border-radius:.5rem;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.05);
+  color:rgba(232,234,240,.55);
+  cursor:pointer;white-space:nowrap;
+  transition:color .15s,background .15s,border-color .15s;
+}
+.opt-btn:hover{color:#e8eaf0;background:rgba(255,255,255,.1)}
+.opt-btn.active{
+  color:#fff;background:rgba(124,107,255,.25);
+  border-color:rgba(124,107,255,.5);
+}
+
+/* ── Ambience label (top center) ── */
+.ambience{
+  position:fixed;top:1rem;left:50%;transform:translateX(-50%);
+  z-index:10;
+  font-family:'Epilogue',sans-serif;font-size:.75rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.18);
+  pointer-events:none;
+  transition:color .6s;
+}
+</style>
+</head>
+<body>
+
+<canvas id="rain-canvas"></canvas>
+
+<a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+<div class="ambience" id="ambiLabel">Chuva · Noite</div>
+
+<button class="panel-toggle" id="panelToggle" aria-label="Configurações">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+</button>
+
+<div class="panel" id="panel">
+  <div class="panel-title">⚙ Configurações</div>
+
+  <div class="ctrl">
+    <div class="ctrl-label">Intensidade <span id="lblIntensidade">média</span></div>
+    <input type="range" id="intensidade" min="1" max="5" value="3"/>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-label">Velocidade <span id="lblVelocidade">normal</span></div>
+    <input type="range" id="velocidade" min="1" max="5" value="3"/>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-label">Vento <span id="lblVento">sem vento</span></div>
+    <input type="range" id="vento" min="-3" max="3" value="0"/>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-label">Tempo</div>
+    <div class="btn-group">
+      <button class="opt-btn" data-group="tempo" data-val="dia">☀ Dia</button>
+      <button class="opt-btn active" data-group="tempo" data-val="noite">🌙 Noite</button>
+      <button class="opt-btn" data-group="tempo" data-val="tempestade">⛈ Tempestade</button>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-label">Estilo</div>
+    <div class="btn-group">
+      <button class="opt-btn active" data-group="estilo" data-val="fino">Fino</button>
+      <button class="opt-btn" data-group="estilo" data-val="grosso">Grosso</button>
+      <button class="opt-btn" data-group="estilo" data-val="neve">❄ Neve</button>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-label">Fundo</div>
+    <div class="btn-group">
+      <button class="opt-btn" data-group="fundo" data-val="cidade">🌆 Cidade</button>
+      <button class="opt-btn active" data-group="fundo" data-val="escuro">⬛ Escuro</button>
+      <button class="opt-btn" data-group="fundo" data-val="floresta">🌲 Floresta</button>
+      <button class="opt-btn" data-group="fundo" data-val="mar">🌊 Mar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const S = {
+  intensidade: 3, velocidade: 3, vento: 0,
+  tempo: 'noite', estilo: 'fino', fundo: 'escuro',
+};
+
+const canvas = document.getElementById('rain-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, drops = [];
+
+// Offscreen canvas for static backgrounds (drawn once, no flicker)
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+let bgDirty = true;
+
+function resize(){
+  W = canvas.width  = bgCanvas.width  = window.innerWidth;
+  H = canvas.height = bgCanvas.height = window.innerHeight;
+  bgDirty = true;
+}
+resize();
+window.addEventListener('resize', () => { resize(); initDrops(); });
+
+// ── Sky themes ──
+const THEMES = {
+  noite:      { sky0:'#06090f', sky1:'#0d1828', cloud:'rgba(20,30,50,.6)' },
+  dia:        { sky0:'#3a7abf', sky1:'#85bfdf', cloud:'rgba(180,205,230,.5)' },
+  tempestade: { sky0:'#060810', sky1:'#0e1120', cloud:'rgba(15,18,30,.7)' },
+};
+
+// ── Build offscreen background ──
+function buildBg(){
+  const t = THEMES[S.tempo];
+  // Sky
+  const sg = bgCtx.createLinearGradient(0,0,0,H);
+  sg.addColorStop(0, t.sky0); sg.addColorStop(1, t.sky1);
+  bgCtx.fillStyle = sg; bgCtx.fillRect(0,0,W,H);
+
+  // Clouds (soft, layered)
+  drawClouds(bgCtx, t.cloud);
+
+  if(S.fundo === 'cidade')   drawCidade(bgCtx);
+  if(S.fundo === 'floresta') drawFloresta(bgCtx);
+  if(S.fundo === 'mar')      drawMar(bgCtx);
+
+  bgDirty = false;
+}
+
+// ── Clouds ──
+function drawClouds(c, color){
+  c.save();
+  for(let i=0;i<6;i++){
+    const cx = W * (.08 + i*.16 + Math.sin(i*1.3)*.07);
+    const cy = H * (.08 + Math.cos(i*1.7)*.06);
+    const r  = 60 + Math.sin(i*2.1)*30;
+    c.globalAlpha = S.tempo==='dia' ? .45 : .25;
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(cx, cy, r*2.5, r*.8, 0, 0, Math.PI*2);
+    c.fill();
+    c.beginPath();
+    c.ellipse(cx-r*.6, cy+r*.2, r*1.4, r*.6, 0, 0, Math.PI*2);
+    c.fill();
+    c.beginPath();
+    c.ellipse(cx+r*.7, cy+r*.15, r*1.2, r*.55, 0, 0, Math.PI*2);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+  c.restore();
+}
+
+// ── Cidade ──
+function drawCidade(c){
+  const isDia = S.tempo === 'dia';
+  const ground = H * .78;
+  const rainMist = c.createLinearGradient(0, H*.4, 0, H);
+  rainMist.addColorStop(0,'transparent');
+  rainMist.addColorStop(1, isDia ? 'rgba(60,90,130,.18)' : 'rgba(10,15,30,.35)');
+  c.fillStyle = rainMist; c.fillRect(0,0,W,H);
+
+  // Wet ground reflection
+  const wetGround = c.createLinearGradient(0, ground, 0, H);
+  wetGround.addColorStop(0, isDia ? '#2a3d5a' : '#050810');
+  wetGround.addColorStop(.4, isDia ? '#1e3050' : '#030609');
+  wetGround.addColorStop(1,  isDia ? '#162540' : '#020508');
+  c.fillStyle = wetGround; c.fillRect(0, ground, W, H-ground);
+
+  // Buildings — defined as fractions of W for responsiveness
+  const bldgs = [
+    { xf:.00, yf:.38, wf:.07, style:'a' },
+    { xf:.07, yf:.55, wf:.05, style:'b' },
+    { xf:.12, yf:.30, wf:.09, style:'a' },
+    { xf:.21, yf:.50, wf:.06, style:'b' },
+    { xf:.27, yf:.22, wf:.08, style:'c' },
+    { xf:.35, yf:.45, wf:.05, style:'b' },
+    { xf:.40, yf:.18, wf:.10, style:'c' },
+    { xf:.50, yf:.40, wf:.07, style:'a' },
+    { xf:.57, yf:.28, wf:.06, style:'c' },
+    { xf:.63, yf:.48, wf:.08, style:'b' },
+    { xf:.71, yf:.32, wf:.09, style:'a' },
+    { xf:.80, yf:.52, wf:.06, style:'b' },
+    { xf:.86, yf:.25, wf:.08, style:'c' },
+    { xf:.94, yf:.42, wf:.06, style:'a' },
+  ];
+
+  bldgs.forEach(b => {
+    const bx = b.xf * W;
+    const by = b.yf * H;
+    const bw = b.wf * W;
+    const bh = ground - by;
+
+    // Building body
+    const bGrad = c.createLinearGradient(bx, by, bx+bw, by);
+    if(isDia){
+      bGrad.addColorStop(0,'#1e2d42'); bGrad.addColorStop(1,'#263550');
+    } else {
+      bGrad.addColorStop(0,'#05080f'); bGrad.addColorStop(1,'#08101e');
+    }
+    c.fillStyle = bGrad; c.fillRect(bx, by, bw, bh);
+
+    // Antenna / roof detail
+    if(b.style === 'c'){
+      c.fillStyle = isDia ? '#1a2840' : '#040710';
+      c.fillRect(bx+bw/2-3, by-18, 6, 18);
+      c.beginPath(); c.arc(bx+bw/2, by-18, 3, 0, Math.PI*2);
+      c.fillStyle = isDia ? 'rgba(255,100,100,.4)' : 'rgba(255,80,80,.7)';
+      c.fill();
+    }
+
+    // Windows grid
+    const wStep = 10, wSize = 5, wH = 8;
+    const cols = Math.floor((bw-8)/wStep);
+    const rows = Math.floor((bh-12)/14);
+    for(let row=0; row<rows; row++){
+      for(let col=0; col<cols; col++){
+        const wx = bx + 4 + col*wStep;
+        const wy = by + 8 + row*14;
+        const lit = isDia
+          ? Math.random() > .65
+          : (b.style==='c' ? Math.random()>.3 : Math.random()>.45);
+        if(lit){
+          c.fillStyle = isDia ? 'rgba(200,220,255,.25)' : 'rgba(255,235,140,.55)';
+        } else {
+          c.fillStyle = isDia ? 'rgba(30,50,80,.3)' : 'rgba(10,15,30,.5)';
+        }
+        c.fillRect(wx, wy, wSize, wH);
+      }
+    }
+
+    // Ground floor glow
+    if(!isDia){
+      c.fillStyle = 'rgba(255,200,80,.06)';
+      c.fillRect(bx, ground-8, bw, 8);
+    }
+  });
+
+  // Street light halos
+  if(!isDia){
+    [.15,.35,.55,.75,.92].forEach(fx=>{
+      const lx = fx*W;
+      const lg = c.createRadialGradient(lx,ground-2,0,lx,ground-2,80);
+      lg.addColorStop(0,'rgba(255,230,130,.12)');
+      lg.addColorStop(1,'transparent');
+      c.fillStyle = lg; c.fillRect(lx-80,ground-82,160,82);
+      c.fillStyle = 'rgba(255,230,130,.6)'; c.fillRect(lx-1,ground-22,2,20);
+      c.beginPath(); c.arc(lx, ground-22, 3, 0, Math.PI*2);
+      c.fillStyle = 'rgba(255,240,160,.9)'; c.fill();
+    });
+  }
+}
+
+// ── Floresta ──
+function drawFloresta(c){
+  const isDia = S.tempo === 'dia';
+  const ground = H * .72;
+
+  // Mist layer
+  const mist = c.createLinearGradient(0, H*.3, 0, H);
+  mist.addColorStop(0,'transparent');
+  mist.addColorStop(.6, isDia ? 'rgba(160,200,160,.08)' : 'rgba(8,20,10,.15)');
+  mist.addColorStop(1,  isDia ? 'rgba(140,180,140,.25)' : 'rgba(5,15,8,.4)');
+  c.fillStyle = mist; c.fillRect(0,0,W,H);
+
+  // Ground
+  const gGrad = c.createLinearGradient(0, ground, 0, H);
+  gGrad.addColorStop(0, isDia ? '#1c4a18' : '#071008');
+  gGrad.addColorStop(1, isDia ? '#0e3010' : '#040a05');
+  c.fillStyle = gGrad; c.fillRect(0,ground,W,H-ground);
+
+  // Undergrowth
+  for(let ux=0; ux<W; ux+=22){
+    const uh = 20+Math.sin(ux*.15)*12;
+    c.fillStyle = isDia ? `rgba(20,70,15,${.4+Math.random()*.3})` : `rgba(5,20,5,${.5+Math.random()*.3})`;
+    c.beginPath();
+    c.ellipse(ux, ground, 18, uh, 0, 0, Math.PI);
+    c.fill();
+  }
+
+  // Back trees (lighter, smaller)
+  for(let tx=-30; tx<W+60; tx+=55){
+    const seed = Math.sin(tx*.07+1);
+    const th = H*.28 + seed*H*.06;
+    const tw = 22+seed*8;
+    const ty = ground - th;
+    const treeG = c.createLinearGradient(tx,ty,tx,ground);
+    treeG.addColorStop(0, isDia ? '#1a4a18' : '#061008');
+    treeG.addColorStop(1, isDia ? '#0f3010' : '#030a04');
+    c.fillStyle = treeG;
+    c.beginPath();
+    c.moveTo(tx, ground);
+    c.lineTo(tx-tw, ground-th*.55);
+    c.lineTo(tx-tw*.5, ground-th*.52);
+    c.lineTo(tx-tw*.6, ground-th*.78);
+    c.lineTo(tx-tw*.25, ground-th*.75);
+    c.lineTo(tx, ty);
+    c.lineTo(tx+tw*.25, ground-th*.75);
+    c.lineTo(tx+tw*.6, ground-th*.78);
+    c.lineTo(tx+tw*.5, ground-th*.52);
+    c.lineTo(tx+tw, ground-th*.55);
+    c.closePath(); c.fill();
+  }
+
+  // Front trees (darker, taller)
+  for(let tx=-20; tx<W+40; tx+=42){
+    const seed = Math.cos(tx*.09+2);
+    const th = H*.42 + seed*H*.08;
+    const tw = 28+seed*10;
+    const ty = ground - th;
+    c.fillStyle = isDia ? '#122e10' : '#040c04';
+    c.beginPath();
+    c.moveTo(tx, ground);
+    c.bezierCurveTo(tx-tw*.3, ground-th*.3, tx-tw, ground-th*.5, tx-tw*.7, ground-th*.6);
+    c.lineTo(tx-tw*.4, ground-th*.58);
+    c.bezierCurveTo(tx-tw*.8, ground-th*.8, tx-tw*.3, ground-th*.75, tx-tw*.2, ty);
+    c.lineTo(tx+tw*.2, ty);
+    c.bezierCurveTo(tx+tw*.3, ground-th*.75, tx+tw*.8, ground-th*.8, tx+tw*.4, ground-th*.58);
+    c.lineTo(tx+tw*.7, ground-th*.6);
+    c.bezierCurveTo(tx+tw, ground-th*.5, tx+tw*.3, ground-th*.3, tx, ground);
+    c.closePath(); c.fill();
+  }
+
+  // Fireflies at night
+  if(!isDia){
+    const seed2 = Date.now(); // static for bg
+    for(let i=0;i<18;i++){
+      const ffx = (Math.sin(i*137.5)*0.5+0.5)*W;
+      const ffy = ground*.3 + (Math.cos(i*97.3)*0.5+0.5)*(ground*.65);
+      const ffg = c.createRadialGradient(ffx,ffy,0,ffx,ffy,12);
+      ffg.addColorStop(0,'rgba(180,255,100,.55)');
+      ffg.addColorStop(1,'transparent');
+      c.fillStyle = ffg; c.fillRect(ffx-12,ffy-12,24,24);
+    }
+  }
+
+  // Rain puddle on ground
+  const puddle = c.createLinearGradient(0,ground,0,ground+12);
+  puddle.addColorStop(0, isDia ? 'rgba(120,180,120,.2)' : 'rgba(20,60,20,.25)');
+  puddle.addColorStop(1,'transparent');
+  c.fillStyle = puddle; c.fillRect(0,ground,W,12);
+}
+
+// ── Mar ──
+function drawMar(c){
+  const isDia = S.tempo === 'dia';
+  const horizon = H * .48;
+
+  // Horizon glow
+  if(isDia){
+    const hg = c.createLinearGradient(0,horizon-60,0,horizon+40);
+    hg.addColorStop(0,'transparent');
+    hg.addColorStop(.5,'rgba(255,220,140,.12)');
+    hg.addColorStop(1,'transparent');
+    c.fillStyle = hg; c.fillRect(0,horizon-60,W,100);
+  }
+
+  // Deep sea gradient
+  const sea = c.createLinearGradient(0,horizon,0,H);
+  sea.addColorStop(0,  isDia ? '#1a6090' : '#04101e');
+  sea.addColorStop(.3, isDia ? '#155080' : '#030d18');
+  sea.addColorStop(1,  isDia ? '#0a3560' : '#020810');
+  c.fillStyle = sea; c.fillRect(0,horizon,W,H-horizon);
+
+  // Wave bands — drawn as subtle filled paths
+  const waveColors = isDia
+    ? ['rgba(80,140,200,.18)','rgba(60,120,180,.14)','rgba(40,100,160,.10)']
+    : ['rgba(20,60,120,.22)','rgba(15,45,100,.16)','rgba(10,35,80,.12)'];
+
+  for(let wi=0; wi<3; wi++){
+    const wy = horizon + (wi+1)*(H-horizon)/5;
+    c.beginPath();
+    c.moveTo(0, wy);
+    for(let wx=0; wx<=W; wx+=8){
+      const wv = Math.sin(wx*.012 + wi*1.4)*10 + Math.cos(wx*.025 + wi*.9)*5;
+      c.lineTo(wx, wy+wv);
+    }
+    c.lineTo(W, H); c.lineTo(0, H); c.closePath();
+    c.fillStyle = waveColors[wi]; c.fill();
+  }
+
+  // Wave crests (thin bright lines)
+  for(let wi=0; wi<5; wi++){
+    const wy = horizon + 30 + wi*(H-horizon-30)/5;
+    c.beginPath();
+    for(let wx=0; wx<=W; wx+=6){
+      const wv = Math.sin(wx*.018+wi*2.1)*8 + Math.cos(wx*.03+wi*1.3)*4;
+      wx===0 ? c.moveTo(wx,wy+wv) : c.lineTo(wx,wy+wv);
+    }
+    c.strokeStyle = isDia ? `rgba(255,255,255,${.08-wi*.01})` : `rgba(60,120,200,${.12-wi*.01})`;
+    c.lineWidth = 1.2; c.stroke();
+  }
+
+  // Rain ripples on surface
+  for(let ri=0; ri<12; ri++){
+    const rx = (ri/12)*W + Math.sin(ri*31)*W*.06;
+    const ry = horizon + 20 + (ri%4)*((H-horizon-20)/4);
+    c.beginPath();
+    c.ellipse(rx, ry, 18+ri%5*6, 4, 0, 0, Math.PI*2);
+    c.strokeStyle = isDia ? 'rgba(255,255,255,.1)' : 'rgba(80,140,220,.15)';
+    c.lineWidth = .8; c.stroke();
+  }
+
+  // Reflection streak (moonlight/sunlight on water)
+  const refX = W*.5;
+  const ref = c.createLinearGradient(refX-40, horizon, refX+40, horizon);
+  ref.addColorStop(0,'transparent');
+  ref.addColorStop(.5, isDia ? 'rgba(255,240,180,.18)' : 'rgba(180,210,255,.1)');
+  ref.addColorStop(1,'transparent');
+  c.fillStyle = ref;
+  for(let ry=horizon; ry<H; ry+=6){
+    const rw = (ry-horizon)/(H-horizon)*120+20;
+    c.fillRect(refX-rw/2, ry, rw, 4);
+  }
+
+  // Distant boats silhouette at horizon
+  if(!isDia){
+    [.25, .65].forEach(fx=>{
+      const bx = fx*W;
+      c.fillStyle = 'rgba(5,10,20,.85)';
+      c.beginPath();
+      c.ellipse(bx, horizon-1, 18, 4, 0, 0, Math.PI*2);
+      c.fill();
+      // mast
+      c.fillRect(bx-1, horizon-16, 2, 15);
+      c.fillStyle = 'rgba(255,200,80,.3)';
+      c.beginPath(); c.arc(bx, horizon-17, 2.5, 0, Math.PI*2); c.fill();
+    });
+  }
+
+  // Shore/sand at bottom
+  const shore = c.createLinearGradient(0,H*.85,0,H);
+  shore.addColorStop(0,'transparent');
+  shore.addColorStop(1, isDia ? 'rgba(180,160,110,.25)' : 'rgba(30,25,15,.3)');
+  c.fillStyle = shore; c.fillRect(0,H*.85,W,H*.15);
+}
+
+// ── Drop factory ──
+function newDrop(){
+  const isNeve = S.estilo === 'neve';
+  const isGrosso = S.estilo === 'grosso';
+  return {
+    x:       Math.random()*(W+200)-100,
+    y:       Math.random()*-H,
+    speed:   isNeve ? (.4+Math.random()*.7)*(S.velocidade/3) : (7+Math.random()*7)*(S.velocidade/3),
+    len:     isNeve ? 0 : (isGrosso?20:26)*(S.velocidade/3),
+    thick:   isGrosso ? 2.2 : isNeve ? 0 : .9,
+    drift:   isNeve ? (Math.random()-.5)*.6 : 0,
+    opacity: .35+Math.random()*.5,
+    radius:  isNeve ? 1.5+Math.random()*2 : 0,
+  };
+}
+
+function countFactor(){ return {1:.04,2:.09,3:.17,4:.27,5:.4}[S.intensidade]??0.17; }
+function targetCount(){ return Math.floor(W * countFactor()); }
+
+function initDrops(){
+  const n = targetCount();
+  drops = Array.from({length:n}, newDrop);
+  bgDirty = true;
+}
+
+// ── Lightning ──
+let lightning=null, nextLightning=0;
+function maybeFlash(now){
+  if(S.tempo!=='tempestade') return;
+  if(now>nextLightning){
+    lightning={x:Math.random()*W,y:0,ttl:100,max:100};
+    nextLightning=now+2500+Math.random()*5000;
+  }
+}
+function drawLightning(){
+  if(!lightning) return;
+  const a=Math.pow(lightning.ttl/lightning.max,2)*.85;
+  ctx.save(); ctx.globalAlpha=a;
+  ctx.strokeStyle='#c8e4ff'; ctx.lineWidth=1.5;
+  ctx.shadowColor='#90c8ff'; ctx.shadowBlur=25;
+  ctx.beginPath();
+  let lx=lightning.x,ly=0; ctx.moveTo(lx,ly);
+  while(ly<H*.75){ lx+=(Math.random()-.5)*55; ly+=25+Math.random()*25; ctx.lineTo(lx,ly); }
+  ctx.stroke();
+  // Screen flash
+  ctx.globalAlpha=a*.06;
+  ctx.fillStyle='#c0d8ff'; ctx.fillRect(0,0,W,H);
+  ctx.restore();
+  lightning.ttl-=5;
+  if(lightning.ttl<=0) lightning=null;
+}
+
+// ── Splashes ──
+const splashes=[];
+function addSplash(x,y){ splashes.push({x,y,r:0,maxR:4+Math.random()*5,ttl:20,max:20}); }
+function drawSplashes(){
+  ctx.save();
+  splashes.forEach(s=>{
+    const p=1-s.ttl/s.max;
+    ctx.globalAlpha=(1-p)*.45;
+    ctx.strokeStyle= S.tempo==='dia' ? 'rgba(100,150,220,.8)' : 'rgba(140,190,255,.7)';
+    ctx.lineWidth=.7;
+    ctx.beginPath();
+    ctx.ellipse(s.x,s.y,s.maxR*p,s.maxR*p*.28,0,0,Math.PI*2);
+    ctx.stroke();
+    s.ttl--;
+  });
+  ctx.restore();
+  for(let i=splashes.length-1;i>=0;i--) if(splashes[i].ttl<=0) splashes.splice(i,1);
+}
+
+// ── Rain color by theme ──
+function rainColor(){
+  if(S.tempo==='dia')        return 'rgba(80,120,200,.55)';   // visible blue-grey on blue sky
+  if(S.tempo==='tempestade') return 'rgba(180,210,255,.5)';
+  return 'rgba(150,195,255,.55)';
+}
+
+// ── Main loop ──
+let last=0, waveT=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(now-last,32); last=now; waveT+=dt*.001;
+
+  if(bgDirty) buildBg();
+  ctx.drawImage(bgCanvas,0,0);
+
+  // Animated waves on mar (drawn on main canvas over bg)
+  if(S.fundo==='mar'){
+    const isDia=S.tempo==='dia';
+    const horizon=H*.48;
+    for(let wi=0;wi<3;wi++){
+      const wy=horizon+40+wi*(H-horizon-40)/4;
+      ctx.beginPath();
+      for(let wx=0;wx<=W;wx+=6){
+        const wv=Math.sin(wx*.018+waveT*1.2+wi*2)*7+Math.cos(wx*.03+waveT*.8+wi*1.5)*4;
+        wx===0?ctx.moveTo(wx,wy+wv):ctx.lineTo(wx,wy+wv);
+      }
+      ctx.strokeStyle=isDia?`rgba(255,255,255,${.06-wi*.01})`:`rgba(60,120,200,${.1-wi*.01})`;
+      ctx.lineWidth=1; ctx.stroke();
+    }
+  }
+
+  maybeFlash(now);
+  drawLightning();
+
+  const windX=S.vento*2.2;
+  const tc=targetCount();
+  while(drops.length<tc) drops.push(newDrop());
+  if(drops.length>tc) drops.splice(tc);
+
+  const rColor=rainColor();
+  ctx.strokeStyle=rColor;
+
+  drops.forEach(d=>{
+    if(S.estilo==='neve'){
+      ctx.globalAlpha=d.opacity;
+      ctx.fillStyle='rgba(220,235,255,.9)';
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.radius,0,Math.PI*2); ctx.fill();
+      d.x+=d.drift*dt*.06+windX*dt*.01;
+      d.y+=d.speed*dt*.05;
+    } else {
+      ctx.globalAlpha=d.opacity;
+      ctx.lineWidth=d.thick;
+      ctx.beginPath();
+      ctx.moveTo(d.x,d.y);
+      ctx.lineTo(d.x+windX*d.len*.10, d.y+d.len);
+      ctx.stroke();
+      d.x+=windX*dt*.04;
+      d.y+=d.speed*dt*.06;
+    }
+    if(d.y>H+10){
+      if(S.estilo!=='neve'&&Math.random()<.25) addSplash(d.x,H-3);
+      d.x=Math.random()*(W+200)-100; d.y=-30-Math.random()*60;
+    }
+    if(d.x>W+60) d.x=-60;
+    if(d.x<-60)  d.x=W+60;
+  });
+  ctx.globalAlpha=1;
+  drawSplashes();
+}
+
+// ── UI ──
+const panel=document.getElementById('panel');
+const toggle=document.getElementById('panelToggle');
+toggle.addEventListener('click',()=>{
+  const open=panel.classList.toggle('visible');
+  toggle.classList.toggle('open',open);
+});
+
+function sliderLabels(id,labels){
+  const el=document.getElementById(id);
+  const lbl=document.getElementById('lbl'+id[0].toUpperCase()+id.slice(1));
+  el.addEventListener('input',()=>{ const v=+el.value; if(lbl)lbl.textContent=labels[v]??v; S[id]=v; initDrops(); });
+  if(lbl) lbl.textContent=labels[+el.value]??el.value;
+}
+sliderLabels('intensidade',{1:'garoa',2:'leve',3:'média',4:'forte',5:'torrencial'});
+sliderLabels('velocidade', {1:'lenta',2:'devagar',3:'normal',4:'rápida',5:'veloz'});
+
+const ventoEl=document.getElementById('vento');
+const ventoLbl=document.getElementById('lblVento');
+const vLbls={'-3':'forte ←','-2':'médio ←','-1':'leve ←','0':'sem vento','1':'leve →','2':'médio →','3':'forte →'};
+ventoEl.addEventListener('input',()=>{ S.vento=+ventoEl.value; ventoLbl.textContent=vLbls[ventoEl.value]??ventoEl.value; });
+ventoLbl.textContent=vLbls['0'];
+
+document.querySelectorAll('.opt-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const g=btn.dataset.group;
+    document.querySelectorAll(`[data-group="${g}"]`).forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    S[g]=btn.dataset.val;
+    bgDirty=true;
+    if(g==='estilo') initDrops();
+    updateLabel();
+  });
+});
+
+function updateLabel(){
+  const tMap={dia:'Dia',noite:'Noite',tempestade:'Tempestade'};
+  const eMap={fino:'Chuva',grosso:'Chuva Forte',neve:'Neve'};
+  document.getElementById('ambiLabel').textContent=`${eMap[S.estilo]??'Chuva'} · ${tMap[S.tempo]??'Noite'}`;
+}
+
+initDrops();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

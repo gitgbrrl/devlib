@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="light"/>
+  <title>Lista de mercado — DevLib</title>
+  <link rel="icon" href="img/devlib.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --desk: #e8e2d8;
+      --desk2: #ddd5c9;
+      --paper: #fdfcfa;
+      --paper-edge: #e5e0d8;
+      --ink: #2c2825;
+      --muted: #6b6560;
+      --line: rgba(44, 40, 37, 0.08);
+      --accent: #3d6b4a;
+      --accent-soft: rgba(61, 107, 74, 0.12);
+      --danger: #a34d4d;
+      --radius-paper: 3px;
+      --shadow-paper: 0 2px 0 rgba(0,0,0,.04), 0 12px 32px rgba(44, 40, 37, .08), 0 1px 3px rgba(44, 40, 37, .06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-optical-sizing: auto;
+      color: var(--ink);
+      min-height: 100dvh;
+      padding: clamp(1rem, 4vw, 2rem);
+      background-color: var(--desk);
+      background-image:
+        radial-gradient(ellipse 120% 80% at 50% -20%, rgba(255,255,255,.45), transparent 55%),
+        linear-gradient(180deg, var(--desk) 0%, var(--desk2) 100%);
+    }
+    /* textura sutil tipo papel de mesa */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.35;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid rgba(44, 40, 37, 0.15);
+      background: rgba(253, 252, 250, 0.65);
+      box-shadow: 0 1px 2px rgba(44, 40, 37, 0.06);
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      flex-shrink: 0;
+    }
+    .back-link:hover {
+      color: var(--ink);
+      border-color: rgba(44, 40, 37, 0.22);
+      background: var(--paper);
+    }
+    .back-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sheet {
+      background: var(--paper);
+      border: 1px solid var(--paper-edge);
+      border-radius: var(--radius-paper);
+      box-shadow: var(--shadow-paper);
+      padding: clamp(1.25rem, 4vw, 1.75rem) clamp(1.15rem, 3.5vw, 1.5rem) clamp(1.5rem, 4vw, 2rem);
+      position: relative;
+    }
+    /* linhas de caderno discretas */
+    .sheet::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 27px,
+        var(--line) 27px,
+        var(--line) 28px
+      );
+      background-position: 0 52px;
+      opacity: 0.9;
+    }
+    .sheet-inner { position: relative; z-index: 1; }
+
+    .title-block {
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--paper-edge);
+    }
+    h1 {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: clamp(1.45rem, 4.5vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin-top: 0.4rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 38ch;
+    }
+
+    .counter {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .counter strong { color: var(--ink); font-weight: 600; }
+
+    .add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: stretch;
+      margin-bottom: 0.85rem;
+    }
+    .add-row label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+    .add-row input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--paper-edge);
+      background: #fff;
+      color: var(--ink);
+      box-shadow: inset 0 1px 2px rgba(44, 40, 37, 0.04);
+    }
+    .add-row input:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--paper-edge);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .btn:hover {
+      background: #faf9f7;
+      border-color: rgba(44, 40, 37, 0.2);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(61, 107, 74, 0.25);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      border-color: transparent;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover { color: var(--ink); background: rgba(44, 40, 37, 0.04); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .items-scroll {
+      max-height: min(52vh, 420px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-right: 0.25rem;
+    }
+    .items-scroll::-webkit-scrollbar { width: 6px; }
+    .items-scroll::-webkit-scrollbar-thumb {
+      background: var(--paper-edge);
+      border-radius: 99px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.55rem;
+      align-items: center;
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(44, 40, 37, 0.06);
+      transition: border-color 0.15s, background 0.15s, opacity 0.2s;
+    }
+    .item-row:hover {
+      border-color: rgba(44, 40, 37, 0.1);
+      background: #fff;
+    }
+    .item-row.done { opacity: 0.72; }
+    .item-row.done input[type="text"] {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .item-row input[type="text"] {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.35rem 0.45rem;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      width: 100%;
+      min-width: 0;
+    }
+    .item-row input[type="text"]:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--paper-edge);
+      background: #faf9f7;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover {
+      color: var(--ink);
+      background: #fff;
+    }
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .icon-btn.danger:hover {
+      color: #fff;
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .empty-hint {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .empty-hint[hidden] { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top-bar">
+      <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+    </div>
+
+    <article class="sheet" aria-labelledby="page-title">
+      <div class="sheet-inner">
+        <header class="title-block">
+          <h1 id="page-title">Lista de mercado</h1>
+          <p class="subtitle">Anote o que precisa comprar, marque quando pegar no mercado. A lista fica salva neste navegador.</p>
+        </header>
+
+        <p class="counter" aria-live="polite"><strong id="doneCount">0</strong> de <strong id="totalCount">0</strong> itens no carrinho</p>
+
+        <div class="add-row">
+          <label for="newItemInput">Novo item</label>
+          <input type="text" id="newItemInput" placeholder="Ex.: leite, pão integral…" maxlength="500" autocomplete="off"/>
+          <button type="button" class="btn btn-primary" id="btnAdd">+ Adicionar</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="btnClearDone">Limpar marcados</button>
+          <button type="button" class="btn btn-ghost" id="btnClearAll">Limpar tudo</button>
+        </div>
+
+        <div>
+          <h2 class="section-label">Itens</h2>
+          <p class="empty-hint" id="emptyHint">Nada na lista ainda. Use o campo acima para adicionar.</p>
+          <div class="items-scroll" id="itemsList" hidden></div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <script>
+  (function () {
+    const STORAGE_KEY = 'devlib_listamercado_v1';
+    let uid = 1;
+    let items = [];
+
+    const doneCountEl = document.getElementById('doneCount');
+    const totalCountEl = document.getElementById('totalCount');
+    const newItemInput = document.getElementById('newItemInput');
+    const btnAdd = document.getElementById('btnAdd');
+    const btnClearDone = document.getElementById('btnClearDone');
+    const btnClearAll = document.getElementById('btnClearAll');
+    const emptyHint = document.getElementById('emptyHint');
+    const itemsList = document.getElementById('itemsList');
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data)) return;
+        items = data.map(function (row) {
+          return {
+            id: typeof row.id === 'number' ? row.id : uid++,
+            text: typeof row.text === 'string' ? row.text : '',
+            done: !!row.done
+          };
+        });
+        items.forEach(function (it) { if (it.id >= uid) uid = it.id + 1; });
+      } catch (e) {}
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function updateCounter() {
+      const total = items.length;
+      const done = items.filter(function (i) { return i.done; }).length;
+      doneCountEl.textContent = String(done);
+      totalCountEl.textContent = String(total);
+    }
+
+    function render() {
+      itemsList.innerHTML = '';
+      updateCounter();
+      const total = items.length;
+      if (total === 0) {
+        emptyHint.hidden = false;
+        itemsList.hidden = true;
+        return;
+      }
+      emptyHint.hidden = true;
+      itemsList.hidden = false;
+
+      items.forEach(function (item) {
+        const row = document.createElement('div');
+        row.className = 'item-row' + (item.done ? ' done' : '');
+        row.dataset.id = String(item.id);
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = item.done;
+        cb.setAttribute('aria-label', 'No carrinho: ' + (item.text || 'item'));
+        cb.addEventListener('change', function () {
+          item.done = cb.checked;
+          row.classList.toggle('done', item.done);
+          save();
+          updateCounter();
+        });
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = item.text;
+        inp.setAttribute('aria-label', 'Nome do item');
+        inp.addEventListener('input', function () {
+          item.text = inp.value;
+          save();
+        });
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'icon-btn danger';
+        del.setAttribute('aria-label', 'Remover item');
+        del.textContent = '×';
+        del.addEventListener('click', function () {
+          items = items.filter(function (x) { return x.id !== item.id; });
+          save();
+          render();
+        });
+
+        row.appendChild(cb);
+        row.appendChild(inp);
+        row.appendChild(del);
+        itemsList.appendChild(row);
+      });
+    }
+
+    function addItem() {
+      const text = newItemInput.value.trim();
+      if (!text) return;
+      items.push({ id: uid++, text: text, done: false });
+      newItemInput.value = '';
+      save();
+      render();
+      newItemInput.focus();
+    }
+
+    btnAdd.addEventListener('click', addItem);
+    newItemInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addItem();
+      }
+    });
+
+    btnClearDone.addEventListener('click', function () {
+      const before = items.length;
+      items = items.filter(function (i) { return !i.done; });
+      if (items.length !== before) {
+        save();
+        render();
+      }
+    });
+
+    btnClearAll.addEventListener('click', function () {
+      if (items.length === 0) return;
+      if (!confirm('Apagar todos os itens da lista?')) return;
+      items = [];
+      save();
+      render();
+    });
+
+    load();
+    render();
+  })();
+  </script>
+</body>
+</html>

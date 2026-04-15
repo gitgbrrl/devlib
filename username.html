@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usernames — DevLib</title>
+  <link rel="icon" href="img/devlib.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:      #0d0f14;
+      --surface: #13161e;
+      --border:  rgba(255,255,255,.08);
+      --accent:  #7c6bff;
+      --accent2: #3ecfcf;
+      --accent3: #ff6b9d;
+      --text:    #e8eaf0;
+      --muted:   rgba(232,234,240,.45);
+      --radius:  1.25rem;
+      --ease:    cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Orbs ── */
+    .bg-layer {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(90px); opacity: .16; will-change: transform;
+    }
+    .orb-1 {
+      width: clamp(260px,50vw,520px); height: clamp(260px,50vw,520px);
+      background: var(--accent); top: -12%; left: -10%;
+      animation: drift1 34s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: clamp(200px,38vw,400px); height: clamp(200px,38vw,400px);
+      background: var(--accent2); bottom: -8%; right: -6%;
+      animation: drift2 28s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: clamp(160px,28vw,320px); height: clamp(160px,28vw,320px);
+      background: var(--accent3); top: 50%; left: 55%;
+      animation: drift3 40s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { from{transform:translate(0,0) scale(1)} to{transform:translate(8%,12%) scale(1.12)} }
+    @keyframes drift2 { from{transform:translate(0,0) scale(1)} to{transform:translate(-10%,-8%) scale(1.08)} }
+    @keyframes drift3 { from{transform:translate(0,0) scale(1)} to{transform:translate(-12%,10%) scale(1.15)} }
+    @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+
+    /* ── Page ── */
+    .page {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      min-height: 100dvh;
+      padding: clamp(1rem,4vw,2rem) clamp(1rem,5vw,2.5rem);
+      gap: 1.5rem;
+    }
+
+    /* ── Topbar ── */
+    .topbar {
+      display: flex; align-items: center;
+      gap: 1rem; flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-size: .85rem; font-weight: 500; color: var(--muted);
+      text-decoration: none; padding: .4rem .75rem;
+      border-radius: 99px; border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+    }
+    .back-link:hover, .back-link:focus-visible {
+      color: var(--text); border-color: rgba(255,255,255,.2);
+      background: rgba(255,255,255,.06);
+    }
+    .back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .brand {
+      margin-left: auto;
+      font-family: 'Epilogue', sans-serif;
+      font-size: .8rem; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ── Main ── */
+    main {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center;
+      gap: clamp(1.25rem, 3vw, 2rem);
+      padding-bottom: 2rem;
+    }
+
+    .section-label {
+      font-family: 'Epilogue', sans-serif;
+      font-size: clamp(.7rem,1.8vw,.8rem); font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--accent2); opacity: .7; text-align: center;
+    }
+
+    /* ── Panel ── */
+    .panel {
+      width: 100%; max-width: min(700px, 94vw);
+      background: rgba(19,22,30,.55);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(1.5rem,5vw,2.5rem) clamp(1.25rem,4vw,2.5rem);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.04) inset,
+        0 24px 64px rgba(0,0,0,.45),
+        0 0 80px rgba(124,107,255,.06);
+      position: relative; overflow: hidden;
+    }
+    .panel::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(124,107,255,.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .panel-title {
+      font-family: 'Epilogue', sans-serif;
+      font-size: clamp(1rem,2.5vw,1.2rem); font-weight: 700;
+      color: var(--text); margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .panel-title span { color: var(--accent); }
+
+    /* ── Controls grid ── */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 520px) {
+      .controls { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: .4rem; }
+    .field-full { grid-column: 1 / -1; }
+
+    /* ── Chips ── */
+    .chips {
+      display: flex; flex-wrap: wrap; gap: .4rem;
+    }
+    .chip {
+      font-family: 'Outfit', sans-serif;
+      font-size: .8rem; font-weight: 500;
+      padding: .35rem .75rem; border-radius: 99px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      cursor: pointer;
+      transition: color .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease);
+      white-space: nowrap; user-select: none;
+    }
+    .chip:hover { color: var(--text); background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.18); }
+    .chip.active {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 2px 12px rgba(124,107,255,.35);
+    }
+    .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ── Suggestion box ── */
+    .suggestion-box {
+      background: rgba(255,107,157,.08);
+      border: 1px solid rgba(255,107,157,.25);
+      border-radius: .85rem;
+      padding: 1rem 1.25rem;
+      display: flex; flex-direction: column; gap: .75rem;
+    }
+    .suggestion-box p {
+      font-size: .88rem; color: var(--text); line-height: 1.55;
+    }
+    .suggestion-box strong { color: var(--accent3); }
+    .suggestion-fixes {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+    }
+    .btn-fix {
+      font-family: 'Outfit', sans-serif;
+      font-size: .8rem; font-weight: 600;
+      padding: .35rem .9rem; min-height: 32px;
+      border-radius: 99px;
+      border: 1px solid rgba(124,107,255,.35);
+      background: rgba(124,107,255,.12);
+      color: var(--accent);
+      cursor: pointer;
+      transition: background .15s var(--ease), border-color .15s var(--ease);
+      white-space: nowrap;
+    }
+    .btn-fix:hover { background: rgba(124,107,255,.22); border-color: rgba(124,107,255,.55); }
+    .btn-fix:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    label {
+      font-size: .8rem; font-weight: 500;
+      color: var(--muted); letter-spacing: .03em;
+    }
+
+    select, input[type="number"] {
+      font-family: 'Outfit', sans-serif;
+      font-size: .9rem; font-weight: 400;
+      color: var(--text);
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      padding: .55rem .85rem;
+      outline: none;
+      transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+      appearance: none; -webkit-appearance: none;
+      width: 100%;
+    }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(232,234,240,.4)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .75rem center; padding-right: 2.2rem; }
+    select:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,107,255,.18);
+    }
+    select:focus-visible, input[type="number"]:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
+
+    /* Dropdown options legíveis */
+    select option {
+      background: #ffffff;
+      color: #111111;
+    }
+
+    /* ── Range slider ── */
+    .range-wrap {
+      display: flex; flex-direction: column; gap: .55rem;
+    }
+    .range-header {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .range-value {
+      font-family: 'Epilogue', sans-serif;
+      font-size: .88rem; font-weight: 700;
+      color: var(--accent);
+      background: rgba(124,107,255,.15);
+      border: 1px solid rgba(124,107,255,.3);
+      border-radius: .45rem;
+      width: 2.1rem; height: 2.1rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(
+        to right,
+        var(--accent) 0%,
+        var(--accent) var(--fill, 33%),
+        rgba(255,255,255,.1) var(--fill, 33%),
+        rgba(255,255,255,.1) 100%
+      );
+      outline: none;
+      cursor: pointer;
+      transition: background .1s var(--ease);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(124,107,255,.25);
+      cursor: pointer;
+      transition: box-shadow .2s var(--ease), transform .15s var(--ease);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 0 7px rgba(124,107,255,.3);
+      transform: scale(1.1);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px; height: 20px; border: none;
+      border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(124,107,255,.25);
+      cursor: pointer;
+    }
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 99px;
+    }
+    .range-labels {
+      display: flex; justify-content: space-between;
+      font-size: .72rem; color: var(--muted);
+    }
+
+    /* ── Toggles ── */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .55rem .85rem;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background .15s var(--ease);
+    }
+    .toggle-row:hover { background: rgba(255,255,255,.07); }
+    .toggle-row label {
+      cursor: pointer; color: var(--text); font-size: .9rem; font-weight: 400;
+    }
+
+    .switch {
+      position: relative; width: 38px; height: 22px; flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,.12);
+      border-radius: 99px;
+      transition: background .2s var(--ease);
+    }
+    .slider::before {
+      content: ''; position: absolute;
+      width: 16px; height: 16px;
+      left: 3px; top: 3px;
+      background: #fff; border-radius: 50%;
+      transition: transform .2s var(--ease);
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(16px); }
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+
+    /* ── Generate btn ── */
+    .btn-gerar {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: .5rem; min-height: 46px; width: 100%;
+      padding: .7rem 1.6rem;
+      margin-top: .5rem;
+      border-radius: .75rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem; font-weight: 600;
+      cursor: pointer; border: none;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(124,107,255,.35);
+      transition: background .2s var(--ease), box-shadow .2s var(--ease), transform .15s var(--ease);
+    }
+    .btn-gerar:hover { background: #9387ff; box-shadow: 0 6px 28px rgba(124,107,255,.5); transform: translateY(-1px); }
+    .btn-gerar:active { transform: scale(.97); }
+    .btn-gerar:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    /* ── Results ── */
+    .results-panel {
+      width: 100%; max-width: min(700px, 94vw);
+    }
+
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: .75rem; padding-inline: .1rem;
+    }
+    .results-title {
+      font-family: 'Epilogue', sans-serif;
+      font-size: .8rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .results-count {
+      font-size: .78rem; color: var(--muted); opacity: .7;
+    }
+
+    .results-list {
+      display: flex; flex-direction: column; gap: .5rem;
+      list-style: none;
+    }
+
+    .result-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: .75rem;
+      background: rgba(19,22,30,.55);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      padding: .85rem 1rem .85rem 1.25rem;
+      animation: slideIn .3s var(--ease) backwards;
+    }
+    .result-item:nth-child(1) { animation-delay: .03s; }
+    .result-item:nth-child(2) { animation-delay: .07s; }
+    .result-item:nth-child(3) { animation-delay: .11s; }
+    .result-item:nth-child(4) { animation-delay: .15s; }
+    .result-item:nth-child(5) { animation-delay: .19s; }
+    .result-item:nth-child(6) { animation-delay: .23s; }
+    .result-item:nth-child(7) { animation-delay: .27s; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .result-item { animation: none; }
+    }
+
+    .result-name {
+      font-family: 'Epilogue', sans-serif;
+      font-size: clamp(.95rem, 2.5vw, 1.1rem);
+      font-weight: 600; color: var(--text);
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .result-meta {
+      font-size: .72rem; color: var(--muted);
+      margin-top: .15rem;
+      font-weight: 400;
+    }
+
+    .result-info { display: flex; flex-direction: column; flex: 1; }
+
+    .btn-copy-item {
+      display: inline-flex; align-items: center; gap: .35rem;
+      padding: .4rem .85rem; min-height: 36px;
+      border-radius: 99px; border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--muted); font-family: 'Outfit', sans-serif;
+      font-size: .78rem; font-weight: 500;
+      cursor: pointer; flex-shrink: 0;
+      transition: color .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease);
+      white-space: nowrap;
+    }
+    .btn-copy-item:hover { color: var(--text); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.18); }
+    .btn-copy-item.copied { color: var(--accent2); border-color: rgba(62,207,207,.3); background: rgba(62,207,207,.08); }
+    .btn-copy-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center; padding: 2.5rem 1rem;
+      color: var(--muted); font-size: .95rem;
+    }
+    .empty-state .emoji { font-size: 2rem; display: block; margin-bottom: .75rem; }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center; padding-bottom: 1.5rem;
+      font-size: .78rem; color: var(--muted); opacity: .5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="page">
+
+    <header class="topbar">
+      <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+      <span class="brand">DevLib</span>
+    </header>
+
+    <main>
+      <p class="section-label">🎮 Gerador de Usernames</p>
+
+      <!-- Controls panel -->
+      <div class="panel">
+        <p class="panel-title">⚙ <span>Configurar</span> geração</p>
+
+        <div class="controls">
+
+          <div class="field">
+            <label for="separador">Separador</label>
+            <select id="separador">
+              <option value="none">Nenhum (neonfox)</option>
+              <option value="_" selected>Underline (neo_fox)</option>
+              <option value=".">Ponto (neo.fox)</option>
+              <option value="random">Aleatório</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="capitalizacao">Capitalização</label>
+            <select id="capitalizacao">
+              <option value="lower" selected>minúsculas</option>
+              <option value="camel">camelCase</option>
+              <option value="upper">MAIÚSCULAS</option>
+              <option value="title">TitleCase</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <div class="range-wrap">
+              <div class="range-header">
+                <label for="quantidade">Sugestões</label>
+                <span class="range-value" id="rangeVal">7</span>
+              </div>
+              <input type="range" id="quantidade" min="3" max="15" value="7"
+                aria-label="Quantidade de sugestões" />
+              <div class="range-labels"><span>3</span><span>15</span></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="estilo">Estilo</label>
+            <select id="estilo">
+              <option value="adj-noun" selected>Adjetivo + Substantivo</option>
+              <option value="noun-noun">Substantivo + Substantivo</option>
+              <option value="verb-noun">Verbo + Substantivo</option>
+              <option value="x">Palavra + X aleatório</option>
+            </select>
+          </div>
+
+          <div class="field field-full">
+            <label class="toggle-row" for="numeros">
+              <span>Adicionar número no fim</span>
+              <span class="switch">
+                <input type="checkbox" id="numeros" checked />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="field field-full">
+            <label>Comprimento (nº de caracteres)</label>
+            <div class="chips" id="chipGroup" role="group" aria-label="Comprimento do username">
+              <button class="chip active" data-min="0"  data-max="99"  type="button">Qualquer</button>
+              <button class="chip"        data-min="4"  data-max="6"   type="button">Curto (4–6)</button>
+              <button class="chip"        data-min="7"  data-max="9"   type="button">Médio (7–9)</button>
+              <button class="chip"        data-min="10" data-max="12"  type="button">Longo (10–12)</button>
+              <button class="chip"        data-min="13" data-max="99"  type="button">Extra (13+)</button>
+            </div>
+          </div>
+
+        </div>
+
+        <button class="btn-gerar" id="btnGerar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+          Gerar Usernames
+        </button>
+      </div>
+
+      <!-- Results -->
+      <div class="results-panel">
+        <div class="results-header" id="resultsHeader" style="display:none">
+          <span class="results-title">Sugestões</span>
+          <span class="results-count" id="resultsCount"></span>
+        </div>
+        <ul class="results-list" id="resultsList" aria-live="polite" aria-atomic="true">
+          <li>
+            <div class="empty-state">
+              <span class="emoji">👤</span>
+              Configure as opções e clique em <strong>Gerar Usernames</strong>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </main>
+
+    <footer>DevLib · Gerador de Usernames</footer>
+  </div>
+
+  <script>
+    // Palavras por tamanho para garantir geração curta
+    const adjetivos = [
+      // 2-3 letras
+      'ice','hot','big','raw','red','new','old','mad','bad','top',
+      'dry','low','sky','neo','max','ace','zap','dim','odd','fit',
+      // 4-5 letras
+      'neon','dark','void','iron','wild','cool','epic','mega','echo','nova',
+      'acid','bold','cold','dead','fast','gold','hard','jade','keen','late',
+      // 6+ letras
+      'silent','swift','solar','cyber','frost','pixel','ultra','hyper','sharp','brave',
+      'night','storm','turbo','laser','delta','alpha','omega','prime','ghost','lunar',
+      'elite','rapid','magic','retro','super','glitch','astro','sonic','toxic','azure'
+    ];
+
+    const substantivos = [
+      // 2-3 letras
+      'fox','orb','ace','elf','oak','jet','ray','axe','arc','dev',
+      'bit','bot','bug','cat','dog','dot','era','fly','gem','ion',
+      // 4-5 letras
+      'byte','code','core','node','sync','link','mind','soul','fire','wave',
+      'grid','loop','hack','dart','flux','gear','hunt','king','mode','rush',
+      // 6+ letras
+      'shadow','spirit','hunter','caster','runner','blazer','seeker','keeper','master','raider'
+    ];
+
+    const verbos = [
+      // 2-3 letras
+      'go','run','fly','hit','win','aim','use','zap','dig','fix',
+      'cut','get','set','try','add','ask','see','say','put','end',
+      // 4-5 letras
+      'dash','drop','flip','grab','kick','lift','move','play','race','seek',
+      'spin','test','hack','push','burn','beat','call','draw','find','gain',
+      // 6+ letras
+      'launch','strike','charge','ignite','search','follow','create','unlock','master','evolve'
+    ];
+
+    const seps = ['_', '.'];
+
+    function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function randNum() { return Math.floor(Math.random() * 90) + 10; }
+
+    // Filtra palavras por comprimento máximo
+    function byMaxLen(arr, max) { return arr.filter(w => w.length <= max); }
+
+    function capitalize(word, mode) {
+      if (!word) return word;
+      if (mode === 'upper') return word.toUpperCase();
+      if (mode === 'title') return word[0].toUpperCase() + word.slice(1).toLowerCase();
+      return word.toLowerCase();
+    }
+
+    function applyCap(parts, mode) {
+      if (mode === 'camel') {
+        return parts.map((p, i) => i === 0 ? p.toLowerCase() : p[0].toUpperCase() + p.slice(1).toLowerCase()).join('');
+      }
+      return parts.map(p => capitalize(p, mode));
+    }
+
+    function getParts(estilo, maxWordLen) {
+      // Se maxWordLen definido, usa só palavras curtas o suficiente
+      const adj  = maxWordLen ? byMaxLen(adjetivos,   maxWordLen) : adjetivos;
+      const noun = maxWordLen ? byMaxLen(substantivos, maxWordLen) : substantivos;
+      const verb = maxWordLen ? byMaxLen(verbos,       maxWordLen) : verbos;
+      const safeAdj  = adj.length  ? adj  : adjetivos;
+      const safeNoun = noun.length ? noun : substantivos;
+      const safeVerb = verb.length ? verb : verbos;
+
+      if (estilo === 'adj-noun')  return [rand(safeAdj), rand(safeNoun)];
+      if (estilo === 'noun-noun') return [rand(safeNoun), rand(safeNoun)];
+      if (estilo === 'verb-noun') return [rand(safeVerb), rand(safeNoun)];
+      if (estilo === 'x') {
+        const xs = ['x','X','xx','xD'];
+        return [rand(safeAdj), rand(xs)];
+      }
+      return [rand(safeAdj), rand(safeNoun)];
+    }
+
+    function buildUsername({ estilo, separador, capitalizacao, numeros }, maxWordLen) {
+      const raw = getParts(estilo, maxWordLen);
+      const sep = separador === 'random' ? rand(seps) : (separador === 'none' ? '' : separador);
+
+      let name;
+      if (capitalizacao === 'camel' || sep === '') {
+        const joined = applyCap(raw, capitalizacao);
+        name = Array.isArray(joined) ? joined.join(sep) : joined;
+      } else {
+        name = raw.map(p => capitalize(p, capitalizacao)).join(sep);
+      }
+
+      if (numeros) name = name + randNum();
+      return name;
+    }
+
+    function generateBatch(opts, count, minLen, maxLen) {
+      const used = new Set();
+      const results = [];
+      let tries = 0;
+      const limit = count * 80;
+      // Estima comprimento máximo de cada palavra para ajudar a gerar curtos
+      // sep(1) + número(2) reservados, restante dividido pelas 2 partes
+      const sepLen = (opts.separador !== 'none' && opts.separador !== 'random') ? 1 : 0;
+      const numLen = opts.numeros ? 2 : 0;
+      const budget = maxLen < 99 ? maxLen - sepLen - numLen : 999;
+      const maxWordLen = maxLen < 99 ? Math.floor(budget / 2) : null;
+
+      while (results.length < count && tries < limit) {
+        const u = buildUsername(opts, maxWordLen);
+        if (!used.has(u) && u.length >= minLen && u.length <= maxLen) {
+          used.add(u); results.push(u);
+        }
+        tries++;
+      }
+      return results;
+    }
+
+    function copyText(text, btn) {
+      const write = () => {
+        const prev = btn.innerHTML;
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copiado`;
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = prev; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(write).catch(() => fallback(text, write));
+      } else { fallback(text, write); }
+    }
+
+    function fallback(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); cb(); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    function renderResults(usernames) {
+      const list = document.getElementById('resultsList');
+      const header = document.getElementById('resultsHeader');
+      const countEl = document.getElementById('resultsCount');
+
+      header.style.display = 'flex';
+      countEl.textContent = `${usernames.length} gerados`;
+
+      list.innerHTML = usernames.map(u => `
+        <li class="result-item">
+          <div class="result-info">
+            <span class="result-name">${u}</span>
+            <span class="result-meta">${u.length} caracteres</span>
+          </div>
+          <button class="btn-copy-item" data-name="${u}" aria-label="Copiar ${u}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar
+          </button>
+        </li>
+      `).join('');
+
+      list.querySelectorAll('.btn-copy-item').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.name, btn));
+      });
+    }
+
+    const rangeEl    = document.getElementById('quantidade');
+    const rangeValEl = document.getElementById('rangeVal');
+    const numerosEl  = document.getElementById('numeros');
+
+    function updateRange() {
+      const min = +rangeEl.min, max = +rangeEl.max, val = +rangeEl.value;
+      const pct = ((val - min) / (max - min) * 100).toFixed(1) + '%';
+      rangeEl.style.setProperty('--fill', pct);
+      rangeValEl.textContent = val;
+    }
+    rangeEl.addEventListener('input', updateRange);
+    updateRange();
+
+    // ── Chips ──
+    let activeChip = document.querySelector('.chip.active');
+
+    document.getElementById('chipGroup').addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeChip = chip;
+    });
+
+    // ── Checkbox: recalcula comprimento estimado e avisa ──
+    numerosEl.addEventListener('change', () => {
+      const minLen = parseInt(activeChip.dataset.min, 10);
+      const maxLen = parseInt(activeChip.dataset.max, 10);
+      if (maxLen >= 99) return; // "Qualquer" — sem aviso necessário
+
+      // estimativa rápida: número no fim adiciona 2 dígitos
+      const numExtra = numerosEl.checked ? 2 : 0;
+      const label    = activeChip.textContent.trim();
+
+      // verifica se é possível gerar ao menos 1 resultado com as configurações atuais
+      const opts = {
+        estilo:        document.getElementById('estilo').value,
+        separador:     document.getElementById('separador').value,
+        capitalizacao: document.getElementById('capitalizacao').value,
+        numeros:       numerosEl.checked,
+      };
+      const teste = generateBatch(opts, 1, minLen, maxLen);
+      if (teste.length === 0 && numerosEl.checked) {
+        showNotice(`Com número no fim (+2 chars), pode ser difícil gerar usernames <strong>${label}</strong>. Se não sair nada, desmarque ou mude o comprimento.`);
+      } else {
+        clearNotice();
+      }
+    });
+
+    // ── Aviso suave ──
+    function showNotice(html) {
+      let notice = document.getElementById('lengthNotice');
+      if (!notice) {
+        notice = document.createElement('p');
+        notice.id = 'lengthNotice';
+        notice.style.cssText = 'font-size:.8rem;color:rgba(255,200,80,.8);margin-top:.5rem;line-height:1.5;';
+        document.getElementById('chipGroup').insertAdjacentElement('afterend', notice);
+      }
+      notice.innerHTML = html;
+    }
+    function clearNotice() {
+      const n = document.getElementById('lengthNotice');
+      if (n) n.remove();
+    }
+
+    // ── Sugestões de correção quando não gera ──
+    function buildFixes(minLen, maxLen, opts) {
+      const fixes = [];
+      const chipLabel = activeChip.textContent.trim();
+
+      // Testa se desativar número resolve
+      if (opts.numeros) {
+        const testeOpts = { ...opts, numeros: false };
+        if (generateBatch(testeOpts, 1, minLen, maxLen).length > 0) {
+          fixes.push({
+            label: '🔢 Desativar "número no fim"',
+            action: () => { numerosEl.checked = false; clearNotice(); }
+          });
+        }
+      }
+
+      // Testa se remover separador resolve
+      if (opts.separador !== 'none') {
+        const testeOpts = { ...opts, separador: 'none' };
+        if (generateBatch(testeOpts, 1, minLen, maxLen).length > 0) {
+          fixes.push({
+            label: '✂️ Remover separador',
+            action: () => { document.getElementById('separador').value = 'none'; }
+          });
+        }
+      }
+
+      // Testa ambos juntos
+      if (opts.numeros && opts.separador !== 'none') {
+        const testeOpts = { ...opts, numeros: false, separador: 'none' };
+        if (generateBatch(testeOpts, 1, minLen, maxLen).length > 0) {
+          fixes.push({
+            label: '✂️🔢 Remover separador + desativar número',
+            action: () => {
+              numerosEl.checked = false;
+              document.getElementById('separador').value = 'none';
+              clearNotice();
+            }
+          });
+        }
+      }
+
+      // Se nada funciona, informa claramente
+      if (fixes.length === 0) {
+        fixes.push({
+          label: `⚠️ ${chipLabel} é muito restrito — tente "Médio (7–9)"`,
+          action: () => {
+            const medioChip = document.querySelector('.chip[data-min="7"]');
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            medioChip.classList.add('active');
+            activeChip = medioChip;
+            clearNotice();
+          }
+        });
+      }
+
+      return fixes;
+    }
+
+    function showSuggestionBox(minLen, maxLen, opts) {
+      const list = document.getElementById('resultsList');
+      const header = document.getElementById('resultsHeader');
+      const countEl = document.getElementById('resultsCount');
+      header.style.display = 'flex';
+      countEl.textContent = '0 gerados';
+
+      const fixes = buildFixes(minLen, maxLen, opts);
+      const btnsHtml = fixes.map((f, i) =>
+        `<button class="btn-fix" data-fix="${i}" type="button">${f.label}</button>`
+      ).join('');
+
+      list.innerHTML = `
+        <li>
+          <div class="suggestion-box">
+            <p>⚠️ Nenhum username gerado com <strong>${activeChip.textContent.trim()}</strong> e as configurações atuais.<br>
+            Quer que eu ajuste automaticamente?</p>
+            <div class="suggestion-fixes">${btnsHtml}</div>
+          </div>
+        </li>`;
+
+      list.querySelectorAll('.btn-fix').forEach(btn => {
+        btn.addEventListener('click', () => {
+          fixes[+btn.dataset.fix].action();
+          // tenta gerar de novo automaticamente após aplicar fix
+          setTimeout(() => document.getElementById('btnGerar').click(), 50);
+        });
+      });
+    }
+
+    // ── Gerar ──
+    document.getElementById('btnGerar').addEventListener('click', () => {
+      const opts = {
+        estilo:        document.getElementById('estilo').value,
+        separador:     document.getElementById('separador').value,
+        capitalizacao: document.getElementById('capitalizacao').value,
+        numeros:       numerosEl.checked,
+      };
+      const count  = parseInt(rangeEl.value, 10);
+      const minLen = parseInt(activeChip.dataset.min, 10);
+      const maxLen = parseInt(activeChip.dataset.max, 10);
+      const results = generateBatch(opts, count, minLen, maxLen);
+
+      if (results.length === 0) {
+        showSuggestionBox(minLen, maxLen, opts);
+      } else {
+        clearNotice();
+        renderResults(results);
+      }
+    });
+  </script>
+</body>
+</html>

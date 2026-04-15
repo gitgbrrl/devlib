@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Programação - Frontend</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            /* gray-100 */
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Custom scrollbar para o painel de explicação caso fique longo */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-800">
+    <!-- CÓDIGO DO BOTÃO UNIVERSAL DEVLIB (POSICIONAMENTO AJUSTADO PARA O FLEX DA VIEW) -->
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 99999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #f8fafc;
+        padding: 8px 16px;
+        border-radius: 99px;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    " onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        <span>DevLib</span>
+    </a>
+
+    <!-- Card Principal -->
+    <div
+        class="bg-white max-w-2xl w-full rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden relative min-h-[480px] flex flex-col">
+
+        <!-- Barra de Progresso Superior -->
+        <div class="w-full bg-slate-100 h-1.5 absolute top-0 left-0 hidden z-10" id="progress-container">
+            <div class="bg-blue-500 h-1.5 w-0 transition-all duration-300" id="progress-bar"></div>
+        </div>
+
+        <div class="p-8 flex-grow flex flex-col justify-center relative" id="app-content">
+
+            <!-- Tela Inicial -->
+            <div id="start-screen" class="text-center pop-in flex flex-col items-center">
+                <div
+                    class="w-20 h-20 bg-blue-50 text-blue-600 rounded-3xl flex items-center justify-center mb-6 text-3xl font-bold shadow-sm">
+                    &lt;/&gt;
+                </div>
+                <h1 class="text-4xl font-extrabold mb-4 text-slate-900 tracking-tight">Quiz Frontend</h1>
+                <p class="text-slate-500 mb-8 max-w-md text-center leading-relaxed text-lg">Personalize seu desafio!
+                    Escolha a tecnologia e o nível para testar seus conhecimentos.</p>
+                <button onclick="showScreen('language-screen')"
+                    class="bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3.5 px-8 rounded-xl transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-slate-200">
+                    Começar Agora &rarr;
+                </button>
+            </div>
+
+            <!-- Tela de Escolha de Linguagem -->
+            <div id="language-screen" class="hidden slide-in flex-col h-full">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Escolha a Tecnologia</h2>
+                    <p class="text-slate-500">Qual linguagem você quer testar hoje?</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 flex-grow">
+                    <!-- HTML Card -->
+                    <button onclick="selectLanguage('HTML')"
+                        class="group relative bg-white border-2 border-slate-100 rounded-2xl p-6 text-center transition-all duration-300 hover:border-orange-500 hover:shadow-xl hover:-translate-y-2 focus:outline-none flex flex-col items-center justify-center">
+                        <div
+                            class="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-10 h-10 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">HTML5</h3>
+                        <p class="text-xs text-slate-500 font-medium">Estrutura e semântica</p>
+                    </button>
+                    <!-- CSS Card -->
+                    <button onclick="selectLanguage('CSS')"
+                        class="group relative bg-white border-2 border-slate-100 rounded-2xl p-6 text-center transition-all duration-300 hover:border-blue-500 hover:shadow-xl hover:-translate-y-2 focus:outline-none flex flex-col items-center justify-center">
+                        <div
+                            class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-10 h-10 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.412H5.41l.233 2.622h10.057l-.23 2.718H6.342l.188 2.11h9.125l-.744 8.157-5.38 1.443-5.42-1.45-.33-4.17h-2.61l.518 6.794L12 24l8.565-2.438.483-5.59z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">CSS3</h3>
+                        <p class="text-xs text-slate-500 font-medium">Estilos e layouts</p>
+                    </button>
+                    <!-- JS Card -->
+                    <button onclick="selectLanguage('JS')"
+                        class="group relative bg-white border-2 border-slate-100 rounded-2xl p-6 text-center transition-all duration-300 hover:border-yellow-400 hover:shadow-xl hover:-translate-y-2 focus:outline-none flex flex-col items-center justify-center">
+                        <div
+                            class="w-16 h-16 bg-yellow-50 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-10 h-10 text-yellow-500" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.81.39.015.75.145 1.05.39.389.29.584.706.584.706l2.068-1.23s-.735-1.59-2.144-2.16c-.958-.39-2.488-.5-3.837-.179-1.66.39-2.618 1.56-2.816 2.578-.344 1.77.705 2.8 3.03 3.657 1.14.435 1.504.66 1.636 1.05.115.344.085.66-.07.974-.236.465-.965.735-1.806.66-.995-.084-1.797-.564-2.16-1.05-.335-.455-.494-1.018-.494-1.018l-2.063 1.192s.67 1.515 1.83 2.156c.97.525 2.274.69 3.605.51 1.745-.224 3.033-1.06 3.425-2.228.324-.96.223-1.688-.1-2.47zm-11.85-2.015-2.115-1.39s-.144.33-.245.545c-.205.42-.425.865-.65 1.25-.225-.385-.445-.83-.65-1.25-.1-.215-.245-.545-.245-.545l-2.115 1.39s.475.91.805 1.48c.325.56.705 1.185.705 1.185-.75.46-1.565.925-1.565.925l1.045 1.525s.675-.38 1.435-.8c.76.42 1.435.8 1.435.8l1.045-1.525s-.815-.465-1.565-.925c0 0 .38-.625.705-1.185.33-.57.805-1.48.805-1.48z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-1">JavaScript</h3>
+                        <p class="text-xs text-slate-500 font-medium">Lógica e interatividade</p>
+                    </button>
+                </div>
+                <div class="mt-8 text-center">
+                    <button onclick="showScreen('start-screen')"
+                        class="text-slate-400 hover:text-slate-700 font-medium transition-colors">
+                        &larr; Voltar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tela de Escolha de Dificuldade -->
+            <div id="difficulty-screen" class="hidden slide-in flex-col h-full">
+                <div class="text-center mb-8">
+                    <div id="diff-lang-badge"
+                        class="inline-block px-4 py-1 rounded-full text-xs font-bold mb-4 uppercase tracking-widest shadow-sm">
+                    </div>
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Selecione o Nível</h2>
+                    <p class="text-slate-500">Qual o nível do seu desafio?</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 flex-grow max-w-md mx-auto w-full">
+                    <button onclick="selectDifficulty('Fácil')"
+                        class="group bg-white border-2 border-slate-100 rounded-2xl p-4 flex items-center transition-all duration-300 hover:border-green-500 hover:shadow-lg hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-green-50 rounded-2xl flex items-center justify-center mr-5 group-hover:scale-110 transition-transform">
+                            <span class="text-green-600 text-2xl">🌱</span>
+                        </div>
+                        <div class="text-left">
+                            <h3 class="text-lg font-bold text-slate-800">Fácil</h3>
+                            <p class="text-sm text-slate-500">Conceitos fundamentais.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="selectDifficulty('Médio')"
+                        class="group bg-white border-2 border-slate-100 rounded-2xl p-4 flex items-center transition-all duration-300 hover:border-yellow-500 hover:shadow-lg hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-yellow-50 rounded-2xl flex items-center justify-center mr-5 group-hover:scale-110 transition-transform">
+                            <span class="text-yellow-600 text-2xl">⭐</span>
+                        </div>
+                        <div class="text-left">
+                            <h3 class="text-lg font-bold text-slate-800">Médio</h3>
+                            <p class="text-sm text-slate-500">Aplicações práticas.</p>
+                        </div>
+                    </button>
+
+                    <button onclick="selectDifficulty('Difícil')"
+                        class="group bg-white border-2 border-slate-100 rounded-2xl p-4 flex items-center transition-all duration-300 hover:border-red-500 hover:shadow-lg hover:-translate-y-1">
+                        <div
+                            class="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center mr-5 group-hover:scale-110 transition-transform">
+                            <span class="text-red-600 text-2xl">🔥</span>
+                        </div>
+                        <div class="text-left">
+                            <h3 class="text-lg font-bold text-slate-800">Difícil</h3>
+                            <p class="text-sm text-slate-500">Desafios e peculiaridades.</p>
+                        </div>
+                    </button>
+                </div>
+                <div class="mt-8 text-center">
+                    <button onclick="showScreen('language-screen')"
+                        class="text-slate-400 hover:text-slate-700 font-medium transition-colors">
+                        &larr; Voltar às Linguagens
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tela do Quiz -->
+            <div id="quiz-screen" class="hidden slide-in flex-grow flex flex-col">
+                <div class="mb-5 flex justify-between items-center text-sm font-medium">
+                    <div class="flex items-center gap-2">
+                        <span id="active-lang-badge"
+                            class="px-3 py-1 rounded-lg text-xs font-bold uppercase shadow-sm"></span>
+                        <span id="active-diff-badge"
+                            class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 shadow-sm border border-slate-200"></span>
+                    </div>
+                    <span id="score-display"
+                        class="text-slate-500 bg-slate-50 border border-slate-200 px-4 py-1 rounded-full font-bold">Score:
+                        0</span>
+                </div>
+
+                <div class="mb-2">
+                    <span id="question-counter"
+                        class="text-xs font-bold text-blue-500 tracking-widest uppercase bg-blue-50 px-2 py-1 rounded-md">Pergunta
+                        1</span>
+                </div>
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-6 text-slate-800 leading-snug">
+                    Carregando pergunta...
+                </h2>
+
+                <div id="options-container" class="space-y-3 flex-grow">
+                    <!-- Opções injetadas via JS -->
+                </div>
+
+                <!-- Painel de Explicação -->
+                <div id="explanation-panel" class="hidden mt-6 p-5 rounded-2xl border pop-in">
+                    <div class="flex items-center mb-2">
+                        <span id="result-icon" class="mr-3 text-2xl"></span>
+                        <h3 id="result-title" class="font-black text-xl"></h3>
+                    </div>
+                    <p id="explanation-text" class="text-slate-700 text-sm md:text-base leading-relaxed mb-5"></p>
+                    <button onclick="nextQuestion()" id="next-btn"
+                        class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-xl transition-all duration-200 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-slate-200">
+                        Próxima Pergunta &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tela Final -->
+            <div id="end-screen" class="hidden text-center pop-in">
+                <div
+                    class="w-24 h-24 mx-auto bg-green-50 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                    <span class="text-5xl">🏆</span>
+                </div>
+                <h2 class="text-4xl font-extrabold mb-2 text-slate-900">Quiz Concluído!</h2>
+                <p class="text-slate-500 mb-8 text-lg">Seu desempenho em <span id="final-lang-text"
+                        class="font-bold text-slate-800"></span> (<span id="final-diff-text" class="italic"></span>).
+                </p>
+
+                <div
+                    class="bg-white border-2 border-slate-100 shadow-md rounded-3xl p-8 mb-8 inline-block min-w-[240px]">
+                    <span class="block text-6xl font-black text-slate-800 mb-2" id="final-score">0/0</span>
+                    <span class="text-slate-400 font-bold uppercase tracking-wider text-sm"
+                        id="final-message">Acertos</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="startQuiz()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-6 rounded-xl transition-all hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-100">
+                        Repetir Quiz ↺
+                    </button>
+                    <button onclick="resetQuiz()"
+                        class="bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-700 font-bold py-3.5 px-6 rounded-xl transition-all hover:bg-slate-50 focus:outline-none">
+                        Novo Tema &rarr;
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Banco de Questões Expandido
+        const allQuestions = [
+            // HTML - Fácil
+            { category: "HTML", difficulty: "Fácil", question: "Qual tag é usada para criar um link em uma página web?", options: ["<link>", "<a>", "<href>", "<url>"], correctIndex: 1, explanation: "A tag <code>&lt;a&gt;</code> (anchor) é utilizada para criar hiperlinks em HTML." },
+            { category: "HTML", difficulty: "Fácil", question: "Qual tag HTML cria o item de uma lista?", options: ["<ul>", "<list>", "<li>", "<ol>"], correctIndex: 2, explanation: "A tag <code>&lt;li&gt;</code> significa 'List Item'. Ela vai dentro de <code>&lt;ul&gt;</code> ou <code>&lt;ol&gt;</code>." },
+            { category: "HTML", difficulty: "Fácil", question: "Qual tag define o cabeçalho mais importante em uma página HTML?", options: ["<title>", "<header>", "<h1>", "<head>"], correctIndex: 2, explanation: "O <code>&lt;h1&gt;</code> define o Heading 1, que o navegador e os bots de SEO interpretam como o título principal e semântico do conteúdo." },
+            // HTML - Médio
+            { category: "HTML", difficulty: "Médio", question: "Qual o propósito do atributo 'data-*' no HTML5?", options: ["Estilizar via CSS.", "Armazenar dados customizados privados.", "Fazer requisições ao DB.", "Criar variáveis globais."], correctIndex: 1, explanation: "Atributos <code>data-*</code> permitem embutir informações extras em tags, ideais para o JS ler depois." },
+            { category: "HTML", difficulty: "Médio", question: "Diferença semântica entre <b> e <strong>?", options: ["Nenhuma.", "<b> é apenas visual; <strong> tem importância semântica.", "<strong> é obsoleto.", "<b> aumenta o texto."], correctIndex: 1, explanation: "O <code>&lt;strong&gt;</code> avisa aos leitores de tela que o texto é importante. O <code>&lt;b&gt;</code> é puramente estético." },
+            { category: "HTML", difficulty: "Médio", question: "Qual a função da tag <meta charset=\"UTF-8\">?", options: ["Melhorar o SEO.", "Acelerar o download da página.", "Garantir a exibição correta de acentos e símbolos.", "Vincular uma folha de estilos extra."], correctIndex: 2, explanation: "O <code>UTF-8</code> é capaz de representar qualquer caractere, consertando aqueles textos bugados com interrogões pretos ()." },
+            // HTML - Difícil
+            { category: "HTML", difficulty: "Difícil", question: "Qual atributo usar na tag <script> para não bloquear a renderização, mas preservar a ordem de execução?", options: ["async", "defer", "lazy", "preload"], correctIndex: 1, explanation: "O <code>defer</code> baixa o script em paralelo e executa na ordem certa após o HTML ser lido. O <code>async</code> executa assim que baixa." },
+            { category: "HTML", difficulty: "Difícil", question: "Qual a diferença estrutural entre <svg> e <canvas>?", options: ["O canvas renderiza pixels bitmap no script, o SVG desenha vetores em XML.", "O SVG é mais rápido para jogos 3D.", "O Canvas é baseado em nós na DOM, o SVG não.", "Eles são exatamente a mesma coisa visual."], correctIndex: 0, explanation: "O <code>&lt;svg&gt;</code> retém elementos vetorizados independentes no DOM (podem ser manipulados por CSS normal), enquanto o <code>&lt;canvas&gt;</code> é apenas um quadrado de pixels onde desenhamos em cima com JS." },
+
+            // CSS - Fácil
+            { category: "CSS", difficulty: "Fácil", question: "Como selecionamos o ID 'cabecalho' no CSS?", options: [".cabecalho", "#cabecalho", "cabecalho", "*cabecalho"], correctIndex: 1, explanation: "Usamos a hashtag (<code>#</code>) para IDs. O ponto (<code>.</code>) é para classes." },
+            { category: "CSS", difficulty: "Fácil", question: "Qual propriedade altera a cor principal do texto?", options: ["text-color", "font-color", "color", "background-color"], correctIndex: 2, explanation: "A propriedade direta é <code>color</code>." },
+            { category: "CSS", difficulty: "Fácil", question: "Como removemos o sublinhado de todos os links `<a>` na página?", options: ["text-decoration: none;", "underline: no;", "text-style: normal;", "border-bottom: 0;"], correctIndex: 0, explanation: "No CSS, <code>text-decoration: none</code> desativa as linhas decorativas padrões (como o sublinhado azul do link)." },
+            // CSS - Médio
+            { category: "CSS", difficulty: "Médio", question: "O que 'box-sizing: border-box;' faz?", options: ["Cria uma borda invisível.", "Inclui o padding e a border na largura total.", "Torna o elemento flexível.", "Oculta overflow."], correctIndex: 1, explanation: "O padding e a borda são absorvidos na largura final da caixa, não quebrando layouts fixos." },
+            { category: "CSS", difficulty: "Médio", question: "No Flexbox, o que alinha itens no eixo principal?", options: ["align-items", "justify-content", "align-content", "flex-direction"], correctIndex: 1, explanation: "<code>justify-content</code> trabalha no eixo principal, e <code>align-items</code> no eixo cruzado." },
+            { category: "CSS", difficulty: "Médio", question: "Qual valor muda um elemento para que ele seja ancorado exatamente ao contêiner 'relative' parente, saindo do fluxo base?", options: ["position: absolute;", "position: static;", "position: fixed;", "position: inline;"], correctIndex: 0, explanation: "Ao definir um layout com <code>position: absolute;</code>, a sua div ignora tudo em volta e vai calcular seu próprio asilo de espaço de acordo com o parente mais perto que tenha position declarado." },
+            // CSS - Difícil
+            { category: "CSS", difficulty: "Difícil", question: "Sem usar !important, qual seletor tem o maior nível de especificidade?", options: ["Classe (.minha-classe)", "ID (#meu-id)", "Estilos inline", "Atributos ([type='text'])"], correctIndex: 2, explanation: "Estilos embutidos direto na tag HTML (inline) vencem todas as regras no CSS externo (1-0-0-0 na hierarquia de especificidade)." },
+            { category: "CSS", difficulty: "Difícil", question: "No módulo CSS Grid, para o que serve a unidade 'fr'?", options: ["Fragmentar partes de flexbox dinamicamente.", "Uma 'Fração' proporcional do espaço remanescente no Grid Container.", "Configuração exata de Frame Rate da animação.", "Faz a troca (Free-Route) em colunas vazias."], correctIndex: 1, explanation: "<code>1fr</code> diz ao browser: Pense de tal forma que esta coluna seja 'uma fatia do bolo esticado'. Ele garante grid dinâmico e flexível." },
+
+            // JS - Fácil
+            { category: "JS", difficulty: "Fácil", question: "Como printar uma mensagem no console?", options: ["print()", "console.log()", "alert()", "document.write()"], correctIndex: 1, explanation: "<code>console.log()</code> exibe dados silenciosamente para o desenvolvedor." },
+            { category: "JS", difficulty: "Fácil", question: "Como criar uma variável de valor constante?", options: ["let", "var", "const", "static"], correctIndex: 2, explanation: "<code>const</code> impede a reatribuição da variável." },
+            { category: "JS", difficulty: "Fácil", question: "Qual símbolo nós usamos condicionalmente para dizer 'OU' ('OR')?", options: ["&&", "==", "||", "%"], correctIndex: 2, explanation: "Os pipes duplos <code>||</code> significam um operador lógico OR. O <code>&&</code> significa AND." },
+            // JS - Médio
+            { category: "JS", difficulty: "Médio", question: "Diferença entre '==' e '==='?", options: ["Nenhuma.", "'==' checa tipo, '===' valor.", "'==' faz coerção de tipo, '===' é estrito.", "Só muda a sintaxe."], correctIndex: 2, explanation: "<code>==</code> converte os dados antes de checar ('5' == 5 é true). <code>===</code> exige que até o tipo seja igual ('5' === 5 é false)." },
+            { category: "JS", difficulty: "Médio", question: "O que é uma Promise?", options: ["Callback antigo.", "Representação de uma operação assíncrona.", "Um método de array.", "Uma função síncrona."], correctIndex: 1, explanation: "Promises lidam com códigos que demoram (como APIs). Elas ficam pending, e depois resolved ou rejected." },
+            { category: "JS", difficulty: "Médio", question: "Qual método Array arranca e retorna o ÚLTIMO elemento do grupo?", options: ["shift()", "pop()", "push()", "splice()"], correctIndex: 1, explanation: "O <code>pop()</code> destrói o último item do array puxando pra fora dele. O <code>shift()</code> tiraria o primeiro item em vez do último." },
+            // JS - Difícil
+            { category: "JS", difficulty: "Difícil", question: "Como funciona a fila de Microtasks (ex: Promises) no Event Loop?", options: ["Esperam os Macrotasks acabarem.", "Toda a fila esvazia após cada Macrotask executado.", "Executam de forma síncrona.", "Substituem a pilha de chamadas."], correctIndex: 1, explanation: "Sempre que o Event Loop termina um Macrotask (como setTimeout), ele para e processa *todos* os Microtasks pendentes antes de seguir." },
+            { category: "JS", difficulty: "Difícil", question: "Em Javascript, defina o que é a técnica 'Closure' (Enclausuramento).", options: ["O escopo léxico de uma função interna que se 'lembra' do ambiente pai mesmo quando seu pai já foi executado por completo.", "Matar um loop de forma instantânea.", "A função final chamada pelo Window ou DOM.", "Prevenir que vazamento de dados via LocalStorage ocorra."], correctIndex: 0, explanation: "As Closures ganharam fama por engavetar variáveis como privadas. A função contida 'se acorrenta' aos atributos do envelope em que cresceu permitindo uma memória perene." }
+        ];
+
+        let activeQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        let selectedLang = null;
+        let selectedDiff = null;
+
+        // Elementos do DOM
+        const appContent = document.getElementById('app-content');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const optionsContainer = document.getElementById('options-container');
+        const explanationPanel = document.getElementById('explanation-panel');
+        const resultIcon = document.getElementById('result-icon');
+        const resultTitle = document.getElementById('result-title');
+        const explanationText = document.getElementById('explanation-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        // Gerenciador de Telas
+        function showScreen(screenId) {
+            Array.from(appContent.children).forEach(child => {
+                if (child.id && child.id.endsWith('-screen')) {
+                    child.classList.add('hidden');
+                    child.classList.remove('flex');
+                }
+            });
+            const target = document.getElementById(screenId);
+            target.classList.remove('hidden');
+            if (screenId !== 'start-screen' && screenId !== 'end-screen') {
+                target.classList.add('flex');
+            }
+        }
+
+        // Seleções Iniciais
+        function selectLanguage(lang) {
+            selectedLang = lang;
+
+            const badge = document.getElementById('diff-lang-badge');
+            badge.innerText = `Linguagem: ${lang}`;
+            if (lang === 'HTML') badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-orange-100 text-orange-700';
+            if (lang === 'CSS') badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-blue-100 text-blue-700';
+            if (lang === 'JS') badge.className = 'inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-yellow-100 text-yellow-700';
+
+            showScreen('difficulty-screen');
+        }
+
+        function selectDifficulty(diff) {
+            selectedDiff = diff;
+            startQuiz();
+        }
+
+        function startQuiz() {
+            activeQuestions = allQuestions.filter(q => q.category === selectedLang && q.difficulty === selectedDiff);
+
+            if (activeQuestions.length === 0) {
+                alert("Sem perguntas para este filtro no momento!");
+                return;
+            }
+
+            const langBadge = document.getElementById('active-lang-badge');
+            langBadge.innerText = selectedLang;
+            if (selectedLang === 'HTML') langBadge.className = 'px-3 py-1 rounded-lg text-xs font-black uppercase bg-orange-100 text-orange-700 border border-orange-200';
+            if (selectedLang === 'CSS') langBadge.className = 'px-3 py-1 rounded-lg text-xs font-black uppercase bg-blue-100 text-blue-700 border border-blue-200';
+            if (selectedLang === 'JS') langBadge.className = 'px-3 py-1 rounded-lg text-xs font-black uppercase bg-yellow-100 text-yellow-700 border border-yellow-200';
+
+            document.getElementById('active-diff-badge').innerText = `Nível ${selectedDiff}`;
+
+            showScreen('quiz-screen');
+            progressContainer.classList.remove('hidden');
+
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScoreDisplay();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            explanationPanel.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+
+            const currentQ = activeQuestions[currentQuestionIndex];
+
+            document.getElementById('question-counter').innerText = `Pergunta ${currentQuestionIndex + 1} de ${activeQuestions.length}`;
+            document.getElementById('question-text').innerHTML = currentQ.question;
+
+            const progress = (currentQuestionIndex / activeQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            currentQ.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-white hover:border-slate-300 transition-all duration-200 font-medium text-slate-700 flex items-center justify-between group hover:shadow-sm focus:outline-none';
+
+                const safeOption = option.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+                btn.innerHTML = `
+                    <span class="text-[15px]">${safeOption}</span>
+                    <div class="w-6 h-6 rounded-full border-2 border-slate-200 flex items-center justify-center transition-colors shrink-0 ml-3"></div>
+                `;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, btnElement) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQ.correctIndex;
+            const allButtons = optionsContainer.querySelectorAll('button');
+
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-slate-300', 'cursor-pointer', 'hover:shadow-sm');
+
+                const circle = btn.querySelector('div');
+
+                if (idx === currentQ.correctIndex) {
+                    btn.classList.add('border-green-500', 'bg-green-50', 'text-green-800');
+                    circle.classList.replace('border-slate-200', 'border-green-500');
+                    circle.classList.add('bg-green-500');
+                    circle.innerHTML = `<svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>`;
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('border-red-500', 'bg-red-50', 'text-red-800');
+                    circle.classList.replace('border-slate-200', 'border-red-500');
+                    circle.classList.add('bg-red-500');
+                    circle.innerHTML = `<svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>`;
+                } else {
+                    btn.classList.add('opacity-40');
+                }
+            });
+
+            if (isCorrect) score++;
+            updateScoreDisplay();
+            showExplanation(isCorrect, currentQ.explanation);
+        }
+
+        function showExplanation(isCorrect, text) {
+            explanationPanel.classList.remove('hidden', 'border-green-200', 'bg-green-50/70', 'border-red-200', 'bg-red-50/70');
+
+            if (isCorrect) {
+                explanationPanel.classList.add('border-green-200', 'bg-green-50/70');
+                resultIcon.innerHTML = '🎉';
+                resultTitle.innerText = 'Excelente!';
+                resultTitle.className = 'font-black text-xl text-green-700';
+            } else {
+                explanationPanel.classList.add('border-red-200', 'bg-red-50/70');
+                resultIcon.innerHTML = '💡';
+                resultTitle.innerText = 'Quase lá...';
+                resultTitle.className = 'font-black text-xl text-red-700';
+            }
+
+            explanationText.innerHTML = text;
+
+            if (currentQuestionIndex === activeQuestions.length - 1) {
+                nextBtn.innerHTML = 'Ver Resultado Final &rarr;';
+            } else {
+                nextBtn.innerHTML = 'Próxima Pergunta &rarr;';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < activeQuestions.length) {
+                loadQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function showEndScreen() {
+            progressContainer.classList.add('hidden');
+            showScreen('end-screen');
+
+            document.getElementById('final-lang-text').innerText = selectedLang;
+            document.getElementById('final-diff-text').innerText = selectedDiff;
+
+            document.getElementById('final-score').innerText = `${score}/${activeQuestions.length}`;
+
+            const messageEl = document.getElementById('final-message');
+            const percent = score / activeQuestions.length;
+
+            if (percent === 1) {
+                messageEl.innerText = "Gabaritou!";
+                messageEl.className = "text-green-500 font-bold uppercase tracking-wider text-sm mt-1 block";
+            } else if (percent >= 0.5) {
+                messageEl.innerText = "Mandou muito bem!";
+                messageEl.className = "text-blue-500 font-bold uppercase tracking-wider text-sm mt-1 block";
+            } else {
+                messageEl.innerText = "Bora estudar mais um pouco!";
+                messageEl.className = "text-orange-500 font-bold uppercase tracking-wider text-sm mt-1 block";
+            }
+        }
+
+        function resetQuiz() {
+            selectedLang = null;
+            selectedDiff = null;
+            showScreen('language-screen');
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('score-display').innerText = `Score: ${score}`;
+        }
+    </script>
+</body>
+
+</html>

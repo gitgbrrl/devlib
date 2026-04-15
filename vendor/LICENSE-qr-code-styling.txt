@@ -1,0 +1,3 @@
+qr-code-styling (https://github.com/kozakdenys/qr-code-styling)
+MIT License — Copyright (c) Denys Kozak and contributors.
+Bundled file: qr-code-styling.umd.min.js (build from npm package qr-code-styling v1.8.0, lib/qr-code-styling.js).

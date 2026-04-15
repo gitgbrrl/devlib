@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duolingo - Aprenda Inglês ou Python</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #58cc02;
+      --green-dark: #46a302;
+      --blue: #1cb0f6;
+      --blue-dark: #1899d6;
+      --orange: #ff9600;
+      --red: #ce372b;
+      --white: #ffffff;
+      --gray-100: #f7f7f7;
+      --gray-200: #e5e5e5;
+      --gray-400: #9b9b9b;
+      --gray-600: #4b4b4b;
+      --gray-800: #3c3c3c;
+      --shadow: 0 4px 0 0 rgba(0,0,0,0.1);
+      --radius: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    .back-bar {
+      padding: 10px 16px;
+      background: var(--white);
+      border-bottom: 2px solid var(--gray-200);
+      flex-shrink: 0;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: background 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+    .back-btn:hover {
+      background: var(--gray-100);
+      border-color: var(--green);
+    }
+    .header .back-btn { margin-right: 12px; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #ddf4ff 0%, #f0f9ff 50%, #e8f5e9 100%);
+      min-height: 100vh;
+      color: var(--gray-800);
+    }
+
+    /* ========== TELA DE ENTRADA ========== */
+    .welcome-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+    }
+    .welcome-screen .back-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .welcome-screen.hidden { display: none; }
+
+    .logo {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--green);
+      text-shadow: 2px 2px 0 var(--green-dark);
+      margin-bottom: 8px;
+    }
+
+    .welcome-screen h1 {
+      font-size: 1.75rem;
+      color: var(--gray-800);
+      margin-bottom: 32px;
+    }
+
+    .welcome-form {
+      background: white;
+      padding: 32px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .welcome-form label {
+      display: block;
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--gray-600);
+    }
+
+    .welcome-form input[type="text"] {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-family: inherit;
+      margin-bottom: 24px;
+      transition: border-color 0.2s;
+    }
+
+    .welcome-form input:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .course-choice {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .course-btn {
+      padding: 20px;
+      border: 3px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: white;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gray-600);
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .course-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .course-btn.selected {
+      border-color: var(--green);
+      background: #e8f5e9;
+      color: var(--green-dark);
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .course-btn .icon { font-size: 2rem; }
+
+    .start-btn {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--green);
+      color: white;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--green-dark);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .start-btn:hover { background: #6cdb02; }
+    .start-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--green-dark);
+    }
+
+    .start-btn:disabled {
+      background: var(--gray-400);
+      box-shadow: 0 4px 0 var(--gray-600);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ========== APP PRINCIPAL ========== */
+    .app { display: none; min-height: 100vh; }
+    .app.visible { display: flex; flex-direction: column; }
+
+    /* Header */
+    .header {
+      background: white;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header .logo-small {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .header .logo-small:hover {
+      text-decoration: underline;
+    }
+
+    .profile-dropdown {
+      position: relative;
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--gray-100);
+      border: 2px solid var(--gray-200);
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--gray-800);
+    }
+
+    .profile-trigger:hover {
+      background: var(--gray-200);
+    }
+
+    .profile-trigger .course-badge {
+      background: var(--green);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .profile-trigger .course-badge.python {
+      background: var(--blue);
+    }
+
+    .profile-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: white;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      min-width: 220px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .profile-menu.open { display: block; }
+
+    .profile-menu .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      color: var(--gray-800);
+      transition: background 0.2s;
+    }
+
+    .profile-menu .menu-item:hover {
+      background: var(--gray-100);
+    }
+
+    .profile-menu .menu-item .flag { font-size: 1.5rem; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .xp-badge, .streak-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--gray-100);
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .streak-badge { color: var(--orange); }
+
+    /* Conteúdo principal */
+    .main-content {
+      flex: 1;
+      padding: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .path-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 24px;
+      color: var(--gray-800);
+    }
+
+    .units-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .unit-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 3px solid transparent;
+    }
+
+    .unit-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+    }
+
+    .unit-card.locked {
+      opacity: 0.7;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .unit-card.completed {
+      border-color: var(--green);
+    }
+
+    .unit-header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .unit-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .unit-card.english .unit-icon { background: #e3f2fd; color: var(--blue); }
+    .unit-card.python .unit-icon { background: #e8eaf6; color: #5c6bc0; }
+
+    .unit-info { flex: 1; min-width: 0; }
+    .unit-info h3 { font-size: 1.1rem; margin-bottom: 4px; }
+    .unit-info p { font-size: 0.9rem; color: var(--gray-600); }
+
+    .unit-progress {
+      width: 80px;
+      height: 8px;
+      background: var(--gray-200);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .unit-progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+
+    /* ========== TELA DE EXERCÍCIO ========== */
+    .exercise-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      flex-direction: column;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #ddf4ff 0%, #f0f9ff 50%, #e8f5e9 100%);
+    }
+
+    .exercise-screen.visible {
+      display: flex;
+    }
+
+    .exercise-header {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .back-to-path-btn {
+      padding: 8px 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: white;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--gray-600);
+      flex-shrink: 0;
+    }
+    .back-to-path-btn:hover {
+      background: var(--gray-100);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      max-width: 400px;
+      height: 12px;
+      background: var(--gray-200);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+
+    .hearts {
+      display: flex;
+      gap: 4px;
+    }
+
+    .heart {
+      font-size: 1.5rem;
+      color: var(--red);
+    }
+
+    .heart.lost { opacity: 0.3; }
+
+    .exercise-body {
+      flex: 1;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .question-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      max-width: 560px;
+      width: 100%;
+      margin-bottom: 24px;
+    }
+
+    .question-card .instruction {
+      font-size: 0.9rem;
+      color: var(--gray-600);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .question-card .prompt {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .question-card .prompt .blank {
+      display: inline-block;
+      min-width: 120px;
+      border-bottom: 3px solid var(--gray-800);
+      margin: 0 4px;
+      padding: 0 8px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .option-btn {
+      padding: 16px 20px;
+      border: 3px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: white;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(.correct):not(.wrong) {
+      border-color: var(--blue);
+      background: #e3f2fd;
+    }
+
+    .option-btn.correct {
+      border-color: var(--green);
+      background: #e8f5e9;
+      color: var(--green-dark);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: #ffebee;
+      color: var(--red);
+      animation: shake 0.4s;
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.8;
+    }
+
+    .input-answer {
+      width: 100%;
+      padding: 16px 20px;
+      border: 3px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-size: 1.1rem;
+      font-family: inherit;
+      margin-bottom: 16px;
+    }
+
+    .input-answer:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .check-btn {
+      padding: 16px 32px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--green);
+      color: white;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--green-dark);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .check-btn:hover { background: #6cdb02; }
+    .check-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--green-dark);
+    }
+
+    .check-btn:disabled {
+      background: var(--gray-400);
+      box-shadow: 0 4px 0 var(--gray-600);
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.correct { background: #e8f5e9; color: var(--green-dark); }
+    .feedback.wrong { background: #ffebee; color: var(--red); }
+
+    .next-btn {
+      margin-top: 16px;
+      padding: 16px 32px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--blue);
+      color: white;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--blue-dark);
+      display: none;
+    }
+
+    .next-btn.show { display: inline-block; }
+    .next-btn:hover { background: #34bcf8; }
+
+    .skip-btn {
+      background: none;
+      border: none;
+      color: var(--gray-400);
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .skip-btn:hover { color: var(--gray-600); }
+  </style>
+</head>
+<body>
+  <!-- Tela de entrada -->
+  <section class="welcome-screen" id="welcomeScreen">
+    <div class="back-bar"><a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a></div>
+    <div class="logo">🦉 Duolingo</div>
+    <h1>O que você quer aprender hoje?</h1>
+    <form class="welcome-form" id="welcomeForm">
+      <label for="userName">Seu nome</label>
+      <input type="text" id="userName" placeholder="Digite seu nome" required autocomplete="off">
+      <label>Escolha o curso</label>
+      <div class="course-choice">
+        <button type="button" class="course-btn" data-course="english">
+          <span class="icon">🇺🇸</span>
+          Inglês
+        </button>
+        <button type="button" class="course-btn" data-course="python">
+          <span class="icon">🐍</span>
+          Python
+        </button>
+      </div>
+      <button type="submit" class="start-btn" id="startBtn" disabled>Começar</button>
+    </form>
+  </section>
+
+  <!-- App principal -->
+  <div class="app" id="app">
+    <header class="header">
+      <div class="header-left">
+        <a href="#" class="back-btn" id="backBtnApp">← Voltar</a>
+        <button type="button" class="logo-small" id="logoHomeBtn">🦉 Duolingo</button>
+        <div class="profile-dropdown">
+          <button type="button" class="profile-trigger" id="profileTrigger">
+            <span id="headerUserName">Usuário</span>
+            <span class="course-badge" id="headerCourseBadge">Inglês</span>
+            <span>▼</span>
+          </button>
+          <div class="profile-menu" id="profileMenu">
+            <button type="button" class="menu-item" data-switch="english">
+              <span class="flag">🇺🇸</span> Aprender Inglês
+            </button>
+            <button type="button" class="menu-item" data-switch="python">
+              <span class="flag">🐍</span> Aprender Python
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="xp-badge">⭐ <span id="headerXP">0</span> XP</div>
+        <div class="streak-badge">🔥 <span id="headerStreak">0</span></div>
+      </div>
+    </header>
+
+    <main class="main-content" id="mainContent">
+      <h2 class="path-title" id="pathTitle">Unidades</h2>
+      <div class="units-list" id="unitsList"></div>
+    </main>
+  </div>
+
+  <!-- Tela de exercício -->
+  <div class="exercise-screen" id="exerciseScreen">
+    <div class="exercise-header">
+      <button type="button" class="back-to-path-btn" id="backToPathBtn" title="Voltar às unidades">← Voltar</button>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+      </div>
+      <div class="hearts" id="hearts">❤️❤️❤️❤️❤️</div>
+    </div>
+    <div class="exercise-body">
+      <div class="question-card" id="questionCard">
+        <p class="instruction" id="instruction"></p>
+        <p class="prompt" id="prompt"></p>
+        <div id="optionsContainer"></div>
+        <div id="inputContainer" style="display: none;">
+          <input type="text" class="input-answer" id="inputAnswer" placeholder="Sua resposta">
+          <button type="button" class="check-btn" id="checkBtn">Verificar</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <button type="button" class="next-btn" id="nextBtn">Próximo</button>
+        <button type="button" class="skip-btn" id="skipBtn">Pular</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Estado
+    const state = {
+      userName: '',
+      course: 'english',
+      xp: 0,
+      streak: 0,
+      lastPracticeDate: null,
+      progress: { english: {}, python: {} },
+      hearts: 5,
+      currentUnit: null,
+      currentLessonIndex: 0,
+      currentExerciseIndex: 0,
+      exercises: []
+    };
+
+    const STORAGE_KEY = 'duolingo_data';
+
+    function loadState() {
+      try {
+        const data = localStorage.getItem(STORAGE_KEY);
+        if (data) {
+          const parsed = JSON.parse(data);
+          state.userName = parsed.userName || state.userName;
+          const c = parsed.course || state.course;
+          state.course = (c === 'python' || c === 'english') ? c : 'english';
+          state.xp = parsed.xp ?? state.xp;
+          state.streak = parsed.streak ?? state.streak;
+          state.lastPracticeDate = parsed.lastPracticeDate;
+          state.progress = parsed.progress || state.progress;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        userName: state.userName,
+        course: state.course,
+        xp: state.xp,
+        streak: state.streak,
+        lastPracticeDate: state.lastPracticeDate,
+        progress: state.progress
+      }));
+    }
+
+    // Conteúdo das lições
+    const CURRICULUM = {
+      english: [
+        {
+          id: 'basics',
+          title: 'Básico 1',
+          description: 'Saudações, artigos e verbos simples',
+          icon: '👋',
+          lessons: [
+            {
+              type: 'multiple',
+              instruction: 'Traduza para o inglês:',
+              prompt: 'Olá',
+              options: ['Hello', 'Bye', 'Good', 'Yes'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Complete: "Good _____" (manhã)',
+              prompt: 'Bom dia',
+              options: ['morning', 'night', 'afternoon', 'evening'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Como se diz "obrigado" em inglês?',
+              prompt: 'Escolha a opção correta para "obrigado":',
+              options: ['Please', 'Thanks', 'Sorry', 'Welcome'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Escolha o artigo correto:',
+              prompt: '___ apple (uma maçã)',
+              options: ['a', 'an', 'the', 'one'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Conjugue no presente: I ___ (ser) happy.',
+              prompt: 'I ___ happy.',
+              options: ['is', 'am', 'are', 'be'],
+              correct: 1
+            }
+          ]
+        },
+        {
+          id: 'basics2',
+          title: 'Básico 2',
+          description: 'Perguntas e números',
+          icon: '🔢',
+          lessons: [
+            {
+              type: 'multiple',
+              instruction: 'Como perguntar o nome em inglês?',
+              prompt: 'Qual frase está correta?',
+              options: ['What your name?', 'What is your name?', 'Your name what?', 'Name is what?'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Traduza para o português: "How are you?"',
+              prompt: 'How are you?',
+              options: ['Como você está?', 'Quem é você?', 'Onde você está?', 'O que é isso?'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Como se escreve o número 5 em inglês?',
+              prompt: '5',
+              options: ['fiv', 'five', 'fife', 'fivve'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Escolha a forma correta:',
+              prompt: 'She ___ a student.',
+              options: ['am', 'is', 'are', 'be'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Traduza para o inglês: "Eu tenho um livro."',
+              prompt: 'Eu tenho um livro.',
+              options: ['I have a book.', 'I has a book.', 'I am a book.', 'I have one book.'],
+              correct: 0
+            }
+          ]
+        },
+        {
+          id: 'verbs',
+          title: 'Verbos',
+          description: 'Presente simples e vocabulário',
+          icon: '📝',
+          lessons: [
+            {
+              type: 'multiple',
+              instruction: 'Complete no presente: He ___ (comer) breakfast.',
+              prompt: 'He ___ breakfast.',
+              options: ['eat', 'eats', 'eating', 'eated'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual é o passado do verbo "go"?',
+              prompt: 'go →',
+              options: ['goed', 'went', 'gone', 'going'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Traduza para o inglês: "Eu estudo inglês."',
+              prompt: 'Eu estudo inglês.',
+              options: ['I study English.', 'I studies English.', 'I studying English.', 'I studied English.'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Forma negativa: I ___ like coffee.',
+              prompt: "I ___ like coffee.",
+              options: ["don't", "doesn't", "not", "no"],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Complete a pergunta: ___ you speak English?',
+              prompt: '___ you speak English?',
+              options: ['Do', 'Does', 'Is', 'Are'],
+              correct: 0
+            }
+          ]
+        },
+        {
+          id: 'food',
+          title: 'Comida e bebida',
+          description: 'Vocabulário do dia a dia',
+          icon: '🍎',
+          lessons: [
+            {
+              type: 'multiple',
+              instruction: 'Traduza "water" para português:',
+              prompt: 'water',
+              options: ['água', 'leite', 'suco', 'café'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Como dizer em inglês: "Eu quero um café."',
+              prompt: 'Eu quero um café.',
+              options: ['I want coffee.', 'I would like a coffee.', 'I need coffee.', 'I take coffee.'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'O que significa "breakfast"?',
+              prompt: 'breakfast',
+              options: ['almoço', 'jantar', 'café da manhã', 'lanche'],
+              correct: 2
+            }
+          ]
+        }
+      ],
+      python: [
+        {
+          id: 'intro',
+          title: 'Introdução ao Python',
+          description: 'Variáveis e print',
+          icon: '🐍',
+          lessons: [
+            {
+              type: 'multiple',
+              instruction: 'Como exibir o texto "Olá" na tela em Python?',
+              prompt: 'Escolha a sintaxe correta:',
+              options: ['echo("Olá")', 'print("Olá")', 'console.log("Olá")', 'puts "Olá"'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual a forma correta de criar uma variável "nome" com valor "Maria" em Python?',
+              prompt: 'Variável nome = "Maria"',
+              options: ['var nome = "Maria"', 'nome = "Maria"', 'let nome = "Maria"', 'nome := "Maria"'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual o resultado de: print(2 + 3)',
+              prompt: 'print(2 + 3)',
+              options: ['23', '5', '2 + 3', 'Erro'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual o tipo de dado de x = 10?',
+              prompt: 'x = 10',
+              options: ['str', 'int', 'float', 'bool'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Como escrever um comentário em Python?',
+              prompt: 'Escolha a sintaxe correta:',
+              options: ['// comentário', '/* comentário */', '# comentário', '-- comentário'],
+              correct: 2
+            }
+          ]
+        },
+        {
+          id: 'strings',
+          title: 'Strings',
+          description: 'Texto e formatação',
+          icon: '📄',
+          lessons: [
+            {
+              type: 'multiple',
+              instruction: 'Qual o resultado de: "Olá" + " mundo"',
+              prompt: '"Olá" + " mundo"',
+              options: ['"Olá mundo"', '"Olá" + " mundo"', 'Erro', '"Olámundo"'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual o resultado de: len("abc")',
+              prompt: 'len("abc")',
+              options: ['"abc"', '3', '0', '1'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual método transforma "ola" em "OLA" em Python?',
+              prompt: '"ola" → "OLA"',
+              options: ['.upper()', '.maiusculo()', '.toUpperCase()', '.up()'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Se idade=20, qual o resultado de: f"Idade: {idade}"',
+              prompt: 'idade = 20  →  f"Idade: {idade}"',
+              options: ['Idade: 20', 'Idade: {idade}', 'Erro', 'Idade: idade'],
+              correct: 0
+            }
+          ]
+        },
+        {
+          id: 'control',
+          title: 'Condicionais',
+          description: 'if, else, elif',
+          icon: '🔀',
+          lessons: [
+            {
+              type: 'multiple',
+              instruction: 'Qual a sintaxe correta do if em Python?',
+              prompt: 'Se x for maior que 0:',
+              options: ['if (x > 0)', 'if x > 0:', 'if x > 0 {', 'if: x > 0'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'O que significa "elif" em Python?',
+              prompt: 'elif =',
+              options: ['else', 'else if', 'end if', 'else for'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual o resultado? x=5; print("ok" if x>0 else "no")',
+              prompt: 'x = 5',
+              options: ['ok', 'no', 'Nenhum', 'Erro'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual o operador para "diferente" em Python?',
+              prompt: 'x diferente de 5',
+              options: ['<>', '!=', 'not=', 'diferente'],
+              correct: 1
+            }
+          ]
+        },
+        {
+          id: 'loops',
+          title: 'Laços',
+          description: 'for e while',
+          icon: '🔄',
+          lessons: [
+            {
+              type: 'multiple',
+              instruction: 'Quais valores i assume em: for i in range(3):',
+              prompt: 'for i in range(3):',
+              options: ['i = 0, 1, 2', 'i = 1, 2, 3', 'i = 3', 'Erro'],
+              correct: 0
+            },
+            {
+              type: 'multiple',
+              instruction: 'No loop for x in [1,2,3]: o que x assume?',
+              prompt: 'for x in [1, 2, 3]:',
+              options: ['x = [1,2,3]', 'x assume 1, 2, 3', 'Erro', 'x = 1'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual palavra-chave interrompe um loop em Python?',
+              prompt: 'Sair do loop antes do fim:',
+              options: ['stop', 'break', 'exit', 'end'],
+              correct: 1
+            },
+            {
+              type: 'multiple',
+              instruction: 'Qual palavra-chave pula para a próxima iteração do loop?',
+              prompt: 'Pular para o próximo:',
+              options: ['skip', 'continue', 'next', 'pass'],
+              correct: 1
+            }
+          ]
+        }
+      ]
+    };
+
+    // Welcome screen
+    const welcomeForm = document.getElementById('welcomeForm');
+    const userNameInput = document.getElementById('userName');
+    const startBtn = document.getElementById('startBtn');
+    const courseBtns = document.querySelectorAll('.course-btn');
+
+    let selectedCourse = null;
+
+    courseBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        courseBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedCourse = btn.dataset.course;
+        startBtn.disabled = !userNameInput.value.trim();
+      });
+    });
+
+    userNameInput.addEventListener('input', () => {
+      startBtn.disabled = !userNameInput.value.trim() || !selectedCourse;
+    });
+
+    welcomeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.userName = userNameInput.value.trim();
+      state.course = selectedCourse;
+      saveState();
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('app').classList.add('visible');
+      initApp();
+    });
+
+    // Profile dropdown
+    document.getElementById('profileTrigger').addEventListener('click', () => {
+      document.getElementById('profileMenu').classList.toggle('open');
+    });
+
+    document.querySelectorAll('.profile-menu .menu-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const course = item.dataset.switch;
+        state.course = course;
+        saveState();
+        document.getElementById('profileMenu').classList.remove('open');
+        updateHeader();
+        renderUnits();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.profile-dropdown')) {
+        document.getElementById('profileMenu').classList.remove('open');
+      }
+    });
+
+    document.getElementById('backBtnApp').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('exerciseScreen').classList.remove('visible');
+      document.getElementById('app').classList.remove('visible');
+      document.getElementById('app').style.display = '';
+      document.getElementById('welcomeScreen').classList.remove('hidden');
+      userNameInput.value = state.userName || '';
+      selectedCourse = (state.course === 'python' || state.course === 'english') ? state.course : 'english';
+      courseBtns.forEach(b => b.classList.toggle('selected', b.dataset.course === selectedCourse));
+      startBtn.disabled = !userNameInput.value.trim() || !selectedCourse;
+    });
+
+    document.getElementById('logoHomeBtn').addEventListener('click', () => {
+      document.getElementById('exerciseScreen').classList.remove('visible');
+      document.getElementById('app').classList.remove('visible');
+      document.getElementById('app').style.display = '';
+      document.getElementById('welcomeScreen').classList.remove('hidden');
+      userNameInput.value = state.userName || '';
+      selectedCourse = (state.course === 'python' || state.course === 'english') ? state.course : 'english';
+      courseBtns.forEach(b => b.classList.toggle('selected', b.dataset.course === selectedCourse));
+      startBtn.disabled = !userNameInput.value.trim() || !selectedCourse;
+    });
+
+    function updateHeader() {
+      document.getElementById('headerUserName').textContent = state.userName;
+      const badge = document.getElementById('headerCourseBadge');
+      badge.textContent = state.course === 'english' ? 'Inglês' : 'Python';
+      badge.classList.toggle('python', state.course === 'python');
+      document.getElementById('headerXP').textContent = state.xp;
+      document.getElementById('headerStreak').textContent = state.streak;
+      document.getElementById('pathTitle').textContent = state.course === 'english' ? '📚 Caminho do Inglês' : '🐍 Caminho do Python';
+    }
+
+    function initApp() {
+      loadState();
+      updateHeader();
+      renderUnits();
+    }
+
+    function getUnitProgress(course, unitId) {
+      const p = state.progress[course][unitId];
+      if (!p) return { completed: 0, total: 0 };
+      const unit = CURRICULUM[course].find(u => u.id === unitId);
+      const total = unit ? unit.lessons.length : 0;
+      return { completed: p.completed || 0, total };
+    }
+
+    function isUnitLocked(course, unitIndex) {
+      if (unitIndex === 0) return false;
+      const prevUnit = CURRICULUM[course][unitIndex - 1];
+      const prevProgress = getUnitProgress(course, prevUnit.id);
+      return prevProgress.completed < prevProgress.total;
+    }
+
+    function renderUnits() {
+      const list = document.getElementById('unitsList');
+      const units = CURRICULUM[state.course];
+      list.innerHTML = units.map((unit, index) => {
+        const prog = getUnitProgress(state.course, unit.id);
+        const locked = isUnitLocked(state.course, index);
+        const completed = prog.completed >= prog.total && prog.total > 0;
+        const cardClass = ['unit-card', state.course, locked ? 'locked' : '', completed ? 'completed' : ''].filter(Boolean).join(' ');
+        return `
+          <div class="${cardClass}" data-unit-index="${index}" data-unit-id="${unit.id}">
+            <div class="unit-header">
+              <div class="unit-icon">${unit.icon}</div>
+              <div class="unit-info">
+                <h3>${unit.title}</h3>
+                <p>${unit.description}</p>
+              </div>
+              <div class="unit-progress">
+                <div class="unit-progress-fill" style="width: ${prog.total ? (prog.completed / prog.total) * 100 : 0}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.unit-card:not(.locked)').forEach(card => {
+        card.addEventListener('click', () => {
+          const index = parseInt(card.dataset.unitIndex, 10);
+          const unitId = card.dataset.unitId;
+          startLesson(index, unitId);
+        });
+      });
+    }
+
+    function startLesson(unitIndex, unitId) {
+      const unit = CURRICULUM[state.course][unitIndex];
+      if (!unit || !unit.lessons || unit.lessons.length === 0) {
+        alert('Esta unidade não tem exercícios ainda.');
+        return;
+      }
+      state.currentUnit = { unitIndex, unitId, unit };
+      state.currentExerciseIndex = 0;
+      state.exercises = [...unit.lessons];
+      state.hearts = 5;
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('exerciseScreen').classList.add('visible');
+      showExercise();
+    }
+
+    function showExercise() {
+      const total = state.exercises.length;
+      const current = state.currentExerciseIndex;
+      const progress = total ? (current / total) * 100 : 0;
+      document.getElementById('progressBarFill').style.width = progress + '%';
+
+      const heartsEl = document.getElementById('hearts');
+      heartsEl.innerHTML = '❤️'.repeat(state.hearts) + '<span class="heart lost">❤️</span>'.repeat(5 - state.hearts);
+
+      if (current >= total) {
+        finishLesson();
+        return;
+      }
+
+      const ex = state.exercises[current];
+      document.getElementById('instruction').textContent = ex.instruction;
+      document.getElementById('prompt').textContent = ex.prompt;
+      document.getElementById('feedback').classList.remove('show', 'correct', 'wrong');
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('nextBtn').classList.remove('show');
+      document.getElementById('inputContainer').style.display = 'none';
+      document.getElementById('optionsContainer').innerHTML = '';
+
+      if (ex.type === 'multiple' && ex.options) {
+        const container = document.getElementById('optionsContainer');
+        container.className = 'options-grid';
+        container.style.display = 'grid';
+        ex.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.textContent = opt;
+          btn.dataset.index = i;
+          btn.addEventListener('click', () => handleOptionClick(btn, ex, i));
+          container.appendChild(btn);
+        });
+      }
+
+      document.getElementById('skipBtn').onclick = () => {
+        state.currentExerciseIndex++;
+        showExercise();
+      };
+    }
+
+    document.getElementById('backToPathBtn').addEventListener('click', () => {
+      document.getElementById('exerciseScreen').classList.remove('visible');
+      document.getElementById('app').style.display = 'flex';
+      document.getElementById('mainContent').style.display = 'block';
+      renderUnits();
+    });
+
+    function handleOptionClick(btn, ex, chosenIndex) {
+      const options = document.querySelectorAll('.option-btn');
+      options.forEach(b => b.disabled = true);
+      const correct = ex.correct === chosenIndex;
+      btn.classList.add(correct ? 'correct' : 'wrong');
+      if (!correct) {
+        options[ex.correct].classList.add('correct');
+        state.hearts--;
+      } else {
+        state.xp += 10;
+        updateStreak();
+      }
+      const feedback = document.getElementById('feedback');
+      feedback.textContent = correct ? '✓ Correto! +10 XP' : '✗ Errado. Tente novamente na próxima!';
+      feedback.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+      saveState();
+      updateHeader();
+      document.getElementById('nextBtn').classList.add('show');
+      document.getElementById('nextBtn').onclick = () => {
+        state.currentExerciseIndex++;
+        showExercise();
+      };
+    }
+
+    function updateStreak() {
+      const today = new Date().toDateString();
+      if (state.lastPracticeDate) {
+        const last = new Date(state.lastPracticeDate);
+        const diff = (new Date() - last) / (1000 * 60 * 60 * 24);
+        if (diff > 1) state.streak = 0;
+      }
+      state.streak++;
+      state.lastPracticeDate = today;
+    }
+
+    function finishLesson() {
+      const unitId = state.currentUnit.unitId;
+      if (!state.progress[state.course][unitId]) state.progress[state.course][unitId] = { completed: 0 };
+      const unit = CURRICULUM[state.course].find(u => u.id === unitId);
+      state.progress[state.course][unitId].completed = unit.lessons.length;
+      state.xp += 20;
+      updateStreak();
+      saveState();
+      updateHeader();
+      document.getElementById('exerciseScreen').classList.remove('visible');
+      document.getElementById('app').style.display = 'flex';
+      alert('🎉 Parabéns! Unidade concluída. +20 XP');
+      renderUnits();
+    }
+
+    loadState();
+    if (state.userName && state.course) {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('app').classList.add('visible');
+      initApp();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de gasto mensal – DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, [data-theme="dark"] {
+      --bg: #07080d;
+      --surface: #12141c;
+      --surface2: #1a1d28;
+      --elevated: #222632;
+      --border: #2d3142;
+      --text: #eef0f7;
+      --muted: #8b90a8;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.15);
+      --warn: #f59e0b;
+      --bad: #f43f5e;
+      --good: #34d399;
+      --chart-1: #10b981;
+      --chart-2: #6366f1;
+      --chart-3: #ec4899;
+      --chart-4: #f59e0b;
+      --chart-5: #06b6d4;
+      --chart-6: #a855f7;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f5f8;
+      --surface: #fff;
+      --surface2: #eceef4;
+      --elevated: #e2e5ed;
+      --border: #d5d8e3;
+      --text: #14161f;
+      --muted: #5c6178;
+      --accent-dim: rgba(16, 185, 129, 0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    /* Barra superior */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      padding: 10px 16px;
+      padding-top: max(10px, env(safe-area-inset-top));
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-back {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .nav-back:hover { border-color: var(--accent); background: var(--elevated); }
+    .nav-title-wrap {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+    .nav-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .nav-actions {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .icon-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    [data-theme="light"] .icon-btn .i-moon path { fill: currentColor; stroke: none; }
+    .icon-btn .i-moon { display: none; }
+    [data-theme="light"] .icon-btn .i-sun { display: none; }
+    [data-theme="light"] .icon-btn .i-moon { display: block; }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    .hero {
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(1.35rem, 4.5vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+    .hero p { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (min-width: 480px) {
+      .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .stat-card.accent { background: var(--accent-dim); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+    .stat-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .stat-value.neg { color: var(--bad); }
+    .stat-value.pos { color: var(--good); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .panel-head {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 420px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #042f24;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .exp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+    .exp-main { flex: 1; min-width: 0; }
+    .exp-name { font-weight: 600; font-size: 0.92rem; margin-bottom: 2px; }
+    .exp-meta { font-size: 0.72rem; color: var(--muted); }
+    .exp-amount { font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .exp-del {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--bad) 12%, transparent);
+      color: var(--bad);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      transition: background 0.2s;
+    }
+    .exp-del:hover { background: color-mix(in srgb, var(--bad) 22%, transparent); }
+
+    .empty-hint {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .bars { display: flex; flex-direction: column; gap: 10px; }
+    .bar-item { display: grid; gap: 6px; }
+    .bar-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; }
+    .bar-name { font-weight: 600; }
+    .bar-pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .bar-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--surface2);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; min-width: 0; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      padding: 12px 20px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: transform 0.3s, opacity 0.3s;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <nav class="topnav" aria-label="Principal">
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+    <div class="nav-title-wrap">
+      <div class="nav-title">Gastos mensais</div>
+      <div class="nav-sub" id="navMonth"></div>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="icon-btn" id="btnTheme" aria-label="Alternar tema" title="Tema">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnClear" aria-label="Limpar dados" title="Limpar tudo">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <h1>Simulador de gasto mensal</h1>
+      <p>Registe a sua renda e os gastos para ver o saldo e a distribuição por categoria. Tudo fica guardado neste dispositivo.</p>
+    </header>
+
+    <div class="cards-grid">
+      <div class="stat-card">
+        <div class="stat-label">Renda mensal</div>
+        <div class="stat-value" id="sumIncome">R$ 0,00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total gasto</div>
+        <div class="stat-value" id="sumExpense">R$ 0,00</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Saldo</div>
+        <div class="stat-value" id="sumBalance">R$ 0,00</div>
+      </div>
+    </div>
+
+    <section class="panel" aria-labelledby="h-form">
+      <h2 class="panel-head" id="h-form">Novo gasto</h2>
+      <div class="field">
+        <label for="inName">Descrição</label>
+        <input type="text" id="inName" placeholder="Ex.: Supermercado" maxlength="80" autocomplete="off">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="inAmount">Valor (R$)</label>
+          <input type="number" id="inAmount" placeholder="0,00" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="inCat">Categoria</label>
+          <select id="inCat">
+            <option value="Moradia">Moradia</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Educação">Educação</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" id="btnAdd">Adicionar gasto</button>
+    </section>
+
+    <section class="panel" aria-labelledby="h-income">
+      <h2 class="panel-head" id="h-income">Renda do mês</h2>
+      <div class="field">
+        <label for="inIncome">Quanto entra por mês? (R$)</label>
+        <input type="number" id="inIncome" placeholder="0,00" min="0" step="0.01" inputmode="decimal">
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-list">
+      <h2 class="panel-head" id="h-list">Seus gastos</h2>
+      <div class="list" id="expList"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-bars">
+      <h2 class="panel-head" id="h-bars">Por categoria</h2>
+      <div class="bars" id="catBars"></div>
+      <p class="empty-hint" id="barsEmpty" style="display:none">Adicione gastos para ver o gráfico.</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const STORAGE_KEY = 'devlib-gastos-v1';
+    const CHART_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
+
+    const fmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const d = JSON.parse(raw);
+        return {
+          income: Math.max(0, Number(d.income) || 0),
+          items: Array.isArray(d.items) ? d.items.filter(x => x && x.id && x.name != null) : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function defaultState() {
+      return { income: 0, items: [] };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        income: state.income,
+        items: state.items
+      }));
+    }
+
+    function parseMoney(el) {
+      const v = parseFloat(String(el.value).replace(',', '.'));
+      return Number.isFinite(v) && v >= 0 ? v : 0;
+    }
+
+    function totalExpenses() {
+      return state.items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    }
+
+    function uid() {
+      return 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function updateSummaryCards() {
+      const total = totalExpenses();
+      const balance = state.income - total;
+      document.getElementById('sumIncome').textContent = fmt.format(state.income);
+      document.getElementById('sumExpense').textContent = fmt.format(total);
+      const balEl = document.getElementById('sumBalance');
+      balEl.textContent = fmt.format(balance);
+      balEl.classList.remove('neg', 'pos');
+      if (balance < 0) balEl.classList.add('neg');
+      else if (balance > 0) balEl.classList.add('pos');
+    }
+
+    function render() {
+      const total = totalExpenses();
+      updateSummaryCards();
+
+      document.getElementById('inIncome').value = state.income ? String(state.income) : '';
+
+      const now = new Date();
+      const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      document.getElementById('navMonth').textContent = months[now.getMonth()] + ' ' + now.getFullYear();
+
+      const list = document.getElementById('expList');
+      if (!state.items.length) {
+        list.innerHTML = '<p class="empty-hint">Nenhum gasto ainda. Use o formulário acima para começar.</p>';
+      } else {
+        list.innerHTML = state.items.slice().reverse().map(item => {
+          const a = Number(item.amount) || 0;
+          return `
+            <div class="exp-row" data-id="${item.id}">
+              <div class="exp-main">
+                <div class="exp-name">${escapeHtml(item.name)}</div>
+                <div class="exp-meta">${escapeHtml(item.cat || 'Outros')}</div>
+              </div>
+              <div class="exp-amount">${fmt.format(a)}</div>
+              <button type="button" class="exp-del" aria-label="Remover" data-del="${item.id}">×</button>
+            </div>`;
+        }).join('');
+        list.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del');
+            state.items = state.items.filter(x => x.id !== id);
+            saveState();
+            render();
+            toast('Gasto removido');
+          });
+        });
+      }
+
+      const byCat = {};
+      state.items.forEach(x => {
+        const c = x.cat || 'Outros';
+        byCat[c] = (byCat[c] || 0) + (Number(x.amount) || 0);
+      });
+      const bars = document.getElementById('catBars');
+      const barsEmpty = document.getElementById('barsEmpty');
+      if (!total || !Object.keys(byCat).length) {
+        bars.innerHTML = '';
+        barsEmpty.style.display = 'block';
+      } else {
+        barsEmpty.style.display = 'none';
+        const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+        bars.innerHTML = entries.map(([name, val], i) => {
+          const pct = Math.round((val / total) * 1000) / 10;
+          const w = (val / total) * 100;
+          const col = CHART_COLORS[i % CHART_COLORS.length];
+          return `
+            <div class="bar-item">
+              <div class="bar-top">
+                <span class="bar-name">${escapeHtml(name)}</span>
+                <span class="bar-pct">${fmt.format(val)} · ${pct}%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${w}%;background:${col}"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function addExpense() {
+      const name = document.getElementById('inName').value.trim();
+      const amount = parseMoney(document.getElementById('inAmount'));
+      const cat = document.getElementById('inCat').value;
+      if (!name) {
+        toast('Digite uma descrição');
+        document.getElementById('inName').focus();
+        return;
+      }
+      if (amount <= 0) {
+        toast('Informe um valor maior que zero');
+        document.getElementById('inAmount').focus();
+        return;
+      }
+      state.items.push({ id: uid(), name, amount, cat });
+      document.getElementById('inName').value = '';
+      document.getElementById('inAmount').value = '';
+      saveState();
+      render();
+      toast('Gasto adicionado');
+    }
+
+    document.getElementById('btnAdd').addEventListener('click', addExpense);
+    ['inName', 'inAmount'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); addExpense(); }
+      });
+    });
+
+    document.getElementById('inIncome').addEventListener('input', () => {
+      state.income = parseMoney(document.getElementById('inIncome'));
+      saveState();
+      updateSummaryCards();
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      if (!state.items.length && !state.income) {
+        toast('Nada para limpar');
+        return;
+      }
+      if (!confirm('Apagar todos os gastos e zerar a renda?')) return;
+      state = defaultState();
+      document.getElementById('inName').value = '';
+      document.getElementById('inAmount').value = '';
+      document.getElementById('inIncome').value = '';
+      saveState();
+      render();
+      toast('Dados limpos');
+    });
+
+    const btnTheme = document.getElementById('btnTheme');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      try { localStorage.setItem('devlib-gastos-theme', t); } catch (_) {}
+    }
+    btnTheme.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+    });
+    try {
+      const saved = localStorage.getItem('devlib-gastos-theme');
+      if (saved === 'light' || saved === 'dark') applyTheme(saved);
+    } catch (_) {}
+
+    render();
+  </script>
+</body>
+</html>

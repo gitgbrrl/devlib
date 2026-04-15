@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Adivinhe o Número – DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg, #0a0a0f);
+      min-height: 100dvh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      overflow-x: hidden;
+      padding: 70px 16px 24px;
+      color: #e8e8f0;
+    }
+
+    .back-btn {
+      position: fixed; top: 16px; left: 16px; z-index: 300;
+      padding: 10px 18px; font-size: 0.9rem; font-weight: 600;
+      background: var(--surface, #13131a); border: 1px solid var(--border, #2a2a3a);
+      border-radius: 10px; cursor: pointer;
+      text-decoration: none; color: #e8e8f0;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover { background: var(--surface2, #1c1c27); border-color: var(--accent, #7c6cfc); }
+
+    .screen {
+      position: relative; z-index: 1;
+      display: none; flex-direction: column; align-items: center; text-align: center;
+      width: 100%; max-width: 420px;
+    }
+    .screen.active { display: flex; }
+
+    .title {
+      font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 800; letter-spacing: -.03em;
+      background: linear-gradient(135deg, var(--accent, #7c6cfc), var(--accent2, #fc6cbc));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 8px;
+    }
+    .subtitle { font-size: 14px; color: var(--muted, #6b6b85); margin-bottom: 28px; line-height: 1.5; }
+
+    .input-wrap { width: 100%; max-width: 200px; margin-bottom: 20px; }
+    .input-wrap label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .num-input {
+      width: 100%; padding: 14px 18px; font-size: 20px; font-weight: 700; text-align: center;
+      background: var(--card-bg, #16161f); border: 1px solid var(--border);
+      border-radius: 12px; color: #e8e8f0; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .num-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 108, 252, 0.2);
+    }
+    .num-input::placeholder { color: rgba(255,255,255,.25); }
+
+    .btn {
+      padding: 14px 28px; font-size: 16px; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; border-radius: 12px; color: #fff;
+      cursor: pointer; transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(124, 108, 252, 0.3);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(124, 108, 252, 0.4); }
+    .btn:active { transform: scale(.98); }
+    .btn-ghost {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: #e8e8f0; margin-top: 12px; box-shadow: none;
+    }
+    .btn-ghost:hover { background: var(--surface); border-color: var(--accent); }
+
+    .feedback {
+      min-height: 48px; margin-top: 16px; padding: 12px 16px;
+      font-size: 15px; font-weight: 600; border-radius: 12px;
+      background: var(--card-bg); border: 1px solid var(--border);
+    }
+    .feedback.correct { color: #22c55e; border-color: rgba(34, 197, 94, .4); background: rgba(34, 197, 94, .1); }
+    .feedback.lower  { color: #fbbf24; border-color: rgba(251, 191, 36, .4); background: rgba(251, 191, 36, .08); }
+    .feedback.higher { color: #7c6cfc; border-color: rgba(124, 108, 252, .4); background: rgba(124, 108, 252, .1); }
+    .feedback.error { color: #fc6c6c; border-color: rgba(252, 108, 108, .4); background: rgba(252, 108, 108, .08); }
+
+    .tentativa { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+    .win-msg { font-size: 18px; font-weight: 700; color: #22c55e; margin-bottom: 24px; }
+    .win-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+    .stats-card {
+      width: 100%; padding: 20px; margin-bottom: 16px; text-align: left;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .stats-title { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: .06em; }
+    .stats-total { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+    .stats-pct { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+    .chart-section {
+      margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+    }
+    .chart-section-title { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .06em; }
+    .chart-section-desc { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+    .chart-wrap { display: flex; align-items: flex-end; gap: 6px; height: 140px; margin-top: 12px; padding: 0 4px; }
+    .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .chart-bar {
+      width: 100%; min-height: 6px; border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      transition: height .3s ease;
+    }
+    .chart-bar-label { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .chart-bar-val { font-size: 12px; font-weight: 700; color: #e8e8f0; }
+    .chart-empty-msg { font-size: 13px; color: var(--muted); text-align: center; padding: 24px 0; }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+  <section id="screen-start" class="screen active" role="main" aria-label="Tela inicial">
+    <h1 class="title">Adivinhe o Número</h1>
+    <p class="subtitle">Escolha um número de 1 a 10 para adivinhar o número secreto.</p>
+    <div class="input-wrap">
+      <label for="start-num">Seu chute (1 a 10)</label>
+      <input type="number" id="start-num" class="num-input" min="1" max="10" placeholder="?" aria-label="Chute entre 1 e 10" inputmode="numeric">
+    </div>
+    <button type="button" class="btn" id="btn-start">Jogar</button>
+    <div class="feedback" id="start-error" role="alert" style="margin-top: 12px; display: none;"></div>
+    <button type="button" class="btn btn-ghost" id="btn-stats-from-start">Ver estatísticas</button>
+  </section>
+
+  <section id="screen-game" class="screen" role="main" aria-label="Jogo" aria-live="polite">
+    <h1 class="title">Adivinhe o Número</h1>
+    <p class="tentativa" id="txt-tentativa">Tentativa 1</p>
+    <div class="input-wrap">
+      <label for="game-num">Seu chute</label>
+      <input type="number" id="game-num" class="num-input" min="1" max="10" placeholder="?" aria-label="Chute entre 1 e 10" inputmode="numeric">
+    </div>
+    <button type="button" class="btn" id="btn-guess">Adivinhar</button>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="screen-win" class="screen" role="main" aria-label="Vitória">
+    <h1 class="title">Parabéns!</h1>
+    <p class="win-msg" id="win-msg">Você acertou em 1 tentativa!</p>
+    <div class="win-buttons">
+      <button type="button" class="btn" id="btn-new-game">Novo jogo</button>
+      <button type="button" class="btn btn-ghost" id="btn-stats-from-win">Estatísticas</button>
+    </div>
+  </section>
+
+  <section id="screen-stats" class="screen" role="main" aria-label="Estatísticas">
+    <h1 class="title">Estatísticas</h1>
+    <p class="subtitle">Quantas vezes você acertou em cada número de tentativas.</p>
+    <div class="stats-card">
+      <div class="stats-title">Resumo</div>
+      <div class="stats-total" id="stats-total">0 vitórias</div>
+      <div class="stats-pct" id="stats-pct">Em até 3 tentativas: 0%</div>
+
+      <div class="chart-section">
+        <div class="chart-section-title">Gráfico</div>
+        <div class="chart-section-desc">Quantidade de vitórias por número de tentativas (1 a 10)</div>
+        <div class="chart-wrap" id="chart-wrap" aria-hidden="true"></div>
+        <div class="chart-empty-msg" id="chart-empty-msg" style="display: none;">Jogue algumas partidas para ver o gráfico.</div>
+      </div>
+    </div>
+    <button type="button" class="btn" id="btn-back-from-stats">Jogar</button>
+  </section>
+
+  <script>
+    (function() {
+      var STORAGE_KEY = 'devlib_adivinhar_stats';
+      var MIN = 1, MAX = 10;
+
+      function getStats() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var data = raw ? JSON.parse(raw) : {};
+          if (!Array.isArray(data.winsByAttempts)) data.winsByAttempts = [];
+          return data;
+        } catch (e) { return { winsByAttempts: [] }; }
+      }
+
+      function saveStats(stats) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+        } catch (e) {}
+      }
+
+      var secret = 0;
+      var attempts = 0;
+      var screens = {
+        start: document.getElementById('screen-start'),
+        game:  document.getElementById('screen-game'),
+        win:   document.getElementById('screen-win'),
+        stats: document.getElementById('screen-stats')
+      };
+      var startNum = document.getElementById('start-num');
+      var gameNum = document.getElementById('game-num');
+      var txtTentativa = document.getElementById('txt-tentativa');
+      var feedback = document.getElementById('feedback');
+      var winMsg = document.getElementById('win-msg');
+      var chartWrap = document.getElementById('chart-wrap');
+      var chartEmptyMsg = document.getElementById('chart-empty-msg');
+      var statsTotal = document.getElementById('stats-total');
+      var statsPct = document.getElementById('stats-pct');
+      var startError = document.getElementById('start-error');
+
+      function showScreen(id) {
+        Object.keys(screens).forEach(function(k) {
+          screens[k].classList.toggle('active', k === id);
+        });
+      }
+
+      function randomSecret() {
+        return MIN + Math.floor(Math.random() * (MAX - MIN + 1));
+      }
+
+      function startGame() {
+        var n = parseInt(startNum.value, 10);
+        if (isNaN(n) || n < MIN || n > MAX) {
+          startError.textContent = 'Digite um número entre 1 e 10.';
+          startError.className = 'feedback error';
+          startError.style.display = 'block';
+          return;
+        }
+        startError.style.display = 'none';
+        secret = randomSecret();
+        attempts = 1;
+        showScreen('game');
+        gameNum.value = '';
+        gameNum.focus();
+        txtTentativa.textContent = 'Tentativa 1';
+        feedback.textContent = '';
+        feedback.className = 'feedback';
+        feedback.hidden = true;
+        checkGuess(n);
+      }
+
+      function checkGuess(value) {
+        var n = value;
+        if (isNaN(n) || n < MIN || n > MAX) {
+          feedback.textContent = 'Digite um número entre 1 e 10.';
+          feedback.className = 'feedback error';
+          feedback.hidden = false;
+          return;
+        }
+        feedback.hidden = false;
+        if (n === secret) {
+          feedback.textContent = 'Acertou!';
+          feedback.className = 'feedback correct';
+          var stats = getStats();
+          var arr = stats.winsByAttempts;
+          while (arr.length < attempts) arr.push(0);
+          arr[attempts - 1] = (arr[attempts - 1] || 0) + 1;
+          saveStats(stats);
+          winMsg.textContent = 'Você acertou em ' + attempts + ' tentativa' + (attempts === 1 ? '' : 's') + '!';
+          showScreen('win');
+          return;
+        }
+        if (n < secret) {
+          feedback.textContent = 'O número secreto é maior.';
+          feedback.className = 'feedback higher';
+        } else {
+          feedback.textContent = 'O número secreto é menor.';
+          feedback.className = 'feedback lower';
+        }
+        attempts++;
+        txtTentativa.textContent = 'Tentativa ' + attempts;
+        gameNum.value = '';
+        gameNum.focus();
+      }
+
+      function renderStats() {
+        var stats = getStats();
+        var arr = stats.winsByAttempts || [];
+        var total = 0;
+        var sumUpTo3 = 0;
+        var i;
+        for (i = 0; i < arr.length; i++) {
+          total += arr[i] || 0;
+          if (i < 3) sumUpTo3 += arr[i] || 0;
+        }
+        statsTotal.textContent = total + ' vitória' + (total === 1 ? '' : 's');
+        statsPct.textContent = 'Em até 3 tentativas: ' + (total ? Math.round((sumUpTo3 / total) * 100) : 0) + '%';
+
+        var maxVal = 0;
+        for (i = 0; i < 10; i++) {
+          var v = arr[i] || 0;
+          if (v > maxVal) maxVal = v;
+        }
+
+        if (chartEmptyMsg) {
+          chartEmptyMsg.style.display = total === 0 ? 'block' : 'none';
+        }
+        chartWrap.innerHTML = '';
+        for (i = 0; i < 10; i++) {
+          var val = arr[i] || 0;
+          var pct = maxVal > 0 ? (val / maxVal) * 100 : 0;
+          var wrap = document.createElement('div');
+          wrap.className = 'chart-bar-wrap';
+          var bar = document.createElement('div');
+          bar.className = 'chart-bar';
+          bar.style.height = (pct || 2) + '%';
+          bar.setAttribute('role', 'img');
+          bar.setAttribute('aria-label', (i + 1) + ' tentativas: ' + val + ' vitórias');
+          var num = document.createElement('div');
+          num.className = 'chart-bar-val';
+          num.textContent = val;
+          var lbl = document.createElement('div');
+          lbl.className = 'chart-bar-label';
+          lbl.textContent = (i + 1) + ' tent.';
+          wrap.appendChild(bar);
+          wrap.appendChild(num);
+          wrap.appendChild(lbl);
+          chartWrap.appendChild(wrap);
+        }
+      }
+
+      document.getElementById('btn-start').addEventListener('click', startGame);
+      startNum.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') startGame();
+      });
+
+      document.getElementById('btn-guess').addEventListener('click', function() {
+        var n = parseInt(gameNum.value, 10);
+        checkGuess(n);
+      });
+      gameNum.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') checkGuess(parseInt(gameNum.value, 10));
+      });
+
+      document.getElementById('btn-new-game').addEventListener('click', function() {
+        showScreen('start');
+        startNum.value = '';
+        startNum.focus();
+      });
+
+      document.getElementById('btn-stats-from-start').addEventListener('click', function() {
+        renderStats();
+        showScreen('stats');
+      });
+      document.getElementById('btn-stats-from-win').addEventListener('click', function() {
+        renderStats();
+        showScreen('stats');
+      });
+
+      document.getElementById('btn-back-from-stats').addEventListener('click', function() {
+        showScreen('start');
+        startNum.value = '';
+      });
+    })();
+  </script>
+</body>
+</html>

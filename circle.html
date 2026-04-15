@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Círculo Perfeito</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #fff;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* ── Controles (topo esquerda) ── */
+    .controls {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .btn {
+      padding: 9px 18px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #f9fafb; }
+
+    /* ── Botão voltar (topo direita) ── */
+    .back-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 9px 16px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #111827;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: background 0.15s;
+      z-index: 10;
+    }
+    .back-btn:hover { background: #f9fafb; }
+
+    /* ── Instruções (centro) ── */
+    .instructions {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      user-select: none;
+    }
+    .instructions h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #111827;
+    }
+    .instructions p {
+      font-size: 1rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .instructions .stats {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+
+    /* ── Botão tentar novamente (baixo centro) ── */
+    .try-again-wrap {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+    }
+    .btn-try {
+      padding: 12px 32px;
+      background: #111827;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-try:hover { background: #374151; }
+
+    /* ── Botão tema ── */
+    .btn-theme {
+      position: absolute;
+      top: 16px;
+      right: 108px;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: background 0.15s;
+      z-index: 10;
+    }
+    .btn-theme:hover { background: #f9fafb; }
+
+    /* ── Tema escuro ── */
+    body.dark { background: #0f172a; }
+
+    body.dark .btn,
+    body.dark .btn-theme {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    body.dark .btn:hover,
+    body.dark .btn-theme:hover { background: #273549; }
+
+    body.dark .back-btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    body.dark .back-btn:hover { background: #273549; }
+
+    body.dark .instructions h1 { color: #f1f5f9; }
+    body.dark .instructions p  { color: #94a3b8; }
+    body.dark .instructions .stats { color: #64748b; }
+
+    body.dark .btn-try {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    body.dark .btn-try:hover { background: #e2e8f0; }
+  </style>
+</head>
+<body>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="controls">
+    <button class="btn" id="btnClear">Limpar</button>
+    <button class="btn" id="btnGrid">Ocultar grade</button>
+  </div>
+
+  <button class="btn-theme" id="btnTheme" title="Alternar tema">🌙</button>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+  <div class="instructions" id="instructions">
+    <h1>Desenhe um círculo perfeito</h1>
+    <p>Clique e arraste para desenhar seu círculo</p>
+    <p class="stats" id="statsText">Melhor pontuação: 0 | Tentativas: 0</p>
+  </div>
+
+  <div class="try-again-wrap" id="tryAgainWrap" style="display:none;">
+    <button class="btn-try" id="btnTryAgain">Tentar novamente</button>
+  </div>
+
+  <script>
+    const canvas  = document.getElementById('canvas');
+    const ctx     = canvas.getContext('2d');
+    const btnClear    = document.getElementById('btnClear');
+    const btnGrid     = document.getElementById('btnGrid');
+    const btnTryAgain = document.getElementById('btnTryAgain');
+    const instructions  = document.getElementById('instructions');
+    const tryAgainWrap  = document.getElementById('tryAgainWrap');
+    const statsText     = document.getElementById('statsText');
+
+    let points    = [];
+    let isDrawing = false;
+    let result    = null;
+    let showGrid  = true;
+    let bestScore = 0;
+    let attempts  = 0;
+    let dpr       = window.devicePixelRatio || 1;
+    let darkMode  = false;
+
+    // ── Resize ──────────────────────────────────────────────
+    function resizeCanvas() {
+      dpr = window.devicePixelRatio || 1;
+      canvas.width  = window.innerWidth  * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width  = window.innerWidth  + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.scale(dpr, dpr);
+      draw();
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // ── Avaliação ────────────────────────────────────────────
+    function evaluate(pts) {
+      if (pts.length < 10) return { score: 0, message: 'Desenhe um círculo completo!' };
+
+      const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+      const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+
+      let avgR = 0;
+      for (const p of pts) avgR += Math.hypot(p.x - cx, p.y - cy);
+      avgR /= pts.length;
+
+      let variance = 0;
+      for (const p of pts) variance += Math.pow(Math.hypot(p.x - cx, p.y - cy) - avgR, 2);
+      variance = Math.sqrt(variance / pts.length);
+
+      const closureDist = Math.hypot(pts[pts.length-1].x - pts[0].x, pts[pts.length-1].y - pts[0].y);
+      const isClosed    = closureDist < avgR * 0.2;
+
+      const varianceScore = Math.max(0, 1 - variance / (avgR * 0.5));
+      const closureScore  = isClosed ? 1 : 0.5;
+      const score = Math.min(100, Math.max(0, Math.round((varianceScore * 0.6 + closureScore * 0.4) * 100)));
+
+      const messages = [
+        [95, 'Círculo perfeito! Você é um verdadeiro artista! ✨'],
+        [85, 'Excelente! Quase perfeito! 🎯'],
+        [75, 'Ótimo trabalho! Muito circular! 👏'],
+        [60, 'Bom esforço! Continue praticando! 💪'],
+        [40, 'Nada mal! Tente desenhar mais devagar? 🖊️'],
+        [20, 'Tente de novo! A prática leva à perfeição! 🔄'],
+        [0,  'Hmm, isso parece mais arte abstrata! 🎨'],
+      ];
+      const message = messages.find(([min]) => score >= min)[1];
+      return { score, message };
+    }
+
+    // ── Renderização ─────────────────────────────────────────
+    function draw() {
+      const W = canvas.width  / dpr;
+      const H = canvas.height / dpr;
+
+      ctx.fillStyle = darkMode ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      if (showGrid) {
+        ctx.strokeStyle = darkMode ? '#1e293b' : '#f0f0f0';
+        ctx.lineWidth = 1;
+        const g = 40;
+        for (let x = 0; x < W; x += g) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += g) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      }
+
+      if (points.length > 1) {
+        ctx.strokeStyle = darkMode ? '#f1f5f9' : '#111827';
+        ctx.lineWidth   = 3;
+        ctx.lineJoin    = 'round';
+        ctx.lineCap     = 'round';
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.stroke();
+      }
+
+      if (result) {
+        ctx.fillStyle = darkMode ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.92)';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = darkMode ? '#f1f5f9' : '#111827';
+        ctx.textAlign   = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.font = `bold ${Math.min(80, W * 0.13)}px system-ui, sans-serif`;
+        ctx.fillText(`${result.score}/100`, W / 2, H / 2 - 52);
+
+        ctx.font = `${Math.min(24, W * 0.04)}px system-ui, sans-serif`;
+        ctx.fillText(result.message, W / 2, H / 2 + 16);
+
+        ctx.fillStyle = darkMode ? '#64748b' : '#9ca3af';
+        ctx.font = `${Math.min(17, W * 0.03)}px system-ui, sans-serif`;
+        ctx.fillText(`Melhor pontuação: ${bestScore} | Tentativas: ${attempts}`, W / 2, H / 2 + 54);
+      }
+    }
+
+    // ── Helpers UI ───────────────────────────────────────────
+    function updateUI() {
+      statsText.textContent = `Melhor pontuação: ${bestScore} | Tentativas: ${attempts}`;
+      instructions.style.display  = (points.length === 0 && !result) ? '' : 'none';
+      tryAgainWrap.style.display  = result ? '' : 'none';
+    }
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      if (e.touches) {
+        return { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top };
+      }
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    function clearAll() {
+      points  = [];
+      result  = null;
+      draw();
+      updateUI();
+    }
+
+    // ── Eventos de desenho ───────────────────────────────────
+    canvas.addEventListener('mousedown', e => {
+      e.preventDefault();
+      isDrawing = true;
+      points = [getPos(e)];
+      result = null;
+      draw();
+      updateUI();
+    });
+
+    canvas.addEventListener('mousemove', e => {
+      if (!isDrawing || result) return;
+      e.preventDefault();
+      points.push(getPos(e));
+      draw();
+    });
+
+    function endDraw(e) {
+      if (!isDrawing || result) return;
+      e.preventDefault();
+      isDrawing = false;
+      result = evaluate(points);
+      attempts++;
+      if (result.score > bestScore) bestScore = result.score;
+      draw();
+      updateUI();
+    }
+
+    canvas.addEventListener('mouseup',    endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      isDrawing = true;
+      points = [getPos(e)];
+      result = null;
+      draw();
+      updateUI();
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', e => {
+      if (!isDrawing || result) return;
+      e.preventDefault();
+      points.push(getPos(e));
+      draw();
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', endDraw, { passive: false });
+
+    // ── Botões ────────────────────────────────────────────────
+    btnClear.addEventListener('click', clearAll);
+    btnTryAgain.addEventListener('click', clearAll);
+
+    btnGrid.addEventListener('click', () => {
+      showGrid = !showGrid;
+      btnGrid.textContent = showGrid ? 'Ocultar grade' : 'Mostrar grade';
+      draw();
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      darkMode = !darkMode;
+      document.body.classList.toggle('dark', darkMode);
+      document.getElementById('btnTheme').textContent = darkMode ? '☀️' : '🌙';
+      draw();
+    });
+  </script>
+</body>
+</html>

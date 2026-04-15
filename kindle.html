@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kindle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --papel: #f4f1ea;
+      --papel-escuro: #e8e4d9;
+      --tinta: #2c2416;
+      --tinta-suave: #5c5344;
+      --destaque: #8b6914;
+      --sombra: rgba(44, 36, 22, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: 'Source Sans 3', sans-serif; background: var(--papel); color: var(--tinta); }
+
+    .back-wrap { padding: 0.75rem 1.5rem; background: #fff; border-bottom: 1px solid var(--papel-escuro); }
+    .back-btn {
+      display: inline-block;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--tinta);
+      background: var(--papel);
+      border: 1px solid var(--papel-escuro);
+      border-radius: 12px;
+      text-decoration: none;
+      box-shadow: 0 2px 8px var(--sombra);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover { background: var(--papel-escuro); border-color: var(--destaque); }
+
+    .view { display: none; }
+    .view.ativo { display: flex; flex-direction: column; min-height: 100vh; width: 100%; }
+
+    /* Home */
+    .view-home {
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      padding-top: 4.75rem;
+    }
+    .view-home > .back-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+    }
+    .view-home .container {
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .view-home .logo { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 0.5rem; }
+    .view-home .subtitulo { font-size: 1rem; color: var(--tinta-suave); margin-bottom: 3rem; }
+    .view-home .nav-cards { display: flex; flex-direction: column; gap: 1rem; }
+    .view-home .nav-link {
+      display: flex; align-items: center; justify-content: center; gap: 1rem;
+      padding: 1.25rem 1.5rem; background: #fff; border: 1px solid var(--papel-escuro); border-radius: 12px;
+      color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 1.1rem;
+      box-shadow: 0 2px 12px var(--sombra); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .view-home .nav-link:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--sombra); }
+    .view-home .nav-link svg { width: 28px; height: 28px; stroke: var(--destaque); }
+
+    /* Header (todas as views) */
+    .header {
+      background: #fff; border-bottom: 1px solid var(--papel-escuro); padding: 1rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 8px var(--sombra);
+      flex-shrink: 0;
+    }
+    .view-home .header { justify-content: flex-start; }
+    .header .back-wrap { padding: 0; margin: 0; margin-right: 1rem; border: none; background: transparent; }
+    .header a { color: var(--tinta); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+    .header a:hover { color: var(--destaque); }
+    .header .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; }
+
+    /* Loja / Biblioteca: Kindle centralizado na barra */
+    .header-app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.5rem 1rem;
+    }
+    .header-app .back-wrap { justify-self: start; }
+    .header-app .header-logo-centro {
+      justify-self: center;
+      grid-column: 2;
+      text-align: center;
+    }
+    .header-app .header-acao-dir {
+      justify-self: end;
+      grid-column: 3;
+      white-space: nowrap;
+    }
+
+    .main { padding: 2rem 1.5rem; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; }
+    .main h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; margin-bottom: 1.5rem; color: var(--tinta); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1.5rem;
+      width: 100%;
+    }
+    @media (min-width: 600px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 1100px) {
+      .grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .card {
+      background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--papel-escuro);
+      box-shadow: 0 2px 12px var(--sombra); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px var(--sombra); }
+    .capa { aspect-ratio: 2/3; background: var(--papel-escuro); object-fit: cover; width: 100%; display: block; }
+    .card-body { padding: 1rem; }
+    .card-titulo {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; margin: 0 0 0.25rem 0;
+      line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-autor { font-size: 0.85rem; color: var(--tinta-suave); margin-bottom: 0.75rem; }
+
+    .btn { display: block; width: 100%; padding: 0.6rem; border: none; border-radius: 8px; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; text-align: center; text-decoration: none; }
+    .btn-adicionar { background: var(--destaque); color: #fff; }
+    .btn-adicionar:hover { background: #6d5210; }
+    .btn-adicionar.na-biblioteca { background: var(--papel-escuro); color: var(--tinta-suave); cursor: default; }
+    .btn-ler { background: var(--tinta); color: var(--papel); margin-top: 0.5rem; }
+    .btn-ler:hover { background: #1a1510; }
+    .btn-remover { margin-top: 0.5rem; padding: 0.5rem; background: transparent; color: var(--tinta-suave); border: 1px solid var(--papel-escuro); }
+    .btn-remover:hover { background: var(--papel-escuro); color: var(--tinta); }
+
+    .card-bib-download {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      margin-top: 0.4rem; padding: 0; border: none; background: none;
+      font-family: inherit; font-size: 0.72rem; font-weight: 600;
+      color: var(--tinta-suave); text-decoration: none; cursor: pointer;
+      opacity: 0.75; transition: opacity 0.2s, color 0.2s;
+    }
+    .card-bib-download:hover { opacity: 1; color: var(--destaque); }
+    .card-bib-download svg { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.85; }
+
+    .card-meta { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    .card-ano { font-size: 0.78rem; color: var(--tinta-suave); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px; border-radius: 50px;
+      font-size: 0.72rem; font-weight: 600;
+      background: var(--papel-escuro); color: var(--destaque);
+      border: 1px solid rgba(139,105,20,0.2);
+    }
+    .card-desc {
+      font-size: 0.82rem; color: var(--tinta-suave);
+      line-height: 1.45; margin-bottom: 0.75rem;
+      display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    .vazia { text-align: center; padding: 4rem 2rem; color: var(--tinta-suave); }
+    .vazia p { margin-bottom: 1.5rem; }
+    .vazia a { display: inline-block; padding: 0.75rem 1.5rem; background: var(--destaque); color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; }
+    .vazia a:hover { background: #6d5210; }
+
+    /* Leitor PDF */
+    .view-leitor { height: 100dvh; overflow: hidden; }
+    #viewLeitor:fullscreen,
+    #viewLeitor:-webkit-full-screen {
+      background: var(--papel);
+      min-height: 100dvh;
+    }
+    #viewLeitor:fullscreen #leitorHeader,
+    #viewLeitor:-webkit-full-screen #leitorHeader {
+      display: none !important;
+    }
+    #viewLeitor:fullscreen .leitor-pdf-wrap,
+    #viewLeitor:-webkit-full-screen .leitor-pdf-wrap {
+      flex: 1;
+      min-height: 0;
+    }
+    .leitor-corpo { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; position: relative; }
+    .leitor-corpo > #pdfErro { flex: 1; min-height: 0; }
+    .leitor-bar {
+      background: #fff; border-bottom: 1px solid var(--papel-escuro);
+      padding: 0.5rem 1rem 0.6rem;
+      display: flex; flex-direction: column; align-items: stretch;
+      gap: 0.45rem; flex-shrink: 0;
+    }
+    .leitor-bar-top {
+      display: flex; align-items: center; gap: 0.5rem; min-width: 0;
+    }
+    .leitor-bar .livro-nome { flex: 1; min-width: 0; }
+    .leitor-bar .livro-nome strong { display: block; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .leitor-bar .livro-nome span { font-size: 0.8rem; color: var(--tinta-suave); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-leitor-fs {
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2.5rem; height: 2.5rem; padding: 0;
+      border: 1px solid var(--papel-escuro); border-radius: 10px;
+      background: var(--papel); color: var(--tinta); cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-leitor-fs:hover { background: var(--papel-escuro); border-color: var(--destaque); }
+    .btn-leitor-fs svg { width: 1.15rem; height: 1.15rem; }
+    .btn-leitor-fs[aria-pressed="true"] { border-color: var(--destaque); background: var(--papel-escuro); }
+    .leitor-pdf-wrap {
+      flex: 1; min-height: 0; overflow: auto; background: #3d3830;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 0.75rem 0.75rem 1.5rem;
+      position: relative;
+    }
+    .leitor-pdf-stage {
+      position: relative;
+      display: inline-block;
+      vertical-align: top;
+    }
+    /* Sem max-width no canvas: evita escalonamento só na largura (distorce o texto no zoom). Com overflow no wrap, o zoom gera scroll. */
+    #pdfCanvas {
+      display: block;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.35);
+      background: #fff;
+    }
+    .pdf-touch-zones {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: row;
+      pointer-events: none;
+    }
+    .pdf-touch-zone {
+      flex: 1; margin: 0; padding: 0; border: none;
+      background: transparent; cursor: pointer;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .leitor-loading, .leitor-erro {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 1rem; padding: 2rem; text-align: center; color: #e8e4d9;
+    }
+    .leitor-erro { color: var(--tinta-suave); background: var(--papel); }
+    .leitor-erro h3 { margin: 0; font-size: 1.1rem; color: var(--tinta); }
+    .leitor-erro p { margin: 0; font-size: 0.9rem; max-width: 28rem; }
+    .leitor-erro .btn-abrir { padding: 0.8rem 2rem; background: var(--destaque); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 1rem; }
+    .leitor-erro .btn-abrir:hover { background: #6d5210; }
+    .leitor-controles {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.5rem; flex-wrap: wrap; width: 100%;
+    }
+    .leitor-controles button {
+      padding: 0.45rem 0.75rem; border: 1px solid var(--papel-escuro); border-radius: 8px;
+      background: #fff; font-family: inherit; font-size: 0.9rem; font-weight: 600;
+      color: var(--tinta); cursor: pointer; transition: background 0.2s, border-color 0.2s;
+    }
+    .leitor-controles button:hover:not(:disabled) { background: var(--papel-escuro); border-color: var(--destaque); }
+    .leitor-controles button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-pagina-info {
+      min-width: 5.25rem; padding: 0.4rem 0.65rem;
+      border: 1px solid var(--papel-escuro); border-radius: 8px;
+      background: var(--papel); font-family: inherit; font-size: 0.88rem; font-weight: 600;
+      color: var(--tinta-suave); cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .btn-pagina-info:hover { border-color: var(--destaque); color: var(--tinta); background: var(--papel-escuro); }
+    .pdf-page-toast {
+      position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%) translateY(0.25rem);
+      padding: 0.35rem 0.85rem; border-radius: 50px;
+      background: rgba(44, 36, 22, 0.72); color: #f4f1ea;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
+      pointer-events: none; opacity: 0; z-index: 5;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .pdf-page-toast.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .pdf-page-dialog {
+      border: 1px solid var(--papel-escuro); border-radius: 14px;
+      padding: 0; max-width: 92vw; width: 17rem;
+      background: #fff; box-shadow: 0 12px 40px var(--sombra);
+    }
+    .pdf-page-dialog::backdrop { background: rgba(44, 36, 22, 0.35); }
+    .pdf-page-dialog form { padding: 1.1rem 1.15rem; margin: 0; }
+    .pdf-page-dialog p { margin: 0 0 0.65rem; font-size: 0.95rem; font-weight: 600; color: var(--tinta); }
+    .pdf-page-dialog input[type="number"] {
+      width: 100%; padding: 0.55rem 0.65rem; margin-bottom: 1rem;
+      border: 1px solid var(--papel-escuro); border-radius: 8px;
+      font-family: inherit; font-size: 1rem; font-weight: 600; color: var(--tinta);
+    }
+    .pdf-page-dialog input:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 2px rgba(139, 105, 20, 0.2); }
+    .pdf-page-dialog .dialog-acoes { display: flex; gap: 0.5rem; justify-content: flex-end; }
+    .pdf-page-dialog .dialog-acoes button {
+      padding: 0.5rem 1rem; border-radius: 8px; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--papel-escuro); background: var(--papel); color: var(--tinta);
+    }
+    .pdf-page-dialog .dialog-acoes button[type="submit"] { background: var(--destaque); color: #fff; border-color: transparent; }
+    .pdf-page-dialog .dialog-acoes button[type="submit"]:hover { background: #6d5210; }
+    @media (min-width: 641px) {
+      .leitor-bar {
+        flex-direction: row; flex-wrap: wrap; align-items: center;
+        padding: 0.55rem 1.25rem; gap: 0.65rem 1rem;
+      }
+      .leitor-bar-top { flex: 1; min-width: 12rem; }
+      .leitor-controles { width: auto; flex: 0 0 auto; justify-content: flex-end; }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Home -->
+  <section id="viewHome" class="view view-home ativo">
+    <div class="back-wrap"><a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a></div>
+    <div class="container">
+      <h1 class="logo">Kindle</h1>
+      <p class="subtitulo">Sua estante digital</p>
+      <nav class="nav-cards">
+        <a href="#loja" class="nav-link">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V5.25a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 5.25V21" /></svg>
+          Loja
+        </a>
+        <a href="#biblioteca" class="nav-link">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" /></svg>
+          Minha Biblioteca
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Loja -->
+  <section id="viewLoja" class="view view-loja">
+    <header class="header header-app">
+      <div class="back-wrap"><a href="#" class="back-btn">← Voltar</a></div>
+      <a href="#" class="header-logo-centro"><span class="logo">Kindle</span></a>
+      <a href="#biblioteca" class="header-acao-dir">Minha Biblioteca</a>
+    </header>
+    <main class="main">
+      <h1>Loja</h1>
+      <div class="grid" id="gridLoja"></div>
+    </main>
+  </section>
+
+  <!-- Leitor -->
+  <section id="viewLeitor" class="view view-leitor">
+    <header class="header" id="leitorHeader">
+      <div class="back-wrap"><a href="#" id="leitorBackBtn" class="back-btn">← Voltar</a></div>
+      <a href="#"><span class="logo">Kindle</span></a>
+    </header>
+    <div class="leitor-bar">
+      <div class="leitor-bar-top">
+        <div class="livro-nome">
+          <strong id="leitorTitulo">—</strong>
+          <span id="leitorAutor">—</span>
+        </div>
+        <button type="button" class="btn-leitor-fs" id="leitorFullscreen" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+        </button>
+      </div>
+      <div class="leitor-controles" id="leitorControles" style="display:none">
+        <button type="button" id="pdfPrev" aria-label="Página anterior">←</button>
+        <button type="button" class="btn-pagina-info" id="pdfPageInfo" aria-label="Ir para uma página">—</button>
+        <button type="button" id="pdfNext" aria-label="Próxima página">→</button>
+        <button type="button" id="pdfZoomOut" aria-label="Diminuir zoom">−</button>
+        <button type="button" id="pdfZoomIn" aria-label="Aumentar zoom">+</button>
+      </div>
+    </div>
+    <div class="leitor-corpo">
+      <div class="leitor-pdf-wrap" id="pdfWrap">
+        <div class="leitor-loading" id="pdfLoading">Carregando livro…</div>
+        <div class="leitor-pdf-stage" id="pdfStage" style="display:none">
+          <canvas id="pdfCanvas" aria-label="Página do livro"></canvas>
+          <div class="pdf-touch-zones" id="pdfTouchZones" hidden>
+            <button type="button" class="pdf-touch-zone pdf-touch-prev" aria-hidden="true" tabindex="-1"></button>
+            <button type="button" class="pdf-touch-zone pdf-touch-next" aria-hidden="true" tabindex="-1"></button>
+          </div>
+        </div>
+        <div class="pdf-page-toast" id="pdfPageToast" role="status" aria-live="polite"></div>
+      </div>
+      <div id="pdfErro" class="leitor-erro" style="display:none">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
+        <h3>Não foi possível carregar o PDF</h3>
+        <p id="pdfErroMsg">Use um servidor local (por exemplo Live Server) para abrir a pasta do site, ou abra o arquivo abaixo no navegador.</p>
+        <a id="pdfFallbackLink" href="#" target="_blank" rel="noopener" class="btn-abrir">Abrir arquivo PDF</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Biblioteca -->
+  <section id="viewBiblioteca" class="view view-biblioteca">
+    <header class="header header-app">
+      <div class="back-wrap"><a href="#" class="back-btn">← Voltar</a></div>
+      <a href="#" class="header-logo-centro"><span class="logo">Kindle</span></a>
+      <a href="#loja" class="header-acao-dir">Loja</a>
+    </header>
+    <main class="main">
+      <h1>Minha Biblioteca</h1>
+      <div id="conteudoBiblioteca">
+        <div class="grid" id="gridBiblioteca"></div>
+        <div class="vazia" id="vaziaBiblioteca" style="display: none;">
+          <p>Você ainda não tem livros na biblioteca.</p>
+          <a href="#loja">Ir para a loja</a>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <dialog id="pdfPageDialog" class="pdf-page-dialog">
+    <form id="pdfPageDialogForm">
+      <p>Ir para a página</p>
+      <input type="number" id="pdfDialogPageInput" min="1" step="1" inputmode="numeric" aria-label="Número da página">
+      <div class="dialog-acoes">
+        <button type="button" id="pdfDialogCancelar" value="cancel">Cancelar</button>
+        <button type="submit" id="pdfDialogIr" value="default">Ir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    const PDFJS_VERSION = '3.11.174';
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+    }
+
+    const BIBLIOTECA_KEY = 'kindle-biblioteca';
+
+    const LIVROS_LOJA = [
+      {
+        id: "a-metamorfose",
+        titulo: "A Metamorfose",
+        autor: "Franz Kafka",
+        ano: "1915",
+        genero: "Ficção",
+        descricao: "Gregor Samsa acorda transformado num inseto monstruoso. Uma das obras mais importantes da literatura modernista mundial.",
+        capa: "https://m.media-amazon.com/images/I/715JOcuqSSL._AC_UF1000,1000_QL80_.jpg",
+        pdf: "pdfs/A metamorfose - Franz Kafka.pdf"
+      },
+      {
+        id: "morte-ivan-ilitch",
+        titulo: "A Morte de Ivan Ilitch",
+        autor: "Lev Tolstói",
+        ano: "1886",
+        genero: "Novela",
+        descricao: "Reflexão profunda sobre a morte e o que realmente importa, narrada pelos últimos dias de um magistrado russo.",
+        capa: "https://m.media-amazon.com/images/I/61zgVBVoqqL.jpg",
+        pdf: "pdfs/A morte de Ivan Ilitch, Tolstoi.pdf"
+      },
+      {
+        id: "zaratustra",
+        titulo: "Assim Falava Zaratustra",
+        autor: "Friedrich Nietzsche",
+        ano: "1883",
+        genero: "Filosofia",
+        descricao: "O profeta Zaratustra desce da montanha para compartilhar sua sabedoria. Obra fundacional do pensamento nietzscheano.",
+        capa: "https://m.media-amazon.com/images/I/61KX+ZZ7lEL.jpg",
+        pdf: "pdfs/Assim falava Zaratustra, Nietzsche.pdf"
+      },
+      {
+        id: "o-banquete",
+        titulo: "O Banquete",
+        autor: "Platão",
+        ano: "c. 385 a.C.",
+        genero: "Filosofia",
+        descricao: "Diálogo sobre a natureza do amor e da beleza, narrado por diferentes personagens durante um simpósio ateniense.",
+        capa: "https://m.media-amazon.com/images/I/81HQpUxYZDL._AC_UF1000,1000_QL80_.jpg",
+        pdf: "pdfs/O Banquete, de Platao.pdf"
+      },
+      {
+        id: "discurso-metodo",
+        titulo: "O Discurso do Método",
+        autor: "René Descartes",
+        ano: "1637",
+        genero: "Filosofia",
+        descricao: "\"Penso, logo existo.\" Descartes lança as bases do racionalismo moderno e propõe um método rigoroso para chegar à verdade.",
+        capa: "https://m.media-amazon.com/images/I/71efC7HuPjL.jpg",
+        pdf: "pdfs/O Discurso do metodo - Descartes.pdf"
+      },
+      {
+        id: "o-principe",
+        titulo: "O Príncipe",
+        autor: "Nicolau Maquiavel",
+        ano: "1532",
+        genero: "Política",
+        descricao: "Tratado clássico sobre como conquistar e manter o poder. Uma das obras mais influentes da ciência política ocidental.",
+        capa: "https://m.media-amazon.com/images/I/819V4OPEbUL._SY466_.jpg",
+        pdf: "pdfs/O Principe - Nicolau Maquiavel 2.pdf"
+      },
+      {
+        id: "o-velho-e-o-mar",
+        titulo: "O Velho e o Mar",
+        autor: "Ernest Hemingway",
+        ano: "1952",
+        genero: "Ficção",
+        descricao: "Um velho pescador cubano enfrenta um peixe gigantesco no Atlântico. Obra vencedora do Prêmio Nobel de Literatura.",
+        capa: "https://m.media-amazon.com/images/I/91s41SrwMgL._SY425_.jpg",
+        pdf: "pdfs/O Velho e o mar - Ernest Hermingway.pdf"
+      },
+    ];
+
+    // Gera uma capa SVG estilizada por gênero (fallback quando URL falha)
+    function capaSVG(livro) {
+      const paletas = {
+        'Ficção':    { bg: '#0d0d2b', acento: '#6688ee', linha: '#334488' },
+        'Novela':    { bg: '#1e0a1e', acento: '#cc66bb', linha: '#773377' },
+        'Filosofia': { bg: '#0a1a0a', acento: '#55aa44', linha: '#2d6622' },
+        'Política':  { bg: '#1e0e00', acento: '#cc8833', linha: '#885522' },
+      };
+      const p = paletas[livro.genero] || { bg: '#111122', acento: '#8899cc', linha: '#445566' };
+
+      function esc(s) {
+        return String(s || '')
+          .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+          .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      // Quebra o título em linhas de ~13 chars
+      const palavras = (livro.titulo || '').split(' ');
+      const linhas = [];
+      let atual = '';
+      for (const w of palavras) {
+        const teste = atual ? atual + ' ' + w : w;
+        if (teste.length > 13 && atual) { linhas.push(atual); atual = w; }
+        else atual = teste;
+      }
+      if (atual) linhas.push(atual);
+
+      const alturaTotal = linhas.length * 34;
+      const inicioY = Math.round(128 - alturaTotal / 2);
+
+      const titleSVG = linhas.map((l, i) =>
+        `<text x="100" y="${inicioY + i * 34}" text-anchor="middle"
+          fill="${p.acento}" font-family="Georgia,serif"
+          font-size="19" font-weight="bold">${esc(l)}</text>`
+      ).join('');
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">
+        <rect width="200" height="300" fill="${p.bg}"/>
+        <rect x="7" y="7" width="186" height="286" fill="none" stroke="${p.linha}" stroke-width="2"/>
+        <rect x="12" y="12" width="176" height="276" fill="none" stroke="${p.linha}" stroke-width="0.6" opacity="0.45"/>
+        ${titleSVG}
+        <line x1="30" y1="228" x2="170" y2="228" stroke="${p.linha}" stroke-width="1.5"/>
+        <text x="100" y="248" text-anchor="middle"
+          fill="${p.acento}" font-family="Georgia,serif"
+          font-size="12" opacity="0.9">${esc(livro.autor)}</text>
+        <text x="100" y="267" text-anchor="middle"
+          fill="${p.linha}" font-family="Georgia,serif"
+          font-size="10" opacity="0.7">${esc(livro.genero)}  ·  ${esc(livro.ano)}</text>
+      </svg>`;
+
+      return 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
+
+    function getBiblioteca() {
+      try { const d = localStorage.getItem(BIBLIOTECA_KEY); return d ? JSON.parse(d) : []; } catch { return []; }
+    }
+
+    function setBiblioteca(arr) { localStorage.setItem(BIBLIOTECA_KEY, JSON.stringify(arr)); }
+
+    const ALL_VIEWS = ['viewHome', 'viewLoja', 'viewBiblioteca', 'viewLeitor'];
+
+    function showView(name, extra) {
+      ALL_VIEWS.forEach(k => document.getElementById(k).classList.remove('ativo'));
+      if (name === 'loja')            { document.getElementById('viewLoja').classList.add('ativo');       renderLoja();       }
+      else if (name === 'biblioteca') { document.getElementById('viewBiblioteca').classList.add('ativo'); renderBiblioteca(); }
+      else if (name === 'leitor')     { document.getElementById('viewLeitor').classList.add('ativo');     abrirLeitor(extra); }
+      else                            { document.getElementById('viewHome').classList.add('ativo'); }
+    }
+
+    let leitorOrigem = 'biblioteca';
+
+    let pdfDoc = null;
+    let pdfPaginaAtual = 1;
+    let pdfZoomFactor = 1;
+    let pdfRenderTask = null;
+    let pdfToastTimer = null;
+
+    const viewLeitorEl = document.getElementById('viewLeitor');
+    const leitorFullscreenBtn = document.getElementById('leitorFullscreen');
+
+    function urlDoPdf(caminhoRelativo) {
+      return new URL(caminhoRelativo, window.location.href).href;
+    }
+
+    function computePdfEscalaBase(pageWidthAtScale1) {
+      const wrap = document.getElementById('pdfWrap');
+      const cs = getComputedStyle(wrap);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const w = Math.max(80, wrap.clientWidth - padX);
+      let base = w / pageWidthAtScale1;
+      if (!window.matchMedia('(max-width: 640px)').matches) {
+        base = Math.min(base, 1.25);
+      }
+      return Math.max(0.2, Math.min(base, 4));
+    }
+
+    function mostrarToastPagina(texto) {
+      const el = document.getElementById('pdfPageToast');
+      el.textContent = texto;
+      el.classList.add('visivel');
+      clearTimeout(pdfToastTimer);
+      pdfToastTimer = setTimeout(() => { el.classList.remove('visivel'); }, 950);
+    }
+
+    function vibrarLeve() {
+      try {
+        if (navigator.vibrate) navigator.vibrate(12);
+      } catch (e) { /* ignore */ }
+    }
+
+    async function renderPdfPagina() {
+      if (!pdfDoc) return;
+      const canvas = document.getElementById('pdfCanvas');
+      const ctx = canvas.getContext('2d');
+      const page = await pdfDoc.getPage(pdfPaginaAtual);
+      if (pdfRenderTask) {
+        try { pdfRenderTask.cancel(); } catch (e) { /* ignore */ }
+        pdfRenderTask = null;
+      }
+      const pw = page.getViewport({ scale: 1 }).width;
+      const base = computePdfEscalaBase(pw);
+      const scale = Math.max(0.15, Math.min(base * pdfZoomFactor, 6));
+      const viewport = page.getViewport({ scale });
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
+      pdfRenderTask = page.render({ canvasContext: ctx, viewport });
+      try {
+        await pdfRenderTask.promise;
+      } catch (e) {
+        if (e && e.name === 'RenderingCancelledException') return;
+        throw e;
+      }
+      document.getElementById('pdfPageInfo').textContent = `${pdfPaginaAtual} / ${pdfDoc.numPages}`;
+      document.getElementById('pdfPrev').disabled = pdfPaginaAtual <= 1;
+      document.getElementById('pdfNext').disabled = pdfPaginaAtual >= pdfDoc.numPages;
+    }
+
+    function folhearAnterior(comSinal) {
+      if (!pdfDoc || pdfPaginaAtual <= 1) return;
+      pdfPaginaAtual--;
+      if (comSinal) {
+        vibrarLeve();
+        mostrarToastPagina(`Pág. ${pdfPaginaAtual}`);
+      }
+      renderPdfPagina();
+    }
+
+    function folhearProxima(comSinal) {
+      if (!pdfDoc || pdfPaginaAtual >= pdfDoc.numPages) return;
+      pdfPaginaAtual++;
+      if (comSinal) {
+        vibrarLeve();
+        mostrarToastPagina(`Pág. ${pdfPaginaAtual}`);
+      }
+      renderPdfPagina();
+    }
+
+    function aplicarPaginaDoDialog() {
+      if (!pdfDoc) return;
+      const input = document.getElementById('pdfDialogPageInput');
+      let n = parseInt(input.value, 10);
+      if (!Number.isFinite(n)) return;
+      n = Math.min(Math.max(1, n), pdfDoc.numPages);
+      pdfPaginaAtual = n;
+      vibrarLeve();
+      mostrarToastPagina(`Pág. ${pdfPaginaAtual}`);
+      document.getElementById('pdfPageDialog').close();
+      renderPdfPagina();
+    }
+
+    function pdfLeitorFullscreenAtivo() {
+      return document.fullscreenElement === viewLeitorEl || document.webkitFullscreenElement === viewLeitorEl;
+    }
+
+    function atualizarBotaoFullscreen() {
+      const ativo = pdfLeitorFullscreenAtivo();
+      leitorFullscreenBtn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+      leitorFullscreenBtn.setAttribute('aria-label', ativo ? 'Sair da tela cheia' : 'Tela cheia');
+      leitorFullscreenBtn.title = ativo ? 'Sair da tela cheia' : 'Tela cheia';
+    }
+
+    function mostrarErroLeitor(mensagem) {
+      document.getElementById('pdfWrap').style.display = 'none';
+      document.getElementById('pdfErro').style.display = 'flex';
+      document.getElementById('leitorControles').style.display = 'none';
+      if (mensagem) document.getElementById('pdfErroMsg').textContent = mensagem;
+    }
+
+    function abrirLeitor(bookId) {
+      const livro = LIVROS_LOJA.find(l => l.id === bookId);
+      if (!livro) { location.hash = 'biblioteca'; return; }
+
+      document.getElementById('leitorTitulo').textContent = livro.titulo;
+      document.getElementById('leitorAutor').textContent = livro.autor;
+      document.getElementById('pdfFallbackLink').href = livro.pdf;
+      document.getElementById('leitorBackBtn').href = '#' + leitorOrigem;
+
+      const wrap = document.getElementById('pdfWrap');
+      const loading = document.getElementById('pdfLoading');
+      const stage = document.getElementById('pdfStage');
+      const touchZones = document.getElementById('pdfTouchZones');
+      const erro = document.getElementById('pdfErro');
+      const ctr = document.getElementById('leitorControles');
+
+      wrap.style.display = 'flex';
+      erro.style.display = 'none';
+      loading.style.display = 'flex';
+      stage.style.display = 'none';
+      touchZones.hidden = true;
+      ctr.style.display = 'none';
+
+      pdfDoc = null;
+      pdfPaginaAtual = 1;
+      pdfZoomFactor = 1;
+
+      if (typeof pdfjsLib === 'undefined') {
+        loading.style.display = 'none';
+        mostrarErroLeitor('Não foi possível carregar o visualizador de PDF. Verifique sua conexão com a internet (CDN) ou tente de novo.');
+        return;
+      }
+
+      const pdfUrl = urlDoPdf(livro.pdf);
+      const loadingTask = pdfjsLib.getDocument({ url: pdfUrl, withCredentials: false });
+
+      loadingTask.promise
+        .then(async (pdf) => {
+          pdfDoc = pdf;
+          loading.style.display = 'none';
+          stage.style.display = 'inline-block';
+          touchZones.hidden = false;
+          ctr.style.display = 'flex';
+          await renderPdfPagina();
+        })
+        .catch(() => {
+          loading.style.display = 'none';
+          mostrarErroLeitor(
+            'Não foi possível abrir o PDF. Sirva a pasta devlib por um servidor local (por exemplo Live Server no VS Code) para ler no navegador. Abrir o HTML direto do disco (file://) costuma bloquear o carregamento dos arquivos.'
+          );
+        });
+    }
+
+    document.getElementById('pdfPrev').addEventListener('click', () => folhearAnterior(true));
+    document.getElementById('pdfNext').addEventListener('click', () => folhearProxima(true));
+    document.getElementById('pdfZoomIn').addEventListener('click', () => {
+      pdfZoomFactor = Math.min(pdfZoomFactor + 0.15, 3);
+      renderPdfPagina();
+    });
+    document.getElementById('pdfZoomOut').addEventListener('click', () => {
+      pdfZoomFactor = Math.max(pdfZoomFactor - 0.15, 0.55);
+      renderPdfPagina();
+    });
+
+    document.querySelector('.pdf-touch-prev').addEventListener('click', (e) => {
+      e.preventDefault();
+      folhearAnterior(true);
+    });
+    document.querySelector('.pdf-touch-next').addEventListener('click', (e) => {
+      e.preventDefault();
+      folhearProxima(true);
+    });
+
+    document.getElementById('pdfPageInfo').addEventListener('click', () => {
+      if (!pdfDoc) return;
+      const dlg = document.getElementById('pdfPageDialog');
+      const inp = document.getElementById('pdfDialogPageInput');
+      inp.max = String(pdfDoc.numPages);
+      inp.min = '1';
+      inp.value = String(pdfPaginaAtual);
+      dlg.showModal();
+      inp.focus();
+      inp.select();
+    });
+
+    document.getElementById('pdfPageDialogForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      aplicarPaginaDoDialog();
+    });
+    document.getElementById('pdfDialogCancelar').addEventListener('click', () => {
+      document.getElementById('pdfPageDialog').close();
+    });
+
+    leitorFullscreenBtn.addEventListener('click', () => {
+      if (pdfLeitorFullscreenAtivo()) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        const el = viewLeitorEl;
+        const p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? Promise.resolve(el.webkitRequestFullscreen()) : Promise.resolve());
+        p.catch(() => {});
+      }
+    });
+
+    function pdfLeitorRedimensionou() {
+      atualizarBotaoFullscreen();
+      if (pdfDoc) renderPdfPagina();
+    }
+
+    document.addEventListener('fullscreenchange', pdfLeitorRedimensionou);
+    document.addEventListener('webkitfullscreenchange', pdfLeitorRedimensionou);
+    window.addEventListener('resize', pdfLeitorRedimensionou);
+
+    function renderLoja() {
+      const grid = document.getElementById('gridLoja');
+      grid.innerHTML = '';
+      const bib = getBiblioteca();
+      LIVROS_LOJA.forEach(livro => {
+        const jaTem = bib.includes(livro.id);
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img class="capa" src="${livro.capa}" alt="${livro.titulo}">
+          <div class="card-body">
+            <h2 class="card-titulo">${livro.titulo}</h2>
+            <p class="card-autor">${livro.autor}</p>
+            <div class="card-meta">
+              ${livro.genero ? `<span class="badge">${livro.genero}</span>` : ''}
+              ${livro.ano    ? `<span class="card-ano">${livro.ano}</span>` : ''}
+            </div>
+            ${livro.descricao ? `<p class="card-desc">${livro.descricao}</p>` : ''}
+            <button class="btn btn-adicionar ${jaTem ? 'na-biblioteca' : ''}" data-id="${livro.id}" ${jaTem ? 'disabled' : ''}>${jaTem ? 'Na biblioteca' : 'Adicionar à biblioteca'}</button>
+            ${jaTem ? `<a href="#ler/${livro.id}" class="btn btn-ler">Ler livro</a>` : ''}
+          </div>
+        `;
+        const imgEl = card.querySelector('.capa');
+        imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = capaSVG(livro); };
+        const btn = card.querySelector('.btn-adicionar');
+        if (!jaTem) btn.addEventListener('click', () => { const b = getBiblioteca(); b.push(livro.id); setBiblioteca(b); renderLoja(); });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderBiblioteca() {
+      const ids = getBiblioteca();
+      const grid = document.getElementById('gridBiblioteca');
+      const vazia = document.getElementById('vaziaBiblioteca');
+      if (ids.length === 0) { grid.style.display = 'none'; vazia.style.display = 'block'; return; }
+      grid.style.display = 'grid';
+      vazia.style.display = 'none';
+      grid.innerHTML = '';
+      ids.forEach(id => {
+        const livro = LIVROS_LOJA.find(l => l.id === id);
+        if (!livro) return;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img class="capa" src="${livro.capa}" alt="${livro.titulo}">
+          <div class="card-body">
+            <h2 class="card-titulo">${livro.titulo}</h2>
+            <p class="card-autor">${livro.autor}</p>
+            <div class="card-meta">
+              ${livro.genero ? `<span class="badge">${livro.genero}</span>` : ''}
+              ${livro.ano    ? `<span class="card-ano">${livro.ano}</span>` : ''}
+            </div>
+            ${livro.descricao ? `<p class="card-desc">${livro.descricao}</p>` : ''}
+            <a href="#ler/${livro.id}" class="btn btn-adicionar btn-ler">Ler livro</a>
+            <a href="${livro.pdf}" class="card-bib-download" download aria-label="Baixar PDF">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              Baixar PDF
+            </a>
+            <button class="btn btn-remover" data-id="${livro.id}">Remover da biblioteca</button>
+          </div>
+        `;
+        const imgBib = card.querySelector('.capa');
+        imgBib.onerror = () => { imgBib.onerror = null; imgBib.src = capaSVG(livro); };
+        card.querySelector('.btn-remover').addEventListener('click', () => { const b = getBiblioteca().filter(x => x !== livro.id); setBiblioteca(b); renderBiblioteca(); });
+        grid.appendChild(card);
+      });
+    }
+
+    function rota() {
+      const hash = location.hash.slice(1) || 'home';
+
+      if (!hash.startsWith('ler/') && pdfLeitorFullscreenAtivo()) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+
+      if (hash.startsWith('ler/')) {
+        const bookId = hash.slice(4);
+        showView('leitor', bookId);
+        return;
+      }
+
+      const view = hash.split('?')[0];
+      if (view === 'loja')            { leitorOrigem = 'loja';       showView('loja'); }
+      else if (view === 'biblioteca') { leitorOrigem = 'biblioteca'; showView('biblioteca'); }
+      else                            showView('home');
+
+      document.querySelectorAll('.back-btn:not(#leitorBackBtn)').forEach(btn => {
+        btn.href = (view === 'home' || view === '') ? 'index.html' : '#';
+      });
+    }
+
+    window.addEventListener('hashchange', rota);
+    window.addEventListener('load', rota);
+  </script>
+</body>
+</html>

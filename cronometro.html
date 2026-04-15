@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cronômetro e timer – DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c27;
+      --border: #2a2a3a;
+      --accent: #7c6cfc;
+      --accent2: #fc6cbc;
+      --text: #e8e8f0;
+      --muted: #6b6b85;
+      --danger: #fc6c6c;
+      --ok: #6cfcbc;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 20px 40px;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 25% 15%, rgba(124,108,252,0.1) 0%, transparent 50%),
+                  radial-gradient(ellipse at 85% 75%, rgba(252,108,188,0.07) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    a.back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    a.back-btn:hover { border-color: var(--accent); background: var(--surface2); }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: clamp(1.4rem, 5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .sub {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    .tabs button {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .tabs button:hover { border-color: var(--accent); color: var(--text); }
+    .tabs button.active {
+      background: linear-gradient(135deg, rgba(124,108,252,0.35), rgba(252,108,188,0.25));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .panel {
+      display: none;
+      background: rgba(22, 22, 31, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+    }
+    .panel.active { display: block; }
+    .display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(2.4rem, 11vw, 3.25rem);
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      line-height: 1.15;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+    .display.alarm-pulse {
+      color: var(--danger);
+      animation: pulseAlarm 0.5s ease-in-out 4;
+    }
+    @keyframes pulseAlarm {
+      0%, 100% { opacity: 1; transform: scale(1); text-shadow: 0 0 0 transparent; }
+      50% { opacity: 0.85; transform: scale(1.02); text-shadow: 0 0 24px rgba(252,108,108,0.5); }
+    }
+    .status-msg {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--danger);
+      min-height: 1.4em;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+    .status-msg:empty { margin-bottom: 18px; }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .btn-row:last-child { margin-bottom: 0; }
+    button.action {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    button.action:active { transform: scale(0.98); }
+    button.action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+    button.secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .timer-inputs {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 88px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      text-align: center;
+      padding: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,108,252,0.2); }
+    .field input:disabled { opacity: 0.5; }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .presets button {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .presets button:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+    .presets button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .test-alarm {
+      text-align: center;
+      margin-top: 16px;
+    }
+    .test-alarm button {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .test-alarm button:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="wrap">
+    <h1>⏱️ Cronômetro e timer</h1>
+    <p class="sub">Contagem crescente com centésimos, timer regressivo e alarme sonoro no navegador.</p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabStop" class="active" aria-selected="true">Cronômetro</button>
+      <button type="button" role="tab" id="tabTimer" aria-selected="false">Timer</button>
+    </div>
+
+    <section class="panel active" id="panelStop" aria-labelledby="tabStop">
+      <div class="display" id="dispStop">00:00.00</div>
+      <div class="status-msg" id="msgStop" aria-live="polite"></div>
+      <div class="btn-row">
+        <button type="button" class="action primary" id="swStart">Iniciar</button>
+        <button type="button" class="action secondary" id="swPause" disabled>Pausar</button>
+        <button type="button" class="action ghost" id="swReset">Zerar</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panelTimer" aria-labelledby="tabTimer" hidden>
+      <div class="display" id="dispTimer">00:00.00</div>
+      <div class="status-msg" id="msgTimer" aria-live="polite"></div>
+      <div class="timer-inputs">
+        <div class="field">
+          <label for="tmMin">Minutos</label>
+          <input type="number" id="tmMin" min="0" max="599" value="5" step="1">
+        </div>
+        <div class="field">
+          <label for="tmSec">Segundos</label>
+          <input type="number" id="tmSec" min="0" max="59" value="0" step="1">
+        </div>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="btn-row">
+        <button type="button" class="action primary" id="tmStart">Iniciar</button>
+        <button type="button" class="action secondary" id="tmPause" disabled>Pausar</button>
+        <button type="button" class="action ghost" id="tmReset">Zerar</button>
+      </div>
+      <div class="test-alarm">
+        <button type="button" id="testAlarm">Testar alarme</button>
+      </div>
+    </section>
+  </div>
+  <script>
+(function () {
+  var audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      return audioCtx.resume();
+    }
+    return Promise.resolve();
+  }
+
+  function beep(freq, start, dur, vol) {
+    if (!audioCtx) return;
+    vol = vol == null ? 0.12 : vol;
+    var t0 = audioCtx.currentTime + start;
+    var osc = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  }
+
+  function playAlarm() {
+    if (!audioCtx) return;
+    beep(880, 0.05, 0.12, 0.14);
+    beep(1108.73, 0.23, 0.12, 0.12);
+    beep(1318.51, 0.41, 0.12, 0.12);
+    beep(880, 0.63, 0.18, 0.15);
+    beep(880, 0.93, 0.22, 0.14);
+  }
+
+  function formatStopwatch(ms) {
+    if (ms < 0) ms = 0;
+    var totalCs = Math.floor(ms / 10);
+    var cs = totalCs % 100;
+    var totalSec = Math.floor(totalCs / 100);
+    var s = totalSec % 60;
+    var totalMin = Math.floor(totalSec / 60);
+    var m = totalMin % 60;
+    var h = Math.floor(totalMin / 60);
+    var pad = function (n, w) { return String(n).padStart(w || 2, '0'); };
+    if (h > 0) {
+      return pad(h) + ':' + pad(m) + ':' + pad(s) + '.' + pad(cs);
+    }
+    return pad(m) + ':' + pad(s) + '.' + pad(cs);
+  }
+
+  function formatTimer(ms) {
+    if (ms < 0) ms = 0;
+    var totalCs = Math.floor(ms / 10);
+    var cs = totalCs % 100;
+    var totalSec = Math.floor(totalCs / 100);
+    var s = totalSec % 60;
+    var totalMin = Math.floor(totalSec / 60);
+    var m = totalMin % 60;
+    var h = Math.floor(totalMin / 60);
+    var pad = function (n, w) { return String(n).padStart(w || 2, '0'); };
+    if (h > 0) return pad(h) + ':' + pad(m) + ':' + pad(s) + '.' + pad(cs);
+    return pad(m) + ':' + pad(s) + '.' + pad(cs);
+  }
+
+  var mode = 'stop';
+  var swAccum = 0;
+  var swStartT = null;
+  var swRaf = null;
+
+  var tmDurationMs = 0;
+  var tmDeadline = null;
+  var tmPausedLeft = 0;
+  var tmRunning = false;
+  var tmRaf = null;
+  var tmFinished = false;
+
+  var dispStop = document.getElementById('dispStop');
+  var dispTimer = document.getElementById('dispTimer');
+  var msgStop = document.getElementById('msgStop');
+  var msgTimer = document.getElementById('msgTimer');
+  var panelStop = document.getElementById('panelStop');
+  var panelTimer = document.getElementById('panelTimer');
+  var tabStop = document.getElementById('tabStop');
+  var tabTimer = document.getElementById('tabTimer');
+  var tmMin = document.getElementById('tmMin');
+  var tmSec = document.getElementById('tmSec');
+  var presetsEl = document.getElementById('presets');
+
+  function pauseStopwatch() {
+    if (swStartT != null) {
+      swAccum += performance.now() - swStartT;
+      swStartT = null;
+    }
+    if (swRaf) {
+      cancelAnimationFrame(swRaf);
+      swRaf = null;
+    }
+    var btnS = document.getElementById('swStart');
+    btnS.textContent = swAccum > 0 ? 'Continuar' : 'Iniciar';
+    btnS.disabled = false;
+    document.getElementById('swPause').disabled = true;
+  }
+
+  function stopTimerLoop() {
+    if (tmRaf) {
+      cancelAnimationFrame(tmRaf);
+      tmRaf = null;
+    }
+  }
+
+  function pauseTimer() {
+    if (!tmRunning) return;
+    tmRunning = false;
+    if (tmDeadline != null) {
+      tmPausedLeft = Math.max(0, tmDeadline - performance.now());
+      tmDeadline = null;
+    }
+    stopTimerLoop();
+    var tStart = document.getElementById('tmStart');
+    tStart.textContent = 'Continuar';
+    tStart.disabled = false;
+    document.getElementById('tmPause').disabled = true;
+    setTimerInputsDisabled(false);
+    updateTimerDisplay();
+  }
+
+  function switchMode(to) {
+    if (to === 'stop') {
+      pauseTimer();
+      mode = 'stop';
+      tabStop.classList.add('active');
+      tabTimer.classList.remove('active');
+      tabStop.setAttribute('aria-selected', 'true');
+      tabTimer.setAttribute('aria-selected', 'false');
+      panelStop.classList.add('active');
+      panelStop.removeAttribute('hidden');
+      panelTimer.classList.remove('active');
+      panelTimer.setAttribute('hidden', '');
+    } else {
+      pauseStopwatch();
+      mode = 'timer';
+      tabTimer.classList.add('active');
+      tabStop.classList.remove('active');
+      tabTimer.setAttribute('aria-selected', 'true');
+      tabStop.setAttribute('aria-selected', 'false');
+      panelTimer.classList.add('active');
+      panelTimer.removeAttribute('hidden');
+      panelStop.classList.remove('active');
+      panelStop.setAttribute('hidden', '');
+    }
+  }
+
+  function tickStopwatch() {
+    if (swStartT == null) return;
+    var elapsed = swAccum + (performance.now() - swStartT);
+    dispStop.textContent = formatStopwatch(elapsed);
+    swRaf = requestAnimationFrame(tickStopwatch);
+  }
+
+  function readDurationFromInputs() {
+    var m = Math.max(0, parseInt(tmMin.value, 10) || 0);
+    var s = Math.max(0, parseInt(tmSec.value, 10) || 0);
+    if (s > 59) {
+      m += Math.floor(s / 60);
+      s = s % 60;
+      tmMin.value = m;
+      tmSec.value = s;
+    }
+    return (m * 60 + s) * 1000;
+  }
+
+  function updateTimerDisplay() {
+    var ms;
+    if (tmFinished) {
+      ms = 0;
+    } else if (tmRunning && tmDeadline != null) {
+      ms = tmDeadline - performance.now();
+    } else {
+      ms = tmPausedLeft;
+    }
+    if (ms < 0) ms = 0;
+    dispTimer.textContent = formatTimer(ms);
+  }
+
+  function tickTimer() {
+    if (!tmRunning || tmDeadline == null) return;
+    var left = tmDeadline - performance.now();
+    if (left <= 0) {
+      tmRunning = false;
+      tmFinished = true;
+      tmDeadline = null;
+      tmPausedLeft = 0;
+      stopTimerLoop();
+      dispTimer.textContent = formatTimer(0);
+      dispTimer.classList.add('alarm-pulse');
+      msgTimer.textContent = 'Tempo esgotado!';
+      var tStart = document.getElementById('tmStart');
+      tStart.textContent = 'Iniciar';
+      tStart.disabled = false;
+      document.getElementById('tmPause').disabled = true;
+      setTimerInputsDisabled(false);
+      playAlarm();
+      setTimeout(function () { dispTimer.classList.remove('alarm-pulse'); }, 2200);
+      return;
+    }
+    dispTimer.textContent = formatTimer(left);
+    tmRaf = requestAnimationFrame(tickTimer);
+  }
+
+  function setTimerInputsDisabled(dis) {
+    tmMin.disabled = dis;
+    tmSec.disabled = dis;
+    var presetBtns = presetsEl.querySelectorAll('button');
+    for (var i = 0; i < presetBtns.length; i++) presetBtns[i].disabled = dis;
+  }
+
+  tabStop.addEventListener('click', function () { switchMode('stop'); });
+  tabTimer.addEventListener('click', function () { switchMode('timer'); });
+
+  document.getElementById('swStart').addEventListener('click', function () {
+    ensureAudio().then(function () {
+      if (swStartT != null) return;
+      swStartT = performance.now();
+      var btnS = document.getElementById('swStart');
+      btnS.disabled = true;
+      btnS.textContent = 'Iniciar';
+      document.getElementById('swPause').disabled = false;
+      msgStop.textContent = '';
+      tickStopwatch();
+    });
+  });
+
+  document.getElementById('swPause').addEventListener('click', pauseStopwatch);
+
+  document.getElementById('swReset').addEventListener('click', function () {
+    pauseStopwatch();
+    swAccum = 0;
+    swStartT = null;
+    dispStop.textContent = '00:00.00';
+    var btnS = document.getElementById('swStart');
+    btnS.textContent = 'Iniciar';
+    btnS.disabled = false;
+    document.getElementById('swPause').disabled = true;
+    msgStop.textContent = '';
+  });
+
+  document.getElementById('tmStart').addEventListener('click', function () {
+    ensureAudio().then(function () {
+      msgTimer.textContent = '';
+      dispTimer.classList.remove('alarm-pulse');
+      if (tmRunning) return;
+      if (tmFinished) {
+        tmDurationMs = readDurationFromInputs();
+        tmFinished = false;
+      }
+      if (tmPausedLeft <= 0 && !tmFinished) {
+        tmDurationMs = readDurationFromInputs();
+        if (tmDurationMs <= 0) {
+          msgTimer.textContent = 'Defina um tempo maior que zero.';
+          return;
+        }
+        tmPausedLeft = tmDurationMs;
+      }
+      tmRunning = true;
+      tmDeadline = performance.now() + tmPausedLeft;
+      tmPausedLeft = 0;
+      var tStart = document.getElementById('tmStart');
+      tStart.textContent = 'Iniciar';
+      tStart.disabled = true;
+      document.getElementById('tmPause').disabled = false;
+      setTimerInputsDisabled(true);
+      stopTimerLoop();
+      tickTimer();
+    });
+  });
+
+  document.getElementById('tmPause').addEventListener('click', pauseTimer);
+
+  document.getElementById('tmReset').addEventListener('click', function () {
+    stopTimerLoop();
+    tmRunning = false;
+    tmFinished = false;
+    tmDeadline = null;
+    tmPausedLeft = readDurationFromInputs();
+    dispTimer.classList.remove('alarm-pulse');
+    msgTimer.textContent = '';
+    var tStart = document.getElementById('tmStart');
+    tStart.textContent = 'Iniciar';
+    tStart.disabled = false;
+    document.getElementById('tmPause').disabled = true;
+    setTimerInputsDisabled(false);
+    updateTimerDisplay();
+  });
+
+  [[1, 0], [5, 0], [10, 0], [25, 0]].forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = p[0] + ' min';
+    b.addEventListener('click', function () {
+      if (tmRunning) return;
+      tmMin.value = p[0];
+      tmSec.value = p[1];
+      tmPausedLeft = readDurationFromInputs();
+      tmFinished = false;
+      updateTimerDisplay();
+    });
+    presetsEl.appendChild(b);
+  });
+
+  document.getElementById('testAlarm').addEventListener('click', function () {
+    ensureAudio().then(playAlarm);
+  });
+
+  tmMin.addEventListener('change', function () {
+    if (!tmRunning && !tmFinished) {
+      tmPausedLeft = readDurationFromInputs();
+      updateTimerDisplay();
+    }
+  });
+  tmSec.addEventListener('change', function () {
+    if (!tmRunning && !tmFinished) {
+      tmPausedLeft = readDurationFromInputs();
+      updateTimerDisplay();
+    }
+  });
+
+  tmPausedLeft = readDurationFromInputs();
+  updateTimerDisplay();
+})();
+  </script>
+</body>
+</html>

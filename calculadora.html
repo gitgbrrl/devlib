@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --calc-bg: #1a1a2e;
+      --calc-display-bg: #16213e;
+      --calc-btn-bg: #0f3460;
+      --calc-btn-text: #e6edf3;
+      --calc-btn-op: #e94560;
+      --calc-btn-op-text: #fff;
+      --calc-border: #30363d;
+      --calc-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      --calc-font: 'Inter', sans-serif;
+      --calc-radius: 12px;
+      --calc-btn-radius: 10px;
+      --calc-btn-shadow: none;
+      --calc-btn-border: none;
+      --calc-display-font: 'Inter', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--calc-btn-text);
+      background: var(--calc-btn-bg);
+      border: 1px solid var(--calc-border);
+      border-radius: var(--calc-radius);
+      text-decoration: none;
+      z-index: 1000;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover {
+      background: var(--calc-display-bg);
+      border-color: var(--calc-btn-op);
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d1117;
+      font-family: var(--calc-font);
+      padding: 20px;
+      transition: background 0.3s;
+    }
+
+    .wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Botão do pincel / painel de estilos */
+    .style-trigger {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--calc-border);
+      background: var(--calc-btn-bg);
+      color: var(--calc-btn-text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+      flex-shrink: 0;
+    }
+    .style-trigger:hover {
+      transform: scale(1.05);
+    }
+
+    .style-panel {
+      position: absolute;
+      top: 60px;
+      right: 0;
+      background: var(--calc-bg);
+      border: 1px solid var(--calc-border);
+      border-radius: var(--calc-radius);
+      padding: 12px;
+      box-shadow: var(--calc-shadow);
+      min-width: 160px;
+      z-index: 100;
+      display: none;
+    }
+    .style-panel.open { display: block; }
+
+    .style-panel button {
+      display: block;
+      width: 100%;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      text-align: left;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--calc-btn-bg);
+      color: var(--calc-btn-text);
+      transition: background 0.2s;
+    }
+    .style-panel button:last-child { margin-bottom: 0; }
+    .style-panel button:hover {
+      background: var(--calc-display-bg);
+    }
+
+    .style-wrap { position: relative; }
+
+    /* Calculadora */
+    .calculator {
+      background: var(--calc-bg);
+      border: 1px solid var(--calc-border);
+      border-radius: var(--calc-radius);
+      padding: 20px;
+      box-shadow: var(--calc-shadow);
+    }
+
+    .display {
+      background: var(--calc-display-bg);
+      border: var(--calc-btn-border);
+      border-radius: var(--calc-btn-radius);
+      padding: 12px 20px 16px;
+      margin-bottom: 16px;
+      min-height: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      font-family: var(--calc-display-font);
+      color: var(--calc-btn-text);
+      word-break: break-all;
+      box-shadow: var(--calc-btn-shadow);
+    }
+    .display-expression {
+      width: 100%;
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--calc-btn-text);
+      opacity: 0.85;
+      text-align: right;
+      min-height: 1.4em;
+      margin-bottom: 4px;
+    }
+    .display-result {
+      font-size: 1.75rem;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 18px;
+      font-size: 1.25rem;
+      font-family: var(--calc-font);
+      font-weight: 500;
+      border: var(--calc-btn-border);
+      border-radius: var(--calc-btn-radius);
+      cursor: pointer;
+      background: var(--calc-btn-bg);
+      color: var(--calc-btn-text);
+      box-shadow: var(--calc-btn-shadow);
+      transition: transform 0.1s, filter 0.2s;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-op {
+      background: var(--calc-btn-op);
+      color: var(--calc-btn-op-text);
+    }
+
+    .btn-eq {
+      background: #22c55e;
+      color: #fff;
+    }
+    .btn-eq:hover { filter: brightness(1.15); }
+
+    .btn-c {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-span-2 { grid-column: span 2; }
+
+    /* ========== Skeumorphism ========== */
+    [data-style="skeumorphism"] {
+      --calc-bg: linear-gradient(145deg, #c9c9c9, #e8e8e8);
+      --calc-display-bg: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+      --calc-btn-bg: linear-gradient(180deg, #f5f5f5, #d0d0d0);
+      --calc-btn-text: #333;
+      --calc-btn-op: linear-gradient(180deg, #ffb347, #ff8c00);
+      --calc-btn-op-text: #1a1a1a;
+      --calc-border: 1px solid #999;
+      --calc-shadow: 4px 4px 12px rgba(0,0,0,0.2), -2px -2px 8px rgba(255,255,255,0.8);
+      --calc-btn-shadow: 2px 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.6);
+      --calc-btn-border: 1px solid #aaa;
+    }
+    [data-style="skeumorphism"] body { background: #b0b0b0; }
+    [data-style="skeumorphism"] .calculator {
+      background: linear-gradient(145deg, #c9c9c9, #e8e8e8);
+      border: 2px solid #999;
+      box-shadow: 6px 6px 16px rgba(0,0,0,0.25), -3px -3px 10px rgba(255,255,255,0.9);
+    }
+    [data-style="skeumorphism"] .display {
+      background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+      color: #e0e0e0;
+      border: 2px solid #111;
+      box-shadow: inset 3px 3px 8px rgba(0,0,0,0.5);
+    }
+    [data-style="skeumorphism"] .btn {
+      background: linear-gradient(180deg, #f5f5f5, #d0d0d0);
+      color: #333;
+      border: 1px solid #aaa;
+      box-shadow: 2px 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    [data-style="skeumorphism"] .btn-op {
+      background: linear-gradient(180deg, #ffb347, #ff8c00);
+      color: #1a1a1a;
+      border: 1px solid #cc6600;
+    }
+    [data-style="skeumorphism"] .btn-eq { background: linear-gradient(180deg, #7cdf7c, #4caf50); border: 1px solid #2e7d32; }
+    [data-style="skeumorphism"] .btn-c { background: linear-gradient(180deg, #f28b82, #d93025); border: 1px solid #b71c1c; }
+    [data-style="skeumorphism"] .style-trigger,
+    [data-style="skeumorphism"] .style-panel { background: linear-gradient(180deg, #f5f5f5, #d0d0d0); border: 1px solid #999; color: #333; }
+    [data-style="skeumorphism"] .style-panel button { background: linear-gradient(180deg, #fafafa, #e0e0e0); color: #333; }
+
+    /* ========== Neumorphism ========== */
+    [data-style="neumorphism"] body { background: #e0e5ec; }
+    [data-style="neumorphism"] .calculator {
+      background: #e0e5ec;
+      border: none;
+      box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff;
+    }
+    [data-style="neumorphism"] .display {
+      background: #e0e5ec;
+      color: #4a5568;
+      border: none;
+      box-shadow: inset 4px 4px 8px #bebebe, inset -4px -4px 8px #ffffff;
+    }
+    [data-style="neumorphism"] .btn {
+      background: #e0e5ec;
+      color: #4a5568;
+      border: none;
+      box-shadow: 4px 4px 8px #bebebe, -4px -4px 8px #ffffff;
+    }
+    [data-style="neumorphism"] .btn:active {
+      box-shadow: inset 3px 3px 6px #bebebe, inset -3px -3px 6px #ffffff;
+    }
+    [data-style="neumorphism"] .btn-op {
+      background: #e0e5ec;
+      color: #e94560;
+      box-shadow: 4px 4px 8px #bebebe, -4px -4px 8px #ffffff;
+    }
+    [data-style="neumorphism"] .btn-eq { color: #22c55e; }
+    [data-style="neumorphism"] .btn-c { color: #dc2626; }
+    [data-style="neumorphism"] .style-trigger {
+      background: #e0e5ec;
+      border: none;
+      box-shadow: 4px 4px 8px #bebebe, -4px -4px 8px #ffffff;
+      color: #4a5568;
+    }
+    [data-style="neumorphism"] .style-panel {
+      background: #e0e5ec;
+      border: none;
+      box-shadow: 8px 8px 20px #bebebe, -8px -8px 20px #ffffff;
+    }
+    [data-style="neumorphism"] .style-panel button {
+      background: #e0e5ec;
+      color: #4a5568;
+      box-shadow: 3px 3px 6px #bebebe, -3px -3px 6px #ffffff;
+    }
+
+    /* ========== Windows 7 ========== */
+    [data-style="windows7"] body { background: #1a4d7a; }
+    [data-style="windows7"] .calculator {
+      background: linear-gradient(180deg, #e8f0f8 0%, #d4e4f4 100%);
+      border: 1px solid #7eb8e8;
+      border-radius: 8px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.5) inset, 0 4px 12px rgba(0,0,0,0.2);
+    }
+    [data-style="windows7"] .display {
+      background: #fff;
+      color: #333;
+      border: 1px solid #aacce8;
+      border-radius: 4px;
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    [data-style="windows7"] .btn {
+      background: linear-gradient(180deg, #f9f9f9, #e0e8f0);
+      color: #333;
+      border: 1px solid #7eb8e8;
+      border-radius: 4px;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.8);
+    }
+    [data-style="windows7"] .btn:hover { background: linear-gradient(180deg, #fff, #e8eef4); }
+    [data-style="windows7"] .btn-op {
+      background: linear-gradient(180deg, #fff4e0, #ffd699);
+      color: #333;
+      border: 1px solid #e6a84a;
+    }
+    [data-style="windows7"] .btn-eq { background: linear-gradient(180deg, #cce5ff, #99caff); border: 1px solid #7eb8e8; }
+    [data-style="windows7"] .btn-c { background: linear-gradient(180deg, #ffcccc, #ff9999); border: 1px solid #e67373; }
+    [data-style="windows7"] .style-trigger {
+      background: linear-gradient(180deg, #f9f9f9, #e0e8f0);
+      border: 1px solid #7eb8e8;
+      color: #333;
+    }
+    [data-style="windows7"] .style-panel {
+      background: linear-gradient(180deg, #e8f0f8, #d4e4f4);
+      border: 1px solid #7eb8e8;
+    }
+    [data-style="windows7"] .style-panel button {
+      background: linear-gradient(180deg, #f9f9f9, #e0e8f0);
+      color: #333;
+      border: 1px solid #aacce8;
+      border-radius: 4px;
+    }
+
+    /* ========== iPhone ========== */
+    [data-style="iphone"] body { background: #000; }
+    [data-style="iphone"] .calculator {
+      background: #000;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 24px 16px 32px;
+    }
+    [data-style="iphone"] .display {
+      background: transparent;
+      color: #fff;
+      min-height: 80px;
+      padding: 20px 8px;
+      border: none;
+      text-align: right;
+    }
+    [data-style="iphone"] .display-expression { font-size: 1rem; opacity: 0.9; }
+    [data-style="iphone"] .display-result { font-size: 3.5rem; font-weight: 300; }
+    [data-style="iphone"] .buttons { gap: 12px; }
+    [data-style="iphone"] .btn {
+      background: #333;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: 300;
+    }
+    [data-style="iphone"] .btn:hover { background: #444; }
+    [data-style="iphone"] .btn-op {
+      background: #ff9f0a;
+      color: #000;
+    }
+    [data-style="iphone"] .btn-op:hover { background: #ffb340; }
+    [data-style="iphone"] .btn-eq { background: #ff9f0a; color: #000; }
+    [data-style="iphone"] .btn-c,
+    [data-style="iphone"] .btn-fn { background: #a5a5a5; color: #000; }
+    [data-style="iphone"] .btn-span-2 { border-radius: 36px; }
+    [data-style="iphone"] .style-trigger {
+      background: #333;
+      border: none;
+      color: #fff;
+      border-radius: 50%;
+    }
+    [data-style="iphone"] .style-panel {
+      background: #1c1c1e;
+      border: 1px solid #333;
+      border-radius: 16px;
+    }
+    [data-style="iphone"] .style-panel button {
+      background: #2c2c2e;
+      color: #fff;
+      border-radius: 10px;
+    }
+
+    /* ========== Google ========== */
+    [data-style="google"] body { background: #f1f3f4; }
+    [data-style="google"] .calculator {
+      background: #fff;
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    [data-style="google"] .display {
+      background: transparent;
+      color: #202124;
+      min-height: 56px;
+      padding: 12px 8px;
+      border: none;
+    }
+    [data-style="google"] .display-expression { font-size: 0.9rem; color: #5f6368; }
+    [data-style="google"] .display-result { font-size: 2.5rem; }
+    [data-style="google"] .btn {
+      background: #f1f3f4;
+      color: #202124;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.25rem;
+    }
+    [data-style="google"] .btn:hover { background: #dadce0; }
+    [data-style="google"] .btn-op {
+      background: #dadce0;
+      color: #202124;
+    }
+    [data-style="google"] .btn-op:hover { background: #bdc1c6; }
+    [data-style="google"] .btn-eq {
+      background: #4285f4;
+      color: #fff;
+    }
+    [data-style="google"] .btn-eq:hover { background: #5a95f5; }
+    [data-style="google"] .btn-c { background: #f1f3f4; color: #ea4335; }
+    [data-style="google"] .btn-span-2 { border-radius: 28px; }
+    [data-style="google"] .style-trigger {
+      background: #fff;
+      border: 1px solid #dadce0;
+      color: #5f6368;
+    }
+    [data-style="google"] .style-panel {
+      background: #fff;
+      border: 1px solid #dadce0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    [data-style="google"] .style-panel button {
+      background: #fff;
+      color: #202124;
+    }
+    [data-style="google"] .style-panel button:hover { background: #f1f3f4; }
+
+    /* ========== Doodle ========== */
+    [data-style="doodle"] body { background: #fff8e7; }
+    [data-style="doodle"] .calculator {
+      background: #fffbf0;
+      border: 3px solid #1a1a1a;
+      border-radius: 24px;
+      box-shadow: 6px 6px 0 #1a1a1a;
+      font-family: 'Patrick Hand', cursive;
+    }
+    [data-style="doodle"] .display {
+      background: #fff;
+      color: #1a1a1a;
+      border: 3px solid #1a1a1a;
+      border-radius: 16px;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.8rem;
+      box-shadow: 3px 3px 0 #1a1a1a;
+    }
+    [data-style="doodle"] .btn {
+      background: #fff;
+      color: #1a1a1a;
+      border: 3px solid #1a1a1a;
+      border-radius: 16px;
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.3rem;
+      box-shadow: 3px 3px 0 #1a1a1a;
+    }
+    [data-style="doodle"] .btn:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 #1a1a1a;
+    }
+    [data-style="doodle"] .btn-op {
+      background: #ffeb3b;
+      border: 3px solid #1a1a1a;
+      box-shadow: 3px 3px 0 #1a1a1a;
+    }
+    [data-style="doodle"] .btn-eq {
+      background: #4caf50;
+      color: #fff;
+      border: 3px solid #1a1a1a;
+      box-shadow: 3px 3px 0 #1a1a1a;
+    }
+    [data-style="doodle"] .btn-c {
+      background: #ff5722;
+      color: #fff;
+      border: 3px solid #1a1a1a;
+      box-shadow: 3px 3px 0 #1a1a1a;
+    }
+    [data-style="doodle"] .style-trigger {
+      background: #fff;
+      border: 3px solid #1a1a1a;
+      color: #1a1a1a;
+      font-family: 'Patrick Hand', cursive;
+      box-shadow: 3px 3px 0 #1a1a1a;
+    }
+    [data-style="doodle"] .style-panel {
+      background: #fffbf0;
+      border: 3px solid #1a1a1a;
+      box-shadow: 6px 6px 0 #1a1a1a;
+      font-family: 'Patrick Hand', cursive;
+    }
+    [data-style="doodle"] .style-panel button {
+      background: #fff;
+      border: 2px solid #1a1a1a;
+      border-radius: 12px;
+      font-family: 'Patrick Hand', cursive;
+      color: #1a1a1a;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="wrap">
+    <div class="style-wrap">
+      <button type="button" class="style-trigger" id="styleTrigger" title="Mudar estilo">🖌️</button>
+      <div class="style-panel" id="stylePanel">
+        <button type="button" data-style="default">Padrão</button>
+        <button type="button" data-style="skeumorphism">Skeumorphism</button>
+        <button type="button" data-style="neumorphism">Neumorphism</button>
+        <button type="button" data-style="windows7">Windows 7</button>
+        <button type="button" data-style="iphone">iPhone</button>
+        <button type="button" data-style="google">Google</button>
+        <button type="button" data-style="doodle">Doodle</button>
+      </div>
+    </div>
+
+    <div class="calculator">
+      <div class="display">
+        <div class="display-expression" id="displayExpression"></div>
+        <div class="display-result" id="displayResult">0</div>
+      </div>
+      <div class="buttons">
+        <button type="button" class="btn btn-c" data-action="clear">C</button>
+        <button type="button" class="btn btn-fn" data-action="toggle">±</button>
+        <button type="button" class="btn btn-fn" data-action="percent">%</button>
+        <button type="button" class="btn btn-op" data-action="op" data-op="÷">÷</button>
+
+        <button type="button" class="btn" data-action="num" data-num="7">7</button>
+        <button type="button" class="btn" data-action="num" data-num="8">8</button>
+        <button type="button" class="btn" data-action="num" data-num="9">9</button>
+        <button type="button" class="btn btn-op" data-action="op" data-op="×">×</button>
+
+        <button type="button" class="btn" data-action="num" data-num="4">4</button>
+        <button type="button" class="btn" data-action="num" data-num="5">5</button>
+        <button type="button" class="btn" data-action="num" data-num="6">6</button>
+        <button type="button" class="btn btn-op" data-action="op" data-op="-">−</button>
+
+        <button type="button" class="btn" data-action="num" data-num="1">1</button>
+        <button type="button" class="btn" data-action="num" data-num="2">2</button>
+        <button type="button" class="btn" data-action="num" data-num="3">3</button>
+        <button type="button" class="btn btn-op" data-action="op" data-op="+">+</button>
+
+        <button type="button" class="btn btn-span-2" data-action="num" data-num="0">0</button>
+        <button type="button" class="btn" data-action="decimal">,</button>
+        <button type="button" class="btn btn-op btn-eq" data-action="equals">=</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'calculadora_style';
+      const displayExpression = document.getElementById('displayExpression');
+      const displayResult = document.getElementById('displayResult');
+      const styleTrigger = document.getElementById('styleTrigger');
+      const stylePanel = document.getElementById('stylePanel');
+
+      let current = '0';
+      let previous = null;
+      let operation = null;
+      let resetOnNextInput = false;
+      let lastExpression = null;
+
+      function applyStyle(style) {
+        document.body.removeAttribute('data-style');
+        if (style && style !== 'default') document.body.setAttribute('data-style', style);
+        try { localStorage.setItem(STORAGE_KEY, style || 'default'); } catch (_) {}
+      }
+
+      styleTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stylePanel.classList.toggle('open');
+      });
+      document.addEventListener('click', () => stylePanel.classList.remove('open'));
+      stylePanel.addEventListener('click', (e) => e.stopPropagation());
+
+      stylePanel.querySelectorAll('[data-style]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const style = btn.dataset.style === 'default' ? '' : btn.dataset.style;
+          applyStyle(style || 'default');
+          stylePanel.classList.remove('open');
+        });
+      });
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && saved !== 'default') applyStyle(saved);
+
+      function formatNum(s) {
+        const str = String(s).replace(',', '.');
+        const num = parseFloat(str);
+        if (str.length > 12 || (Number.isFinite(num) && (num > 1e12 || (num !== 0 && num < 1e-6)))) {
+          return num.toExponential(6);
+        }
+        return String(s).includes(',') ? String(s) : String(num).replace('.', ',');
+      }
+
+      function updateDisplay() {
+        const resultStr = formatNum(current);
+        displayResult.textContent = resultStr;
+
+        if (lastExpression !== null) {
+          displayExpression.textContent = lastExpression;
+          return;
+        }
+        if (previous !== null && operation !== null) {
+          const prevStr = formatNum(previous);
+          const expr = resetOnNextInput ? prevStr + ' ' + operation : prevStr + ' ' + operation + ' ' + current;
+          displayExpression.textContent = expr;
+        } else {
+          displayExpression.textContent = '';
+        }
+      }
+
+      function inputNum(n) {
+        lastExpression = null;
+        if (resetOnNextInput) { current = '0'; resetOnNextInput = false; }
+        if (current === '0' && n !== ',') current = '';
+        if (n === '0' && current === '0') return;
+        current += n;
+        updateDisplay();
+      }
+
+      function inputDecimal() {
+        lastExpression = null;
+        if (resetOnNextInput) { current = '0'; resetOnNextInput = false; }
+        if (current.includes(',')) return;
+        if (current === '' || current === '-') current += '0';
+        current += ',';
+        updateDisplay();
+      }
+
+      function clearAll() {
+        current = '0';
+        previous = null;
+        operation = null;
+        resetOnNextInput = false;
+        lastExpression = null;
+        updateDisplay();
+      }
+
+      function toggleSign() {
+        lastExpression = null;
+        if (current === '0') return;
+        current = current.startsWith('-') ? current.slice(1) : '-' + current;
+        updateDisplay();
+      }
+
+      function percent() {
+        lastExpression = null;
+        const v = parseFloat(current.replace(',', '.'));
+        current = String(v / 100).replace('.', ',');
+        updateDisplay();
+      }
+
+      function doOp(op) {
+        lastExpression = null;
+        const val = parseFloat(current.replace(',', '.'));
+        if (previous !== null && operation !== null) {
+          let r = previous;
+          if (operation === '+') r += val;
+          else if (operation === '−' || operation === '-') r -= val;
+          else if (operation === '×') r *= val;
+          else if (operation === '÷') r /= val;
+          current = String(r).replace('.', ',');
+          updateDisplay();
+        }
+        previous = parseFloat(current.replace(',', '.'));
+        operation = op;
+        resetOnNextInput = true;
+        updateDisplay();
+      }
+
+      function equals() {
+        if (previous === null || operation === null) return;
+        const val = parseFloat(current.replace(',', '.'));
+        const prevStr = formatNum(previous);
+        const currStr = formatNum(current);
+        lastExpression = prevStr + ' ' + operation + ' ' + currStr;
+        let r = previous;
+        if (operation === '+') r += val;
+        else if (operation === '−' || operation === '-') r -= val;
+        else if (operation === '×') r *= val;
+        else if (operation === '÷') r /= val;
+        current = String(r).replace('.', ',');
+        previous = null;
+        operation = null;
+        resetOnNextInput = true;
+        updateDisplay();
+      }
+
+      function backspace() {
+        lastExpression = null;
+        if (resetOnNextInput) return;
+        if (current.length <= 1 || current === '-') {
+          current = '0';
+        } else {
+          current = current.slice(0, -1);
+        }
+        updateDisplay();
+      }
+
+      document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.action;
+          if (action === 'num') inputNum(btn.dataset.num);
+          else if (action === 'decimal') inputDecimal();
+          else if (action === 'clear') clearAll();
+          else if (action === 'toggle') toggleSign();
+          else if (action === 'percent') percent();
+          else if (action === 'op') doOp(btn.dataset.op);
+          else if (action === 'equals') equals();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          inputNum(e.key);
+          return;
+        }
+        switch (e.key) {
+          case ',':
+          case '.':
+            e.preventDefault();
+            inputDecimal();
+            break;
+          case '+':
+            e.preventDefault();
+            doOp('+');
+            break;
+          case '-':
+            e.preventDefault();
+            doOp('−');
+            break;
+          case '*':
+            e.preventDefault();
+            doOp('×');
+            break;
+          case '/':
+            e.preventDefault();
+            doOp('÷');
+            break;
+          case 'Enter':
+          case '=':
+            e.preventDefault();
+            equals();
+            break;
+          case 'Escape':
+          case 'c':
+          case 'C':
+            e.preventDefault();
+            clearAll();
+            break;
+          case '%':
+            e.preventDefault();
+            percent();
+            break;
+          case 'Backspace':
+            e.preventDefault();
+            backspace();
+            break;
+        }
+      });
+
+      updateDisplay();
+    })();
+  </script>
+</body>
+</html>

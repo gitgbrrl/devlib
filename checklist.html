@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="color-scheme" content="dark"/>
+<title>Checklist — DevLib</title>
+<link rel="icon" href="img/devlib.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,400;0,700;0,800;1,400&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #0a0a0f;
+  --surface:  #111118;
+  --surface2: #1a1a24;
+  --border:   rgba(255,255,255,.08);
+  --border2:  rgba(255,255,255,.14);
+  --accent:   #7c3aed;
+  --accent-hi:#9d5ff5;
+  --accent2:  #06b6d4;
+  --text:     #e8e8f2;
+  --muted:    rgba(232,234,240,.45);
+  --radius:   1rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(100px); opacity: .14; will-change: transform;
+}
+.orb-1 { width: 480px; height: 480px; background: var(--accent); top: -12%; left: -8%; animation: d1 36s ease-in-out infinite alternate; }
+.orb-2 { width: 360px; height: 360px; background: var(--accent2); bottom: -8%; right: -6%; animation: d2 28s ease-in-out infinite alternate; }
+.orb-3 { width: 280px; height: 280px; background: #c026d3; top: 42%; left: 48%; animation: d3 40s ease-in-out infinite alternate; }
+@keyframes d1 { to { transform: translate(5%,8%) scale(1.08); } }
+@keyframes d2 { to { transform: translate(-6%,-5%) scale(1.06); } }
+@keyframes d3 { to { transform: translate(-8%,6%) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+
+.page {
+  position: relative; z-index: 1;
+  max-width: 720px; margin: 0 auto;
+  padding: clamp(1rem, 3vw, 1.75rem) clamp(1rem, 3vw, 1.75rem) 3rem;
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+
+.header {
+  display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.header-title {
+  font-family: 'Epilogue', sans-serif;
+  font-size: clamp(1.35rem, 3.5vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.header-title em { font-style: italic; color: var(--accent-hi); }
+.header-sub {
+  margin-top: .4rem;
+  font-size: .9rem;
+  color: var(--muted);
+  line-height: 1.5;
+  max-width: 42ch;
+}
+
+.back-link {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .8rem; font-weight: 600; color: var(--muted);
+  text-decoration: none; padding: .45rem .95rem;
+  border-radius: 99px; border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  transition: color .2s, border-color .2s, background .2s;
+  flex-shrink: 0;
+}
+.back-link:hover { color: var(--text); border-color: var(--border2); background: rgba(255,255,255,.08); }
+.back-link:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+.card {
+  background: rgba(17,17,24,.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.2rem;
+  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+}
+.card h2 {
+  font-family: 'Epilogue', sans-serif;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.progress-block {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  margin-bottom: .85rem;
+}
+.progress-pct {
+  font-family: 'Epilogue', sans-serif;
+  font-size: clamp(2.5rem, 8vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(105deg, var(--accent-hi), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.progress-meta {
+  text-align: right;
+  font-size: .78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.progress-meta strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+.progress-track {
+  height: 12px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width .35s cubic-bezier(.4,0,.2,1);
+}
+
+.add-row {
+  display: flex; flex-wrap: wrap; gap: .5rem;
+  margin-top: 1.25rem;
+  align-items: stretch;
+}
+.add-row label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.add-row input[type="text"] {
+  flex: 1;
+  min-width: 160px;
+  font-family: 'Outfit', sans-serif;
+  font-size: .9rem;
+  padding: .55rem .75rem;
+  border-radius: .65rem;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+}
+.add-row input:focus-visible {
+  outline: none; border-color: var(--accent2);
+  box-shadow: 0 0 0 3px rgba(6,182,212,.2);
+}
+
+.btn-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: .78rem; font-weight: 600;
+  padding: .5rem 1rem;
+  min-height: 38px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.06);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.btn:hover { background: rgba(255,255,255,.1); border-color: var(--border2); }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #9333ea);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(124,58,237,.35);
+}
+.btn-primary:hover { filter: brightness(1.08); border-color: transparent; }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { color: var(--text); }
+
+.items-scroll {
+  max-height: min(50vh, 480px);
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: .55rem;
+  padding-right: .2rem;
+  margin-top: .25rem;
+}
+.items-scroll::-webkit-scrollbar { width: 5px; }
+.items-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+.item-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: .6rem;
+  align-items: center;
+  padding: .55rem .65rem;
+  border-radius: .75rem;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.06);
+  transition: border-color .15s, background .15s, opacity .2s;
+}
+.item-row:hover { border-color: rgba(255,255,255,.1); background: rgba(255,255,255,.06); }
+.item-row.done { opacity: .72; }
+.item-row.done input[type="text"] { text-decoration: line-through; color: var(--muted); }
+
+.item-row input[type="checkbox"] {
+  width: 18px; height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.item-row input[type="text"] {
+  font-family: 'Outfit', sans-serif;
+  font-size: .88rem;
+  padding: .4rem .5rem;
+  border-radius: .5rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+  min-width: 0;
+}
+.item-row input[type="text"]:focus-visible {
+  outline: none; border-color: var(--accent2);
+  box-shadow: 0 0 0 2px rgba(6,182,212,.15);
+}
+
+.icon-btn {
+  width: 32px; height: 32px;
+  border-radius: .45rem;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.05);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: .85rem;
+  line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.icon-btn:hover { color: var(--text); background: rgba(255,255,255,.1); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent2); outline-offset: 1px; }
+.icon-btn.danger:hover { color: #fff; background: rgba(244,63,94,.25); border-color: rgba(244,63,94,.4); }
+
+.empty-hint {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.empty-hint[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="bg-layer" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="page">
+  <header class="header">
+    <div>
+      <h1 class="header-title"><em>Checklist</em></h1>
+      <p class="header-sub">Marque tarefas, acompanhe o progresso em porcentagem e mantenha a lista salva neste navegador.</p>
+    </div>
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  </header>
+
+  <div class="card">
+    <h2>Progresso</h2>
+    <div class="progress-block">
+      <div class="progress-pct" id="pctLabel" aria-live="polite">0%</div>
+      <div class="progress-meta">
+        <div><strong id="doneCount">0</strong> de <strong id="totalCount">0</strong> concluídas</div>
+      </div>
+    </div>
+    <div
+      class="progress-track"
+      id="progressTrack"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      aria-label="Progresso da checklist"
+    >
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="add-row">
+      <label for="newItemInput">Nova tarefa</label>
+      <input type="text" id="newItemInput" placeholder="Escreva uma tarefa e adicione…" maxlength="500" autocomplete="off"/>
+      <button type="button" class="btn btn-primary" id="btnAdd">+ Adicionar</button>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-ghost" id="btnClearDone">Limpar concluídas</button>
+      <button type="button" class="btn btn-ghost" id="btnClearAll">Limpar tudo</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tarefas</h2>
+    <p class="empty-hint" id="emptyHint">Nenhuma tarefa ainda. Use o campo acima para adicionar.</p>
+    <div class="items-scroll" id="itemsList" hidden></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'devlib_checklist_v1';
+  let uid = 1;
+  let items = [];
+
+  const pctLabel = document.getElementById('pctLabel');
+  const doneCountEl = document.getElementById('doneCount');
+  const totalCountEl = document.getElementById('totalCount');
+  const progressTrack = document.getElementById('progressTrack');
+  const progressFill = document.getElementById('progressFill');
+  const newItemInput = document.getElementById('newItemInput');
+  const btnAdd = document.getElementById('btnAdd');
+  const btnClearDone = document.getElementById('btnClearDone');
+  const btnClearAll = document.getElementById('btnClearAll');
+  const emptyHint = document.getElementById('emptyHint');
+  const itemsList = document.getElementById('itemsList');
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data)) return;
+      items = data.map(function (row) {
+        return {
+          id: typeof row.id === 'number' ? row.id : uid++,
+          text: typeof row.text === 'string' ? row.text : '',
+          done: !!row.done
+        };
+      });
+      items.forEach(function (it) { if (it.id >= uid) uid = it.id + 1; });
+    } catch (e) {}
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (e) {}
+  }
+
+  function progress() {
+    const total = items.length;
+    const done = items.filter(function (i) { return i.done; }).length;
+    const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    pctLabel.textContent = pct + '%';
+    doneCountEl.textContent = String(done);
+    totalCountEl.textContent = String(total);
+    progressFill.style.width = pct + '%';
+    progressTrack.setAttribute('aria-valuenow', String(pct));
+    return { total, done, pct };
+  }
+
+  function render() {
+    itemsList.innerHTML = '';
+    const { total } = progress();
+    if (total === 0) {
+      emptyHint.hidden = false;
+      itemsList.hidden = true;
+      return;
+    }
+    emptyHint.hidden = true;
+    itemsList.hidden = false;
+
+    items.forEach(function (item) {
+      const row = document.createElement('div');
+      row.className = 'item-row' + (item.done ? ' done' : '');
+      row.dataset.id = String(item.id);
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = item.done;
+      cb.setAttribute('aria-label', 'Concluída: ' + (item.text || 'tarefa'));
+      cb.addEventListener('change', function () {
+        item.done = cb.checked;
+        row.classList.toggle('done', item.done);
+        save();
+        progress();
+      });
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = item.text;
+      inp.setAttribute('aria-label', 'Texto da tarefa');
+      inp.addEventListener('input', function () {
+        item.text = inp.value;
+        save();
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'icon-btn danger';
+      del.setAttribute('aria-label', 'Remover tarefa');
+      del.textContent = '×';
+      del.addEventListener('click', function () {
+        items = items.filter(function (x) { return x.id !== item.id; });
+        save();
+        render();
+      });
+
+      row.appendChild(cb);
+      row.appendChild(inp);
+      row.appendChild(del);
+      itemsList.appendChild(row);
+    });
+  }
+
+  function addItem() {
+    const text = newItemInput.value.trim();
+    if (!text) return;
+    items.push({ id: uid++, text: text, done: false });
+    newItemInput.value = '';
+    save();
+    render();
+    newItemInput.focus();
+  }
+
+  btnAdd.addEventListener('click', addItem);
+  newItemInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addItem();
+    }
+  });
+
+  btnClearDone.addEventListener('click', function () {
+    const before = items.length;
+    items = items.filter(function (i) { return !i.done; });
+    if (items.length !== before) {
+      save();
+      render();
+    }
+  });
+
+  btnClearAll.addEventListener('click', function () {
+    if (items.length === 0) return;
+    if (!confirm('Remover todas as tarefas?')) return;
+    items = [];
+    save();
+    render();
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>

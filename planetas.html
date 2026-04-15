@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Os Planetas – Fatos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=Spartan:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070724;
+      --surface: #0b0e23;
+      --border: rgba(255,255,255,0.2);
+      --text: #fff;
+      --text-muted: rgba(255,255,255,0.6);
+      --accent: #6D2ED5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Spartan', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(ellipse at 50% 0%, rgba(100,80,180,0.15) 0%, transparent 50%),
+        radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+        radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.4), transparent),
+        radial-gradient(2px 2px at 50px 160px, #fff, transparent),
+        radial-gradient(2px 2px at 90px 40px, rgba(255,255,255,0.5), transparent),
+        radial-gradient(2px 2px at 130px 80px, #fff, transparent);
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .back-link:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+    .back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .logo {
+      font-family: 'Antonio', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+
+    .nav-desktop {
+      display: flex;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-desktop a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 24px 8px;
+      border-bottom: 3px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .nav-desktop a:hover { color: var(--text); }
+    .nav-desktop a.active { color: var(--text); border-bottom-color: var(--planet-color, var(--accent)); }
+    .nav-desktop a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 8px;
+      cursor: pointer;
+    }
+    .menu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .drawer {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg);
+      z-index: 100;
+      padding: 24px;
+      overflow: auto;
+    }
+    .drawer.open { display: block; }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .drawer-nav {
+      list-style: none;
+    }
+    .drawer-nav li { border-bottom: 1px solid var(--border); }
+    .drawer-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .drawer-nav a:hover { opacity: 0.8; }
+    .drawer-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .drawer-nav a.active .planet-dot { box-shadow: 0 0 0 2px var(--text); }
+    .drawer-nav .planet-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+    }
+
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+
+    .tabs-mobile {
+      display: none;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      gap: 0;
+    }
+    .tabs-mobile button {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.5625rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 16px 8px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tabs-mobile button:hover { color: var(--text); }
+    .tabs-mobile button.active { color: var(--text); border-bottom-color: var(--accent); }
+    .tabs-mobile button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-bottom: 64px;
+    }
+
+    .planet-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 480px;
+    }
+    .planet-visual .planet-svg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 400px;
+      min-height: 400px;
+    }
+    .planet-visual .planet-svg img,
+    .planet-visual .planet-svg svg {
+      display: block;
+      width: 480px;
+      height: 480px;
+      max-width: 100%;
+      max-height: min(68vh, 560px);
+      object-fit: contain;
+    }
+
+    .content-info h1 {
+      font-family: 'Antonio', sans-serif;
+      font-size: 4rem;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 24px;
+    }
+
+    .content-info .description {
+      font-size: 0.875rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .source {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+    .source a {
+      color: var(--text-muted);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .source a:hover { color: var(--text); }
+    .source a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .tabs-desktop {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tabs-desktop button {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 16px 20px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .tabs-desktop button span { color: var(--text-muted); }
+    .tabs-desktop button:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.3); }
+    .tabs-desktop button.active { background: var(--accent); border-color: var(--accent); }
+    .tabs-desktop button.active span { color: rgba(255,255,255,0.7); }
+    .tabs-desktop button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      padding: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stat-card .label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .stat-card .value {
+      font-size: 2.5rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 1024px) {
+      .nav-desktop { display: none; }
+      .menu-btn { display: block; }
+      .content-grid { grid-template-columns: 1fr; gap: 48px; }
+      .planet-visual { order: -1; }
+      .tabs-desktop { display: none; }
+      .tabs-mobile { display: flex; }
+      .content-info h1 { font-size: 3rem; text-align: center; }
+      .content-info .description { text-align: center; }
+      .source { text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr; gap: 12px; }
+      .stat-card { flex-direction: row; justify-content: space-between; align-items: center; padding: 16px 24px; }
+      .stat-card .label { margin-bottom: 0; }
+      .stat-card .value { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+      <span class="logo">OS PLANETAS</span>
+    </div>
+    <nav class="nav-desktop" aria-label="Planetas">
+      <a href="#" data-planet="mercury">Mercúrio</a>
+      <a href="#" data-planet="venus">Vênus</a>
+      <a href="#" data-planet="earth">Terra</a>
+      <a href="#" data-planet="mars">Marte</a>
+      <a href="#" data-planet="jupiter">Júpiter</a>
+      <a href="#" data-planet="saturn">Saturno</a>
+      <a href="#" data-planet="uranus">Urano</a>
+      <a href="#" data-planet="neptune">Netuno</a>
+    </nav>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu" aria-expanded="false">
+      <svg width="24" height="17" viewBox="0 0 24 17" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 1h24M0 8.5h24M0 16h24"/></svg>
+    </button>
+  </header>
+
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <span class="logo">OS PLANETAS</span>
+      <button type="button" class="menu-btn" id="drawer-close" aria-label="Fechar menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <ul class="drawer-nav" id="drawer-nav"></ul>
+  </div>
+
+  <main class="main">
+    <div class="tabs-mobile" role="tablist">
+      <button type="button" role="tab" data-tab="overview" aria-selected="true">Visão geral</button>
+      <button type="button" role="tab" data-tab="structure" aria-selected="false">Estrutura</button>
+      <button type="button" role="tab" data-tab="surface" aria-selected="false">Superfície</button>
+    </div>
+
+    <div class="content-grid">
+      <div class="planet-visual" id="planet-visual"></div>
+      <div class="content-info">
+        <h1 id="planet-name">TERRA</h1>
+        <p class="description" id="planet-description" role="tabpanel"></p>
+        <p class="source">Fonte: <a href="#" id="source-link" target="_blank" rel="noopener noreferrer">Wikipedia</a> <span aria-hidden="true">↗</span></p>
+        <div class="tabs-desktop" role="tablist">
+          <button type="button" role="tab" data-tab="overview" aria-selected="true"><span>01</span> Visão geral</button>
+          <button type="button" role="tab" data-tab="structure" aria-selected="false"><span>02</span> Estrutura interna</button>
+          <button type="button" role="tab" data-tab="surface" aria-selected="false"><span>03</span> Geologia da superfície</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="stats" aria-label="Estatísticas">
+      <div class="stat-card"><span class="label">Tempo de rotação</span><span class="value" id="stat-rotation">—</span></div>
+      <div class="stat-card"><span class="label">Tempo de revolução</span><span class="value" id="stat-revolution">—</span></div>
+      <div class="stat-card"><span class="label">Raio</span><span class="value" id="stat-radius">—</span></div>
+      <div class="stat-card"><span class="label">Temp. média</span><span class="value" id="stat-temp">—</span></div>
+    </section>
+  </main>
+
+  <script>
+    (function() {
+      const PLANETS = [
+        { id: 'mercury', name: 'Mercury', namePt: 'Mercúrio', color: '#419EBB', overview: 'Mercúrio é o menor planeta do Sistema Solar e o mais próximo do Sol. Sua órbita é a mais rápida, completando uma volta em torno do Sol em cerca de 88 dias terrestres.', structure: 'O núcleo de Mercúrio é grande e rico em ferro, ocupando cerca de 85% do raio do planeta. A crosta e o manto são relativamente finos em comparação com outros planetas rochosos.', surface: 'A superfície de Mercúrio é marcada por crateras de impacto, planícies vulcânicas e falhas. Não possui atmosfera significativa, então as temperaturas variam drasticamente entre o dia e a noite.', rotation: '58,6 dias', revolution: '87,97 dias', radius: '2.439,7 km', temp: '430°C', source: 'https://pt.wikipedia.org/wiki/Merc%C3%BArio_(planeta)' },
+        { id: 'venus', name: 'Venus', namePt: 'Vênus', color: '#EDA249', overview: 'Vênus é o segundo planeta a partir do Sol e o mais quente do Sistema Solar, devido à sua densa atmosfera de dióxido de carbono que gera um forte efeito estufa.', structure: 'Vênus possui um núcleo de ferro, um manto rochoso e uma crosta. A pressão na superfície é cerca de 92 vezes a da Terra.', surface: 'A superfície de Vênus é coberta por planícies vulcânicas, montanhas e vastas regiões de lava solidificada. A visibilidade é baixa devido às nuvens espessas de ácido sulfúrico.', rotation: '243 dias', revolution: '224,7 dias', radius: '6.051,8 km', temp: '471°C', source: 'https://pt.wikipedia.org/wiki/V%C3%A9nus_(planeta)' },
+        { id: 'earth', name: 'Earth', namePt: 'Terra', color: '#6D2ED5', overview: 'Terceiro planeta a partir do Sol e o único conhecido a abrigar vida. Cerca de 29,2% da superfície é terra e os 70,8% restantes são cobertos por água.', structure: 'A Terra possui um núcleo interno sólido de ferro e níquel, um núcleo externo líquido, um manto rochoso e uma crosta. A atividade tectônica molda a superfície ao longo do tempo.', surface: 'A superfície terrestre é diversa: oceanos, continentes, montanhas, desertos e geleiras. A erosão, o vulcanismo e a tectônica de placas modificam constantemente a paisagem.', rotation: '0,99 dias', revolution: '365,26 dias', radius: '6.371 km', temp: '16°C', source: 'https://pt.wikipedia.org/wiki/Terra' },
+        { id: 'mars', name: 'Mars', namePt: 'Marte', color: '#D14C32', overview: 'Marte é o quarto planeta do Sol, muitas vezes chamado de "planeta vermelho" devido ao óxido de ferro em sua superfície. Possui estações, calotas polares e antigos leitos de rios.', structure: 'Marte tem um núcleo denso possivelmente de ferro e enxofre, um manto rochoso e uma crosta. Não há placas tectônicas ativas como na Terra.', surface: 'A superfície marciana inclui vulcões gigantes (como Olympus Mons), cânions (Valles Marineris), dunas e regiões cobertas por gelo e poeira.', rotation: '1,03 dias', revolution: '1,88 anos', radius: '3.389,5 km', temp: '-65°C', source: 'https://pt.wikipedia.org/wiki/Marte_(planeta)' },
+        { id: 'jupiter', name: 'Jupiter', namePt: 'Júpiter', color: '#D83A34', overview: 'Júpiter é o maior planeta do Sistema Solar, um gigante gasoso composto principalmente de hidrogênio e hélio. A Grande Mancha Vermelha é uma tempestade anticiclônica persistente.', structure: 'Júpiter pode ter um núcleo rochoso ou de gelo, envolto em uma vasta camada de hidrogênio metálico líquido e uma atmosfera espessa de gases.', surface: 'Como gigante gasoso, Júpiter não possui uma superfície sólida definida. As "nuvens" que vemos são camadas superiores da atmosfera em constante movimento.', rotation: '0,41 dias', revolution: '11,86 anos', radius: '69.911 km', temp: '-110°C', source: 'https://pt.wikipedia.org/wiki/J%C3%BApiter_(planeta)' },
+        { id: 'saturn', name: 'Saturn', namePt: 'Saturno', color: '#CD5120', overview: 'Saturno é o sexto planeta do Sol, famoso por seus anéis visíveis. É um gigante gasoso, o segundo maior do Sistema Solar, composto principalmente de hidrogênio e hélio.', structure: 'Saturno provavelmente possui um núcleo rochoso ou gelado, rodeado por hidrogênio metálico e uma atmosfera espessa. Os anéis são feitos de gelo e fragmentos rochosos.', surface: 'Saturno não tem superfície sólida. As bandas e nuvens que observamos são a parte superior da atmosfera. Os anéis orbitam o planeta e são visíveis com telescópios modestos.', rotation: '0,45 dias', revolution: '29,46 anos', radius: '58.232 km', temp: '-140°C', source: 'https://pt.wikipedia.org/wiki/Saturno_(planeta)' },
+        { id: 'uranus', name: 'Uranus', namePt: 'Urano', color: '#1EC1A2', overview: 'Urano é o sétimo planeta do Sol, um gigante de gelo com uma coloração azul-esverdeada devido ao metano na atmosfera. Foi o primeiro planeta descoberto com telescópio.', structure: 'Urano tem um núcleo pequeno e rochoso, um manto de gelo, amônia e metano, e uma atmosfera de hidrogênio, hélio e metano. O eixo de rotação é muito inclinado.', surface: 'Urano não possui superfície sólida. A "superfície" visível é a camada superior da atmosfera, com poucas características devido à baixa temperatura e à distância do Sol.', rotation: '0,72 dias', revolution: '84,01 anos', radius: '25.362 km', temp: '-195°C', source: 'https://pt.wikipedia.org/wiki/Urano_(planeta)' },
+        { id: 'neptune', name: 'Neptune', namePt: 'Netuno', color: '#2D68F0', overview: 'Netuno é o oitavo e mais distante planeta conhecido do Sol. É um gigante de gelo, azul devido ao metano, e possui ventos extremamente fortes e a Grande Mancha Escura.', structure: 'Netuno tem um núcleo rochoso, um manto de gelo e fluidos, e uma atmosfera dinâmica de hidrogênio, hélio e metano.', surface: 'Netuno não tem superfície sólida. A aparência azul e as manchas são características da alta atmosfera, com tempestades e jatos de vento muito rápidos.', rotation: '0,67 dias', revolution: '164,8 anos', radius: '24.622 km', temp: '-200°C', source: 'https://pt.wikipedia.org/wiki/Netuno_(planeta)' }
+      ];
+
+      let activePlanetIndex = 2;
+      let activeTab = 'overview';
+
+      function syncFromHash() {
+        var hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (hash) {
+          var i = PLANETS.findIndex(function(p) { return p.id === hash; });
+          if (i >= 0) activePlanetIndex = i;
+        }
+      }
+      function syncToHash() {
+        var p = getPlanet();
+        if (p && p.id) window.location.hash = p.id;
+      }
+
+      const planetVisual = document.getElementById('planet-visual');
+      const planetName = document.getElementById('planet-name');
+      const planetDescription = document.getElementById('planet-description');
+      const sourceLink = document.getElementById('source-link');
+      const statRotation = document.getElementById('stat-rotation');
+      const statRevolution = document.getElementById('stat-revolution');
+      const statRadius = document.getElementById('stat-radius');
+      const statTemp = document.getElementById('stat-temp');
+
+      function getPlanet() { return PLANETS[activePlanetIndex]; }
+
+      function planetSVG(id, color) {
+        const svg = 'http://www.w3.org/2000/svg';
+        const vb = 'viewBox="0 0 200 200" xmlns="' + svg + '"';
+        const uid = 'planet-' + id;
+        if (id === 'earth') {
+          return '<svg ' + vb + '><defs><linearGradient id="' + uid + '-ocean" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5a8fb8"/><stop offset="50%" stop-color="#3d6b8f"/><stop offset="100%" stop-color="#2a4d6b"/></linearGradient><clipPath id="' + uid + '-clip"><circle cx="100" cy="100" r="50"/></clipPath></defs><circle cx="100" cy="100" r="50" fill="url(#' + uid + '-ocean)"/><g clip-path="url(#' + uid + '-clip)"><path fill="rgba(255,255,255,0.85)" d="M55 90 Q70 75 95 78 Q115 82 125 95 Q135 112 120 128 Q100 145 75 138 Q55 128 52 108 Q50 98 55 90Z"/><path fill="rgba(230,245,255,0.9)" d="M85 55 Q110 48 135 62 Q155 82 148 105 Q138 125 115 132 Q90 135 78 118 Q68 95 78 72 Q82 62 85 55Z"/><path fill="rgba(255,255,255,0.75)" d="M72 98 Q92 92 112 100 Q128 112 122 132 Q112 152 88 155 Q65 152 62 132 Q60 115 72 98Z"/><path fill="rgba(210,235,255,0.7)" d="M100 72 Q125 68 142 88 Q152 108 142 125 Q128 138 108 135 Q88 128 82 108 Q78 88 100 72Z"/><path fill="rgba(255,255,255,0.6)" d="M58 118 Q78 110 98 118 Q112 128 105 145 Q95 158 72 155 Q55 145 55 128 Q56 122 58 118Z"/></g><circle cx="100" cy="100" r="50" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/></svg>';
+        }
+        if (id === 'mars') {
+          return '<svg ' + vb + '><defs><radialGradient id="' + uid + '-m" cx="35%" cy="35%"><stop offset="0%" stop-color="#e07b4a"/><stop offset="100%" stop-color="#9c3d2e"/></radialGradient></defs><circle cx="100" cy="100" r="50" fill="url(#' + uid + '-m)"/><ellipse cx="75" cy="85" rx="18" ry="12" fill="#8b451a" opacity="0.5"/><ellipse cx="120" cy="70" rx="12" ry="8" fill="#7a3520" opacity="0.4"/><ellipse cx="95" cy="115" rx="14" ry="10" fill="#6b2d1a" opacity="0.35"/><circle cx="100" cy="100" r="50" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="1"/></svg>';
+        }
+        if (id === 'saturn') {
+          return '<svg ' + vb + '><defs><linearGradient id="' + uid + '-s" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e8d5b5"/><stop offset="100%" stop-color="#c9a86c"/></linearGradient></defs><ellipse cx="100" cy="100" rx="95" ry="32" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="3"/><ellipse cx="100" cy="100" rx="78" ry="26" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/><ellipse cx="100" cy="100" rx="62" ry="21" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><circle cx="100" cy="100" r="42" fill="url(#' + uid + '-s)"/><circle cx="100" cy="100" r="42" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="1"/></svg>';
+        }
+        if (id === 'mercury') {
+          return '<svg ' + vb + '><defs><radialGradient id="' + uid + '-me" cx="30%" cy="30%"><stop offset="0%" stop-color="#a0a0a0"/><stop offset="100%" stop-color="#5c5c5c"/></radialGradient></defs><circle cx="100" cy="100" r="50" fill="url(#' + uid + '-me)"/><circle cx="85" cy="80" r="8" fill="#3a3a3a" opacity="0.6"/><circle cx="115" cy="95" r="5" fill="#2a2a2a" opacity="0.5"/></svg>';
+        }
+        if (id === 'venus') {
+          return '<svg ' + vb + '><defs><radialGradient id="' + uid + '-v" cx="35%" cy="35%"><stop offset="0%" stop-color="#f5e6a8"/><stop offset="100%" stop-color="#c9a227"/></radialGradient></defs><circle cx="100" cy="100" r="50" fill="url(#' + uid + '-v)"/><circle cx="100" cy="100" r="50" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/></svg>';
+        }
+        if (id === 'jupiter') {
+          return '<svg ' + vb + '><defs><linearGradient id="' + uid + '-j" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#e8c078"/><stop offset="30%" stop-color="#d4a855"/><stop offset="50%" stop-color="#c88b3a"/><stop offset="70%" stop-color="#b87333"/><stop offset="100%" stop-color="#9c5c2b"/></linearGradient></defs><circle cx="100" cy="100" r="50" fill="url(#' + uid + '-j)"/><ellipse cx="100" cy="75" rx="48" ry="12" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2"/><ellipse cx="100" cy="100" rx="48" ry="12" fill="none" stroke="rgba(200,180,140,0.4)" stroke-width="1.5"/><ellipse cx="100" cy="125" rx="48" ry="12" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1"/><ellipse cx="100" cy="88" rx="25" ry="8" fill="#b85450" opacity="0.7"/></svg>';
+        }
+        if (id === 'uranus') {
+          return '<svg ' + vb + '><defs><radialGradient id="' + uid + '-u" cx="40%" cy="40%"><stop offset="0%" stop-color="#7dd9e0"/><stop offset="100%" stop-color="#3a9da8"/></radialGradient></defs><circle cx="100" cy="100" r="50" fill="url(#' + uid + '-u)"/><circle cx="100" cy="100" r="50" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/></svg>';
+        }
+        if (id === 'neptune') {
+          return '<svg ' + vb + '><defs><radialGradient id="' + uid + '-n" cx="35%" cy="35%"><stop offset="0%" stop-color="#5b8ef0"/><stop offset="100%" stop-color="#2d4a9e"/></radialGradient></defs><circle cx="100" cy="100" r="50" fill="url(#' + uid + '-n)"/><ellipse cx="100" cy="85" rx="20" ry="6" fill="#3a6bb8" opacity="0.6"/><circle cx="100" cy="100" r="50" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/></svg>';
+        }
+        return '<svg ' + vb + '><circle cx="100" cy="100" r="50" fill="' + (color || '#888') + '"/></svg>';
+      }
+
+      function render() {
+        const p = getPlanet();
+        document.documentElement.style.setProperty('--planet-color', p.color);
+
+        planetName.textContent = (p.namePt || p.name).toUpperCase();
+        planetDescription.textContent = p[activeTab] || p.overview;
+        sourceLink.href = p.source;
+
+        statRotation.textContent = p.rotation;
+        statRevolution.textContent = p.revolution;
+        statRadius.textContent = p.radius;
+        statTemp.textContent = p.temp;
+
+        var baseUrl = window.location.href;
+        var lastSlash = baseUrl.lastIndexOf('/');
+        var baseDir = lastSlash >= 0 ? baseUrl.substring(0, lastSlash + 1) : '';
+        var ext = '.png';
+        var imgName = activeTab === 'structure' ? 'planeta-' + p.id + '-structure' + ext : activeTab === 'surface' ? 'planeta-' + p.id + '-surface' + ext : 'planeta-' + p.id + ext;
+        var imgSrc = baseDir + 'img/' + imgName;
+        var alt = (p.namePt || p.name) + ' – ' + (activeTab === 'structure' ? 'Estrutura' : activeTab === 'surface' ? 'Superfície' : 'Visão geral');
+        var div = document.createElement('div');
+        div.className = 'planet-svg';
+        var img = document.createElement('img');
+        img.src = imgSrc;
+        img.alt = alt;
+        img.width = 200;
+        img.height = 200;
+        img.onerror = function() {
+          var fallbackSvg = (activeTab === 'structure') ? baseDir + 'img/planeta-' + p.id + '-structure.svg' : (activeTab === 'surface') ? baseDir + 'img/planeta-' + p.id + '-surface.svg' : baseDir + 'img/planeta-' + p.id + '.svg';
+          var fallbackOverview = baseDir + 'img/planeta-' + p.id + '.svg';
+          if (imgSrc !== fallbackSvg && (activeTab === 'structure' || activeTab === 'surface')) { img.src = fallbackSvg; img.onerror = function() { img.src = fallbackOverview; img.onerror = function() { div.innerHTML = planetSVG(p.id, p.color); }; }; }
+          else if (imgSrc !== fallbackOverview) { img.src = fallbackOverview; img.onerror = function() { div.innerHTML = planetSVG(p.id, p.color); }; }
+          else { div.innerHTML = planetSVG(p.id, p.color); }
+        };
+        div.appendChild(img);
+        planetVisual.innerHTML = '';
+        planetVisual.appendChild(div);
+
+        syncToHash();
+        document.querySelectorAll('.nav-desktop a').forEach(function(a) {
+          a.classList.toggle('active', a.getAttribute('data-planet') === p.id);
+        });
+
+        document.querySelectorAll('[role="tab"]').forEach(function(tab) {
+          const t = tab.getAttribute('data-tab');
+          tab.setAttribute('aria-selected', t === activeTab);
+          tab.classList.toggle('active', t === activeTab);
+        });
+
+        buildDrawerNav();
+      }
+
+      document.querySelectorAll('.nav-desktop a').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          const id = a.getAttribute('data-planet');
+          const i = PLANETS.findIndex(function(p) { return p.id === id; });
+          if (i >= 0) { activePlanetIndex = i; render(); }
+        });
+      });
+
+      document.querySelectorAll('.tabs-desktop button, .tabs-mobile button').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          activeTab = btn.getAttribute('data-tab');
+          render();
+        });
+      });
+
+      var menuBtn = document.getElementById('menu-btn');
+      var drawer = document.getElementById('drawer');
+      var drawerClose = document.getElementById('drawer-close');
+      var drawerNav = document.getElementById('drawer-nav');
+
+      function buildDrawerNav() {
+        drawerNav.innerHTML = PLANETS.map(function(p) {
+          return '<li><a href="#" data-planet="' + p.id + '" style="--planet-color:' + p.color + '"><span>' + (p.namePt || p.name) + '</span><span class="planet-dot" style="background:' + p.color + '"></span></a></li>';
+        }).join('');
+        drawerNav.querySelectorAll('a').forEach(function(a) {
+          a.classList.toggle('active', a.getAttribute('data-planet') === getPlanet().id);
+          a.addEventListener('click', function(e) {
+            e.preventDefault();
+            const id = a.getAttribute('data-planet');
+            const i = PLANETS.findIndex(function(p) { return p.id === id; });
+            if (i >= 0) { activePlanetIndex = i; render(); drawer.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+          });
+        });
+      }
+
+      menuBtn.addEventListener('click', function() {
+        var open = drawer.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', open);
+        drawer.setAttribute('aria-hidden', !open);
+      });
+
+      drawerClose.addEventListener('click', function() {
+        drawer.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        drawer.setAttribute('aria-hidden', 'true');
+      });
+
+      window.addEventListener('hashchange', syncFromHash);
+      syncFromHash();
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análise de WiFi – DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --void: #030712;
+      --panel: rgba(6, 12, 24, 0.92);
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.15);
+      --magenta: #e879f9;
+      --lime: #a3e635;
+      --warn: #fbbf24;
+      --err: #fb7185;
+      --text: #e2e8f0;
+      --text-dim: #64748b;
+      --grid: rgba(34, 211, 238, 0.12);
+      --glow: 0 0 20px rgba(34, 211, 238, 0.35);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Share Tech Mono', ui-monospace, monospace;
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 88px 16px 40px;
+      background: var(--void);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% -10%, rgba(34, 211, 238, 0.18), transparent 55%),
+        radial-gradient(ellipse 50% 50% at 100% 50%, rgba(232, 121, 249, 0.1), transparent 50%),
+        radial-gradient(ellipse 40% 40% at 0% 80%, rgba(34, 211, 238, 0.08), transparent 50%);
+      pointer-events: none;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.12) 2px,
+        rgba(0, 0, 0, 0.12) 4px
+      );
+      opacity: 0.35;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scanlines { opacity: 0.15; }
+      .hud-panel { animation: none !important; }
+      .btn-scan .btn-glow { animation: none !important; }
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 100;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-decoration: none;
+      border: 1px solid var(--cyan);
+      background: var(--panel);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      box-shadow: var(--glow);
+      transition: background 0.2s, color 0.2s;
+    }
+    .back-btn:hover {
+      background: var(--cyan-dim);
+      color: #fff;
+    }
+    .back-btn:focus-visible {
+      outline: 2px solid var(--magenta);
+      outline-offset: 3px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      color: var(--magenta);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.5rem, 5vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 40px rgba(34, 211, 238, 0.45), 0 0 80px rgba(232, 121, 249, 0.2);
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+
+    .lead {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      line-height: 1.65;
+      margin-bottom: 28px;
+      border-left: 2px solid var(--cyan);
+      padding-left: 14px;
+    }
+
+    .hud-panel {
+      background: var(--panel);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      margin-bottom: 20px;
+      clip-path: polygon(0 12px, 12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), var(--glow);
+      animation: panelPulse 4s ease-in-out infinite;
+    }
+    @keyframes panelPulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 0 24px rgba(34, 211, 238, 0.2); }
+      50% { box-shadow: 0 0 0 1px rgba(232, 121, 249, 0.12), 0 0 32px rgba(232, 121, 249, 0.15); }
+    }
+
+    .hud-inner {
+      padding: 22px 20px 24px;
+    }
+
+    .hud-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hud-title::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--lime);
+      box-shadow: 0 0 10px var(--lime);
+      animation: blink 1.2s step-end infinite;
+    }
+    @keyframes blink {
+      50% { opacity: 0.3; }
+    }
+
+    .btn-scan {
+      position: relative;
+      width: 100%;
+      padding: 18px 24px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--void);
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(105deg, var(--cyan), #06b6d4 40%, var(--magenta));
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .btn-scan:hover:not(:disabled) {
+      filter: brightness(1.12) saturate(1.1);
+      transform: translateY(-2px);
+    }
+    .btn-scan:active:not(:disabled) { transform: translateY(0); }
+    .btn-scan:disabled {
+      opacity: 0.55;
+      cursor: wait;
+      filter: grayscale(0.3);
+    }
+    .btn-scan .btn-glow {
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      background: linear-gradient(105deg, var(--cyan), var(--magenta));
+      filter: blur(14px);
+      opacity: 0.55;
+      animation: btnGlow 2s ease-in-out infinite alternate;
+    }
+    @keyframes btnGlow {
+      from { opacity: 0.35; }
+      to { opacity: 0.65; }
+    }
+
+    .scan-status {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      min-height: 1.4em;
+      letter-spacing: 0.06em;
+    }
+    .scan-status.idle { color: var(--text-dim); }
+    .scan-status.work::after {
+      content: '▍';
+      animation: cursor 0.8s step-end infinite;
+      margin-left: 2px;
+    }
+    @keyframes cursor {
+      50% { opacity: 0; }
+    }
+
+    .telemetry {
+      display: grid;
+      gap: 0;
+      margin-top: 18px;
+    }
+    .tel-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.12);
+      font-size: 0.82rem;
+      align-items: baseline;
+    }
+    .tel-row:last-child { border-bottom: none; }
+    .tel-k {
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tel-v {
+      font-weight: 700;
+      color: var(--lime);
+      text-align: right;
+      text-shadow: 0 0 12px rgba(163, 230, 53, 0.25);
+      font-variant-numeric: tabular-nums;
+    }
+    .tel-v.warn { color: var(--warn); }
+    .tel-v.err { color: var(--err); text-shadow: none; }
+
+    .bar-wrap {
+      margin-top: 18px;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+      box-shadow: 0 0 16px var(--cyan);
+      transition: width 0.04s linear;
+    }
+    .bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      background-size: 200% 100%;
+      animation: sweep 1s linear infinite;
+    }
+    @keyframes sweep {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar-fill::after { animation: none; }
+    }
+
+    .mbps-hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    @media (max-width: 520px) {
+      .mbps-hud { grid-template-columns: 1fr; }
+    }
+    .mbps-card {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      padding: 14px 14px 12px;
+      clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+    }
+    .mbps-card.accent {
+      border-color: rgba(232, 121, 249, 0.35);
+      box-shadow: inset 0 0 24px rgba(232, 121, 249, 0.06);
+    }
+    .mbps-card-h {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .mbps-card-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.35rem, 5vw, 1.85rem);
+      font-weight: 800;
+      color: var(--cyan);
+      text-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .mbps-card.accent .mbps-card-num { color: var(--lime); text-shadow: 0 0 20px rgba(163, 230, 53, 0.3); }
+    .mbps-card-num .mbps-suf {
+      font-size: 0.55em;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-left: 4px;
+      vertical-align: baseline;
+    }
+    .mbps-card-sub {
+      margin-top: 8px;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+    .mbps-card-num.working { animation: mbpsPulse 1s ease-in-out infinite; }
+    @keyframes mbpsPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mbps-card-num.working { animation: none; opacity: 0.85; }
+    }
+
+    .footnote {
+      margin-top: 18px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      line-height: 1.55;
+      border-top: 1px solid rgba(34, 211, 238, 0.15);
+      padding-top: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      border: 1px solid currentColor;
+    }
+    .pill.ok { color: var(--lime); background: rgba(163, 230, 53, 0.08); }
+    .pill.bad { color: var(--err); background: rgba(251, 113, 133, 0.08); }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+  <div class="wrap">
+    <p class="brand">DevLib // Network</p>
+    <h1>Análise de WiFi</h1>
+    <p class="lead">Modo automático com dados reais medidos no browser: várias amostras de latência (RTT), transferência HTTP de vários MB para calcular débito em Mbps e projeção de tempo para 1 GB. A API Network Information continua a mostrar estimativas do sistema. RSSI, SSID ou canal Wi‑Fi não estão acessíveis numa página web.</p>
+
+    <section class="hud-panel" aria-labelledby="cmd-title">
+      <div class="hud-inner">
+        <h2 class="hud-title" id="cmd-title">Terminal de comando</h2>
+        <button type="button" class="btn-scan" id="btnRun">
+          <span class="btn-glow" aria-hidden="true"></span>
+          Executar verificação
+        </button>
+        <p class="scan-status idle" id="scanStatus" aria-live="polite">Aguardando instrução…</p>
+
+        <div class="mbps-hud" id="mbpsHud" aria-label="Débito em megabits por segundo">
+          <div class="mbps-card">
+            <div class="mbps-card-h">Rede · Network Information</div>
+            <div class="mbps-card-num" id="mbpsSysNum"><span id="mbpsSysVal">—</span><span class="mbps-suf">Mbps</span></div>
+            <p class="mbps-card-sub" id="mbpsSysHint">Estimativa do browser/SO (Chrome, Edge, alguns Android). Atualiza quando a ligação muda.</p>
+          </div>
+          <div class="mbps-card accent">
+            <div class="mbps-card-h">Medido · teste HTTP</div>
+            <div class="mbps-card-num" id="mbpsMeasNum"><span id="mbpsMeasVal">—</span><span class="mbps-suf">Mbps</span></div>
+            <p class="mbps-card-sub" id="mbpsMeasHint">Aparece após «Executar verificação» (download real para CDN).</p>
+          </div>
+        </div>
+
+        <div class="telemetry" id="telemetry" aria-live="polite">
+          <div class="tel-row"><span class="tel-k">Estado navigator.onLine</span><span class="tel-v" id="tOnline">—</span></div>
+          <div class="tel-row"><span class="tel-k">Network Information (SO)</span><span class="tel-v" id="tNi">—</span></div>
+          <div class="tel-row"><span class="tel-k">Tipo efetivo (estim.)</span><span class="tel-v" id="tType">—</span></div>
+          <div class="tel-row"><span class="tel-k">Downlink relatado (estim.)</span><span class="tel-v" id="tDown">—</span></div>
+          <div class="tel-row"><span class="tel-k">RTT relatado (estim.)</span><span class="tel-v" id="tRtt">—</span></div>
+          <div class="tel-row"><span class="tel-k">Latência HTTP medida (5×)</span><span class="tel-v" id="tLatency">—</span></div>
+          <div class="tel-row"><span class="tel-k">Débito download medido</span><span class="tel-v" id="tSpeed">—</span></div>
+          <div class="tel-row"><span class="tel-k">Por origem (cada medição, Mbps)</span><span class="tel-v" id="tMirrors">—</span></div>
+          <div class="tel-row"><span class="tel-k">Bytes transferidos / duração</span><span class="tel-v" id="tBytes">—</span></div>
+          <div class="tel-row"><span class="tel-k">Projeção · 1024 MB a ritmo medido</span><span class="tel-v" id="tTime">—</span></div>
+          <div class="tel-row"><span class="tel-k">Ritmo usado na projeção</span><span class="tel-v" id="tMbps">—</span></div>
+        </div>
+
+        <div class="bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barOuter" aria-label="Progresso da simulação">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+
+        <p class="footnote">Não existe uma Web API pública fiável que devolva «Mbps contratados» sem o teu próprio backend. Usamos a <strong>Network Information</strong> (quando o browser expõe) e <strong>downloads HTTP</strong> gratuitos (Cloudflare, httpbin, jsDelivr com limite de bytes — espelhos com CORS). Em ligação normal corre <strong>3 medições sequenciais</strong> e mostra-se <strong>média</strong> e <strong>melhor</strong>; com «Economia de dados» do browser usa-se só 1 transferência (~1 MiB). A projeção usa a <strong>média</strong>. Firefox/Safari muitas vezes não mostram downlink. Não expõe SSID nem intensidade Wi‑Fi.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+(function () {
+  var LATENCY_URL = 'https://jsonplaceholder.typicode.com/posts/1';
+  var AUTO_MB = 1024;
+  var FALLBACK_MBPS = 100;
+  var LATENCY_SAMPLES = 5;
+  var BYTES_FULL = 5 * 1024 * 1024;
+  var BYTES_SAVE_DATA = 1 * 1024 * 1024;
+  var MULTI_PARTS = 3;
+  var MIN_CHUNK = 262144;
+  var JSDELIVR_TS =
+    'https://cdn.jsdelivr.net/npm/typescript@5.4.5/lib/typescript.js';
+
+  function tagFromUrl(u) {
+    if (u.indexOf('cloudflare') >= 0) return 'CF';
+    if (u.indexOf('jsdelivr') >= 0) return 'jsDelivr';
+    if (u.indexOf('httpbingo') >= 0) return 'httpbingo';
+    return 'httpbin';
+  }
+
+  function finalizeSample(bytes, sec, url, tag, label) {
+    if (sec < 0.02 || bytes < 8000) throw new Error('sample too small');
+    var mbps = (bytes * 8) / (sec * 1e6);
+    return {
+      mbps: mbps,
+      bytes: bytes,
+      sec: sec,
+      url: url,
+      tag: tag,
+      label: label
+    };
+  }
+
+  function fetchSpeedFull(url, tag, label, onProgress) {
+    var t0 = performance.now();
+    return fetch(url, { cache: 'no-store', mode: 'cors' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var len = Number(res.headers.get('Content-Length')) || 0;
+        if (!res.body || !res.body.getReader) {
+          return res.arrayBuffer().then(function (buf) {
+            var t1 = performance.now();
+            var sec = (t1 - t0) / 1000;
+            if (onProgress) onProgress(1);
+            return finalizeSample(buf.byteLength, sec, url, tag, label);
+          });
+        }
+        var reader = res.body.getReader();
+        var received = 0;
+        function readChunk() {
+          return reader.read().then(function (result) {
+            if (result.done) {
+              var t1 = performance.now();
+              var sec = (t1 - t0) / 1000;
+              if (onProgress) onProgress(1);
+              return finalizeSample(received, sec, url, tag, label);
+            }
+            if (result.value) {
+              received += result.value.length;
+              if (len > 0 && onProgress) onProgress(Math.min(1, received / len));
+            }
+            return readChunk();
+          });
+        }
+        return readChunk();
+      });
+  }
+
+  function fetchSpeedCapped(url, tag, label, maxBytes, onProgress) {
+    var t0 = performance.now();
+    var cap = maxBytes;
+    return fetch(url, { cache: 'no-store', mode: 'cors' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var len = Number(res.headers.get('Content-Length')) || 0;
+        if (!res.body || !res.body.getReader) {
+          return res.arrayBuffer().then(function (buf) {
+            var n = Math.min(buf.byteLength, cap);
+            var t1 = performance.now();
+            var sec = (t1 - t0) / 1000;
+            if (onProgress) onProgress(1);
+            return finalizeSample(n, sec, url, tag, label);
+          });
+        }
+        var reader = res.body.getReader();
+        var received = 0;
+        var progDenom = len > 0 ? Math.min(len, cap) : cap;
+        function readChunk() {
+          return reader.read().then(function (result) {
+            if (result.done) {
+              var t1 = performance.now();
+              var sec = (t1 - t0) / 1000;
+              if (onProgress) onProgress(1);
+              return finalizeSample(received, sec, url, tag, label);
+            }
+            if (result.value) {
+              var chunk = result.value;
+              var remain = cap - received;
+              if (chunk.length >= remain) {
+                received += remain;
+                if (onProgress) onProgress(1);
+                reader.cancel().catch(function () {});
+                var t1c = performance.now();
+                var secc = (t1c - t0) / 1000;
+                return finalizeSample(received, secc, url, tag, label);
+              }
+              received += chunk.length;
+              if (progDenom > 0 && onProgress) onProgress(Math.min(1, received / progDenom));
+            }
+            return readChunk();
+          });
+        }
+        return readChunk();
+      });
+  }
+
+  function downloadSpeedTest(targetBytes, onProgress) {
+    var u0 = 'https://speed.cloudflare.com/__down?bytes=' + targetBytes;
+    var u1 = 'https://httpbin.org/bytes/' + targetBytes;
+    return fetchSpeedFull(u0, tagFromUrl(u0), 'Cloudflare', onProgress)
+      .catch(function () {
+        return fetchSpeedFull(u1, tagFromUrl(u1), 'httpbin', onProgress);
+      })
+      .then(function (r) {
+        return {
+          mbpsAvg: r.mbps,
+          mbpsBest: r.mbps,
+          mbps: r.mbps,
+          bytes: r.bytes,
+          sec: r.sec,
+          results: [r],
+          url: r.url,
+          multi: false
+        };
+      });
+  }
+
+  function multiMirrorSpeedTest(totalBytes, onProgress) {
+    var per = Math.max(MIN_CHUNK, Math.floor(totalBytes / MULTI_PARTS));
+    var results = [];
+
+    function phase(i) {
+      if (i >= MULTI_PARTS) {
+        if (results.length === 0) return Promise.reject(new Error('no results'));
+        var sumMbps = results.reduce(function (a, b) {
+          return a + b.mbps;
+        }, 0);
+        var avg = sumMbps / results.length;
+        var best = Math.max.apply(
+          null,
+          results.map(function (r) {
+            return r.mbps;
+          })
+        );
+        var sumBytes = results.reduce(function (a, b) {
+          return a + b.bytes;
+        }, 0);
+        var sumSec = results.reduce(function (a, b) {
+          return a + b.sec;
+        }, 0);
+        return Promise.resolve({
+          mbpsAvg: avg,
+          mbpsBest: best,
+          mbps: avg,
+          bytes: sumBytes,
+          sec: sumSec,
+          results: results,
+          url: 'multi',
+          multi: true
+        });
+      }
+
+      var base = i / MULTI_PARTS;
+      function localP(t) {
+        if (onProgress) onProgress(base + t / MULTI_PARTS);
+      }
+
+      var attempt;
+      if (i === 0) {
+        var cf0 = 'https://speed.cloudflare.com/__down?bytes=' + per;
+        var hb0 = 'https://httpbin.org/bytes/' + per;
+        attempt = fetchSpeedFull(cf0, tagFromUrl(cf0), 'Cloudflare', localP).catch(function () {
+          return fetchSpeedFull(hb0, tagFromUrl(hb0), 'httpbin', localP);
+        });
+      } else if (i === 1) {
+        var hb1 = 'https://httpbin.org/bytes/' + per;
+        var cf1 = 'https://speed.cloudflare.com/__down?bytes=' + per;
+        attempt = fetchSpeedFull(hb1, tagFromUrl(hb1), 'httpbin', localP).catch(function () {
+          return fetchSpeedFull(cf1, tagFromUrl(cf1), 'Cloudflare', localP);
+        });
+      } else {
+        var bingo = 'https://httpbingo.org/bytes/' + per;
+        attempt = fetchSpeedCapped(
+          JSDELIVR_TS,
+          'jsDelivr',
+          'jsDelivr',
+          per,
+          localP
+        ).catch(function () {
+          return fetchSpeedFull(bingo, tagFromUrl(bingo), 'httpbingo', localP);
+        });
+      }
+
+      return attempt
+        .then(function (r) {
+          results.push(r);
+          return phase(i + 1);
+        })
+        .catch(function () {
+          return phase(i + 1);
+        });
+    }
+
+    return phase(0);
+  }
+
+  function formatDuration(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '—';
+    if (sec < 1) return '< 1 s';
+    if (sec < 60) return Math.round(sec) + ' s';
+    if (sec < 3600) {
+      var m = Math.floor(sec / 60);
+      var s = Math.round(sec % 60);
+      return m + ' min ' + (s > 0 ? s + ' s' : '');
+    }
+    var h = Math.floor(sec / 3600);
+    var m2 = Math.round((sec % 3600) / 60);
+    return h + ' h ' + (m2 > 0 ? m2 + ' min' : '');
+  }
+
+  function formatBytes(n) {
+    if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MiB';
+    if (n >= 1024) return (n / 1024).toFixed(1) + ' KiB';
+    return n + ' B';
+  }
+
+  function measureLatencyOnce(url) {
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    var t0 = performance.now();
+    return fetch(url + sep + 't=' + Date.now(), {
+      method: 'GET',
+      cache: 'no-store',
+      mode: 'cors'
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json().then(function () { return performance.now() - t0; });
+    });
+  }
+
+  function sleep(ms) {
+    return new Promise(function (r) { setTimeout(r, ms); });
+  }
+
+  function latencySeries(url, count) {
+    var times = [];
+    var i = 0;
+    function next() {
+      if (i >= count) {
+        var sum = times.reduce(function (a, b) { return a + b; }, 0);
+        var avg = sum / times.length;
+        var min = Math.min.apply(null, times);
+        var max = Math.max.apply(null, times);
+        return Promise.resolve({
+          avg: avg,
+          min: min,
+          max: max,
+          jitter: max - min,
+          times: times
+        });
+      }
+      return measureLatencyOnce(url)
+        .then(function (ms) {
+          times.push(ms);
+          i++;
+          return sleep(40).then(next);
+        });
+    }
+    return next();
+  }
+
+  function projectionSecondsFor1024MB(mbps) {
+    if (!Number.isFinite(mbps) || mbps <= 0) return NaN;
+    var bytes = AUTO_MB * 1e6;
+    var bps = (mbps * 1e6) / 8;
+    return bytes / bps;
+  }
+
+  function getConnection() {
+    return navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  }
+
+  var btnRun = document.getElementById('btnRun');
+  var scanStatus = document.getElementById('scanStatus');
+  var tOnline = document.getElementById('tOnline');
+  var tNi = document.getElementById('tNi');
+  var tType = document.getElementById('tType');
+  var tDown = document.getElementById('tDown');
+  var tRtt = document.getElementById('tRtt');
+  var tLatency = document.getElementById('tLatency');
+  var tSpeed = document.getElementById('tSpeed');
+  var tMirrors = document.getElementById('tMirrors');
+  var tBytes = document.getElementById('tBytes');
+  var tMbps = document.getElementById('tMbps');
+  var tTime = document.getElementById('tTime');
+  var barFill = document.getElementById('barFill');
+  var barOuter = document.getElementById('barOuter');
+  var mbpsSysVal = document.getElementById('mbpsSysVal');
+  var mbpsSysHint = document.getElementById('mbpsSysHint');
+  var mbpsMeasVal = document.getElementById('mbpsMeasVal');
+  var mbpsMeasHint = document.getElementById('mbpsMeasHint');
+  var mbpsMeasNum = document.getElementById('mbpsMeasNum');
+
+  function setStatus(text, work) {
+    scanStatus.textContent = text;
+    scanStatus.className = 'scan-status' + (work ? ' work' : ' idle');
+  }
+
+  function setBar(p) {
+    var x = Math.max(0, Math.min(100, Math.round(p * 100)));
+    barFill.style.width = x + '%';
+    barOuter.setAttribute('aria-valuenow', String(x));
+  }
+
+  function runBar(durationMs) {
+    return new Promise(function (resolve) {
+      setBar(0);
+      var start = performance.now();
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var dur = reduced ? Math.min(durationMs, 400) : durationMs;
+
+      function frame(now) {
+        var t = (now - start) / dur;
+        if (t >= 1) {
+          setBar(1);
+          resolve();
+          return;
+        }
+        setBar(t);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function updateMbpSysHud(c) {
+    if (!c) {
+      mbpsSysVal.textContent = '—';
+      mbpsSysHint.textContent =
+        'API não exposta neste browser (comum em Firefox/Safari no desktop). O cartão ao lado mede Mbps com download HTTP.';
+      return;
+    }
+    if (typeof c.downlink === 'number' && c.downlink > 0) {
+      var d = c.downlink;
+      mbpsSysVal.textContent =
+        d % 1 === 0 ? String(d) : d.toFixed(1);
+      var extra = '';
+      if (typeof c.downlinkMax === 'number' && c.downlinkMax > 0) {
+        extra = ' · teto relatado ~' + c.downlinkMax + ' Mbps';
+      }
+      mbpsSysHint.textContent =
+        'Estimativa do SO/browser; pode não bater com a velocidade real.' + extra;
+    } else {
+      mbpsSysVal.textContent = '—';
+      mbpsSysHint.textContent =
+        'Ligação ativa mas sem valor downlink. Usa o teste HTTP para ver Mbps medidos.';
+    }
+  }
+
+  function refreshNI() {
+    var c = getConnection();
+    if (!c) {
+      tNi.textContent = 'INDISPONÍVEL';
+      tType.textContent = '—';
+      tDown.textContent = '—';
+      tRtt.textContent = '—';
+      updateMbpSysHud(null);
+      return null;
+    }
+    tNi.textContent = 'ATIVO';
+    tType.textContent = c.effectiveType != null ? String(c.effectiveType).toUpperCase() : '—';
+    tDown.textContent = c.downlink != null ? c.downlink + ' Mbps' : '—';
+    tRtt.textContent = c.rtt != null ? c.rtt + ' ms' : '—';
+    updateMbpSysHud(c);
+    return c;
+  }
+
+  function setMeasHudWorking(on) {
+    mbpsMeasNum.classList.toggle('working', !!on);
+  }
+
+  function clearTel(el) {
+    el.classList.remove('warn', 'err');
+  }
+
+  btnRun.addEventListener('click', function () {
+    if (btnRun.disabled) return;
+    btnRun.disabled = true;
+
+    [tLatency, tSpeed, tBytes, tMbps, tTime].forEach(clearTel);
+    tLatency.textContent = '—';
+    tSpeed.textContent = '—';
+    tMirrors.textContent = '—';
+    tBytes.textContent = '—';
+    tMbps.textContent = '—';
+    tTime.textContent = '—';
+    mbpsMeasVal.textContent = '—';
+    mbpsMeasHint.textContent = 'Aparece após o download de teste.';
+    setMeasHudWorking(false);
+    setBar(0);
+
+    var on = navigator.onLine;
+    tOnline.textContent = on ? 'LIGADO' : 'OFFLINE';
+    tOnline.classList.toggle('err', !on);
+
+    if (!on) {
+      refreshNI();
+      setStatus('Sem ligação. Conecta à internet e tenta de novo.', false);
+      btnRun.disabled = false;
+      return;
+    }
+
+    setStatus('A ler API de rede do sistema…', true);
+    var c = refreshNI();
+
+    setStatus('A medir latência HTTP (' + LATENCY_SAMPLES + ' amostras)…', true);
+
+    latencySeries(LATENCY_URL, LATENCY_SAMPLES).then(
+      function (lat) {
+        tLatency.textContent =
+          Math.round(lat.avg) + ' ms méd · ' +
+          Math.round(lat.min) + '–' + Math.round(lat.max) + ' ms · jitter ' +
+          Math.round(lat.jitter) + ' ms';
+      },
+      function () {
+        tLatency.textContent = 'FALHOU';
+        tLatency.classList.add('err');
+      }
+    )
+      .then(function () {
+        var targetBytes = c && c.saveData ? BYTES_SAVE_DATA : BYTES_FULL;
+        var saveData = c && c.saveData;
+        if (saveData) {
+          setStatus('Teste de débito (' + formatBytes(targetBytes) + ', 1 transferência)…', true);
+        } else {
+          setStatus(
+            'Teste multi-fonte (~' +
+              formatBytes(targetBytes) +
+              ' em ' +
+              MULTI_PARTS +
+              ' passos: Cloudflare, httpbin, jsDelivr/httpbingo)…',
+            true
+          );
+        }
+        mbpsMeasVal.textContent = '···';
+        mbpsMeasHint.textContent = 'A transferir dados para medir Mbps…';
+        setMeasHudWorking(true);
+        setBar(0);
+        if (saveData) return downloadSpeedTest(targetBytes, setBar);
+        return multiMirrorSpeedTest(targetBytes, setBar);
+      })
+      .then(function (dl) {
+        setMeasHudWorking(false);
+        var avg = dl.mbpsAvg;
+        var best = dl.mbpsBest;
+        mbpsMeasVal.textContent = avg.toFixed(2);
+        if (dl.multi && dl.results.length > 1) {
+          mbpsMeasHint.textContent =
+            'Melhor: ' +
+            best.toFixed(2) +
+            ' · ' +
+            dl.results.length +
+            ' medições · ~' +
+            (avg / 8).toFixed(2) +
+            ' MB/s (média)';
+        } else {
+          var src =
+            dl.results[0] && dl.results[0].tag
+              ? dl.results[0].tag
+              : dl.url && dl.url.indexOf('cloudflare') >= 0
+                ? 'Cloudflare'
+                : 'httpbin';
+          mbpsMeasHint.textContent =
+            'Fonte: ' + src + ' · ~' + (avg / 8).toFixed(2) + ' MB/s';
+        }
+        tMirrors.textContent = dl.results
+          .map(function (r) {
+            return r.tag + ' ' + r.mbps.toFixed(1);
+          })
+          .join(' · ');
+        if (dl.multi && dl.results.length > 1) {
+          tSpeed.textContent =
+            'média ' +
+            avg.toFixed(2) +
+            ' · melhor ' +
+            best.toFixed(2) +
+            ' Mbps (~' +
+            (avg / 8).toFixed(2) +
+            ' MB/s méd.)';
+          tBytes.textContent =
+            dl.results.length +
+            ' medições · ' +
+            formatBytes(dl.bytes) +
+            ' em ' +
+            dl.sec.toFixed(2) +
+            ' s (soma)';
+          tMbps.textContent =
+            avg.toFixed(2) + ' Mbps méd · ' + best.toFixed(2) + ' melhor (projeção = média)';
+        } else {
+          tSpeed.textContent =
+            avg.toFixed(2) + ' Mbps (~' + (avg / 8).toFixed(2) + ' MB/s)';
+          tBytes.textContent =
+            formatBytes(dl.bytes) + ' em ' + dl.sec.toFixed(2) + ' s';
+          tMbps.textContent = avg.toFixed(2) + ' Mbps (medido)';
+        }
+        var sec = projectionSecondsFor1024MB(avg);
+        tTime.textContent = formatDuration(sec);
+        setStatus('A finalizar…', true);
+        return runBar(900);
+      })
+      .catch(function () {
+        setMeasHudWorking(false);
+        mbpsMeasVal.textContent = '—';
+        mbpsMeasHint.textContent =
+          'Download falhou (rede, CORS ou bloqueio). Compara com o valor do sistema à esquerda.';
+        tMirrors.textContent = '—';
+        tSpeed.textContent = 'FALHOU';
+        tSpeed.classList.add('err');
+        tBytes.textContent = '—';
+        var fb = FALLBACK_MBPS;
+        if (c && typeof c.downlink === 'number' && c.downlink > 0) fb = c.downlink;
+        tMbps.textContent = fb.toFixed(1) + ' Mbps (fallback SO)';
+        tTime.textContent = formatDuration(projectionSecondsFor1024MB(fb));
+        setStatus('Download medido falhou; projeção com estimativa do SO.', false);
+        return runBar(600);
+      })
+      .then(function () {
+        setStatus('Verificação concluída.', false);
+        btnRun.disabled = false;
+      })
+      .catch(function () {
+        setStatus('Erro inesperado.', false);
+        btnRun.disabled = false;
+      });
+  });
+
+  tOnline.textContent = navigator.onLine ? 'LIGADO' : 'OFFLINE';
+  tOnline.classList.toggle('err', !navigator.onLine);
+  refreshNI();
+
+  (function attachNiChange() {
+    var conn = getConnection();
+    if (conn && typeof conn.addEventListener === 'function') {
+      conn.addEventListener('change', function () {
+        refreshNI();
+      });
+    }
+  })();
+
+  window.addEventListener('online', function () {
+    tOnline.textContent = 'LIGADO';
+    tOnline.classList.remove('err');
+    refreshNI();
+  });
+  window.addEventListener('offline', function () {
+    tOnline.textContent = 'OFFLINE';
+    tOnline.classList.add('err');
+    refreshNI();
+  });
+})();
+  </script>
+</body>
+</html>

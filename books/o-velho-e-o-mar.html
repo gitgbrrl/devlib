@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O Velho e o Mar — Kindle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #1c1c1c;
+      --surface: #252525;
+      --toolbar: #161616;
+      --border:  #333;
+      --text:    #d8cfc4;
+      --muted:   #888;
+      --accent:  #c9a84c;
+      --cap:     #e8d5a8;
+      --max:     680px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.18rem;
+      line-height: 1.85;
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--toolbar);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      height: 50px; padding: 0 1.25rem;
+      gap: 1rem;
+    }
+    .toolbar a {
+      color: #aaa; text-decoration: none;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.88rem; white-space: nowrap;
+      transition: color .15s;
+    }
+    .toolbar a:hover { color: #fff; }
+    .toolbar .titulo {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.9rem; font-weight: 600;
+      color: #ddd; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap;
+      flex: 1; text-align: center;
+    }
+
+    /* ── Capa / cabeçalho do livro ── */
+    .livro-header {
+      max-width: var(--max);
+      margin: 3.5rem auto 2rem;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+    .livro-header h1 {
+      font-size: 2.2rem; font-weight: 600;
+      color: var(--cap); line-height: 1.25;
+      margin-bottom: 0.5rem;
+    }
+    .livro-header .subtitulo {
+      font-style: italic; color: var(--muted);
+      font-size: 1rem;
+    }
+    .livro-header .divider {
+      margin: 1.5rem auto;
+      width: 60px; height: 1px;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    /* ── Conteúdo ── */
+    .conteudo {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 1.5rem 6rem;
+    }
+    .conteudo p {
+      margin-bottom: 1.1em;
+      text-indent: 1.8em;
+    }
+    .conteudo p:first-of-type { text-indent: 0; }
+    .conteudo h2.cap {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.78rem; font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 3rem 0 1.2rem;
+      text-indent: 0;
+    }
+
+    /* ── Barra de progresso ── */
+    #progresso {
+      position: fixed; top: 50px; left: 0; right: 0;
+      height: 2px; background: transparent; z-index: 99;
+    }
+    #barra {
+      height: 100%; width: 0%;
+      background: var(--accent);
+      transition: width .1s linear;
+    }
+
+    /* ── Botão voltar ao topo ── */
+    #toTop {
+      position: fixed; bottom: 2rem; right: 1.5rem;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); font-size: 1.1rem;
+      width: 40px; height: 40px;
+      border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity .25s;
+      font-family: inherit;
+    }
+    #toTop.visivel { opacity: 1; }
+    #toTop:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <a href="../kindle.html#biblioteca">← Biblioteca</a>
+    <span class="titulo">O Velho e o Mar</span>
+    <a href="../kindle.html#loja">Loja</a>
+  </div>
+
+  <!-- Barra de progresso de leitura -->
+  <div id="progresso"><div id="barra"></div></div>
+
+  <!-- Cabeçalho do livro -->
+  <header class="livro-header">
+    <h1>O Velho e o Mar</h1>
+    <p class="subtitulo">Ernest Hemingway &middot; 1952</p>
+    <div class="divider"></div>
+  </header>
+
+  <!-- Texto do livro -->
+  <main class="conteudo">
+<p>O VELHO E O MAR Ernest Hemingway Para ter acesso a outros títulos libertos das criminosas convenções do mercado, acesse: www.sabotagem.cjb.net Autor: Ernest Hemingway Título: O Velho e o Mar Tradução: Heloise Gois Data da Digitalização: 2004 Data Publicação Original: 1999 Esta obra foi digitalizada, formatada e revisada pelo Coletivo Sabotagem. Ela não possui direitos autorais pode e deve ser reproduzida no todo ou em parte, além de ser liberada a sua distribuição, preservando seu conteúdo e o nome de seu autor.</p>
+<p>Era um velho que pescava sozinho num esquife na Corrente do Golfo, e saíra havia já por oitenta e quatro dias sem apanhar um peixe. Nos primeiros quarenta dias um rapaz fora com ele.</p>
+<p>Mas, após quarenta dias sem um peixe, os pais do rapaz disseram a este que o velho estava definitivamente e declaradamente *salão*, o que é a pior forma de azar, e o rapaz fora por ordem deles para outro barco que na primeira semana logo apanhou três belos peixes. Fazia tristeza ao rapaz ver todos os dias o velho voltar com o esquife vazio e sempre descia a ajudá-lo a trazer as linhas arrumadas ou o croque e o arpão e a vela enrolada no mastro. A vela estava remendada com quatro velhos sacos de farinha e, assim ferrada, parecia o estandarte da perpétua derrota.</p>
+<p>O velho era magro e seco, com profundas rugas na parte de trás do pescoço. As manchas castanhas do benigno cancro da pele que o sol provoca ao refletir-se no mar dos trópicos viam-se-lhe no rosto. As manchas iam pelos lados da cara abaixo, e as mãos dele tinham as cicatrizes profundamente sulcadas, que o manejo das linhas com peixe graúdo dá.</p>
+<p>Mas nenhuma destas cicatrizes era recente. Eram antigas como erosões num deserto sem peixes.</p>
+<p>Tudo nele e dele era velho, menos os olhos, que eram da cor do mar e alegres e não vencidos.</p>
+<p>- Santiago - disse o rapaz, ao virem da praia para onde fora alado o esquife. - Posso tornar a ir contigo. Já ganhamos algum dinheiro.</p>
+<p>O velho ensinara o rapaz a pescar e o rapaz gostava muito dele.</p>
+<p>- Não - respondeu o velho.- Andas num barco de sorte. Fica com eles.</p>
+<p>- Mas lembra-te de como saíste oitenta e sete dias sem peixe, e depois apanhaste só grandes, todos os dias, três semanas a fio.</p>
+<p>- Lembro - disse o velho. - Bem sei que não me deixaste por duvidares.</p>
+<p>- Foi o papá quem me mandou. Sou um rapaz pequeno e tenho de lhe obedecer.</p>
+<p>- Bem sei - disse o velho. - É assim mesmo.</p>
+<p>- Não têm grande fé...</p>
+<p>- Pois não. Mas nós temos. Então não temos?</p>
+<p>Temos - respondeu o rapaz.</p>
+<p>- Posso pagar-te uma cerveja no Terraço e depois levamos a tralha para casa?</p>
+<p>- E porque não? - disse o velho. - Entre pescadores!</p>
+<p>Sentaram-se no Terraço e muitos dos pescadores fizeram troça do velho e ele não se zangou. Outros, dos pescadores mais velhos, olhavam-no e ficavam tristes. Mas não o mostravam e falavam atenciosamente da corrente e dos fundos a que haviam deitado as linhas e do bom tempo firme e do que tinham visto. Os pescadores de sorte nesse dia já lá estavam e tinham aberto os grandes peixes e tinham-nos trazido ao comprido em duas tábuas, com dois homens atrapalhados à ponta de cada tábua, até à pescaria onde esperariam pelo caminhão frigorífico que os levaria ao mercado de Havana. Os que haviam pescado tubarões tinham-nos levado à fábrica, do outro lado da enseada, onde eram içados com um cadernal, e lhes eram extraídos os fígados, cortadas as barbatanas, esfoladas as peles, e a carne feita em postas para salgar.</p>
+<p>Quando o vento era leste um cheiro da fábrica atravessava o porto; naquele dia, porém, só a vaga memória de um odor vinha, porque o vento rondara ao norte e caíra, e no Terraço cheio de sol era agradável estar.</p>
+<p>- Santiago - disse o rapaz.</p>
+<p>- Que é? - perguntou o velho, segurando o copo e a pensar nos tempos de outrora.</p>
+<p>- Posso ir arranjar-te umas sardinhas para amanhã?</p>
+<p>Não. Vai jogar o &quot;baseball&quot;. Ainda sei remar e o Rogério atira a rede.</p>
+<p>- Gostava de ir. Se não posso pescar contigo, gostava de ser útil de qualquer maneira.</p>
+<p>- Pagaste-me uma cerveja - Disse o velho. - Já és um homem.</p>
+<p>- Que idade tinha eu quando me levaste a primeira vez num barco?</p>
+<p>- Cinco, e ias quase morrendo, quando puxei o peixe ainda muito forte e por pouco ele fazia o barco em pedaços. Não te lembras?</p>
+<p>- Lembro-me da cauda a dar e a bater e do banco a partir-se e do barulho da pancada. Lembro-me de me teres atirado para vante, onde estavam as linhas molhadas, e de sentir o barco tremer todo, e do barulho de tu à pancada a ele como quem deita uma árvore abaixo, e do cheiro doce do sangue por cima de mim.</p>
+<p>- Tu lembras-te disso, ou fui eu quem te contou?</p>
+<p>- Lembro-me de tudo, desde que primeiro saímos juntos.</p>
+<p>O velho olhou para ele, com os seus olhos amoráveis, confiantes, ardidos do sol.</p>
+<p>- Se fosses meu filho, levava-te e tentava a sorte -- disse. - Mas és filho do teu pai e da tua mãe, e andas num barco dos bons.</p>
+<p>- E se eu fosse às sardinhas? E sei onde arranjar quatro iscas.</p>
+<p>- Sobraram-me de hoje as minhas. E deixei-as em sal na caixa.</p>
+<p>- Deixa-me arranjar quatro frescas.</p>
+<p>- Uma - disse o velho. A esperança e a confiança nunca o haviam abandonado.</p>
+<p>Mas reverdeciam agora, como ao sopro da brisa.</p>
+<p>- Duas - Disse o rapaz.</p>
+<p>- Duas - anuiu o velho. - Não as roubaste?</p>
+<p>- Era capaz. Mas comprei estas.</p>
+<p>- Obrigado - disse o velho. Era demasiado simples ele, para ficar-se a pensar ao atingir a humildade. Mas sabia que atingira e sabia que não era desgraça e não acarretava perda do amor-próprio autêntico.</p>
+<p>- Amanhã, com esta corrente, vai ser um bom dia -- disse.</p>
+<p>- Para onde vais? - perguntou o rapaz.</p>
+<p>- Muito para o largo, para vir quando levantar o vento. Quero sair antes de ser dia.</p>
+<p>- Hei de ver se o levo bem para o largo -- disse o rapaz. - E, se pescas alguma coisa das grandes, podemos ir ajudar-te.</p>
+<p>- Ele não gosta de trabalhar muito ao largo.</p>
+<p>- Pois não - reconheceu o rapaz. - Mas hei de ver o que ele não pode ver, assim um pássaro à pesca, e levá-lo aos delfins.</p>
+<p>- Vê assim tão mal?</p>
+<p>- Está quase cego.</p>
+<p>- É estranho - disse o velho. - Ele nunca andou às tartarugas. E é o que dá cabo dos olhos.</p>
+<p>- Mas tu andaste anos e anos às tartarugas na Costa do Mosquito, e vês bem.</p>
+<p>- É que eu sou um velho estranho.</p>
+<p>- Mas ainda tens força para um peixe dos grandes a valer.</p>
+<p>- Acho que sim. E há muitas manhas.</p>
+<p>- Vamos levar a tralha para casa -- disse o rapaz.</p>
+<p>- Para eu arranjar a rede e ir pelas sardinhas.</p>
+<p>Pegaram na palamenta do barco. O velho levava o mastro ao ombro, e o rapaz a caixa de madeira com as linhas escuras, ásperas e enroladas, o croque e o arpão na sua bainha. A caixa das iscas estava sob o banco da popa, com o cacete que servia para dominar o peixe graúdo quando era trazido até ao casco. Ninguém roubaria nada ao velho, mas era melhor levar a vela e as linhas grossas para casa, pois que a orvalhada é má para elas, e, embora o velho estivesse certo de que ninguém do sítio lhe roubaria nada, achava que um croque e um arpão são tentações inúteis a deixar num barco.</p>
+<p>Subiram juntos o caminho até à choupana do velho e entraram pela porta franca. O velho encostou ao pé da parede o mastro com a sua vela enrolada, e o rapaz pousou a caixa e o resto ao pé. O mastro era quase tão comprido como o compartimento único da choupana. Esta era feita de duros ramos de palmeira, a que chamam *guano*, e havia nela uma cama, uma mesa, uma cadeira, e um lugar no chão para cozinhar a carvão de choça.</p>
+<p>Nas paredes escuras, de achatadas e sobrepostas folhas do grosseiramente fibroso *guano*, havia uma gravura a cores do Sagrado Coração de Jesus e outra da Virgem de Cobre. Eram relíquias de sua mulher. Noutro tempo houvera ainda uma fotografia dela na parede, mas ele tirara-a por se sentir muito só ao vê-la, e estava agora na prateleira do canto, por baixo da camisa lavada.</p>
+<p>- Que tens para comer? - perguntou o rapaz. - Um tacho de arroz de peixe. Queres?</p>
+<p>- Não. Como em casa. Queres que eu acenda o lume?</p>
+<p>- Não. Acendo-o eu depois. Ou como o arroz frio. - Posso levar a rede?</p>
+<p>- Claro que podes.</p>
+<p>Não havia rede, e o rapaz lembrava-se de quando a tinham vendido. Mas todos os dias representavam esta cena. Também não havia tacho de arroz, o que o rapaz também sabia.</p>
+<p>- Oitenta e cinco é bom número - disse o velho. -Gostavas de me ver trazer um que desse mais de quinhentos quilos?</p>
+<p>- Pego na rede e vou às sardinhas. Sentas-te ao sol, à porta?</p>
+<p>- Sento. Tenho o jornal de ontem e vou ler o &quot;baseball&quot;.</p>
+<p>O rapaz não sabia se o jornal da véspera também era a fingir. Mas o velho foi buscá-lo abaixo da cama.</p>
+<p>- O Perico deu-mo na *bodega* - explicou.</p>
+<p>- Eu volto com as sardinhas. Guardo as tuas e as minhas no gelo, e pela manhã a gente reparte-as. Quando eu voltar, contas-me do &quot;baseball&quot;.</p>
+<p>- Os Yankees não podem perder.</p>
+<p>- Mas tenho medo dos Indianos de Cleveland.</p>
+<p>- Tem confiança nos Yankees, meu filho. Pensa no grande DiMaggio.</p>
+<p>- Mas eu tenho medo dos Tigres de Detroit e dos Indianos de Cleveland.</p>
+<p>- Tem cautela, ou acabas com medo dos Vermelhos de Cincinnati e do Sox de Chicago.</p>
+<p>- Tu vês isso, e contas-me quando eu voltar.</p>
+<p>- Achas que a gente compre lotaria com a terminação em oitenta e cinco? Amanhã é o dia oitenta e cinco.</p>
+<p>- Podíamos comprar - disse o rapaz. - Mas que é feito do teu grande recorde de oitenta e sete?</p>
+<p>- Isso não acontece duas vezes. Achas que arranjas um oitenta e cinco?</p>
+<p>- Posso encomendar.</p>
+<p>- Um inteiro. São dois dólares e meio. A quem pode a gente pedir isso emprestado?</p>
+<p>- É fácil. Dois dólares e meio posso eu pedir sempre.</p>
+<p>- Parece-me que também eu. Mas faz por não pedir emprestado. A gente começa por pedir emprestado e acaba a pedir esmola.</p>
+<p>- Anima-te, meu velho - disse o rapaz. - Lembra-te de que estamos em Setembro.</p>
+<p>- O mês dos grandes peixes - comentou o velho. Em Maio, qualquer é pescador.</p>
+<p>- Vou-me às sardinhas.</p>
+<p>Quando o rapaz voltou, o velho adormecera na cadeira e o sol pusera-se já. O rapaz tirou da cama o velho cobertor da tropa e lançou-o sobre as costas da cadeira e os ombros do velho. Eram ombros estranhos, ainda fortes apesar de muito velhos, e o pescoço era ainda forte também e as rugas não tão evidentes quando o velho dormia e a cabeça lhe pendia para a frente. A camisa dele havia sido remendada tantas vezes que era como a vela, e aos remendos o sol os desbotara matizadamente. A cabeça do velho era, porém, muito velha, e de olhos fechados, não havia vida no rosto. O jornal estava pousado nos joelhos, e o peso do braço segurava-o da brisa da tarde. Estava descalço.</p>
+<p>O rapaz deixou-o ficar, e, quando voltou, ainda o velho dormia.</p>
+<p>- Acorda, velho - disse o rapaz, e pousou a mão num dos joelhos dele.</p>
+<p>O velho abriu os olhos e, por momentos, vinha regressando de muito longe. Sorriu depois.</p>
+<p>- Que arranjaste? - perguntou.</p>
+<p>- Ceia - respondeu o rapaz. - Vamos ter ceia.</p>
+<p>- Não tenho grande fome.</p>
+<p>- Anda comer. Não se pode pescar sem comer.</p>
+<p>- Eu tenho pescado - disse o velho, levantando-se, pegando no jornal e dobrando-o.</p>
+<p>Começou depois a dobrar o cobertor.</p>
+<p>- Deixa-te ficar de cobertor - recomendou o rapaz. - Não hás de pescar sem comer, enquanto eu for vivo.</p>
+<p>- Pois então trata de viver muito tempo - disse o velho. - Que vamos comer?</p>
+<p>- Feijão e arroz, banana frita, e carne.</p>
+<p>O rapaz trouxera tudo do Terraço, numa marmita dupla, de metal. As facas, os garfos e as colheres vinham na algibeira, o talher para cada um embrulhado num guardanapo de papel.</p>
+<p>- Quem te deu isto?</p>
+<p>- Martin. O dono.</p>
+<p>- Tenho de lhe agradecer.</p>
+<p>Eu já agradeci - disse o rapaz. - Não precisas de agradecer.</p>
+<p>- Hei e dar-lhe a carne fina de um peixe graúdo. Já fez isto por nós mais que uma vez?</p>
+<p>- Acho que sim.</p>
+<p>- Então tenho de lhe dar mais ainda. Pensa muito em nós.</p>
+<p>- E mandou duas cervejas.</p>
+<p>- Gosto mais de cerveja de lata.</p>
+<p>- Bem sei. Mas esta é Hatuey, de garrafa, e levo outra vez as garrafas.</p>
+<p>- Muito obrigado - disse o velho. - Se comêssemos?</p>
+<p>- Tenho estado a pedir-te - respondeu o rapaz, delicadamente. - Não queria abrir a marmita, enquanto não estivesses pronto.</p>
+<p>Já estou pronto. Só precisava de tempo para me lavar.</p>
+<p>Onde te lavaste?, pensou o rapaz. O chafariz da aldeia era duas ruas abaixo. Tenho de ter aqui água para ele, e sabão e uma boa toalha. Porque sou tão distraído? Tenho de lhe arranjar outra camisa e um casaco para o Inverno e uns sapatos e outro cobertor.</p>
+<p>- A tua carne é excelente - disse o velho.</p>
+<p>- Conta-me do &quot;baseball&quot; - pediu o rapaz.</p>
+<p>- Na Liga Americana são os Yankees, como eu disse - declarou o velho com satisfação.</p>
+<p>- Hoje, perderam - observou o rapaz.</p>
+<p>- Isso nada significa. O grande DiMaggio é sempre o mesmo.</p>
+<p>- Têm outros homens no grupo.</p>
+<p>- É claro. Mas a diferença está nele. No outro campeonato, entre Brooklyn e Filadélfia, escolho Brooklyn. Mas então penso em Dick Sisler e nos outros.</p>
+<p>- Nunca houve ninguém como eles. O Dick apanha a bola mais comprida que jamais vi.</p>
+<p>- Lembras-te de quando ele costumava vir ao Terraço? Eu queria levá-lo comigo à pesca, mas tinha tanta vergonha de lhe pedir... Depois pedi-te que lhe pedisses, e tu também tiveste vergonha.</p>
+<p>- Bem sei. E foi uma grande tolice. Podia ter ido com a gente. E teríamos tido isso para a vida inteira.</p>
+<p>- Gostava de levar o grande DiMaggio à pesca - disse o velho. - Dizem que o pai dele era pescador. Talvez tenha sido pobre como nós e percebesse.</p>
+<p>- O pai do grande Sisler nunca foi pobre e jogava, com a minha idade, nos grandes campeonatos.</p>
+<p>- Quando eu era da tua idade, ia de marujo num navio rumo à África e vi leões nas praias ao anoitecer.</p>
+<p>- Bem sei. Já me contaste.</p>
+<p>- Falamos de África ou de &quot;baseball&quot;?</p>
+<p>- &quot;Baseball&quot;, acho eu - respondeu o rapaz. - Conta-me do grande John J. McGraw.</p>
+<p>- Em tempos idos, também costumava aparecer pelo Terraço. Mas era bruto, duro de falas e tinha mau vinho. E trazia a cabeça tão cheia de cavalos como de &quot;baseball&quot;.</p>
+<p>Andava sempre com listas de cavalos na algibeira e muitas vezes dizia nomes de cavalos ao telefone.</p>
+<p>- Era um grande chefe - disse o rapaz. - Meu pai acha que ele era o maior.</p>
+<p>- Porque vinha cá muito - respondeu o velho. - Se Durocher tivesse continuado a vir para cá todos os anos, o teu pai acharia que era ele o maior.</p>
+<p>- E quem é de verdade o maior, o Luque ou o Mike Gonzalez?</p>
+<p>- Acho que são iguais.</p>
+<p>- E o melhor pescador és tu.</p>
+<p>- Não. Sei de outros melhores.</p>
+<p>- *Que vá* - disse o rapaz. - Há muitos pescadores bons e alguns dos grandes. Mas tu és só tu.</p>
+<p>- Obrigado, alegras-me muito. Espero que não apareça por aí um peixe tão grande que nos desminta a ambos.</p>
+<p>- Não há tal peixe, se ainda és tão forte como dizes.</p>
+<p>- Posso não ser tão forte como julgo - disse o velho. - Mas sei muitas manhas e tenho força de vontade.</p>
+<p>- Devias ir para a cama, para estares bem disposto pela manhã. Eu levo as coisas ao Terraço.</p>
+<p>- Então, boa noite. Pela manhã, acordo-te.</p>
+<p>- És o meu despertador - disse o rapaz.</p>
+<p>- E a idade é o meu - disse o velho. - Porque acordam tão cedo os velhos? É para terem mais comprido o dia?</p>
+<p>- Não sei. O que eu sei é que os rapazes pequenos ferram no sono até tarde.</p>
+<p>- Bem me lembro - concordou o velho. - Eu acordo-te a tempo.</p>
+<p>- Não gosto que ele me acorde. É como se eu fosse um inferior.</p>
+<p>- Eu sei.</p>
+<p>- Dorme bem, velhote.</p>
+<p>O rapaz saiu. Haviam comido na mesa, às escuras, e o velho tirou as calças e meteu-se na cama. Enrolou as calças para fazerem de travesseiro, metendo o jornal dentro delas. Enrolou-se ele próprio no cobertor para dormir sobre os outros jornais velhos que cobriam o colchão de arame.</p>
+<p>Não tardou que estivesse a sonhar com a África, quando era rapaz, e as extensas praias douradas, e as praias brancas, tão brancas que faziam doer os olhos, e os cabos alterosos e as grandes montanhas escuras. Vivia ao longo da costa todas as noites agora, e em sonhos ouvia o estrondo da ressaca e via as canoas nativas deslizarem por ela. Cheirava o alcatrão e a estopa do convés, a dormir, e cheirava o cheiro da África, que a brisa de terra pela manhã trazia.</p>
+<p>Em geral, quando cheirava a brisa de terra, acordava e vestia-se para ir acordar o rapaz. Mas, esta noite, o cheiro da brisa de terra viera muito cedo, e em sonhos soube que era ainda cedo e continuou a sonhar para ver as brancas alturas das Ilhas a erguerem-se do mar, e sonhou depois com os diferentes portos e ancoradouros das Ilhas Canárias.</p>
+<p>Já não sonhava com tempestades, nem com mulheres, nem com grandes acontecimentos, nem com grandes peixes, nem com lutas, nem com provas de força, nem com sua mulher.</p>
+<p>Sonhava apenas com lugares e os leões na praia. Brincavam quais gatos pequenos no escuro, e gostava deles como gostava do rapaz. Com o rapaz nunca sonhava. Acordou, olhou pela porta para a lua, desenrolou as calças e enfiou-as. Urinou fora da choupana e foi estrada acima para acordar o rapaz. Tiritava ao frio da manhã. Mas sabia que tiritaria até aquecer, e que daí a pouco estaria a remar.</p>
+<p>A porta da casa onde o rapaz vivia não estava trancada, e abriu-a e avançou silenciosamente com os pés descalços. O rapaz dormia numa maca na sala de entrada, e o velho via-o claramente à luz, que entrava, da lua a pôr-se. Agarrou-lhe delicadamente num pé e segurou-o até o rapaz acordar e se voltar e olhar para ele. O velho fez um aceno de cabeça, e o rapaz tirou as calças da cadeira ao pé da cama e, sentado na cama, enfiou-as.</p>
+<p>O velho saiu a porta e o rapaz veio atrás dele. Estava ensonado, e o velho passoulhe o braço pelo ombro e disse: - Desculpa.</p>
+<p>- *Que vá* - respondeu o rapaz. - É o que cabe a um homem.</p>
+<p>Desceram o caminho até à choupana do velho, e pela estrada fora, no escuro, homens descalços se moviam, acarretando os mastros dos seus barcos.</p>
+<p>Quando chegaram à choupana do velho, o rapaz pegou no cesto das linhas e no arpão e no croque, e o velho levava ao ombro o mastro com a vela enrolada.</p>
+<p>Queres café? - perguntou o rapaz.</p>
+<p>- Vamos pôr a palamenta no barco e depois tomamos café.</p>
+<p>Tomaram café em latas de leite condensado, numa tasca que abria para os pescadores.</p>
+<p>- Que tal dormiste, meu velho? - perguntou o rapaz. Agora é que ia acordando, embora lhe custasse a largar o sono.</p>
+<p>- Muito bem, Manolin - respondeu o velho. Sinto-me hoje com confiança.</p>
+<p>- Também eu. E agora vou arranjar-te as sardinhas, mais as minhas e a tua isca fresca. É que é ele quem traz a palamenta. Nunca quer que lhe tragam nada.</p>
+<p>- Somos diferentes - disse o velho. - Deixo-te trazer coisas, desde os teus cinco anos.</p>
+<p>Bem sei - disse o rapaz. - Volto já. Toma outro café. Aqui fiam à gente.</p>
+<p>Saiu, descalço pelos rochedos coralíferos, a caminho do frigorífico onde eram guardadas as iscas.</p>
+<p>O velho bebeu devagar o seu café. Era quanto comeria o dia inteiro, e sabia que precisava de o tomar. Havia muito tempo que o maçava comer, e nunca levava merenda. Na proa do barco tinha uma garrafa de água, e de mais não precisava.</p>
+<p>O rapaz voltou com as sardinhas e as iscas embrulhadas num jornal, e desceram até ao squife, sentindo debaixo dos pés a areia com seixos, e pegaram no esquife e meteram-no ao mar.</p>
+<p>- Boa sorte, meu velho.</p>
+<p>- Boa sorte - respondeu o velho. Enfiou as amarrações de corda dos remos nos toletes e, debruçando-se contra a resistência das pás na água, começou a remar nas trevas para fora do porto. Havia barcos de outras praias saindo para o mar, e o velho ouvia-lhes o mergulhar e o impulso dos remos embora não pudesse vê-los, com a lua já posta atrás dos montes.</p>
+<p>Às vezes, num barco alguém falava. Mas a maior parte dos barcos ia silenciosa, à exceção do mergulhar dos remos. Dispersaram-se, uma vez chegados à embocadura do porto, e cada qual aproou à parte do oceano em que esperava encontrar peixe. O velho sabia que ia muito para o largo, e deixou para trás o cheiro de terra e remou para o lavado e matinal cheiro do oceano. Via a fosforescência dos sargaços do Golfo na água, ao remar por sobre aquela parte que os pescadores chamam &quot;o grande poço&quot; e era uma súbita fossa de setenta braças onde se congregava toda a espécie de peixes arrastados pelo redemoinho da corrente contra a abrupta parede do fundo do oceano. Havia aí concentrações de camarões e de peixes de isca e, às vezes, bandos de calamares nas cavidades mais fundas, e estes subiam à noite até à superfície onde todos os peixes comiam neles.</p>
+<p>No escuro o velho sentia a manhã que vinha, e remando ouvia o som trêmulo dos peixes-voadores a sair da água e o silvo que as asas tesas faziam quando eles cortavam as trevas. Gostava muito dos peixes-voadores, seus diletos amigos no oceano. Dos pássaros tinha pena, em especial das andorinhas-do-mar, escuras, delicadas, pequenas, que andavam sempre a voar e a olhar e a quase nunca encontrar nada, e pensava: &quot;As aves têm uma vida mais dura do que a nossa, à exceção das de rapina e das muito fortes. Porque há pássaros tão delicados e finos como essas andorinhas, quando o oceano pode ser tão cruel? É gentil e muito belo. Mas sabe ser tão cruel, e sê-lo tão de súbito, que tais pássaros que voam e mergulham à caça, com as suas vozinhas tristes, são demasiado delicados para o mar&quot;.</p>
+<p>Sempre pensava no mar como *la mar*, que é o que o povo lhe chama em espanhol, quando o ama. Às vezes, aqueles que gostam do mar dizem mal dele, mas sempre o dizem como se ele fosse mulher. Alguns dos pescadores mais novos, os que usam bóias por flutuadores e têm barcos a motor, comprados quando os fígados de tubarão davam muito dinheiro, dizem *el mar*, que é masculino. Falavam dele como de um antagonista, um lugar, até um inimigo. Mas o velho sempre pensava no mar como feminino, como algo que entrega ou recusa favores supremos, e, se tresvariava ou fazia maldades era porque não podia deixar de as fazer. A lua influi no mar como as mulheres, pensava ele.</p>
+<p>Remava vigorosamente, o que não constituía um esforço para ele, visto que mantinha o andamento, e a superfície do oceano estava chã, com apenas ocasionais redemoinhos da corrente. Deixava que a corrente fizesse um terço do trabalho, e ao começar a ser dia viu que já ia mais longe do que esperava ir àquela hora.</p>
+<p>&quot;Andei nos fundões uma semana, e nada, pensou. Pois vou hoje para onde vogam os cardumes de bonitos e albacoras, e talvez por lá apareça um dos grandes&quot;.</p>
+<p>Antes de ser dia claro, já ele tinha deitado as linhas e ia à deriva na corrente. Uma isca estava a quarenta braças. A segunda a setenta e cinco, e a terceira e a quarta estavam na água azul profunda a cem e a cento e vinte e cinco braças. As iscas pendiam de cabeça para baixo, com o corpo do anzol bem amarrado dentro do peixe; e a parte saliente do anzol, a curva e a ponta, estava coberta de sardinhas frescas. As sardinhas estavam enfiadas pelos olhos e eram assim como que uma grinalda no ferro saliente. Não havia uma porção de anzol que a um peixe graúdo não cheirasse bem e não soubesse melhor.</p>
+<p>O rapaz havia-lhe dado duas pequenas &quot;tunas&quot; ou albacoras frescas, que como pesos pendiam das duas linhas mais profundas, e, nas outras, tinha ele um grande enxarréu e um chicharro que já haviam servido, mas estavam ainda em bom estado e as excelentes sardinhas lá lhes davam perfume e atrativo. Cada linha, da grossura de um lápis grande, estava montada numa cana, de modo que qualquer puxão ou toque no anzol logo faria a cana vergar, e cada linha tinha dois tambores de quarenta braças que podiam ser atados às reservas, a ponto de, se necessário, um peixe poder levar consigo mais de trezentas braças de linha.</p>
+<p>E o homem observava as três canas à borda do esquife, e remava devagar para manter as linhas direitas e nas profundidades convenientes. Já era dia e de um momento para o outro nasceria o sol.</p>
+<p>O sol ergueu-se levemente do mar, e o velho distinguia os outros barcos ao rés do horizonte e muito para terra, dispersos na corrente. Depois, o sol tornou-se mais resplandecente e o brilho veio sobre as águas, e depois, ao erguer-se de todo, o mar chão atirou-lhe o reflexo aos olhos e cegou-lhes, e remou pois sem olhar mais. Debruçou a vista para a água e observou as linhas que desciam direitas para a sombra profunda. Como ninguém ele as mantinha direitas, de modo a haver em cada nível das trevas da corrente uma isca exatamente aonde ele desejava que ela estivesse à espera de um peixe que por aí nadasse. Outros as deixavam ir à deriva na corrente, e às vezes estavam a sessenta braças quando os pescadores as julgavam a cem.</p>
+<p>&quot;Mas, pensou, eu aguento-as com precisão. O que já não tenho é sorte. Quem sabe? Talvez a tenha hoje. Cada dia é um novo dia. É preferível ter sorte. Mas eu prefiro ser exato. Assim, quando a sorte vem, está-se pronto para ela&quot;.</p>
+<p>O sol subira mais duas horas, e os olhos já se não doíam tanto de olhar para o oriente. Havia só três barcos à vista, muito na linha do horizonte e na direção de terra.</p>
+<p>&quot;Durante a vida inteira o sol nascente me fez mal aos olhos, pensou. Contudo, ainda são dos bons. + tarde, sou capaz de o olhar a direito sem ficar a ver negro. + tarde é mais forte. Mas pela manhã magoa&quot;.</p>
+<p>Nesse momento, viu um petrel com as longas asas negras, a voltear no céu à frente dele. A ave caiu subitamente, picando com as asas recuadas, e voltou depois a voar em círculo.</p>
+<p>- Arranjou alguma coisa - disse o velho em voz alta. Não está só à procura.</p>
+<p>Remou devagar, com firmeza, para onde o pássaro pairava.</p>
+<p>Não se apressava e mantinha as linhas em posição. Mas forçava um pouco a corrente, e pescava ainda corretamente, embora mais depressa do que pescaria, se não estivesse a tentar servir-se da ave.</p>
+<p>Esta elevou-se no ar e pairou de novo, de asas imóveis. Depois mergulhou repentinamente, e o velho viu peixes-voadores saltarem da água e voarem desesperadamente sobre a superfície.</p>
+<p>- Delfins - disse alto o velho. - Delfins dos grandes.</p>
+<p>Embarcou os remos e tirou da proa uma pequena linha. Tinha uma guia de arame e um anzol de tamanho médio, e o velho iscou-o com uma das sardinhas. Deitou-o pela borda fora e amarrou-o a um anel à ré. Iscou a seguir outra linha, que deixou ficar na sombra da proa. Voltou aos remos e a observar o pássaro negro, de longas asas, que pairava agora ao lume de água.</p>
+<p>Enquanto o observava, a ave mergulhou com as asas recuadas, e depois bateu-as furiosamente e sem resultado na perseguição aos peixes-voadores. O velho bem via a ligeira saliência que na água os delfins erguiam atrás dos peixes fugitivos. Os delfins cortavam as águas sob o vôo dos peixes e estariam em grande velocidade onde eles caíssem. É um grande bando de delfins, pensou. Vão dispersos e os peixes-voadores têm poucas probabilidades. O pássaro não tem nenhumas. Os peixes-voadores são grandes demais para ele e demasiado velozes.</p>
+<p>Viu os peixes-voadores saltarem e tornarem a saltar e os movimentos ineficazes da ave. &quot;Esse bando afasta-se de mim - pensou. Vão muito depressa e para muito longe. Mas talvez eu apanhe uns desgarrados e talvez que o meu peixe graúdo ande à volta deles. O meu peixe graúdo há de estar nalguma parte&quot;.</p>
+<p>As nuvens por cima de terra erguiam-se agora como serranias, e a costa era apenas uma longa linha verde com os montes azuis-cinzentos por detrás. A água era agora de um azul-escuro, tão escuro que era quase púrpura. Ao olhar para o interior das águas via o vermelho peneirar do plâncton nas águas sombrias e a estranha luz que o sol fazia.</p>
+<p>Observava as linhas, para vê-las sumir-se da vista pela água abaixo, e sentia-se feliz por ver tanto plâncton, o que significava peixe. A estranha luz do sol nas águas, com o sol já mais alto, queria dizer bom tempo, e o mesmo dizia a forma das nuvens sobre a terra. Mas o pássaro estava quase a perder-se ao longe, e nada aparecia à superfície das águas senão alguns sargaços amarelos e queimados do sol, e a purpurínea, pomposa, iridescente, gelatinosa vela de um argonauta flutuando junto do barco. Deitou-se de lado e depois endireitou-se. E flutuava consoladamente como uma bolha, com os seus longos e mortais filamentos cor de púrpura vogando um metro atrás na água.</p>
+<p>- *Agua mala* - disse o homem. - P...</p>
+<p>De onde se inclinava ligeiramente contra os remos, olhou para dentro da água e viu os pequeninos peixes, que eram coloridos como os filamentos do argonauta e nadavam entre estes e sob a pequena sombra que o balão fazia indo à deriva. Eram imunes ao veneno. Mas os homens não o eram, e quando alguns filamentos vinham na linha e nela ficavam, frágeis e purpuríneos, enquanto o velho lidava um peixe, aparecer-lhe-iam borbulhas e inflamações nos braços e nas mãos, daquelas que as plantas venenosas podem causar. Mas estes venenos da *água mala* são rápidos e ferem como uma chicotada.</p>
+<p>As bolhas iridescentes eram belas. Mas eram a coisa mais falsa do mar, e o velho gostava de ver as grandes tartarugas marinhas comerem-nas. As tartarugas, mal as viam, aproximavam-se pela frente, fechavam os olhos para ficarem completamente carapaçadas, e comiam-nas com filamentos e tudo. O velho gostava de ver as tartarugas comerem-nas, e gostava de as pisar na praia após um temporal e de ouvi-las estalar quando as calcava com as plantas calejadas dos seus pés.</p>
+<p>Gostava das tartarugas verdes e das bico de falcão com a sua elegância, a sua ligeireza, a sua grande coragem, e sentia um amigável desprezo pelas feias e estúpidas caretas, de armadura amarela, estranhas na cópula, e comendo consoladamente e de olhos fechados os argonautas.</p>
+<p>Não nutria misticismo acerca das tartarugas, embora tivesse andado muitos anos na pesca delas. Faziam-lhe pena todas, mesmo as maiores, tão grandes como o esquife e pesando uma tonelada. A maior parte das pessoas é impiedosa para com as tartarugas, porque o coração delas bate horas e horas, depois de arrancado e esquartejado. &quot;Mas, pensava o velho, também o meu coração é assim, e como os delas são os meus pés e as minhas mãos&quot;. E comia os brancos ovos para que lhe dessem força. Comia-os em Maio para, em Setembro e Outubro, ter força para o peixe graúdo.</p>
+<p>Bebia também um copo de óleo de fígado de tubarão, todos os dias, no armazém onde muitos dos pescadores guardavam a palamenta. Havia-o lá para aqueles que o quisessem. A maior parte deles detestava-lhe o sabor. Mas não era pior do que levantar-se um homem à hora a que eles se levantavam, e fazia muito bem aos resfriamentos e gripes, e era bom para os olhos.</p>
+<p>O velho ergueu o olhar, e viu que o pássaro continuava a adejar.</p>
+<p>Deu com peixe - disse em voz alta. Nenhum peixe-voador rasgava a superfície, e não havia redemoinhos de peixe miúdo. Mas, enquanto observava, um atum saltou no ar, voltou e caiu de cabeça na água. Brilhou como prata ao sol, e logo após ter voltado às águas, outro e outro saltaram, e por todos os lados pulavam, fazendo ferver a água e espinoteando em longos saltos atrás do peixe de isca. Cercavam-no e levavam-no.</p>
+<p>&quot;Se não vão muito depressa, apanho-me no meio deles&quot;, pensou o velho, e observava o cardume branqueando de espuma as águas e o pássaro já mergulhando em pleno peixe miúdo que o pânico forçava a vir à superfície.</p>
+<p>-- O pássaro é uma bela ajuda -- disse o velho. Nesse momento, a linha da popa retesou-se-lhe debaixo do pé, sob o qual segurava uma volta dela, e largou os remos e sentiu o peso do tremente esforço de um pequeno atum, ao segurar firmemente a linha e começar a puxá-la. O tremor aumentava à medida que ia puxando, e distinguia bem os lombos azuis do peixe na água e o dourado dos flancos, antes de o atirar por sobre a borda para dentro do barco. O animal ficou à popa, ao sol, maciço e em forma de bala, com os olhos grandes e sem inteligência muito arregalados, enquanto ia gastando a vida contra o tabuado do barco, em rápidas e trêmulas pancadas da cauda ágil e elegante. O velho, por bondade, deu-lhe uma pancada na cabeça, e com um pontapé atirou-lhe com o corpo ainda palpitante para a sombra da popa.</p>
+<p>- Albacora... - disse alto. - Dá uma bela isca. Pesa para aí uns cinco quilos.</p>
+<p>Não se recordava já de quando começara a falar em voz alta, se andava só. Nos bons tempos, andando sozinho, cantava, e cantara às vezes de noite, quando ficava só, de quarto ao leme, nos veleiros ou na pesca da tartaruga. Provavelmente, principiara a falar sozinho em voz alta, quando o rapaz deixara de o acompanhar. Mas não se lembrava.</p>
+<p>Quando ele e o rapaz pescavam juntos, em geral falavam só quando era necessário.</p>
+<p>Falavam de noite, ou quando iam levados pelo temporal, se havia mau tempo. Era considerado uma virtude não falar inutilmente no mar, e o velho sempre assim considerara e respeitava o uso. Mas agora pensava em voz alta muitas vezes, desde que não vinha com ele quem quer que pudesse aborrecer-se.</p>
+<p>- Se os outros me ouvissem falar alto, haviam de julgar que eu estava doido - disse.</p>
+<p>- Mas, como não estou doido, não me ralo. E os ricos têm nos barcos rádios que lhes falam e lhes dão as notícias do &quot;baseball&quot;.</p>
+<p>&quot;Não é altura de pensar no &quot;baseball&quot;. É tempo de pensar numa só coisa. Aquela para que nasci. Podia andar um dos grandes à volta deste cardume. O que eu apanhei dos que estão a comer foi um tresmalhado. Mas vão entretidos e depressa. Tudo o que hoje me aparece à superfície vai depressa e para nordeste. Será da hora? Ou algum sinal do tempo que eu não conheça?&quot;</p>
+<p>Já não via a verdura da costa e apenas os topes das montanhas azuis que pareciam brancas como se tivessem neve, e as nuvens sobre elas, como altas montanhas nevadas. O mar estava muito escuro, e a luz irisava-se nas águas. O sol alto anulava as miríades de pontos do plâncton, e só aos grandes prismas profundos na água azul agora ele via com as linhas descendo na água que tinha uma milha de profundidade.</p>
+<p>Os atuns, como os pescadores chamavam a todos os peixes da espécie &quot;tuna&quot;, que só distinguiam pelos nomes próprios quando vinham vendê-los ou trocá-los por iscas, os atuns haviam-se sumido. O sol estava quente, e o velho sentia-o no cachaço, como sentia o suor correr-lhe pelas costas abaixo, ao remar.</p>
+<p>&quot;Podia ir à deriva, pensou, e dormir e dar uma volta de linha num dedo de um pé, que me acordava. Mas hoje faz oitenta e cinco dias, e devo pescar como deve ser.&quot;</p>
+<p>Nesse preciso instante, observando as linhas, viu uma das canas verdes dobrar-se subitamente.</p>
+<p>- Sim - disse. - Sim - e embarcou os remos sem tocar no barco. Estendeu a mão para a linha, e segurou-a delicadamente entre o polegar e o indicador da mão direita. Não sentiu tensão nem peso, e segurava muito ao de leve a linha. Novamente veio. Desta vez, um puxão a tentear, nem firme, nem pesado, e o velho sabia exatamente o que era. A cem braças, um peixe graúdo estava a comer as sardinhas que cobriam a ponta e o corpo do anzol onde o anzol feito à mão se projetava da cabeça da pequena &quot;tuna&quot;.</p>
+<p>O velho segurava delicadamente a linha, e cuidadosamente, com a mão esquerda, soltou-a da cana. Podia assim deixá-la correr entre os dedos, sem que o peixe sentisse qualquer oposição.</p>
+<p>&quot;Este das profundas, é mês de estar no bom tamanho, pensou. Come-as, peixe.</p>
+<p>Come-as. Faze favor de as comer. Como estão frescas, e tu a seiscentos pés, nas trevas, nessa água fria. Dá outra volta no escuro e volta a comer nelas&quot;.</p>
+<p>Sentiu o ligeiro e delicado puxão, e depois um puxão mais forte, quando a cabeça da sardinha teria custado mais a arrancar do anzol. Depois, mais nada.</p>
+<p>Anda - disse alto o velho. - Dá uma volta. Cheira-as. Pois não são boas? Come nelas, que ainda há a tuna. Tesa e fresca e saborosa. Não te acanhes, peixe. Come.</p>
+<p>Esperou com a linha entre o polegar e o dedo, observando-a e às outras linhas, porque o peixe podia ascender ou afundar-se mais nas águas. Houve então o mesmo delicado toque.</p>
+<p>--Há-de morder - disse o velho, em voz alta. - Deus permita que ele morda.</p>
+<p>Não mordera, todavia. Fora-se embora, e o velho nada sentia.</p>
+<p>- Não pode ter ido. Deus sabe que não pode. Está a dar uma volta. Talvez já tenha engolido um anzol, e ainda se lembre um pouco.</p>
+<p>Sentiu de novo o suave puxão, e ficou feliz.</p>
+<p>- Tinha dado a sua volta. Há de cair.</p>
+<p>Sentir o puxão ligeiro era uma felicidade, e de repente sentiu algo incrivelmente pesado. Era o peso do peixe, e deu linha, linha, linha, recorrendo às duas pilhas de reserva.</p>
+<p>Enquanto ela descia, deslizando levemente entre os dedos do velho, ainda sentia o grande peso, embora a pressão do polegar e do dedo fosse quase imperceptível.</p>
+<p>- Que peixe! Tem-na de esguelha na boca e vai-se com ela.</p>
+<p>Há de dar uma volta e engoli-la. Não dizia isto, por saber que, se se diz uma coisa boa, pode ela não acontecer. É que ele sabia que grande peixe aquele era, e imaginava-o afastando-se na treva, com a &quot;tuna&quot; atravessada na boca. Nesse momento sentiu que ele parava, mas o peso mantinha-se. O peso aumentou; e largou mais linha. Apertou por instantes o polegar e o dedo, e o peso aumentava e ia para baixo.</p>
+<p>- Caiu. Deixá-lo comer à vontade.</p>
+<p>Permitiu que a linha deslizasse entre os dedos, enquanto com a mão esquerda prendia a ponta das duas pilhas de reserva às reservas da outra linha. Estava preparado.</p>
+<p>Tinha agora três tambores de quarenta braças, além do que ia desenrolando-se.</p>
+<p>- Come mais um bocadinho. Come à vontade.</p>
+<p>&quot;Come, de maneira que o bico do anzol se te espete no coração e te mate, pensou.</p>
+<p>Vem para cima sossegado, que eu meto-te o arpão. Muito bem. Já acabaste? Estiveste à mesa o tempo que quiseste?&quot;</p>
+<p>Agora! - exclamou, e deu um puxão a mãos ambas, recuperou uma jarda de linha, tornou a puxar, e outra e outra vez, atirando alternadamente cada braço à corda, com toda a força dos braços e o peso do corpo em alavanca.</p>
+<p>Nada aconteceu. O peixe continuava a afastar-se devagar, e o velho não conseguia fazê-lo ascender uma polegada. A linha era forte, própria para peixe graúdo, e segurava-a contra as costas, tão tensa que gotículas de água saltavam dela. Depois, a linha principiou a chiar baixinho nas águas, mas continuava a segurá-la, retesando-se contra o banco e deitado contra o sentido da força. O barco começou a vogar lentamente para noroeste.</p>
+<p>O peixe movia-se com constância, e viajavam ambos pelas águas calmas. Os outros anzóis continuavam na água, mas nada havia a fazer.</p>
+<p>Quem me dera agora o rapaz - disse alto o velho. - Vou a reboque de um peixe, e sou eu as abitas.</p>
+<p>Eu podia amarrar a linha, mas podia ele rebentá-la. Tenho de o segurar o mais que possa, e de lhe dar linha quando ele precisar. Graças a Deus que vai de longada e não mergulha.</p>
+<p>&quot;Que hei-de fazer, se ele decide mergulhar, não sei. Que hei-de fazer, se vai para o fundo e morre, não sei. Mas hei-de fazer alguma coisa. Há uma data de coisas que eu posso fazer&quot;.</p>
+<p>Segurava a linha contra as costas, e observava o viés dela na água e o esquife movendo-se firmemente para noroeste.</p>
+<p>&quot;Isto há de matá-lo, pensava o velho. Não pode continuar assim eternamente&quot;.</p>
+<p>Mas, quatro horas mais tarde, o peixe continuava a nadar para o largo, rebocando o esquife, e o velho estava ainda solidamente retesado com a linha pelas costas.</p>
+<p>- Era meio-dia, quando o apanhei. E nunca o vi.</p>
+<p>O chapéu de palha, que enterrara na cabeça com força antes de anzolar o peixe, cortava-lhe agora a testa. Estava, além disso, cheio de sede, e pôs-se de joelhos e, com cuidado, para não fazer vibrar a linha, chegou-se quanto pôde à proa e estendeu uma das mãos para a garrafa de água. Abriu-a e bebeu um pouco.</p>
+<p>Depois, descansou encostado à proa. Descansou sentado no mastro desarmado, e fez por não pensar, agüentar apenas.</p>
+<p>Olhou então para trás, e viu que não havia terra à vista. &quot;Não tem importância, pensou. Posso sempre voltar guiado pelo clarão de Havana. Ainda há mais duas horas até o sol se pôr e talvez que ele venha ao cimo antes disso. Se não vier, talvez venha com a lua.</p>
+<p>Se também não vier, talvez venha com o nascer do sol. Não sinto cãibras e estou em forma.</p>
+<p>Quem tem o anzol na boca é ele. Mas que peixe, para puxar assim! Deve ter a boca cerrada no fio. Quem me dera vê-lo. Quem me dera vê-lo, ao menos uma vez, para saber com quem tenho de me haver&quot;.</p>
+<p>O peixe não mudou de andamento nem de direção durante essa noite, tanto quanto pelas estrelas o homem avaliava. Depois de o sol se pôr, arrefeceu, e o suor do velho secoulhe nas costas, nos braços e nas velhas pernas. Durante o dia, tirara o saco que cobria a caixa das iscas, e estendera-o a secar ao sol. Posto o sol, passou-o ao pescoço, por forma a que lhe descesse pelas costas, e cuidadosamente foi-o interpondo sob a linha que estava agora ao través dos ombros. O saco almofadava a linha, e o velho arranjara maneira de dobrar-se contra a proa, quase confortavelmente. A posição era, de fato, apenas um pouco menos intolerável; mas achava-a quase confortável.</p>
+<p>&quot;Nada lhe posso fazer, nem ele a mim, pensou. Pelo menos, enquanto ele continuar assim&quot;.</p>
+<p>Uma vez, levantou-se e urinou pela borda fora, e olhou para os astros a verificar o rumo. A linha brilhava na água como uma fita fosforescente que lhe saísse dos ombros. Iam então mais devagar, e o clarão de Havana era menos intenso; a corrente levava-os, portanto, para leste. &quot;Se perco o reflexo de Havana, é porque vamos mais para leste, pensou. Porque, se o rumo do peixe é certo, devia eu vê-lo por muitas mais horas. Que se passará com o &quot;baseball&quot; da 1.a divisão? Isto com um rádio é que era bom&quot;. E, a seguir, pensou: &quot;Não te distraias. Pensa no que estás a fazer. Não faças alguma asneira&quot;.</p>
+<p>Depois, em voz alta, disse: - Quem me dera o rapaz! Para me ajudar e para ver isto.</p>
+<p>&quot;Ninguém devia estar só na velhice, pensou. Mas é inevitável. Tenho de me lembrar de comer a &quot;tuna&quot;, antes de se estragar, para agüentar as forças. Lembra-te, por pouco que te apeteça, tens de a comer pela manhã&quot;. Lembra-te, repetiu de si para si.</p>
+<p>Durante a noite, dois porcos marinhos vieram para junto do barco, e bem os ouvia espinoteando e bufando. Era capaz de diferençar o ruído assoprado que o macho fazia, e o sopro suspirado da fêmea.</p>
+<p>- São bons. Brincam e divertem-se e amam-se. São nossos irmãos como os peixesvoadores.</p>
+<p>Depois, começou a sentir pena do grande peixe que apanhara. &quot;É maravilhoso e estranho, e quem sabe como será velho, pensou. Nunca apanhei um peixe tão forte, nem que se portasse tão estranhamente. Talvez não esteja disposto a saltar. Podia dar cabo de mim com um pulo ou uma correria desenfreada. Mas talvez já saiba o que é um anzol e que é assim que lhe convém lutar. Não pode saber que é um só contra ele, nem que é um velho.</p>
+<p>Mas que grande peixe! E, se a carne é boa, o que não dará no mercado! Mordeu a isca como um macho, é como um macho que puxa, e luta sem pânico algum.</p>
+<p>Terá quaisquer planos, ou estará apenas tão desesperado como eu?&quot;</p>
+<p>Recordou-se da vez em que apanhara um peixe graúdo, de um casal. O macho deixa sempre a fêmea comer primeiro, e a fêmea, apanhada no anzol, lutou desesperadamente, tomada de pânico, e depressa ficara exausta; e todo o tempo o macho estivera ao pé dela, cruzando a linha e dando voltas com a fêmea à superfície. Andara por tão perto, que o velho temera que ele cortasse a linha, com a cauda afiada como uma foice e quase do mesmo tamanho e forma. Quando o velho a agarrara com o croque e lhe dera uma marretada, segurando o estoque e batendo-lhe no alto da cabeça, até que a cor do peixe se tornara quase igual ao estanho dos espelhos, e depois, com o auxílio do rapaz, a içara para bordo, o macho ficara ao lado do barco. E então, enquanto o velho desenredava as linhas e preparava o arpão, o macho saltara muito alto fora de água, ao pé do barco, para ver onde estava a fêmea, e mergulhara profundamente, com as suas asas cor de alfazema, que eram as barbatanas peitorais, desfraldadas e todas as listras de alfazema a brilhar. Era belo, recordava o velho, e tinha ficado.</p>
+<p>&quot;Foi a coisa mais triste que já vi em peixes, pensou o velho. O rapaz também ficou triste, e então pedimos perdão à bicha e tratámos de a esquartejar logo&quot;.</p>
+<p>- Quem me dera aqui o rapaz! - exclamou, e instalou-se nas pranchas recurvas da proa, a sentir a força do peixe na linha que lhe cruzava os ombros, do peixe que prosseguia firme o rumo que escolhera.</p>
+<p>&quot;Que uma vez, por traição minha, lhe foi necessário escolher, pensou o velho.</p>
+<p>&quot;Tinha escolhido permanecer nas águas fundas e sombrias, fora dos laços, das traições, dos engodos. E eu escolhi ir até lá ao encontro precisamente dele. Precisamente dele e de ninguém mais. E agora estamos unidos, e têmo-lo estado, desde o meio-dia. E ninguém pode ajudar-nos; a qualquer de nós&quot;.</p>
+<p>&quot;Talvez eu não devesse ser pescador, pensou. Mas foi para o que nasci. Não devo esquecer-me de comer a &quot;tuna&quot;, antes de aclarar&quot;.</p>
+<p>A certa altura, antes de romper o dia, alguém mordeu uma das iscas que estavam por trás dele. Ouviu o pauzinho partir-se e a linha principiar a correr na amurada do esquife.</p>
+<p>Na treva, abriu a navalha e, agüentando o esforço do peixe com o ombro esquerdo, inclinou-se para trás e cortou a linha contra a madeira da borda. Cortou, depois, a outra linha mais próxima e, no escuro, ligou as duas pontas dos tambores sobrantes. Trabalhava habilmente com uma mão só, e pôs o pé nas linhas de reserva para as segurar ao apertar os nós. Tinha seis reservas. Duas de cada uma das iscas que abandonara, duas do anzol que o peixe mordera, ligadas todas.</p>
+<p>&quot;Quando for dia, pensou, hei de puxar o anzol das quarenta braças e cortá-lo, para ligar o resto. Terei perdido umas duzentas braças de bom cordel catalão, mais os anzóis e os chumbos. Isso pode ser substituído. Mas quem substitui este peixe, se apanho outro que me corte a linha? Não sei o que era este peixe que mesmo agora mordeu. Poderá ter sido um tubarão, um espadarte. Nem cheguei a senti-lo. Tinha de me ver livre dele&quot;.</p>
+<p>E, alto, disse: - Quem me dera o rapaz.</p>
+<p>&quot;Mas não tens cá o rapaz. Só te tens a ti, e o melhor é meteres dentro a última linha às escuras ou às claras, e cortar o resto, e juntar as pontas&quot;.</p>
+<p>Assim fez. Era difícil no escuro, e, certa vez, o peixe deu um sacão que o atirou de bruços e o fez cortar-se na cara, abaixo dos olhos. O sangue correu pela face, mas coagulou e secou antes de chegar ao queixo, e o velho arrastou-se para a proa e repousou contra a madeira. Ajustou o saco, e cuidadosamente desviou a linha para outra parte dos ombros e, segurando-a contra estes, cautelosamente apreciou o esforço do peixe e, com a mão, a velocidade do esquife pelas águas.</p>
+<p>&quot;Porque terá dado ele este sacão, pensou. O fio deve ter escorregado na corcunda do dorso. Por certo que as costas dele não lhe doem como as minhas. Mas não pode ficar eternamente a rebocar o barco, por grande que seja. Agora estou livre de tudo que poderia atrapalhar, e tenho muita linha de reserva: é tudo quanto um homem pode querer&quot;.</p>
+<p>- Peixe! - disse a meia voz. – Hei de ficar contigo até morrer.</p>
+<p>&quot;Também ele há de ficar&quot;, pensou, e esperou pela luz do dia. Fazia frio, na hora antes do amanhecer, e encostou-se com mais força à madeira, para aquecer-se. &quot;Posso agüentar como ele pode&quot;, pensou. Ao primeiro clarão do dia, a linha afastou-se e afundouse na água. O barco seguia incessantemente, e a primeira fímbria do sol encontrou a linha no ombro direito do velho.</p>
+<p>- Vai de rumo ao norte - disse o velho. &quot;A corrente levar-nos-ia para leste, pensou.</p>
+<p>Quem me dera que ele se voltasse para ir na corrente. Isso mostraria que estava a cansarse&quot;.</p>
+<p>Quando o sol já ia mais alto, o velho verificou que o peixe se não cansara. Havia apenas um sinal favorável. A inclinação da linha mostrava que nadava a menor profundidade. O que não significava necessariamente que ele iria saltar. Mas podia.</p>
+<p>- Deus o faça saltar. Tenho linha de sobra para lhe dar.</p>
+<p>&quot;Talvez que, se eu aumentar só um poucochinho a tensão, o magoe e faça saltar, pensou. Agora, que é dia, que salte, para encher de ar os sacos ao longo da espinha e não poder ir ao fundo quando morrer&quot;.</p>
+<p>Tentou aumentar a tensão, mas a linha fora esticada a ponto de ruptura, desde que ele apanhara o peixe, e, ao encostar-se para a puxar, sentiu-lhe a dureza e viu que não podia tendê-la mais. &quot;Nem devo mexer-me, pensou. De cada vez que me mexo, alargo o golpe que o anzol faz, e depois, quando ele saltar, atira com o anzol fora. Seja como for, com sol é melhor, e ao menos não preciso estar a ver o que acontece&quot;.</p>
+<p>Havia na linha algas amarelas, mas o velho sabia que apenas eram como que uma fateixa suplementar, e até ficou contente. Eram os sargaços do Golfo que tanta fosforescência haviam dado de noite.</p>
+<p>- Peixe - disse. - Amo-te e respeito-te muito. Mas hei de matar-te, antes de o dia acabar.</p>
+<p>&quot;Esperemos que sim&quot;, pensou.</p>
+<p>Um pequeno pássaro veio do norte em direcção ao esquife. Era uma toutinegra e voava rente às águas. O velho bem via que estava muito cansada.</p>
+<p>O pássaro veio à popa do barco, onde pousou. Depois, voou em torno da cabeça do velho, e pousou na linha, onde se sentia mais comodamente.</p>
+<p>- Que idade tens? - perguntou-lhe o velho. - É a tua primeira viagem?</p>
+<p>O pássaro fitou-o, enquanto ele lhe falava. Estava tão cansado que nem examinava a linha, e tremia nas delicadas patas enclavinhadas nela.</p>
+<p>- Está tesa, tesa demais - disse o velho. - Não devias estar tão cansado, depois de uma noite sem vento. No que estarão dando os pássaros?</p>
+<p>&quot;Os falcões, pensou, que saem ao largo, ao encontro deles&quot;. Mas nada disto disse ao pássaro, que de resto não sabia entendê-lo e não tardaria a aprender quem os falcões eram.</p>
+<p>- Repousa à vontade, passarito. E, depois, vai, e vive a tua vida, como os homens, os pássaros e os peixes.</p>
+<p>Deu-lhe coragem a conversa, porque as costas haviam ficado dormentes de noite e lhe doíam, agora, de verdade.</p>
+<p>- Fica em minha casa, se preferes, ó pássaro. Tenho pena de não poder içar a vela e levar-te com a aragem que se está levantando. Mas estou com um amigo.</p>
+<p>Nesse momento, o peixe deu um puxão súbito, que atirou o velho para o fundo da proa, e tê-lo-ia levado pela borda fora, se não se houvesse agarrado e não tivesse largado mais linha.</p>
+<p>O pássaro levantara vôo ao estremecer a linha, e o velho nem o vira ir-se embora.</p>
+<p>Com a mão direita, apalpou cautelosamente a linha, e reparou que a mão tinha sangue.</p>
+<p>- Feriu-se nalguma coisa - disse em voz alta, e puxou a linha, para ver se conseguia desviar o peixe. Mas, ao atingir o ponto de ruptura, segurou-a firmemente e repôs-se agüentando a tensão do fio.</p>
+<p>- Agora bem a sentes, peixe. E Deus bem sabe que eu também.</p>
+<p>Olhou em volta, procurando o pássaro, pois lhe agradaria a companhia dele. O pássaro desaparecera.</p>
+<p>&quot;Não te demoraste muito, pensou o homem. Mas, para onde vais, mais perto da costa, é pior. Como deixei eu que o peixe me cortasse, com este puxão súbito que deu?</p>
+<p>Estou a ficar muito estúpido. Ou talvez estivesse a olhar para o passarito e a pensar nele.</p>
+<p>Pois vou prestar atenção ao meu trabalho, e tenho de comer a &quot;tuna&quot;, para que as forças me não faltem&quot;.</p>
+<p>- Quem me dera que o rapaz aqui estivesse, e que eu tivesse sal - exclamou.</p>
+<p>Passando o peso da linha para o ombro esquerdo e ajoelhando cuidadosamente, lavou a mão no oceano e manteve-a mergulhada, vendo o sangue afastar-se em fios e o movimento regular das águas contra a mão, no deslizar do barco.</p>
+<p>- Vais mais devagar.</p>
+<p>O velho teria gostado de conservar mais tempo a mão na água salgada, mas temia outro sacão brusco do peixe, e endireitou-se, passou os braços no banco, e pôs a mão ao sol.</p>
+<p>Era apenas uma esfoladela da linha, que o cortara até à carne. Mas era na parte útil da mão.</p>
+<p>E sabia que, antes do fim, precisaria das mãos, e não gostava de se ver cortado antes daquilo principiar.</p>
+<p>- E agora - disse, quando a mão secou - vou comer a &quot;tuna&quot;. Posso puxá-la com o gancho e comê-la aqui recostado.</p>
+<p>Ajoelhou e, com o gancho, puxou o peixe até ele, evitando as linhas arrumadas. E, segurando a linha outra vez com o ombro esquerdo, e firmando-se com a mão e o braço esquerdo, tirou o peixe do gancho e pôs o gancho no seu lugar. Assentando um joelho no peixe, arrancou tiras de carne vermelha-escura, longitudinalmente, da base da cabeça até à cauda. Eram tiras em forma de cunha, e tirou-as de junto à espinha dorsal até ao pé da barriga. Depois de ter arrancado seis tiras, estendeu-as na madeira da popa, limpou a navalha nas calças e, pegando na carcaça do peixe pela cauda, atirou-a pela borda fora.</p>
+<p>- Não me parece que consiga comer uma inteira - disse, e cortou uma das tiras com a navalha. Sentia o permanente e forte impulso da linha e a mão esquerda dormente, tesa na pesada corda. Fitou-a com desprezo.</p>
+<p>Que espécie de mão é esta?... Pois dorme, se te apraz. Enclavinha-te. Não te serve de nada.</p>
+<p>&quot;Anda&quot;, pensou, e mergulhava o olhar na água escura, seguindo a inclinação da linha. &quot;Come, que darás força à mão. A culpa não é dela, e há muitas horas que seguras o peixe. Mas isto não há de durar sempre. Trata de comer&quot;.</p>
+<p>Pegou num pedaço, que meteu na boca e mastigou devagar. Não era desagradável.</p>
+<p>Mastiga bem, pensou, que não te escape um suco. Não seria mau, com um pouco de limão ou sal.</p>
+<p>- Como te sentes, mão? - perguntou à mão dormente quase com uma rigidez como a da morte.</p>
+<p>- Vou comer mais, em tua intenção.</p>
+<p>Comeu a outra parte do pedaço que cortara em duas. Mastigou-a cuidadosamente e, no fim, cuspiu a pele.</p>
+<p>- Então que tal, mão? Ou ainda não se sabe nada?</p>
+<p>Pegou noutro pedaço, inteiro, que mastigou.</p>
+<p>&quot;É peixe de sangue forte, pensou. Foi uma sorte ser este e não delfim. Delfim é carne fraca. Este conserva a força toda&quot;.</p>
+<p>&quot;Não faz sentido não se ser prático. Quem me dera ter sal. Como não sei se o sal secará ou tornará podre o que me resta, o melhor é comer tudo, apesar de não ter fome. O peixe está calmo e vai certo. Como tudo, e fico pronto para tudo&quot;.</p>
+<p>Tem paciência, mão - disse. - Faço isto por ti.</p>
+<p>&quot;Quem me dera dar de comer ao peixe, pensou. É meu irmão. Mas tenho de o matar, e para isso preciso de forças&quot;. Devagar e conscienciosamente, comeu todas as tiras de peixe.</p>
+<p>Endireitou-se, limpando a mão às calças.</p>
+<p>- E agora - exclamou - podes largar a corda, mão, que eu aguento isso só com o braço direito, até te deixares de asneiras. - Pôs o pé esquerdo na linha, que a mão esquerda segurara, e fez força contra a tensão nas costas.</p>
+<p>- Deus permita que a cãibra passe, porque não sei o que o peixe vai fazer.</p>
+<p>&quot;Parece sossegado, pensou, e que segue o seu plano. Mas que plano será? E o meu, qual é? O meu, tenho eu de o improvisar segundo o dele, porque ele é muito grande. Se saltar, posso matá-lo. Mas fica-se para sempre. Pois ficarei com ele para sempre&quot;.</p>
+<p>Esfregou a mão dormente contra as calças, e tentou mexer os dedos. Mas a mão não se abria. &quot;Talvez abra com o sol, pensou. Talvez abra, quando estiver digerido o peixe cru e forte. Se eu tiver de a abrir, abro-a, custe o que custar. Mas não quero agora forçá-la a abrir-se. Que se abra por si, que volte a si à sua vontade. Depois do que a usei e abusei durante a noite, quando foi preciso soltar e ligar as várias linhas&quot;. Alongou os olhos pelo mar, e notou como estava só. Mas distinguia os prismas na água profunda e sombria e a linha estendendo-se adiante e a estranha ondulação da calmaria. As nuvens amontoavam-se ante os alísios, e, olhando em frente, viu um bando de patos bravos desenhando-se contra o céu, acima das águas, depois esborratando-se, desenhando-se outra vez, e reconheceu que o homem nunca está só no mar.</p>
+<p>Pensou em como alguns homens temem perder a terra de vista, indo num pequeno barco, e sabia quanta razão eles tinham, nos meses de repentino mau tempo. Mas agora era o tempo dos furacões e, quando não há furacões, os meses de furacões são os melhores do ano.</p>
+<p>&quot;Se há furacão, a gente, andando no mar, vê os sinais dele no céu, muitos dias antes. Em terra ninguém vê, porque não se sabe que distinguir. A terra há-de também influir na forma das nuvens. Mas não está para vir nenhum furacão&quot;.</p>
+<p>Olhou para o céu e viu os brancos cúmulos erguendo-se como simpáticos barquinhos de gelado e, altas por cima, estavam as finas penas dos cirros contra o vasto céu de Setembro.</p>
+<p>- Brisa ligeira - disse. -- Tempo melhor para mim do que para ti, ó peixe.</p>
+<p>A mão esquerda continuava adormecida, mas conseguia abri-la gradualmente.</p>
+<p>&quot;Detesto uma cãibra, pensou. É uma traição do nosso próprio corpo. É humilhante ter diarréia diante dos outros, envenenado pela ptomaína, ou vomitá-la. Mas uma cãibra - e, ao pensar, dizia *calambre* - humilha-nos particularmente quando estamos sós&quot;.</p>
+<p>&quot;Se o rapaz aqui estivesse, esfregava-me a mão por mim, e friccionaria desde o antebraço, pensou. Mas há de abrir-se de todo&quot;.</p>
+<p>Nisto, com a mão direita sentiu o esticão na linha, antes de ver na água a inclinação alterar-se. Curvou-se contra a linha e bateu com a mão, depressa e forte, na anca, e viu a linha a elevar-se devagar.</p>
+<p>- Vem para cima! - exclamou. - Anda, mão. Por favor, anda.</p>
+<p>A linha subia devagar e firme, e então a superfície do oceano arqueou à frente do barco, e o peixe apareceu. Apareceu interminavelmente, e dos lombos lhe escorria água.</p>
+<p>Brilhava ao sol, e a cabeça e o dorso eram púrpura escura, e ao sol as listras nos lados eram largas e cor de alfazema. O dardo era do tamanho de uma pá de &quot;Baseball&quot; e em forma de florete. Saiu a todo o comprimento fora de água e voltou a ela, suavemente, como um nadador, e o velho viu a grande foice da cauda afundar-se e a linha começar a correr.</p>
+<p>- É dois pés mais comprido que o esquife - disse o velho. A linha corria depressa, mas regularmente, e o peixe não estava assustado. O velho procurava com ambas as mãos manter a linha dentro da tensão de ruptura. Sabia que, se não conseguia retardar o peixe com uma pressão firme, o peixe era capaz de levar a linha toda e rebentá-la.</p>
+<p>&quot;É um grande peixe, e tenho de o convencer, pensou. Não devo deixá-lo nunca tomar conhecimento da sua própria força, nem do que poderia fazer se corresse. Se eu estivesse no lugar dele, jogava o tudo por tudo, até que alguma coisa rebentasse. Mas, graças a Deus, não são tão inteligentes como nós, que os matamos, embora sejam mais nobres e mais capazes&quot;.</p>
+<p>O velho vira muito peixe graúdo. Vira muitos que pesavam mais de quinhentos quilos, e pescara já dois dessa envergadura, mas nunca só. E agora, só, sem terra à vista, estava amarrado ao maior peixe que jamais vira, maior do que jamais ouvira, e a mão esquerda continuava enclavinhada como as garras de uma águia.</p>
+<p>&quot;Há de abrir-se, pensou. Não há de deixar de se abrir, para ajudar a mão direita. Há três coisas que são irmãs: o peixe e as minhas duas mãos. Tem de abrir-se. É indecente estar assim&quot;. O peixe abrandara o andamento, voltara à velocidade habitual.</p>
+<p>&quot;Porque terá ele saltado?, pensou o velho. Saltou quase que para me mostrar como era grande. Seja como for, já sei. Quem me dera poder mostrar-lhe que homem eu sou. Mas era capaz de ver a mão dormente. É melhor ele julgar que sou mais homem do que sou, e assim serei. Quem me dera ser o peixe, com tudo o que ele tem, só contra a minha vontade e a minha inteligência&quot;.</p>
+<p>Instalou-se confortavelmente contra a madeira, e aceitou o sofrimento tal qual vinha, e o peixe nadava firmemente, e o barco ia devagar na água escura. Estava a levantarse um pouco de mar, trazido pelo vento leste, e ao meio-dia a mão esquerda do velho voltara a si.</p>
+<p>- Más notícias, peixe - disse, e acomodou a linha no saco que lhe cobria os ombros.</p>
+<p>Sentia-se bem, mas sofria, embora não admitisse que sofria.</p>
+<p>- Não sou religioso. Mas vou dizer dez Padre-Nossos e dez Ave-Marias, para que apanhe este peixe, e prometo ir em peregrinação à Virgem de Cobre, se o apanhar. Isto é promessa.</p>
+<p>Começou a dizer mecanicamente as orações.</p>
+<p>Às vezes estava tão cansado que não se lembrava da oração, e tinha de as dizer depressa, para que saíssem automaticamente. E pensou: as ave-marias são mais fáceis de dizer que os padre-nossos.</p>
+<p>- Ave Maria, cheia de Graça, o Senhor é convosco. Bendita sois Vós entre as mulheres, bendito é o fruto do Vosso ventre, Jesus. Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora da nossa morte. Amém. - E, depois, acrescentou: - Santa Virgem, roga pela morte deste peixe. Apesar de ele ser maravilhoso.</p>
+<p>Ditas as orações, sentindo-se muito melhor, mas sofrendo exatamente na mesma, ou talvez um pouco mais, recostou-se na madeira da proa e começou, mecanicamente, a mexer os dedos da mão esquerda.</p>
+<p>O sol estava quente, embora estivesse a levantar-se levemente uma brisa.</p>
+<p>O melhor é eu iscar essa linhazita pendurada à popa. Se o peixe decide passar mais outra noite, hei de precisar de comer, e a água é pouca na garrafa. Não me parece que apanhe por aqui mais que um peixito. Mas, se o comer bem fresco, não cairá mal. Quem me dera que, esta noite, me saltasse para bordo um peixe-voador. Mas não tenho luz para os atrair. Um peixe-voador cru é excelente, e não tinha de o arranjar, pois preciso poupar as forças. Deus meu, não supunha que ele fosse tão grande!</p>
+<p>- Mas hei de matá-lo. Em toda a sua magnificência e glória.</p>
+<p>&quot;Embora seja injusto, pensou. Mas hei de mostrar-lhe do que um homem é capaz e o que pode agüentar&quot;.</p>
+<p>- Eu disse ao rapaz que era um velho estranho. Agora, cumpre-me prová-lo.</p>
+<p>O milhar de vezes em que o provara nada valia. Estava a prová-lo mais uma vez.</p>
+<p>De cada vez era a primeira, e, ao fazê-lo, nunca pensava no passado.</p>
+<p>&quot;Quem me dera que ele dormisse, para eu poder dormir e sonhar com os leões, pensou. Porque é que só me restam os leões? Não penses, velhote. Descansa, encostado agradavelmente à madeira, e em nada penses. Ele está a trabalhar. Trabalha tu o menos que puderes&quot;.</p>
+<p>A tarde ia avançando, e o barco continuava a mover-se devagar e com firmeza.</p>
+<p>Mas havia um esforço a mais para o peixe, que era a brisa de leste, e o velho cavalgava suavemente a breve ondulação, e a dor da corda nas costas vinha aceitável, suportável.</p>
+<p>Certa vez, à tarde, a linha principiou de novo a subir. Mas o peixe apenas continuou a nadar a um nível ligeiramente mais alto. O sol batia no ombro e no braço esquerdo do velho, e nas suas costas. E assim soube que o peixe virara de rumo a nordeste.</p>
+<p>Agora que já o vira uma vez, era capaz de imaginar o peixe a nadar nas águas, com as purpúreas barbatanas peitorais abertas como asas, e a grande cauda ereta cortando a treva. &quot;Verá ele muito a essa profundidade?, pensou o velho. Os olhos dele são enormes, e um cavalo, com muito menos olho, é capaz de ver no escuro. Em tempos, era eu capaz de ver bem no escuro. Não na treva absoluta. Mas quase como um gato vê&quot;.</p>
+<p>O sol e o movimento firme dos dedos haviam despertado agora por completo a mão esquerda; começou a transferir parte do esforço para ela, e contraiu os músculos das costas para mudar um pouco a dor da corda.</p>
+<p>- Se não estás cansado, peixe - disse alto -, deves ser muito estranho.</p>
+<p>Sentia-se ele muito cansado, e sabia que a noite já não tardava, e procurou pensar noutras coisas. Pensou no campeonato - para ele as *Gran Ligas* - e sabia que os Yankees de Nova York estavam a jogar com os Tigres de Detroit.</p>
+<p>&quot;É o segundo dia de que não sei o resultado dos *juegos*, pensou. Mas preciso de ter confiança e devo ser digno do grande DiMaggio que tudo faz perfeitamente, mesmo com a dor da espora de osso no calcanhar. O que será espora de osso? *Una espuela de hueso*. Nós não temos disso. Será tão doloroso como a espora de um galo de combate no calcanhar? Acho que eu não era capaz de suportar isso, ou a perda de um olho, ou dos dois olhos, e continuar a lutar como os galos de combate. O homem não vale muito ao pé dos grandes pássaros e animais. Mais me valia ser esse bicho na treva do mar&quot;.</p>
+<p>- A menos que apareçam tubarões - disse alto. - Se os tubarões aparecem, Deus se compadeça dele e de mim.</p>
+<p>&quot;Julgas que o grande DiMaggio seria capaz de ficar com um peixe tanto tempo como eu com este? Tenho a certeza de que seria, e mais, pois que é jovem e forte. O pai dele era pescador. Mas a espora doer-lhe-ia muito?&quot;</p>
+<p>- Não sei - concluiu em voz alta. - Foi coisa que nunca tive.</p>
+<p>Ao pôr-se o sol recordou, para ganhar mais confiança, a vez em que, na taberna de Casablanca, jogara forças com o negralhão de Cienfuegos, que era o homem mais forte das docas. Tinham passado um dia e uma noite, com os cotovelos na linha traçada a giz na mesa, os antebraços erguidos e as mãos apertadas uma na outra. Cada qual tentava forçar a mão do outro a chegar à mesa. Houvera muitas apostas, e a gente entrava e saía da sala, à luz do petróleo, e ele fitava o braço e a mão e a cara do negro. Mudavam os juízes de quatro em quatro horas, passadas as primeiras oito, para os juízes poderem dormir. O sangue rebentou das unhas das mãos do negro e das suas, e ambos se fitavam nos olhos e às mãos e aos antebraços, e os que apostavam entravam e saíam da sala, sentavam-se a ver, em cadeiras encostadas à parede. As paredes estavam pintadas de azul claro e eram de madeira, e os candeeiros projetavam nelas as sombras. A sombra do negro era imensa, e movia-se na parede, ao sopro da brisa nas chamas.</p>
+<p>As apostas mudavam pela noite adiante; e ao negro davam &quot;rum&quot; e a ele acendiam cigarros. O negro, depois do &quot;rum&quot;, tentava um esforço tremendo, e uma vez ia levando o velho, que não era então um velho mas Santiago *El Campeón*, quase três polegadas para fora do equilíbrio. Mas o velho levantara outra vez a mão. E tinha a certeza de que o negro, que era um belo homem, grande atleta, estava vencido. Ao romper do dia, quando os espectadores reclamavam que o desafio fosse anulado e o juiz abanava a cabeça, desencadeara um esforço que forçara a mão do negro, mais e mais, e mais, até pousar na madeira. O desafio começara num domingo de manhã e acabara na manhã de segundafeira. Muitos dos que apostavam reclamavam a suspensão, porque tinham de ir para o trabalho nas docas, na estiva de sacos de açúcar ou na Havana Coal Company. De outro modo, todos teriam querido que fosse até ao fim. Mas ele tinha acabado, e antes de todos irem para o trabalho.</p>
+<p>Por muito tempo depois disso todos lhe chamavam O Campião, e houvera uma desforra na Primavera. Mas não tinha sido apostado muito dinheiro, e ele ganhara sem dificuldade, uma vez que, no primeiro encontro, destruíra a confiança do negro de Cienfuegos. Depois, ainda tivera uns desafios; e depois, mais nenhum. Decidira que podia vencer a qualquer, se tal desejasse muito; e decidira que aquilo lhe avariava a mão direita para a pesca. Ainda tentara uns jogos de treino com a mão esquerda. Mas a mão esquerda tinha sido sempre traiçoeira e não fazia nunca o que ele lhe exigia, e não confiava nela.</p>
+<p>&quot;O sol há-de agora pô-la boa, pensou. Não há de tornar a ficar assim, a menos que de noite faça muito frio. Sempre quero ver o que acontecerá esta noite&quot;.</p>
+<p>Um aeroplano passou sobre ele, rumo a Miami, e o velho seguiu-lhe com os olhos a sombra, que assustava cardumes de peixes-voadores.</p>
+<p>Com tanto peixe-voador, devia haver delfins -- disse, e apoiou-se na linha, a ver se era possível conseguir ganhar sobre o seu peixe. Mas não conseguiu, e a linha foi só até ao retesado e à vibração gotejante que precede o rebentar. O barco avançava devagar, e o velho ficou-se a olhar o aeroplano até o perder de vista.</p>
+<p>&quot;De aeroplano, deve ser muito estranho, pensou. Que parece o mar, visto daquela altura? Deviam poder ver o peixe, se não voassem tão alto. Gostaria de voar muito de vagar a duzentas braças de altura e ver o peixe de cima. Nos barcos que andam à tartaruga, eu ia nas vergas do mastro devante, e já dessa altura via muito. Daí, os delfins parecem mais verdes, e vêem-se-lhes as listas e as malhas purpuríneas, e vê-se o cardume todo a nadar.</p>
+<p>Porque será que todos os peixes rápidos das águas profundas têm dorsos de púrpura, e em geral riscas ou malhas de púrpura? O delfim parece verde, é claro que por ser dourado.</p>
+<p>Mas, quando vem para comer, cheio de fome, a púrpura aparece nos costados, como ao peixe graúdo. Será fúria ou a velocidade maior, o que faz aquilo aparecer?&quot;</p>
+<p>Antes de escurecer, ao passarem por uma grande ilha de sargaços, que arfava e balouçava na ondulação, como se o mar estivesse possuindo alguém sob um cobertor amarelo, na linha pequena mordeu um delfim. Viu-o, quando ele pulou no ar, dourado de verdade ao sol que se sumia, e recurvando-se e espadanando desesperadamente o ar. Saltou e tornou a saltar na acrobacia do medo, e o velho arrastou-se para a popa e, segurando a grande linha com a mão e o braço direitos, alou o peixe com a mão esquerda, de cada vez pondo o pé descalço na linha recuperada. Quando o peixe estava junto da popa, espinoteando desenfreadamente, o velho debruçou-se e levantou sobre a popa o peixe dourado com as suas malhas purpuríneas. As queixadas agitavam-se convulsivamente em dentadas precipitadas no anzol, e no fundo do esquife batiam o longo corpo achatado, a cauda e a cabeça, até que ele lhe deu na rebrilhante e dourada cabeça, e o peixe estremeceu e ficou quieto.</p>
+<p>O velho tirou o anzol, pôs-lhe uma nova sardinha, e tornou a deitá-lo pela borda fora. Depois, arrastou-se devagar até ao fundo da proa outra vez. Lavou a mão esquerda e limpou-a nas calças. Mudou a pesada linha da mão direita para a esquerda, e lavou a mão direita no mar, enquanto fitava o sol a mergulhar no oceano e a inclinação da grande linha.</p>
+<p>- Não mudou nada - disse. Mas, ao observar o movimento da água contra a mão, notou que era perceptivelmente mais lento.</p>
+<p>- Hei-de pôr os remos atravessados à popa, para o retardar durante a noite. Está bom para a noite, e eu também.</p>
+<p>&quot;Seria melhor abrir o delfim mais tarde, para não perder o sangue, pensou. Posso fazer isso um pouco depois e, nessa altura, pôr os remos de través para fazerem de âncora flutuante. É melhor deixar o peixe sossegado por agora, e não o incomodar muito ao pôr do sol. O sol-posto é sempre uma hora difícil para os peixes todos&quot;.</p>
+<p>Depois de seca a mão ao ar, agarrou na linha com ela e abandonou-se o mais que podia, permitindo que o seu corpo fosse puxado contra a madeira, para que o barco suportasse o esforço tanto ou mais do que ele.</p>
+<p>&quot;Já estou a aprender, pensou. Pelo menos esta parte. E lembra-te de que ele não comeu, desde que engoliu a isca, e que é grande e de muito comer. Comi o bonito inteiro.</p>
+<p>Amanhã, comerei este. - Chamava-lhe *dorado*. - Talvez que eu devesse comer um bocado, depois de o arranjar. Será mais difícil de comer que o bonito. Mas nada há que seja fácil&quot;.</p>
+<p>- Como vai a vida, peixe? - perguntou alto. - Eu sinto-me bem, a mão esquerda está melhor, e tenho comida para uma noite e um dia. Puxa o barco, peixe.</p>
+<p>Não se sentia verdadeiramente bem, porque a dor da corda nas costas quase ultrapassara a dor e se transformara numa dormência que não o enganava. &quot;Mas tenho passado por piores coisas, pensou. A minha mão tem só um pequeno golpe, e a cãibra largou a outra. As pernas estão bem. Também o ganhei na questão de agüentar&quot;.</p>
+<p>Já estava escuro, porque, em Setembro, escurece depressa, depois do sol-pôr.</p>
+<p>Encostado à madeira gasta, repousava quanto podia. As primeiras estrelas surgiam. Não sabia o nome da Rígel, mas via-a, e sabia que não tardariam a aparecer todas e que teria em breve todas as suas amigas distantes.</p>
+<p>- Também o peixe é meu amigo - disse em voz alta. - Nunca vi nem ouvi falar de um peixe assim.</p>
+<p>Mas tenho de o matar. Agrada-me pensar que não temos de matar as estrelas.</p>
+<p>&quot;Ora imagina, pensou, que um homem devia todos os dias ver se matava a lua. A lua foge. Mas imagina que um todos os dias teria de ver se matava o sol? Nascemos com muita sorte&quot;.</p>
+<p>Sentiu depois pena do grande peixe, que nada tinha de comer, e a sua determinação em matá-lo não contrariava a pena que sentia. &quot;A quantas pessoas dará de comer?, pensou.</p>
+<p>Mas são elas dignas de o comer? Não, claro que não. Não há ninguém digno de o comer tal é o seu comportamento, a sua grande dignidade&quot;.</p>
+<p>&quot;Não compreendo estas coisas, pensou. Mas é bom que a gente não tenha de ver se mata o sol, a lua ou as estrelas. Basta vivermos no mar e matarmos os nossos irmãos&quot;.</p>
+<p>&quot;Ora eu tenho de pensar na âncora. Tem os seus perigos e as suas vantagens. Posso perder tanta linha, que perca o peixe, se ele faz força e se os remos estão em posição e o barco perde a leveza. A leveza do barco é que prolonga o nosso sofrimento, mas é a minha salvação, uma vez que ele possui uma velocidade maior que ainda não usou. Aconteça o que acontecer, tenho de arranjar o *dorado*, para não se estragar, e de o comer, para ter forças&quot;.</p>
+<p>&quot;Agora vou descansar mais uma hora e ver se ele está firme, antes de ir à popa fazer o trabalho e decidir. Entretanto, verei como ele se comporta e se dá mostras de mudar de atitude. Os remos são uma boa idéia; mas trata-se de jogar pelo seguro! Ele ainda é peixe, e vi-lhe o anzol no canto da boca e ele tem andado de boca bem fechada. O castigo do anzol não é nada. Mas o da fome, e o de sentir-se contra o que não entende, isso é tudo. Repousa, meu velhote, deixa-o trabalhar até que chegue a tua vez&quot;.</p>
+<p>Repousou durante o que supôs duas horas. A lua agora não surgia senão mais tarde, e não tinha modo de avaliar o tempo. Nem, em boa verdade, estava ele repousando.</p>
+<p>Continuava a agüentar com os ombros o puxão do peixe, mas pôs a mão esquerda na amurada e confiou da resistência ao peixe mais ao próprio esquife.</p>
+<p>&quot;Como seria simples, se eu pudesse prender a linha, pensou. Mas um pequeno sacão podia rebentá-la. Tenho de amortecer o sacão com o meu corpo, e de estar sempre pronto a dar linha com ambas as mãos&quot;.</p>
+<p>- Mas tu ainda não dormiste, velho - exclamou.</p>
+<p>- Passa de meio dia e uma noite e já outro dia, que não dormes. Tens de arranjar maneira de dormir um pouco, se ele vai seguro e calmo. Se não dormes, podes ficar sem ideias claras.</p>
+<p>&quot;Tenho as idéias claras, pensou. Claras demais. Tão claras como as estrelas que são minhas irmãs. Mas preciso de dormir. Elas dormem, e a lua e o sol dormem, até o oceano dorme às vezes, em certos dias, quando não há corrente e a calma é estanhada&quot;.</p>
+<p>&quot;Mas lembra-te de dormir. Obriga-te a isso, e arranja uma maneira simples e segura de agüentar as linhas. E agora trata de preparar o *dorado*. É muito perigoso pôr os remos a servir de fateixa, se tens de dormir&quot;.</p>
+<p>&quot;Podia passar sem dormir, disse consigo. Mas seria muito perigoso&quot;.</p>
+<p>Principiou a pôr-se em movimento para a popa, de gatas, com cuidado, para não sacudir o peixe. &quot;Pode ele estar meio a dormir, pensou. Mas eu não quero que ele repouse.</p>
+<p>Tem de puxar até morrer&quot;.</p>
+<p>De volta à popa, voltou-se por forma a que a mão esquerda mantivesse passada aos ombros a tensão da linha, e tirou a faca da bainha com a mão direita. As estrelas brilhavam, via o *dorado* claramente, e enfiou-lhe a lâmina na cabeça e puxou-o de debaixo da popa.</p>
+<p>Pôs-lhe um pé em cima e abriu-o até à beira do maxilar inferior. Depois, levou abaixo a navalha e estripou-o com a mão direita, limpando-o e pondo a descoberto as guelras. Sentiu nas mãos escorregadio e pesado papo, e abriu-o. Havia dentro dois peixes-voadores.</p>
+<p>Estavam frescos e duros, e pô-los lado a lado, e deitou pela borda fora as tripas e as guelras.</p>
+<p>Desceram na água, deixando um rasto fosforescente. O peixe estava frio e de um branco cendrado à luz das estrelas, e o velho escamou-lhe um lado, enquanto mantinha o pé direito na cabeça dele. Depois, voltou-o e escamou o outro lado, e cortou cada um dos lados, desde a cabeça à cauda. Atirou a carcaça fora e ficou a ver se havia algum redemoinho na água.</p>
+<p>Mas havia apenas o clarão da lenta descida. Virou-se, colocou os dois peixes-voadores entre os dois filetes do peixe e, guardando a navalha, regressou lentamente ao seu lugar. As costas curvavam-se ao peso da linha, e na mão direita trazia o peixe.</p>
+<p>Regressando, pousou os dois filetes na madeira e os dois peixes-voadores ao lado.</p>
+<p>Depois, acomodou a linha em novo sítio das costas e segurou-a outra vez com a mão esquerda pousada na amurada. Debruçou-se na borda e lavou os peixes-voadores na água, notando a velocidade desta contra a mão. A mão estava fosforescente do escamar do peixe, e ele observava a corrente de água contra ela. A corrente era menos forte e, ao esfregar o lado da mão contra o costado do esquife, partículas fosforescentes flutuavam à deriva, devagar, para a ré.</p>
+<p>- Está cansado ou a repousar - disse o velho. - Agora, toca a comer o peixe e a repousar também e dormir um pedaço.</p>
+<p>Sob as estrelas, com a noite a arrefecer, comeu metade de um dos pedaços do *dorado* e um dos peixes-voadores, estripado e sem cabeça já.</p>
+<p>-- Que excelente peixe é o *dorado* para comer cozinhado. E que miserável comido cru. Nunca mais me meto num barco, sem sal ou sem limão.</p>
+<p>&quot;Se eu tivesse cabeça, teria durante o dia borrifado a popa, para a água secar e deixar o sal, pensou. Mas não apanhei o *dorado* senão quase ao pôr do sol. Em todo o caso, foi imprevidência. Mas mastiguei-o bem, e não estou agoniado&quot;.</p>
+<p>O céu enevoava-se a leste, e uma após outra iam desaparecendo as estrelas que ele conhecia. Era como se agora se movesse num grande desfiladeiro de nuvens, e o vento caíra.</p>
+<p>- Daqui a três ou quatro dias, vai haver mau tempo - disse. - Mas não esta noite, nem amanhã. Põe-te a dormir, meu velho, enquanto o peixe está sossegado.</p>
+<p>Segurou com força a linha na mão direita, e depois encostou a anca à mão, lançando o peso do corpo contra a madeira da proa. Passou então a linha um pouco mais para baixo e retesou nela a mão esquerda.</p>
+<p>&quot;Enquanto tiver a linha em volta, a minha mão direita é capaz de a agüentar. Se se distrai a dormir, a mão esquerda acordar-me-á a tempo de agarrar a linha. Para a mão direita é duro. Mas é questão de hábito. Mesmo que eu durma vinte minutos ou meia hora, já é bom&quot;. Deitou-se para diante, firmando-se com todo o corpo, e com todo o peso deste sobre a mão direita, e adormeceu.</p>
+<p>Não sonhou com os leões, mas com um imenso bando de porcos-marinhos, que se estendia por oito a dez milhas e estava na época do cio; davam altos pulos no ar e voltavam ao mesmo buraco que haviam aberto na água ao saltar.</p>
+<p>Sonhou depois que estava na aldeia, na cama, e havia nortada, e tinha muito frio e o braço direito dormente porque pousara sobre ele a cabeça e não num travesseiro.</p>
+<p>A seguir, começou a sonhar com a longa praia amarela, e viu o primeiro leão descer a ela ao cair do crepúsculo, e depois vieram os outros leões, e ele estava de queixo assente na madeira da proa, lá onde o navio estava ancorado, com a brisa da tarde, a vir de terra e ele à espera a ver se apareciam mais leões e sentiu-se feliz.</p>
+<p>A lua nascera havia muito tempo mas ele continuava a dormir e o peixe a puxar regularmente e o barco prosseguindo pelo túnel de nuvens.</p>
+<p>Acordou com o sacão do seu punho direito contra a cara e a linha a arder-lhe a mão. Não sentia a mão esquerda mas travou quanto pôde com a direita, e a linha corria. Por fim, a mão esquerda encontrou a linha, e ele fez força com o corpo para trás, e agora queimava-lhe as costas e a mão esquerda, e esta suportava o esforço todo, que violentamente a cortava. Olhou para trás para os tambores de linha, que se desenrolavam com ligeireza. Nesse momento o peixe saltou, espadanando o oceano, e caiu pesadamente.</p>
+<p>Saltou mais uma e outra vez, e o barco deslizava rápido, apesar de a linha continuar a correr, e o velho ia elevando a tensão até à rotura, e elevando novamente e uma vez mais.</p>
+<p>Havia sido atirado contra a proa, tinha a cara no filete de *dorado* e não podia mexer-se.</p>
+<p>&quot;Era por isto que esperávamos, pensou. Toca a agüentar&quot;.</p>
+<p>&quot;Que a linha lhe custe faz com que a linha lhe custe cara&quot;.</p>
+<p>Não podia ver os saltos do peixe, apenas ouvia o estalar do oceano e o pesado espadanar da queda. A velocidade da linha cortava-lhe terrivelmente as mãos, mas sempre soubera que tal aconteceria, e tentava manter a linha nas partes calosas, não a deixar passar na palma ou nos dedos.</p>
+<p>&quot;Se o rapaz aqui estivesse, molharia as voltas da linha, pensou. Sim. Se o rapaz cá estivesse. Se o rapaz cá estivesse&quot;.</p>
+<p>A linha ia correndo sempre, abrandando já, e o velho fazia o peixe pagar cara cada polegada. Levantou da madeira a cabeça, retirando-a do pedaço de peixe que a face esmagara. A seguir, estava de joelhos e, depois, lentamente, de pé. Cedia linha, mas de cada vez mais devagar. Recuou até de onde podia com o pé sentir as reservas de linha, que não via. Havia ainda muita linha, e o peixe tinha de vencer também o atrito da muita linha dentro de água.</p>
+<p>&quot;Sim, pensou. E, agora, já ele saltou mais de uma dúzia de vezes e encheu de ar os sacos ao longo das costas, e não pode descer para morrer lá de onde não posso trazê-lo para cima. Não tarda que comece a andar à volta, e então tenho de puxar por ele. O que o terá excitado tão subitamente? Seria a fome o que o desesperou, ou assustou-se com alguma coisa na noite? Talvez, de repente, tenha sentido medo. Mas era um peixe tão forte e tão calmo, parecia tão destemido e tão seguro de si! É estranho&quot;.</p>
+<p>- É melhor, meu velho, que sejas tu destemido e seguro de ti - disse. - Estás outra vez a agüentá-lo, mas não recuperas linha. Mas não tarda que ele comece a andar à roda.</p>
+<p>O velho segurava com a mão esquerda e os ombros, e debruçou-se e apanhou água na concha da mão direita para tirar da cara o peixe esmagado. Tinha medo de se agoniar, de vomitar e de perder a força. Depois de lavar a cara, meteu a mão na água e deixou-a ficar na água salgada, enquanto fitava o primeiro claror que antecede o nascer do sol. Vai de rumo quase a leste, pensou. O que significa que está cansado e vai com a corrente. Não tarda, terá que andar à volta. E então começa o nosso trabalho&quot;.</p>
+<p>Quando lhe pareceu que a mão direita estivera tempo suficiente na água, retirou-a e olhou para ela.</p>
+<p>Não está mal. E a dor não abate um homem.</p>
+<p>Pegou na linha cuidadosamente, para que ela não calhasse em nenhum dos golpes recentes, e mudou a posição do esforço, para poder meter a mão esquerda na água, do outro lado do esquife.</p>
+<p>- Para uma coisa sem dignidade, não te portaste muito mal - disse à mão esquerda.</p>
+<p>- Mas um momento houve em que não te encontrava.</p>
+<p>&quot;Porque não nasci eu com duas mãos boas? Talvez seja minha a culpa, por não ter treinado esta devidamente. Mas Deus sabe que ela teve bastantes oportunidades de aprender. Não se portou muito mal de noite, apesar de tudo, e só uma vez teve cãibras. Se tornar a ter, que a corte a linha&quot;.</p>
+<p>Quando pensou isto, viu que não estava a pensar claramente, e achou que devia mastigar um bocado mais do *dorado*. &quot;Mas não posso, disse de si para si. É melhor andar com a cabeça no ar, do que enjoar e perder a força. E bem sei que não me agüentava, se o comesse, depois de ter tido a cara metida nele. Guardo-o para uma emergência, até que vá estragar-se. Mas já é tarde demais para tratar das forças com comida. És estúpido, disse consigo. Come o outro peixe-voador&quot;.</p>
+<p>Ali estava, arranjado e pronto, e pegou nele com a mão esquerda e comeu-o, chupando as espinhas e comendo tudo até à cauda.</p>
+<p>&quot;É mais alimentício que quase todos os peixes, pensou.</p>
+<p>Pelo menos, a espécie de força de que eu preciso. Agora já fiz o que podia. Ele que comece às voltas, e vamos à luta&quot;.</p>
+<p>O sol nascia pela terceira vez, desde que ele saíra para o mar, quando o peixe começou às voltas.</p>
+<p>Não podia pela inclinação da linha ver que o peixe começara a andar em círculo.</p>
+<p>Ainda era cedo para isso. Apenas sentia uma ligeira relaxação na linha, e principiou a puxála devagar com a mão direita. A linha retesava-se, como sempre, mas, quando ele atingiu o ponto a partir do qual ela rebentaria, começou a vir. Tirou os ombros e a cabeça de sob a linha, e puxou devagar e com firmeza. Fazia uso de ambas as mãos, num movimento balanceado, e tentava puxar também com o corpo e as pernas, quanto podia. As suas velhas pernas e os ombros rodavam no balanço de puxar.</p>
+<p>- É uma volta muito grande - disse. - Mas anda à volta.</p>
+<p>Depois, a linha não vinha mais, e esticou-a até ver as gotas saltarem ao sol. A linha então fugiu com força, e o velho até ajoelhou e de má vontade deixou-a regressar à água escura.</p>
+<p>Está a percorrer a parte mais afastada do seu círculo. E pensou: há que segurar com quanta força tenho. A tensão encurtará de cada vez o círculo. Talvez daqui a uma hora eu o veja. Por agora, preciso de o convencer e, depois, de o matar.</p>
+<p>Mas o peixe continuava a descrever vagarosamente o seu círculo, e o velho estava encharcado em suor e exausto até à medula dos ossos, duas horas mais tarde. Os círculos, porém, eram já mais curtos, e pela forma como a linha se inclinava, bem se via que o peixe, enquanto nadava, se elevava constantemente.</p>
+<p>Durante uma hora estivera o velho a ver malhas negras diante dos olhos, e o suor ardia-lhe nos olhos e no golpe na testa. Das malhas negras não tinha ele medo. Eram normais, à tensão a que ele estava a puxar a linha. Duas vezes, porém, sentiu-se a desmaiar e a entontecer, e isso afligiu-o.</p>
+<p>- Não podia ir-me abaixo e morrer com um peixe como este - disse. - Agora que o tenho a vir tão lindamente, Deus permita que eu agüente. Hei de dizer cem Padre-Nossos e cem Ave-Marias. Mas não os posso dizer agora.</p>
+<p>&quot;Considera-os como ditos, pensou. Eu digo-os depois&quot;.</p>
+<p>Nesse momento, sentiu uma súbita pancada e um sacão na linha, que segurou com as mãos ambas. Sacão violento, áspero, pesado.</p>
+<p>&quot;Está a bater no chumbo com o dardo, pensou. Isto tinha de acontecer. Ele havia de fazer isto. Pode é fazê-lo saltar, e eu antes queria que ele se ficasse por agora às voltas. Os saltos eram necessários para ele tomar ar. Mas, depois de cada um, a abertura da ferida feita pelo anzol alargará, e ele pode livrar-se&quot;.</p>
+<p>- Não saltes, peixe. Não saltes.</p>
+<p>O peixe atacou o arame várias vezes, e, de cada vez que sacudia a cabeça, o velho dava-lhe um pouco de linha.</p>
+<p>&quot;Tenho de manter-lhe a dor no grau em que está, pensou. A minha não importa. A minha domino eu. Mas a dele pode enlouquecê-lo&quot;.</p>
+<p>Tempo depois, o peixe parou de bater no arame, e começou de novo a descrever um círculo. O velho recuperava agora constantemente linha. Mas sentiu-se outra vez a desmaiar. Apanhou água com a mão esquerda e atirou-a à cabeça. Depois, com mais, friccionou a nuca.</p>
+<p>- Não tenho cãibras. Não tarda que ele venha ao cimo, e eu resisto. Tens de resistir.</p>
+<p>Nem sequer fales nisso.</p>
+<p>Ajoelhou contra a proa e, por um momento, passou mais uma vez a linha pelas costas. &quot;Descanso, enquanto ele dá a volta por fora, e depois levanto-me e puxo-o, quando ele vier por dentro&quot;, decidiu.</p>
+<p>Era uma grande tentação descansar na proa e deixar o peixe descrever por sua conta um círculo, sem recuperar linha. Mas, quando a tensão mostrou que o peixe ia na volta a passar de frente para o barco, o velho pôs-se de pé e iniciou o balancear e puxar de dobadoura que o fez recuperar a linha que o peixe ganhara.</p>
+<p>&quot;Estou mais cansado do que nunca, pensou, e levanta-se o vento. Mas é bom para o puxar. Preciso imenso do vento&quot;.</p>
+<p>&quot;Descanso na próxima volta, quando ele for para fora - disse. - Sinto-me muito melhor. Depois, mais duas ou três voltas, e tenho-o comigo.</p>
+<p>O chapéu de palha estava caído para a nuca, e o velho abateu-se na proa com o sacão da linha, quando o peixe começou a voltar.</p>
+<p>&quot;Trabalha tu, peixe. Espero-te na volta&quot;.</p>
+<p>O mar engrossara consideravelmente. Era, porém, uma brisa de bom tempo, e precisava dela para regressar.</p>
+<p>- Farei rumo a sudoeste - disse. - Um homem nunca se perde no mar, e a ilha é muito comprida.</p>
+<p>Foi na terceira volta que viu o peixe.</p>
+<p>Viu-o primeiro como uma negra sombra que levou tanto tempo a passar sob o barco, que não pode crer no comprimento.</p>
+<p>Não - exclamou. - Não pode ser tão grande.</p>
+<p>Mas era assim grande; e, no fim dessa volta, veio à superfície a umas trinta jardas apenas, e o homem viu-lhe a cauda fora de água. Era mais alta do que uma grande foice e cor de alfazema pálida, acima de água azul-escura. Ao passar mesmo abaixo da superfície, o velho via-lhe o imenso bojo e as listras de púrpura que o enfaixavam. A barbatana dorsal estava retraída mas as peitorais, medonhas, abertas de par em par.</p>
+<p>Nesta volta, o velho viu o olho do peixe e dois peixes-ventosas, cinzentos, que nadavam à sua volta. Às vezes, agarravam-se a ele. Outras, disparavam para longe. Outras ainda, nadavam serenamente na sombra do grande. Tinham mais de três pés de comprido e ao nadarem depressa, chicoteavam com o corpo todo, como enguias.</p>
+<p>O velho suava, mas por outra causa além do sol. Em cada volta calma e plácida que o peixe dava, recuperava linha, e tinha a certeza de que, com mais duas voltas, teria oportunidade de se servir do arpão.</p>
+<p>&quot;Mas preciso dele bem perto, perto, perto, pensou. Não devo apontar à cabeça.</p>
+<p>Preciso de acertar no coração&quot;.</p>
+<p>&quot;Tem calma e força, velho&quot; - disse.</p>
+<p>Na volta seguinte, o dorso do peixe estava de fora, mas ainda um pouco afastado do barco. Na outra volta, continuava demasiado afastado, mas mais fora de água, e o velho teve a certeza de que, ganhando mais linha, o conseguiria pôr ao lado do esquife.</p>
+<p>Já muito antes preparara o arpão, cuja corda fina estava numa cesta redonda, com a ponta amarrada às abitas da proa.</p>
+<p>O peixe aproximava-se na sua volta, calmo e belo à vista, apenas movendo a grande cauda. O velho puxou-o quanto pôde, para o trazer para mais perto. Por um instante, o peixe deitou-se um pouco de lado. Logo se endireitou e principiou outra volta.</p>
+<p>- Fi-lo mexer! - exclamou o velho. - E é que fiz.</p>
+<p>Sentiu-se de novo a desmaiar, mas segurou no grande peixe com quanta força pôde. &quot;Mexi-o, pensou. Talvez que desta vez o apanhe. Puxem, mãos. Agüentem, pernas.</p>
+<p>Cabeça, não me falhes. Não me falhes. Nunca me falhaste. Desta vez, apanho-o&quot;.</p>
+<p>Mas, quando empregou a fundo o seu esforço, começando muito antes de o peixe estar ao pé do barco, aquele voltou-se, endireitou-se, e nadou para longe.</p>
+<p>- Peixe! - disse o velho. - Peixe! Seja como for, tu vais morrer. Precisas também de me matar?</p>
+<p>&quot;Assim não se consegue nada&quot;, pensou. A boca, muito seca, não o deixava falar, mas não podia chegar à água. &quot;Já não agüento muitas mais voltas. Sim, agüentas, disse consigo. Agüentas como nunca&quot;.</p>
+<p>Na volta seguinte, quase o apanhou. Mas mais uma vez o peixe se endireitou e nadou devagar para longe.</p>
+<p>&quot;Tu estás a matar-me, peixe, pensou o velho. Mas tens todo o direito. Nunca vi uma coisa maior, ou mais bela, ou mais serena ou mais nobre do que tu, meu irmão. Vem e mata-me. Não quero saber qual de nós mata&quot;.</p>
+<p>&quot;Agora estás tu a perder a cabeça, pensou. E não deves perder a cabeça. Não a percas, e aprende a sofrer como um homem. Ou como um peixe&quot;.</p>
+<p>- Reanima-te, cabeça - disse numa voz que mal ouvia. Reanima-te.</p>
+<p>Duas vezes mais aconteceu o mesmo.</p>
+<p>&quot;Não sei&quot;, pensou o velho. Estivera a ponto de sentir-se morrer, de cada vez. &quot;Não sei. Mas torno a tentar&quot;.</p>
+<p>Tornou a tentar, e sentiu-se esmorecer, quando voltou o peixe. O peixe endireitouse, e afastou-se outra vez, lentamente, com a grande cauda balouçando no ar.</p>
+<p>&quot;Torno a tentar&quot;, prometeu o velho a si próprio, embora nem sentisse as mãos e apenas visse por lampejos.</p>
+<p>Tentou de novo, e foi o mesmo. &quot;Pois é&quot;, pensou, e sentia-se desfalecer, antes de principiar; &quot;hei de tornar a tentar&quot;.</p>
+<p>Convocou toda a sua dor, quanto lhe restava de forças, e o seu orgulho perdido, e tudo lançou contra a agonia do peixe, e o peixe veio rente à borda e nadou mansamente junto à borda, com o nariz quase roçando o costado do barco, e começou a passar-lhe por baixo, longo, fundo, largo, prateado, listrado de púrpura, interminável nas águas.</p>
+<p>O velho largou a linha, calcou-a com o pé, levantou o arpão ao alto e fê-lo descer, com toda a força que tinha e mais força que no momento invocou, pelo flanco do peixe adentro, mesmo por trás da grande barbatana peitoral que alta se erguia no ar à altura do peito do homem. Sentiu o ferro entrar e debruçou-se sobre ele e fê-lo entrar mais e carregou depois com o seu peso em cima.</p>
+<p>O peixe então reanimou-se, com a morte em si, e saltou bem fora de água, patenteando O seu grande comprimento, a sua envergadura, o seu poder inteiro, a sua beleza.</p>
+<p>Parecia pairar no ar, acima do velho no esquife. Depois, caiu na água com estrépito, lançando espuma ao velho e por todo o barco.</p>
+<p>O velho sentiu-se a desmaiar, agoniado, não via claro. Mas desembaraçou a linha do arpão, e deixou-a correr devagar nas mãos esfoladas e, quando pôde voltar a ver, o peixe estava de costas, com a barriga prateada para cima. O cabo do arpão erguia-se, numa certa inclinação, do flanco do peixe, e o mar mudava de cor com o vermelho do sangue do seu coração. Primeiro era escuro como um cardume na água azul e funda de mais de uma milha. Depois, espalhou-se como uma nuvem. O peixe, estava prateado, quieto, flutuando ao sabor das ondas.</p>
+<p>O velho olhou atentamente, no relance de visão que teve. Passou então duas voltas da linha do arpão nas abitas da proa, e pousou a cabeça nas mãos.</p>
+<p>- Não me deixes perder a cabeça - disse contra a madeira da proa. - Sou um velho exausto. Mas matei este peixe que é meu irmão, e tenho agora de fazer o trabalho vil.</p>
+<p>&quot;Devo tratar agora dos laços e do cabo para o amarrar ao barco, pensou. Mesmo que fôssemos dois e o inundássemos para embarcar o peixe, este esquife não o agüentaria.</p>
+<p>Tenho de preparar tudo, depois alá-lo, espiá-lo bem, pôr o mastro e largar a vela rumo a casa&quot;.</p>
+<p>Começou a puxar o peixe para o ter junto do esquife e poder passar-lhe uma linha às guelras e a sair pela boca e amarrar assim a cabeça à proa. &quot;Quero vê-lo, pensou, tocá-lo, senti-lo. É a minha fortuna. Mas não é por isso que quero apalpá-lo. Creio que lhe senti o coração. Quando empurrei o arpão pela segunda vez. Trá-lo para cá e prende-o bem e passa-lhe um nó corredio à cauda e outro pelo meio para o amarrar ao esquife&quot;.</p>
+<p>- Toca a trabalhar, velhote - disse. Bebeu um muito pequeno gole de água. - Agora que a luta acabou, há trabalho de sobra.</p>
+<p>Ergueu o olhar para o céu, e lançou-o depois ao seu peixe. Observou o sol cuidadosamente. &quot;Não é muito mais de meio-dia, pensou. E o vento está a levantar-se. As linhas não interessam nada agora. O rapaz e eu as emendaremos em casa&quot;.</p>
+<p>- Anda, peixe. - Mas o peixe não veio. Balanceava-se nas águas, e o velho puxou o esquife até ele.</p>
+<p>Quando ficaram lado a lado, com a cabeça do peixe encostada à proa, não queria crer no tamanho dele. Desamarrou, porém, das abitas o cabo do arpão, passou-o pelas guelras, fê-lo sair pelas maxilas, deu uma volta pela lança, meteu-o pelas outras guelras, deu outra volta pelo dardo, fez um nó do duplo cabo e prendeu-o às abitas da proa. Cortou então o cabo, e foi à popa para espiar a cauda. O peixe, de púrpura e prata, passara a prateado só, e as listras tinham a cor violeta clara da cauda. Eram mais largas que uma mão de homem com os dedos abertos, e o olho do peixe destacava-se tanto como os espelhos de um periscópio ou um santo numa procissão.</p>
+<p>- Era a única maneira de o matar - disse o velho. Desde que bebera a água, estava a sentir-se melhor e certo de que não se iria abaixo, nem a cabeça se esvairia. - - Tem mais de setecentos quilos, assim como é. Talvez muito mais. Se dá dois terços limpos, a sessenta cêntimos o quilo?...</p>
+<p>Precisava de um lápis. A cabeça não me chega a tanto. Mas acho que o grande DiMaggio se orgulharia hoje de mim. Eu não tinha &quot;esporas de osso&quot;. Mas as mãos e as costas doem de verdade. - - Que será uma &quot;espora de osso&quot;?, pensou. Talvez seja coisa de ter-se sem se saber.</p>
+<p>Amarrou o peixe à proa, à popa e a meia-nau. Era tão grande que era quase como ter ao lado um barco muito maior. Cortou um pedaço de linha e prendeu a queixada inferior do peixe à lança, para que a boca se não abrisse, e navegassem o melhor possível. Enfiou depois o mastro e, com o pau que era a sua carangueja e o botá-ló bem espiado, a vela remendada desfraldou-se, o barco começou a mover-se e, com a borda na água à popa, foi de rumo a sudoeste.</p>
+<p>Não precisava o velho de bússola para lhe dizer para onde ficava o sudoeste.</p>
+<p>Apenas precisava de sentir os ventos e o bater da vela. É melhor deitar uma linha com um engodo e ver se arranjo de comer, de que beba o suco. Mas não encontrou nada que pôr na linha e as sardinhas estavam podres. Por isso, com o croque apanhou à passagem um pedaço de sargaço amarelo, e sacudiu-o, fazendo com que os pequenos camarões que nele havia caíssem no fundo do barco. Havia mais de uma dúzia, a saltar como pulgas do mar. O velho atirava-lhes as cabeças fora com um piparote, e comia-os, mastigando cascas e rabos.</p>
+<p>Eram muito pequenos, mas alimentavam e sabiam bem.</p>
+<p>O velho ainda tinha na garrafa umas duas goladas de água, e bebeu meia depois de comidos os camarões. O esquife navegava regularmente, tendo-se em conta a carga, e o velho pilotava-o com a cana do leme debaixo do braço. Tinha o peixe diante dos olhos, e bastava-lhe olhar para as mãos e sentir as costas contra a popa para saber que tudo acontecera de facto e não havia sido um sonho. A certa altura, quando próximo do fim estivera a sentir-se tão mal, pensara que talvez fosse um sonho. Depois, quando vira o peixe saltar da água e ficar suspenso no ar antes de cair, tivera a sensação de que algo havia de muito estranho, e não queria crer. É que então não via bem, e agora via como sempre vira.</p>
+<p>Agora, sabia que o peixe existia e que as mãos e as costas não eram sonho. &quot;As mãos curam-se depressa pensou. Deixei-as sangrar e a água salgada as sarará. A água escura da verdadeira corrente do Golfo é a melhor panacéia que há. O que eu preciso é agüentar a cabeça. As mãos cumpriram o seu dever, e navegamos a preceito. Com a boca fechada e a cauda a dar a dar, cá vamos como irmãos&quot;. Começou então a poder arrumar as idéias e pensou: &quot;É ele quem me leva ou sou eu quem o leva a ele? Se eu o levasse a reboque, a questão não se punha. Nem se punha também, se o peixe viesse no barco, perdida a dignidade toda. Mas navegamos juntos, lado a lado&quot;. E o velho pensou: &quot;Pois que seja ele a levar-me, se isso lhe dá gosto. Eu só pela manha valho mais do que ele, que me não queria mal&quot;.</p>
+<p>Navegavam bem, e o velho mergulhou as mãos na água salgada e fez por manter claras as idéias. Havia altos cúmulos e bastantes cirros por cima deles, e o velho sabia que assim a brisa duraria a noite inteira. Fitava constantemente o peixe, para ter a certeza de que era verdade. Não passara uma hora, quando o primeiro tubarão o mordeu.</p>
+<p>O tubarão não era acidental. Viera de muito fundo, ao dispersar-se no mar a escura nuvem de sangue. Ascendera tão rapidamente e tão absolutamente sem cautelas, que abriu a superfície das águas azuis e apareceu ao sol. Caiu depois no mar e farejou e começou a nadar na esteira do esquife e do peixe.</p>
+<p>Por vezes, perdia o cheiro. Tornava, porém, a dar com ele, ou a sentir apenas um vago rasto, e nadava rapidamente na esteira. Era um enorme &quot;Mako&quot;, feito para nadar tão velozmente como o mais veloz peixe dos mares, e tudo nele era belo exceto as queixadas.</p>
+<p>O dorso era azul como o de um espadarte, a barriga prateada, e os flancos macios e belos. Era tal qual um espadarte, com a diferença das medonhas queixadas que levava cerradas ao nadar veloz, logo abaixo da superfície, com a alta barbatana dorsal anavalhando as águas sem vacilar. Dentro dos lábios apertados, as oito ordens de dentes inclinavam-se para o interior da boca. Não eram os vulgares dentes piramidais da maior parte dos tubarões. Eram como os dedos de uma mão humana quando crispada em garra. Eram quase tão compridos como os dedos do velho e afiados como navalhas dos dois lados. Eis um peixe feito para comer todos os peixes do mar, mesmo os velozes e fortes e bem armados, que outro inimigo não têm. Aí vinha ele por ter cheirado melhor, e a barbatana dorsal azul cortava as águas.</p>
+<p>Quando o velho o viu vir, reconheceu que era um tubarão que nada temia e havia de fazer exatamente o que lhe apetecia. Preparou o arpão e amarrou a corda, enquanto observava a chegada do tubarão. A corda era curta, por lhe faltar o que ele cortara para prender o peixe.</p>
+<p>O velho sentia-se bem da cabeça e resoluto, mas alimentava pouca esperança.</p>
+<p>&quot;Não há tão grande bem que sempre dure -- pensou. E lançou um olhar ao grande peixe, ao ver o tubarão aproximar-se. -- Podia bem ter sido um sonho. Não posso impedi-lo de me atingir, mas talvez consiga apanhá-lo. *Dentuço*, pensou. O diabo leve a tua mãe&quot;.</p>
+<p>O tubarão veio pela popa e, quando chegou ao peixe, o velho viu-lhe a boca abrir-se e os olhos estranhos e o estalo -- chope! -- dos dentes a fecharem-se na carne, logo acima da cauda. A cabeça do tubarão estava fora de água e o dorso vinha saindo, e o velho ouvia a pele e a carne a rasgarem-se no grande peixe, quando cravou o arpão na cabeça do tubarão, no ponto de intersecção da linha dos olhos com a linha do nariz. Tais linhas não existiam.</p>
+<p>Existiam apenas a possante cabeça de um azul ferrete e os grandes olhos e as queixadas investindo estralejantes e de engolir tudo. Mas era aquela a localização do cérebro, e o velho feriu. Feriu-o com as suas mãos ensangüentadas, que manejavam vigorosamente um bom arpão. Feriu sem esperança, mas com decisão e total malignidade.</p>
+<p>O tubarão rebolou e o velho viu-lhe o olhar morto, e tornou a rebolar envolvendose em duas voltas de corda. O velho sabia-o morto, mas o tubarão é que não aceitava tal.</p>
+<p>Depois, de costas, com a cauda a bater e as queixadas a estralejar, o tubarão rasgou as águas como um barco de corrida. Onde a cauda batia, a água espumejava, e três quartos do corpo iam de fora, quando a corda se retesou, vibrou e rebentou. O tubarão ficou por momentos quieto à superfície, o velho a observá-lo. E, depois, afundou-se muito devagar.</p>
+<p>- Levou-me uns vinte quilos - disse alto o velho. &quot;E também o meu arpão e a corda toda, pensou, e o meu peixe está outra vez a sangrar e outros virão&quot;.</p>
+<p>Não lhe agradava olhar já para o peixe, mutilado como ficara. O peixe ser atingido fora como se ele próprio o tivesse sido.</p>
+<p>&quot;Mas matei o tubarão que tocou no meu peixe. E era o maior *dentuço* que jamais vi. E sabe Deus que tenho visto dos grandes&quot;.</p>
+<p>&quot;Não há bem que sempre dure. Quem me dera que tivesse sido um sonho, que eu não tivesse pescado o peixe e estivesse sozinho na cama, em cima dos jornais&quot;.</p>
+<p>- Mas o homem não foi feito para a derrota - disse. - Um homem pode ser destruído, mas não derrotado. Tenho pena de ter morto o peixe. Agora vem o pior, e nem sequer me resta o arpão. O *dentuço* é feroz e hábil e forte e inteligente. Mas eu fui mais inteligente do que ele. Talvez não. Talvez só estivesse mais bem armado.</p>
+<p>- Não penses, velho - disse alto. - Segue o teu rumo, e aceita o que vier.</p>
+<p>&quot;Preciso de pensar. Porque nada mais me resta. Isso e o &quot;baseball&quot;. Gostava de saber se o grande DiMaggio gostaria da maneira como lhe acertei nos miolos. Não foi grande coisa. Qualquer o faria. Mas não achas que o estado das minhas mãos equivale às &quot;espuelas&quot;? Não posso saber. Nunca sofri do calcanhar, a não ser daquela vez em que a nadar pus o pé na jamanta e ela me deu um choque que me paralisou a perna e provocou uma dor intolerável&quot;.</p>
+<p>Pensa em coisas mais alegres, velhote - comentou. - Minuto a minuto, estás mais perto de casa. E vais mais leve, com vinte quilos a menos.</p>
+<p>Sabia muito bem o que podia acontecer, quando atingisse o interior da corrente.</p>
+<p>Mas nada havia a fazer.</p>
+<p>- E há! - exclamou. -- Posso atar a faca à ponta de um dos remos.</p>
+<p>E assim fez, com a cana do leme debaixo do braço e o pé em cima do extremo da vela.</p>
+<p>- Agora sou ainda um velho. Mas não estou desarmado.</p>
+<p>A brisa refrescara e singravam ligeiros. Contemplava apenas a parte anterior do peixe e alguma esperança lhe voltou.</p>
+<p>&quot;É tolice não ter esperança, pensou. Além de que suponho que é pecado. Não penses no pecado. Já sem ele há problemas de sobra. E do pecado não tenho entendimento&quot;.</p>
+<p>&quot;Não tenho dele entendimento, e até me parece que não acredito nele. Talvez fosse pecado matar o peixe. Julgo que terá sido, embora o tenha morto para viver e dar de comer a muita gente. Mas então tudo é pecado. Não penses no pecado. É tarde demais para isso, e há gente paga para pensar nele. Eles que pensem. Tu nasceste para pescador, como os peixes para ser pescados. S. Pedro era pescador, como o pai do grande DiMaggio&quot;.</p>
+<p>Gostava, porém, de pensar em todas as coisas em que se implicava e, uma vez que não havia que ler e não tinha rádio, pensava muito, e continuou a pensar no pecado. &quot;Não mataste o peixe só para viver e vendê-lo para ser comido. Mataste-o por amor-próprio e porque és um pescador. Amavá-lo quando estava vivo, e ama-lo depois de morto. Se o amas, não é pecado matá-lo. Ou será mais?&quot;</p>
+<p>-c- Tu pensas demais, velhote - disse em voz alta.</p>
+<p>&quot;Mas gozaste com a morte do *dentuço*, pensou. Vive de peixe como tu. Não é dos que andam aos restos, nem um apetite ambulante como alguns tubarões são. É belo e nobre e não conhece o medo&quot;.</p>
+<p>- Matei-o em legítima defesa - exclamou. - E matei-o muito bem.</p>
+<p>&quot;Além de que, pensou, tudo mata, de uma maneira ou de outra. Pescar mata-me, exatamente como me mantém vivo. O rapaz mantém-me vivo. Não devo iludir-me demais&quot;.</p>
+<p>Debruçou-se da borda e arrancou um pedaço de carne do peixe, de onde o tubarão o encetara. Mastigou e notou a qualidade e o sabor. Era rija e suculenta como verdadeira carne, mas não era vermelha. Não era fibrosa; na lota valeria um preço dos mais altos. Não havia, porém, maneira de tirar da água o cheiro dela, e o velho sabia que o pior estava para vir.</p>
+<p>A brisa era constante. Rondara um pouco para nordeste, o que significava que não cairia. O velho perscrutava em frente, mas não enxergava vela ou o casco ou fumo de qualquer navio. Havia apenas os peixes-voadores que saltavam para cada lado da proa e as massas amarelas do sargaço. Nem um pássaro enxergava.</p>
+<p>Velejara duas horas, recostado na popa, manducando às vezes um bocadito do peixe, fazendo por repousar e criar forças, quando viu o primeiro de um par de tubarões.</p>
+<p>- *Ay*! - exclamou. Não há tradução para o que é talvez apenas um ruído como o que um homem emitiria, involuntariamente, ao dar com as unhas em qualquer parte.</p>
+<p>- *Galanos*. - Vira vir a segunda barbatana atrás da primeira, e identificara ambas como peixes-martelos, por serem castanhas e triangulares as barbatanas, e pelo varrer das caudas. Haviam dado com o cheiro, estavam excitados e, na estupidez da grande fome que tinham, perdiam e achavam o cheiro na excitação em que vinham. Mas aproximavam-se sempre.</p>
+<p>O velho prendeu a ponta da vela e segurou a cana do leme. Pegou depois no remo com a navalha presa à extremidade. Ergueu-o ao de leve porque as mãos doridas se recusavam. Abriu-as e fechou-as nele, levemente, para as reativar. Apertou-as com firmeza, então, para que aceitassem a dor sem vacilar, e esperou pelos tubarões. Via-lhes as cabeças em forma de pá, achatadas, largas, e as grandes barbatanas peitorais ponteadas de branco.</p>
+<p>Eram tubarões nojentos, mal cheirosos, que tanto matavam como andavam aos restos e, com fome, até mordiam um remo ou o leme de um barco. Eram estes tubarões quem decepava as pernas e as mãos das tartarugas, quando elas dormiam à superfície, e que, com a fome, atacavam um homem dentro de água, mesmo que o homem não cheirasse a sangue de peixe nem tivesse nele os limos que os peixes trazem.</p>
+<p>- *Ay! Galanos*. Ora venham os *galanos*.</p>
+<p>Vieram. Mas não como o &quot;mako&quot; tinha vindo. Um voltou-se e sumiu-se debaixo do esquife, e o velho sentia o esquife tremer com os puxões que ele dava ao peixe. O outro fitou o velho com os seus olhos amarelos e fendidos, e aproximou-se veloz, com o semicírculo das queixadas escancarado, para morder o peixe onde já fora mordido.</p>
+<p>Claramente se desenhava no alto da cabeça castanha e do dorso, o ponto onde os miolos se ligavam à espinha dorsal, e o velho cravou aí a faca, retirou-a, e tornou a cravá-la no olho amarelo, de gato. O tubarão largou o peixe e deslizou para o fundo, engolindo na morte o que arrancara.</p>
+<p>O esquife ainda tremia com a destruição que o outro estava fazendo no peixe, e o velho soltou a vela, para o barco dar uma guinada e descobrir o outro tubarão. Quando o viu, debruçou-se na borda e atacou-o. Acertou na carne, e o flanco era duro e a faca mal penetrou. A pancada magoou-lhe não só as mãos como o ombro. Mas o tubarão ascendeu outra vez muito lépido, de cabeça erguida, e o velho acertou-lhe em cheio no centro da cabeça achatada, quando o nariz saiu da água apontado ao peixe. O velho retirou a lâmina e tornou a ferir exatamente no mesmo ponto. O tubarão continuava de queixadas abocanhadas no peixe, e o velho esfaqueou-o no olho esquerdo. O tubarão não abriu a boca.</p>
+<p>Não! -- exclamou o velho, e meteu-lhe a faca entre as vértebras e os miolos. Era um golpe fácil de dar, e sentiu a cartilagem rasgar-se. O velho virou o remo e meteu a lâmina nas queixadas do tubarão, para lhas abrir. Torceu-a e, quando o tubarão se afundou, disse: - Vai, *galano*! Vai para as profundas visitar o teu amigo, ou talvez ele seja a tua mãe.</p>
+<p>O velho limpou a lâmina da faca e pousou o remo. Pegou então na ponta da vela, que se encheu, e repôs o esquife no rumo certo.</p>
+<p>- Devem ter-lhe levado um quarto, e da melhor carne. Quem me dera que tivesse sido um sonho, que eu nunca o tivesse pescado. Lamento muito, peixe. Assim, nada está bem. - Calou-se, e nem queria olhar para o peixe. Este, exangue e lavado pelas águas, estava da cor do estanho dos espelhos, mas as listras ainda se viam.</p>
+<p>- Não devia ter saído tão para o largo, peixe. Nem por ti, nem por mim. Desculpa, peixe.</p>
+<p>&quot;E agora, disse de si para si, vê se a atadura da faca está em condições. E trata da tua mão, porque ainda está mais por vir&quot;.</p>
+<p>&quot;Quem me dera uma pedra para a faca, continuou, depois de ter verificado a amarração ao remo. Eu devia ter trazido uma pedra. Devias ter trazido muitas coisas. Mas não as trouxeste, meu velho. E agora já não é ocasião de pensar no que não tens. Pensa no que podes fazer com o que há&quot;.</p>
+<p>- Dás-me muito bons conselhos! - exclamou. Estou farto de te ouvir.</p>
+<p>Segurou a cana debaixo do braço, e meteu ambas as mãos na água, enquanto o esquife singrava.</p>
+<p>- Sabe Deus quanto levou este último. Mas vai agora muito mais ligeiro. - Nem queria pensar na barriga mutilada do peixe. Bem sabia que cada um dos sacões do tubarão significara carne arrancada e que o peixe agora deixava um rasto aos tubarões, mais largo que uma estrada pelo mar fora.</p>
+<p>&quot;Era um peixe para manter um homem durante o Inverno todo, pensou. Não penses nisso. Repousa e trata de pôr as mãos em estado de defender o que resta dele. O cheiro do sangue das minhas mãos nada é com todo o que vai pela água. Além de que não sangram muito. Nenhum dos golpes vale alguma coisa. E o sangrar pode evitar as cãibras da mão esquerda&quot;.</p>
+<p>&quot;Em que posso eu pensar agora? Em nada. Pois não pensarei em nada, e esperarei os que hão de vir. Quem me dera que tivesse sido um sonho. Quem sabe? Podia ter acabado bem&quot;.</p>
+<p>O tubarão seguinte era um peixe-martelo. Veio como um porco à pia, se um porco tivesse uma bocarra tamanha que nos coubesse lá a cabeça. O velho deixou-o morder, e depois enfiou-lhe a faca nos miolos. Mas o tubarão pulou para trás ao rebolar, e a lâmina quebrou-se.</p>
+<p>O velho instalou-se a governar o barco. Nem sequer se pôs a ver o grande tubarão a afundar-se lentamente nas águas, primeiro em tamanho natural, depois pequeno, a seguir, insignificante. O que sempre fascinara o velho. Mas nem sequer se pôs a ver.</p>
+<p>- Tenho o croque. Mas não serve. Tenho os dois remos, e a cana do leme, e o cacete.</p>
+<p>&quot;Agora, já me venceram, pensou. Estou velho para matar tubarões à pancada. Mas hei de lutar, enquanto tiver remos e o cacete e a cana&quot;.</p>
+<p>Meteu as mãos na água, para as amaciar. A tarde ia no fim, e só via mar e céu.</p>
+<p>Havia, porém, no céu mais vento do que antes, e esperava não tardar a enxergar terra.</p>
+<p>- Estás cansado, velho - disse. - Estás cansado de todo.</p>
+<p>Os tubarões não voltaram a atacar antes do pôr do sol.</p>
+<p>O velho viu as barbatanas castanhas avançando pelo largo rasto que o peixe devia deixar nas águas. Nem sequer vinham farejando. Vinham enfiados ao esquife, nadando lado a lado.</p>
+<p>Prendeu a cana, amarrou a ponta da vela, e estendeu a mão para o cacete, debaixo da popa. Era um remo partido e serrado depois, com quase um metro. Só podia ser manejado eficazmente com uma das mãos, por causa do chanfro do punho, e segurou-o com a mão direita, bem fechada nele, ao ver chegar os tubarões. Ambos eram *galanos*.</p>
+<p>&quot;Devo deixar o primeiro morder bem, e dar-lhe depois uma pancada na ponta do nariz ou mesmo no alto da cabeça&quot;, pensou.</p>
+<p>Os dois tubarões chegaram juntos, e, quando o mais próximo abriu a goela e enterrou as queixadas no flanco prateado do peixe, ele levantou o cacete ao alto e deixou-o cair pesadamente no cimo da larga cabeça do tubarão. No cair do cacete, sentiu a elástica solidez dela. Mas sentiu também a rigidez do osso, e tornou a bater com força, mas na ponta do nariz, quando o tubarão já se soltava do peixe.</p>
+<p>O outro tubarão andara cá e lá, e aí vinha ele de goela escancarada. O velho bem via pedaços da carne do peixe a saltarem-lhe do canto da boca, ao atacar o peixe e fechar as queixadas. Voltou-se a ele e acertou-lhe na cabeça, e o tubarão fitou-o e arrancou a carne.</p>
+<p>O velho deu-lhe outra vez, já ele se afastava para engolir, e acertou apenas na elasticidade sólida e maciça.</p>
+<p>- Vem, *galano*. Volta outra vez.</p>
+<p>O tubarão veio de carreira, e o velho acertou-lhe, fechava ele a boca. Acertou-lhe em cheio e de tão alto quanto podia levantar o cacete. Desta vez, sentiu o osso na base do crânio e tornou a dar-lhe no mesmo sítio, enquanto o tubarão molemente arrancava a carne e se sumia do peixe.</p>
+<p>O velho ficou a ver se ele voltava, mas nenhum voltou. Tempo depois, um deles apareceu à superfície, nadando em círculo. Não viu mais a barbatana do outro.</p>
+<p>&quot;Não podia esperar matá-los, pensou. No meu tempo, sim. Mas magoei-os de verdade, e nenhum deles se deve sentir muito bem. Se tivesse um pau com duas pegas, matava de certeza o primeiro. Até agora&quot;.</p>
+<p>Para o peixe não queria olhar. Sabia que metade dele fora destruída. O sol desaparecera, enquanto durara a luta com os tubarões.</p>
+<p>Não tarda que seja noite - disse. – Hei de ver então o clarão de Havana. E, se estiver muito para leste, verei as luzes de uma das praias novas.</p>
+<p>&quot;Já não posso estar muito ao largo. Espero que ninguém se tenha afligido. Claro que o rapaz se aflige. Mas estou certo de que terá confiado. Muitos pescadores mais velhos se afligirão. E muitos outros também. Vivo numa boa terra&quot;.</p>
+<p>Com o peixe não podia falar, porque o peixe estava todo estragado. Veio-lhe então uma idéia à cabeça.</p>
+<p>- Semipeixe! - exclamou. - α peixe que tu eras! Desculpa ter vindo tão para o largo.</p>
+<p>Dei cabo de nós ambos. Mas matamos muitos tubarões, tu e eu, e demos cabo de muitos outros. Quantos mataste tu, meu velho peixe? Não tens para nada essa lança na cabeça.</p>
+<p>Gostou de pensar no peixe e no que este faria a um tubarão, se nadasse em liberdade. &quot;Devia ter-lhe cortado a lança para lutar com ele&quot;, pensou. Mas machado não havia, e agora nem sequer a faca.</p>
+<p>&quot;Se tivesse, e amarrasse a lança ao remo... que arma! E é que havíamos então lutado juntos. Que farás, se eles voltam de noite? Que podes tu fazer?&quot; Lutar - respondeu. - Lutar até morrer.</p>
+<p>Na treva, porém, sem clarão fulgindo, nem luzes, só com o vento e o firme impulso da vela, sentiu-se como se já estivesse morto. Juntou as mãos para sentir as palmas. Não estavam mortas, e era capaz de sentir a dor da vida, apenas com abri-las e fechá-las.</p>
+<p>Encostou as costas à popa, e reconheceu que não estava morto. Os ombros lho disseram.</p>
+<p>&quot;Tenho para rezar todas as orações que prometi, se apanhasse o peixe, pensou. Mas estou muito cansado para as rezar agora. É melhor pegar no saco e pô-lo pelos ombros&quot;.</p>
+<p>Deitado na popa, governava o barco e esperava que a claridade surgisse no céu.</p>
+<p>&quot;Talvez eu tenha a sorte de chegar com a metade dianteira. Devia caber-me alguma sorte.</p>
+<p>Não. Violaste a sorte, quando saíste para o largo demais&quot;.</p>
+<p>- Não sejas tolo! - exclamou. - E não adormeças e governa. Ainda podes ter muita sorte.</p>
+<p>&quot;Gostava de comprar alguma, se há sítio onde se venda&quot;.</p>
+<p>&quot;Com que havia de comprá-la? Perguntou a si próprio. Havia de comprá-la com um arpão perdido, uma faca partida e duas mãos desfeitas?&quot;</p>
+<p>- E podias - disse. - Querias comprá-la com oitenta e quatro dias no mar. E quase ta venderam.</p>
+<p>&quot;Não devo pensar em tolices. A sorte é coisa que vem de muitas formas. Quem sabe reconhecê-la? No entanto, eu aceitava alguma em qualquer forma, e pagava o que me pedissem. Quem me dera ver o clarão das luzes. Quem me dera tanta coisa! Mas é isto o que eu quero agora&quot;. Procurou instalar-se mais confortavelmente ao leme, e pela dor sabia que não estava morto.</p>
+<p>Viu o reflexo das luzes da cidade, por volta do que seriam às dez horas da noite. Era perceptível apenas, a princípio, como a claridade no céu antes de a lua nascer. Depois, viu as luzes firmes no oceano que engrossava com o refrescar da brisa. Navegava dentro do clarão e pensou que não tardaria a passar a borda da corrente.</p>
+<p>&quot;Agora, acabou-se. Se calhar, atacam-me outra vez. Mas que pode um homem contra eles, no escuro, sem armas?&quot;</p>
+<p>Sentia-se dormente, dorido, e as feridas e as partes mais esforçadas do corpo doíam-lhe com o frio da noite. &quot;Espero não ter de lutar mais, pensou. Tanto espero não ter de lutar outra vez!&quot;</p>
+<p>Mas, por volta da meia-noite, lutou e dessa vez sabia que era inútil. Vieram em massa, e apenas via as linhas que as barbatanas abriam na água e a fosforescência deles ao atirarem-se ao peixe. Batia-lhes na cabeça, ouvia o estalo das queixadas, sentia o tremer do esquife quando eles mordiam por baixo. Batia-lhes desesperadamente no que apenas sentia e ouvia, e sentiu que alguém lhe agarrava no cacete, que se sumiu.</p>
+<p>Arrancou a cana do leme, e bateu e feriu com ela, segurando-a com ambas as mãos, abatendo-a vezes seguidas.</p>
+<p>Mas vinham pela proa, um após outro, juntos, arrancando pedaços de carne, que brilhavam dentro do mar quando eles se voltavam para um novo ataque.</p>
+<p>Veio, por fim, um, que se atirou à cabeça, e o velho viu que tudo acabara. Acertou com a cana na cabeça do tubarão, cujas maxilas estavam presas na dureza da cabeça do peixe, que se não rasgava. Vibrou a pancada uma, duas, três vezes. Ouvia a cana partir-se, e espicaçou o tubarão com a ponta estilhaçada. Sentiu-a penetrar e, ciente de que era aguçada, enterrou-a mais. O tubarão soltou-se e rolou para longe. Era o último tubarão do bando que aparecera. Nada mais havia de comer.</p>
+<p>O velho mal podia respirar, e sentia na boca um sabor estranho, adocicado, metálico, e por instantes teve medo. Mas não durou muito.</p>
+<p>Cuspiu para o oceano e disse: - Comam isso, *galanos*. E fiquem a julgar que mataram um homem.</p>
+<p>Sabia-se irremediavelmente derrotado e voltou à popa e verificou que a ponta partida da cana encaixava no olhal do leme o suficiente para ele poder governar. Compôs o saco pelos ombros e repôs o esquife no rumo. Vogava ligeiro, e o velho não tinha pensamentos ou sentimentos nenhuns. Passara por tudo, e limitava-se a dirigir o barco para o porto, tão bem e tão inteligentemente quanto podia. Pela noite, tubarões atacaram a carcaça, como alguém pode apanhar migalhas da mesa. O velho não lhes prestou atenção e a nada prestava atenção senão ao leme. Apenas reparava em como o barco singrava bem, muito ligeiro, agora que não levava grande peso na borda.</p>
+<p>&quot;É muito bom. É sólido e nada sofreu, a não ser a cana, que facilmente se substitui&quot;.</p>
+<p>Bem se sentia dentro da corrente, e distinguia as luzes das praias ao longo da costa.</p>
+<p>Sabia já onde estava, e nada era voltar.</p>
+<p>&quot;O vento é nosso amigo, lá isso é, pensou. E depois acrescentou, às vezes. E o mar largo com os nossos amigos e inimigos. E a cama. A cama é minha amiga. Só a cama. A cama há de ser uma grande coisa. É fácil, agora que foste vencido. Nunca supus como era tão fácil. E o que te derrotou!&quot;</p>
+<p>- Nada - exclamou. - Saí muito para o largo.</p>
+<p>Quando entrou no pequeno porto, as luzes do Terraço estavam apagadas, bem sabia que todos dormiam já. A brisa refrescara muito e soprava forte. O porto, porém, estava calmo, e navegou até à pequena praia de seixos abaixo das rochas. Não havia quem o ajudasse, e puxou o barco para cima até onde pôde. Depois, desembarcou, e amarrou-o a um rochedo.</p>
+<p>Tirou o mastro, enrolou a vela e colheu-a. Pôs o mastro ao ombro e começou a subir. Foi então que soube a profundidade do seu cansaço. Parou um momento e olhou para trás e distinguiu ao clarão da luz da rua a grande cauda do peixe erguendo-se bem por cima da popa do esquife. Viu a branca linha desnuda da espinha dorsal e a massa sombria da cabeça com a lança projetando-se e o total descarnado do corpo.</p>
+<p>Recomeçou a subir e, no cimo, caiu e ficou algum tempo estendido, com o mastro sobre os ombros. Procurou levantar-se. Mas era muito difícil, e ali ficou sentado, com o mastro ao ombro, a olhar para a estrada. Um gato passou do outro lado, que ia à sua vida, e o velho esteve a segui-lo com os olhos. Depois, apenas fitava a estrada.</p>
+<p>Por fim, pousou o mastro e levantou-se. Voltou a pegar no mastro, pô-lo ao ombro, e dirigiu-se para a estrada. Cinco vezes teve de sentar-se, antes de chegar à sua cabana.</p>
+<p>Lá dentro, encostou o mastro à parede. No escuro, achou a garrafa da água e bebeu uma golada. Depois, estendeu-se na cama. Puxou para os ombros o cobertor e para as costas e as pernas, e adormeceu de bruços nos jornais, com os braços estendidos e as palmas viradas para cima.</p>
+<p>Dormia, quando pela manhã o rapaz espreitou à porta. Ventava com tanta violência, que os barcos de vela não saíram, e o rapaz dormira até mais tarde, e viera depois à cabana do velho, como vinha todas as manhãs. O rapaz viu que o velho respirava, e viu a seguir as mãos dele, e desatou a chorar. Saiu muito silenciosamente, para ir buscar café, e pelo caminho fora ia chorando.</p>
+<p>Vários pescadores rodeavam o esquife, olhando para o que a ele estava amarrado, e um estava metido na água, de calças arregaçadas, a medir com uma linha o esqueleto.</p>
+<p>O rapaz não desceu à praia. Já lá estivera, e um dos pescadores ficara por ele a guardar o barco.</p>
+<p>- Como está ele? - berrou um dos pescadores.</p>
+<p>- A dormir - gritou o rapaz. Não se importava de que o vissem a chorar. - Que ninguém o incomode.</p>
+<p>- Tinha mais de seis metros do nariz à cauda - exclamou o pescador que estava a medir.</p>
+<p>- Acredito - respondeu o rapaz.</p>
+<p>Entrou no Terraço e pediu uma caneca de café.</p>
+<p>- Quente, e com muito leite e açúcar.</p>
+<p>- Mais nada?</p>
+<p>- não. Hei de ver depois o que ele pode comer.</p>
+<p>- Mas que peixe! - disse o proprietário. - Nunca se viu um peixe assim. Também eram bons os dois que pescaste ontem.</p>
+<p>- Que o diabo os leve - praguejou o rapaz, desatando outra vez a chorar.</p>
+<p>- Queres beber alguma coisa? - ofereceu o dono. - Não. Eles que não macem o Santiago. Eu volto já.</p>
+<p>- Diz-lhe que lamento muito.</p>
+<p>- Obrigado.</p>
+<p>O rapaz levou o café quente até à cabana e sentou-se junto do velho, à espera de ele acordar. Certa vez, parecia que ele ia acordar. Mas recaíra no sono profundo, e o rapaz teve de atravessar o caminho, para pedir lenha e aquecer o café.</p>
+<p>O velho acordou enfim.</p>
+<p>- Não te levantes para cima - disse o rapaz. - Bebe. E deitou café num copo.</p>
+<p>O velho pegou no copo e bebeu.</p>
+<p>- Venceram-me, Manolin. A verdade é que me venceram.</p>
+<p>- *Ele* não te venceu. O peixe, não.</p>
+<p>- Não. É verdade. Foi a seguir.</p>
+<p>- O Pedrico está a tomar conta do barco e da palamenta. Que queres que se faça à cabeça?</p>
+<p>- O Pedrico que a leve para armadilhas.</p>
+<p>- E a lança?</p>
+<p>Fica tu com ela, se quiseres.</p>
+<p>- Quero - disse o rapaz. - E agora temos de assentar as outras coisas.</p>
+<p>- Procuraram-me?</p>
+<p>- Claro que sim. Os guarda-costas e os aviões.</p>
+<p>- O oceano é muito grande e o esquife é pequeno e difícil de ver - comentou o velho. E notou como era agradável ter com quem falar, em vez de falar só consigo e com o mar. -Senti a tua falta - disse. - Que apanhaste?</p>
+<p>- No primeiro dia, um. Outro no segundo, e dois no terceiro.</p>
+<p>- Foi muito bom. - Agora voltamos a pescar juntos.</p>
+<p>- Não. Eu não tenho sorte. Já não torno a ter sorte.</p>
+<p>- Para o diabo a sorte. Eu levo a sorte comigo.</p>
+<p>- E que dirá a tua família?</p>
+<p>- Quero lá saber! Pesquei ontem dois. Mas havemos de pescar juntos, que eu ainda tenho muito que aprender.</p>
+<p>- Precisamos de arranjar uma boa lança e tê-la sempre a bordo. A lâmina pode fazer-se de uma folha de molas de um Ford velho. Amolamo-la em Guanabacoa. Tem de ficar afiada; e não temperada assim, parte-se. A minha faca partiu-se.</p>
+<p>- Eu arranjo outra faca e trato de afiar a mola. Quantos dias de brisa fresca ainda temos?</p>
+<p>- Talvez três. Talvez mais.</p>
+<p>-- Porei tudo em ordem. Trata de curar as tuas mãos, meu velho.</p>
+<p>Bem sei como sará-las.</p>
+<p>De noite, cuspi uma coisa esquisita e senti rebentar-me qualquer coisa no peito.</p>
+<p>- Cura isso também. Deita-te, velho, que eu trago-te a camisa lavada. E de comer.</p>
+<p>- Traz-me jornais de quando andei por fora -- disse o velho.</p>
+<p>- Tens de te pôr bom depressa, porque ainda há muito para eu aprender e tu és capaz de me ensinar tudo. Sofreste muito?</p>
+<p>- Imenso.</p>
+<p>- Eu trago-te a comida e os jornais. Repousa, velho. Hei de trazer da farmácia um remédio para as mãos.</p>
+<p>- Não te esqueças de dizer ao Pedrico que é dele a cabeça.</p>
+<p>- Não. Hei de lembrar-me.</p>
+<p>O rapaz, saída a porta e descendo o caminho aberto no coral gasto, chorava.</p>
+<p>Nessa tarde, havia no Terraço um grupo de turistas e, olhando para a água, entre latas de cerveja vazias e barracudas mortas, uma mulher viu a enorme espinha branca com a portentosa cauda à ponta, que arfava e balouçava na maré, enquanto o vento leste levantava um mar picado e cadenciado, fora da entrada do porto.</p>
+<p>- Que é aquilo? - perguntou ela a um criado, e apontava para a longa espinha dorsal do grande peixe, que era apenas lixo à espera de que o levasse a maré.</p>
+<p>- Tiburon - respondeu o criado. - Tubarão. - Queria explicar-lhe o que acontecera.</p>
+<p>- Não supunha que os tubarões tivessem caudas tão belas, tão lindamente formadas.</p>
+<p>- Nem eu - disse o companheiro dela.</p>
+<p>Ao cimo da estrada, na sua cabana, o velho adormecera outra vez. Ainda dormia de bruços, e o rapaz estava sentado ao pé dele, a observá-lo. O velho estava a sonhar com os leões.</p>
+<p>FIM</p>
+  </main>
+
+  <!-- Botão voltar ao topo -->
+  <button id="toTop" title="Voltar ao topo">↑</button>
+
+  <script>
+    // Barra de progresso de leitura
+    const barra  = document.getElementById('barra');
+    const toTop  = document.getElementById('toTop');
+    window.addEventListener('scroll', () => {
+      const total  = document.documentElement.scrollHeight - window.innerHeight;
+      const pct    = total > 0 ? (window.scrollY / total) * 100 : 0;
+      barra.style.width = pct + '%';
+      toTop.classList.toggle('visivel', window.scrollY > 400);
+    });
+    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  </script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Charadas de Emoji</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f0a1e;
+      color: #e9d5ff;
+      min-height: 100vh;
+    }
+
+    /* ── Tela inicial ── */
+    #screenStart {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      text-align: center;
+    }
+
+    #screenStart .big-emoji { font-size: 4rem; margin-bottom: 24px; }
+    #screenStart h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #e9d5ff;
+      margin-bottom: 14px;
+      line-height: 1.1;
+    }
+    #screenStart p {
+      font-size: 1.1rem;
+      color: #a78bfa;
+      margin-bottom: 48px;
+      max-width: 400px;
+    }
+
+    .back-btn-start {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: inline-block;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e9d5ff;
+      background: #1a1030;
+      border: 1px solid #3b2060;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn-start:hover {
+      background: #231545;
+      border-color: #7c3aed;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      color: #fff;
+      padding: 18px 48px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 1.35rem;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 24px #7c3aed88;
+      transition: filter 0.2s;
+    }
+    .btn-play:hover { filter: brightness(1.15); }
+
+    /* ── Tela de jogo ── */
+    #screenGame {
+      display: none;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .game-inner {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* Header do jogo */
+    .game-header {
+      background: #1a1030;
+      border: 1px solid #3b2060;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item { text-align: center; }
+    .stat-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #e9d5ff;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: #7c6faa;
+      margin-top: 2px;
+    }
+
+    .combo-badge {
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      border-radius: 10px;
+      padding: 6px 14px;
+      text-align: center;
+      box-shadow: 0 0 14px #7c3aed88;
+    }
+    .combo-badge .combo-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .combo-badge .combo-label {
+      font-size: 0.7rem;
+      color: #ddd6fe;
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: #a78bfa;
+      padding: 10px 20px;
+      border: 1px solid #3b2060;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .btn-reset:hover { background: #231545; }
+
+    /* Card principal */
+    .game-card {
+      background: #1a1030;
+      border: 1px solid #3b2060;
+      border-radius: 16px;
+      padding: 36px 28px;
+    }
+
+    /* Loading */
+    #loadingArea {
+      text-align: center;
+      padding: 64px 0;
+      display: none;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #3b2060;
+      border-top-color: #a78bfa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loadingArea p { color: #a78bfa; font-size: 1.1rem; }
+
+    /* Pergunta */
+    #questionArea { display: none; }
+
+    .question-prompt {
+      text-align: center;
+      font-size: 1.1rem;
+      color: #a78bfa;
+      margin-bottom: 28px;
+    }
+
+    .emoji-box {
+      background: #120d25;
+      border: 1px solid #3b2060;
+      border-radius: 12px;
+      padding: 40px 24px;
+      text-align: center;
+      font-size: 4.5rem;
+      box-shadow: 0 0 32px #7c3aed22;
+      margin-bottom: 28px;
+      line-height: 1.2;
+    }
+
+    .hint-text {
+      font-size: 0.9rem;
+      color: #a78bfa;
+      margin-top: 16px;
+    }
+
+    /* Input & botões */
+    .answer-input {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #120d25;
+      border: 1px solid #3b2060;
+      color: #e9d5ff;
+      font-size: 1.05rem;
+      outline: none;
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+    }
+    .answer-input:focus { border-color: #7c3aed; }
+    .answer-input::placeholder { color: #4a3f6e; }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-submit {
+      flex: 1;
+      padding: 15px 0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #2a1f4a;
+      color: #7c6faa;
+    }
+    .btn-submit.ready {
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      color: #fff;
+      box-shadow: 0 0 18px #7c3aed66;
+    }
+    .btn-submit.ready:hover { filter: brightness(1.1); }
+
+    .btn-hint {
+      padding: 15px 22px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid #3b2060;
+      color: #a78bfa;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-hint:hover { background: #231545; }
+
+    /* Resultado */
+    #resultArea { display: none; text-align: center; }
+
+    .result-card {
+      background: #120d25;
+      border: 1px solid #3b2060;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .result-answer {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #e9d5ff;
+      margin-bottom: 8px;
+    }
+    .result-your {
+      font-size: 0.9rem;
+      color: #7c6faa;
+    }
+
+    .feedback-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .feedback-text.correct { color: #a78bfa; }
+    .feedback-text.wrong   { color: #f87171; }
+
+    .btn-next {
+      width: 100%;
+      padding: 15px 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 18px #7c3aed66;
+      transition: filter 0.2s;
+    }
+    .btn-next:hover { filter: brightness(1.1); }
+
+    /* Mobile */
+    @media (max-width: 500px) {
+      #screenStart h1 { font-size: 2rem; }
+      .game-card { padding: 24px 16px; }
+      .emoji-box { font-size: 3rem; padding: 28px 16px; }
+      .stats { gap: 16px; }
+      .stat-val { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Tela inicial ── -->
+  <div id="screenStart">
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+    <div class="big-emoji">🇧🇷🤔💬</div>
+    <h1>Charadas de Emoji</h1>
+    <p>Descubra ditados e expressões brasileiras a partir dos emojis!</p>
+    <button class="btn-play" id="btnPlay">▶ Jogar</button>
+  </div>
+
+  <!-- ── Tela de jogo ── -->
+  <div id="screenGame">
+    <div class="game-inner">
+
+      <!-- Cabeçalho com stats -->
+      <div class="game-header">
+        <div class="stats">
+          <div class="stat-item">
+            <div class="stat-val" id="statScore">0</div>
+            <div class="stat-label">Acertos</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-val" id="statTotal">0</div>
+            <div class="stat-label">Perguntas</div>
+          </div>
+          <div class="stat-item" id="statAccuracyWrap" style="display:none;">
+            <div class="stat-val" id="statAccuracy">0%</div>
+            <div class="stat-label">Precisão</div>
+          </div>
+          <div class="combo-badge" id="comboBadge" style="display:none;">
+            <div class="combo-val" id="comboVal">×2</div>
+            <div class="combo-label">Combo</div>
+          </div>
+        </div>
+        <button class="btn-reset" id="btnReset">Reiniciar</button>
+      </div>
+
+      <!-- Card do jogo -->
+      <div class="game-card">
+
+        <div id="loadingArea">
+          <div class="spinner"></div>
+          <p>Carregando próxima pergunta...</p>
+        </div>
+
+        <div id="questionArea">
+          <p class="question-prompt">Que expressão brasileira esses emojis representam?</p>
+          <div class="emoji-box" id="emojiBox">
+            <div id="emojiDisplay"></div>
+            <div class="hint-text" id="hintDisplay" style="display:none;"></div>
+          </div>
+          <input type="text" class="answer-input" id="answerInput" placeholder="Digite sua resposta..." autocomplete="off">
+          <div class="action-row">
+            <button class="btn-submit" id="btnSubmit" disabled>Enviar</button>
+            <button class="btn-hint" id="btnHint">💡 Dica</button>
+          </div>
+        </div>
+
+        <div id="resultArea">
+          <div class="result-card">
+            <div class="result-answer" id="resultAnswer"></div>
+            <div class="result-your" id="resultYour"></div>
+          </div>
+          <div class="feedback-text" id="feedbackText"></div>
+          <button class="btn-next" id="btnNext">Próxima pergunta →</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHARADAS = [
+      { saying: "Chutar o balde",                emojis: "🦶🪣",           hint: "Desistir ou agir por impulso" },
+      { saying: "Pisar na bola",                  emojis: "👣⚽",           hint: "Cometer um erro" },
+      { saying: "Dar uma mãozinha",               emojis: "🤝🤏",           hint: "Ajudar alguém" },
+      { saying: "Matar dois coelhos com uma cajadada", emojis: "🐰🐰🪃",   hint: "Resolver dois problemas de uma vez" },
+      { saying: "Água mole em pedra dura tanto bate até que fura", emojis: "💧🪨⏳", hint: "Persistência vence a resistência" },
+      { saying: "Em boca fechada não entra mosca",emojis: "🤐🪰",          hint: "Silêncio evita problemas" },
+      { saying: "Quem não tem cão caça com gato", emojis: "🐕🚫🐱🏹",      hint: "Usar o que tem disponível" },
+      { saying: "Filho de peixe peixinho é",      emojis: "🐟👨‍👦🐠",      hint: "Filho herda características do pai" },
+      { saying: "Deus ajuda quem cedo madruga",   emojis: "🛐☀️🌅",        hint: "Ser diligente traz recompensas" },
+      { saying: "Quem tem boca vai a Roma",        emojis: "👄🗺️🇮🇹",       hint: "Perguntar resolve dúvidas" },
+      { saying: "Onde há fumaça há fogo",          emojis: "💨🔥",          hint: "Indícios revelam a verdade" },
+      { saying: "De grão em grão a galinha enche o papo", emojis: "🌾🐔😋", hint: "Pouco a pouco se acumula muito" },
+      { saying: "Não deixe para amanhã o que pode fazer hoje", emojis: "📅⏰✅", hint: "Evitar a procrastinação" },
+      { saying: "Olho por olho dente por dente",  emojis: "👁️👁️🦷🦷",    hint: "Retaliação equivalente" },
+      { saying: "Pagar o pato",                   emojis: "💸🦆",          hint: "Ser culpado pelo erro de outro" },
+      { saying: "Engolir sapo",                   emojis: "😤🐸",          hint: "Aguentar algo desagradável" },
+      { saying: "Entrar pelo cano",                emojis: "😬🚰",          hint: "Dar errado, ir mal" },
+      { saying: "Fazer vista grossa",              emojis: "👀🙈",          hint: "Ignorar algo de propósito" },
+      { saying: "Meter os pés pelas mãos",         emojis: "🦶🤲❌",        hint: "Agir de forma errada e atrapalhar" },
+      { saying: "Quem planta vento colhe tempestade", emojis: "🌱💨⛈️",   hint: "Ações ruins trazem consequências" },
+      { saying: "Abrir o jogo",                   emojis: "🎮🔓💬",        hint: "Ser honesto e transparente" },
+      { saying: "Dar o fora",                     emojis: "🏃💨🚪",        hint: "Ir embora rapidamente" },
+      { saying: "Botar lenha na fogueira",        emojis: "🪵🔥",          hint: "Piorar uma situação já ruim" },
+      { saying: "Cara de pau",                    emojis: "😐🪵",          hint: "Pessoa sem vergonha" },
+      { saying: "Dar o braço a torcer",           emojis: "💪🔄",          hint: "Admitir que estava errado" },
+      { saying: "Custar os olhos da cara",        emojis: "👀😱💰",        hint: "Ser muito caro" },
+      { saying: "Bater papo",                     emojis: "🥤💬",          hint: "Conversar informalmente" },
+      { saying: "Passar a perna",                 emojis: "🦵🏃💨",        hint: "Enganar alguém" },
+      { saying: "Queimar o filme",                emojis: "🎬🔥",          hint: "Estragar a própria reputação" },
+      { saying: "Estar com a faca e o queijo na mão", emojis: "🔪🧀✋",   hint: "Ter tudo o que precisa para agir" },
+      { saying: "Não há mal que sempre dure",     emojis: "😔⏳😊",        hint: "Momentos ruins passam" },
+      { saying: "Cada macaco no seu galho",       emojis: "🐒🌿🔖",        hint: "Cada um cuide do que é seu" },
+      { saying: "Jogar verde para colher maduro", emojis: "🌿💚🍊",        hint: "Dar indícios para obter a verdade" },
+      { saying: "Pão pão queijo queijo",          emojis: "🍞🧀",          hint: "Ser direto e claro" },
+      { saying: "Tirar leite de pedra",           emojis: "🥛🪨",          hint: "Conseguir algo do impossível" },
+      { saying: "Puxar o tapete",                 emojis: "🪄🪜",          hint: "Trair ou prejudicar alguém" },
+      { saying: "Colocar o dedo na ferida",       emojis: "☝️🩹",          hint: "Tocar em assunto doloroso" },
+      { saying: "Fazer tempestade em copo d'água", emojis: "⛈️🥤",        hint: "Exagerar um problema pequeno" },
+      { saying: "Quem ri por último ri melhor",   emojis: "😅⏳😂",        hint: "A vitória final é a que importa" },
+      { saying: "Colocar o carro na frente dos bois", emojis: "🚗🐂",     hint: "Fazer as coisas fora de ordem" },
+    ];
+
+    // Estado
+    let score = 0, total = 0, streak = 0, combo = 1;
+    let current = null;
+    let usedIndexes = new Set();
+    let hintShown = false;
+
+    // Elementos
+    const screenStart  = document.getElementById('screenStart');
+    const screenGame   = document.getElementById('screenGame');
+    const loadingArea  = document.getElementById('loadingArea');
+    const questionArea = document.getElementById('questionArea');
+    const resultArea   = document.getElementById('resultArea');
+    const emojiDisplay = document.getElementById('emojiDisplay');
+    const hintDisplay  = document.getElementById('hintDisplay');
+    const answerInput  = document.getElementById('answerInput');
+    const btnSubmit    = document.getElementById('btnSubmit');
+    const btnHint      = document.getElementById('btnHint');
+    const btnNext      = document.getElementById('btnNext');
+    const btnPlay      = document.getElementById('btnPlay');
+    const btnReset     = document.getElementById('btnReset');
+    const statScore    = document.getElementById('statScore');
+    const statTotal    = document.getElementById('statTotal');
+    const statAccuracy = document.getElementById('statAccuracy');
+    const statAccWrap  = document.getElementById('statAccuracyWrap');
+    const comboBadge   = document.getElementById('comboBadge');
+    const comboVal     = document.getElementById('comboVal');
+    const resultAnswer = document.getElementById('resultAnswer');
+    const resultYour   = document.getElementById('resultYour');
+    const feedbackText = document.getElementById('feedbackText');
+
+    function updateStats() {
+      statScore.textContent = score;
+      statTotal.textContent = total;
+      if (total > 0) {
+        statAccWrap.style.display = '';
+        statAccuracy.textContent = Math.round((score / total) * 100) + '%';
+      }
+      if (combo > 1) {
+        comboBadge.style.display = '';
+        comboVal.textContent = '×' + combo;
+      } else {
+        comboBadge.style.display = 'none';
+      }
+    }
+
+    function pickQuestion() {
+      if (usedIndexes.size >= CHARADAS.length) usedIndexes.clear();
+      let idx;
+      do { idx = Math.floor(Math.random() * CHARADAS.length); }
+      while (usedIndexes.has(idx));
+      usedIndexes.add(idx);
+      return CHARADAS[idx];
+    }
+
+    function showLoading() {
+      loadingArea.style.display  = 'block';
+      questionArea.style.display = 'none';
+      resultArea.style.display   = 'none';
+    }
+
+    function loadQuestion() {
+      showLoading();
+      setTimeout(() => {
+        current = pickQuestion();
+        hintShown = false;
+        answerInput.value = '';
+        btnSubmit.disabled = true;
+        btnSubmit.classList.remove('ready');
+        hintDisplay.style.display = 'none';
+        btnHint.style.display = '';
+
+        emojiDisplay.textContent = current.emojis;
+        loadingArea.style.display  = 'none';
+        questionArea.style.display = 'block';
+        resultArea.style.display   = 'none';
+        answerInput.focus();
+      }, 600);
+    }
+
+    function normalize(text) {
+      return text.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\w\s]/g, '')
+        .replace(/\b(a|o|as|os|um|uma|de|do|da|e|em|no|na)\b/g, '')
+        .replace(/\s+/g, ' ').trim();
+    }
+
+    function checkAnswer() {
+      if (!current || !answerInput.value.trim()) return;
+      const nu = normalize(answerInput.value);
+      const nc = normalize(current.saying);
+      const isCorrect = nu === nc || nc.includes(nu) || nu.includes(nc) ||
+        nu.split(' ').filter(w => nc.includes(w) && w.length > 2).length >= Math.ceil(nc.split(' ').length * 0.6);
+
+      total++;
+      if (isCorrect) {
+        streak++;
+        if      (streak >= 5) combo = 3;
+        else if (streak >= 3) combo = 2;
+        score += combo;
+        feedbackText.textContent = (nu === nc ? 'Perfeito! 🎉' : 'Correto! 👏') + ' +' + combo + ' ponto' + (combo > 1 ? 's' : '');
+        feedbackText.className = 'feedback-text correct';
+      } else {
+        streak = 0; combo = 1;
+        feedbackText.textContent = 'Quase lá! Tente na próxima 😅';
+        feedbackText.className = 'feedback-text wrong';
+      }
+
+      resultAnswer.textContent = '"' + current.saying + '"';
+      resultYour.textContent   = 'Sua resposta: "' + answerInput.value + '"';
+
+      questionArea.style.display = 'none';
+      resultArea.style.display   = 'block';
+      updateStats();
+    }
+
+    function startGame() {
+      score = 0; total = 0; streak = 0; combo = 1;
+      usedIndexes.clear();
+      updateStats();
+      screenStart.style.display = 'none';
+      screenGame.style.display  = 'block';
+      loadQuestion();
+    }
+
+    function resetGame() {
+      score = 0; total = 0; streak = 0; combo = 1;
+      usedIndexes.clear();
+      updateStats();
+      loadQuestion();
+    }
+
+    // Eventos
+    btnPlay.addEventListener('click', startGame);
+    btnReset.addEventListener('click', resetGame);
+    btnNext.addEventListener('click', loadQuestion);
+
+    btnSubmit.addEventListener('click', checkAnswer);
+
+    answerInput.addEventListener('input', () => {
+      const ok = !!answerInput.value.trim();
+      btnSubmit.disabled = !ok;
+      btnSubmit.classList.toggle('ready', ok);
+    });
+
+    answerInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && answerInput.value.trim()) checkAnswer();
+    });
+
+    btnHint.addEventListener('click', () => {
+      if (!current || hintShown) return;
+      hintShown = true;
+      hintDisplay.textContent = '💡 Dica: ' + current.hint;
+      hintDisplay.style.display = 'block';
+      btnHint.style.display = 'none';
+    });
+  </script>
+</body>
+</html>

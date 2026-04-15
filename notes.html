@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NotesHub</title>
+<style>
+:root {
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --header: #ffffff;
+  --text: #202124;
+  --text2: #5f6368;
+  --border: #e0e0e0;
+  --hover: #f1f3f4;
+  --accent: #1a73e8;
+  --accent2: #1557b0;
+  --danger: #d93025;
+  --shadow: 0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,.15);
+  --r: 12px;
+  --r-sm: 8px;
+}
+[data-theme=dark] {
+  --bg: #202124;
+  --surface: #2d2e30;
+  --header: #2d2e30;
+  --text: #e8eaed;
+  --text2: #9aa0a6;
+  --border: #3c4043;
+  --hover: #3c4043;
+  --shadow: 0 1px 3px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.2);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+
+/* ── HEADER ── */
+header{position:sticky;top:0;z-index:100;background:var(--header);border-bottom:1px solid var(--border);padding:0 16px;height:64px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);transition:background .3s}
+.logo{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700;color:var(--text);white-space:nowrap;text-decoration:none}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0}
+.search-wrap{flex:1;max-width:680px;margin:0 auto;position:relative}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text2);pointer-events:none}
+.search-wrap input{width:100%;padding:10px 16px 10px 42px;border-radius:24px;border:none;background:var(--hover);color:var(--text);font-size:15px;outline:none;transition:background .2s,box-shadow .2s}
+.search-wrap input:focus{background:var(--surface);box-shadow:var(--shadow)}
+.search-wrap input::placeholder{color:var(--text2)}
+.hdr-btns{display:flex;align-items:center;gap:2px}
+.ico-btn{width:40px;height:40px;border-radius:50%;border:none;background:transparent;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,color .2s;flex-shrink:0}
+.ico-btn:hover{background:var(--hover);color:var(--text)}
+.ico-btn.active{color:var(--accent)}
+a.ico-btn{text-decoration:none}
+header a.back-link{display:inline-flex;align-items:center;gap:.35rem;font-size:13px;font-weight:600;color:var(--text2);text-decoration:none;padding:8px 14px;border-radius:99px;border:1px solid var(--border);background:var(--hover);transition:background .2s,color .2s;flex-shrink:0;min-height:40px}
+header a.back-link:hover{background:var(--surface);color:var(--text)}
+header a.back-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── MAIN ── */
+main{max-width:1200px;margin:0 auto;padding:24px 16px}
+
+/* ── QUICK NOTE ── */
+.quick-note{max-width:600px;margin:0 auto 32px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .2s}
+.quick-note:hover{box-shadow:var(--shadow-lg)}
+.qn-title{padding:14px 16px 0;display:none}
+.qn-title input{width:100%;border:none;background:transparent;color:var(--text);font-size:16px;font-weight:500;outline:none}
+.qn-body{padding:14px 16px}
+.qn-body input{width:100%;border:none;background:transparent;color:var(--text);font-size:15px;outline:none}
+.qn-body input::placeholder{color:var(--text2)}
+.qn-actions{display:none;padding:8px 16px;border-top:1px solid var(--border);justify-content:flex-end;gap:8px}
+.quick-note.expanded .qn-title{display:block}
+.quick-note.expanded .qn-actions{display:flex}
+
+/* ── SECTION ── */
+.sec-label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.notes-section{margin-bottom:24px}
+
+/* ── GRID ── */
+.notes-grid{columns:4 220px;column-gap:12px}
+.notes-grid.list{columns:1}
+
+/* ── CARD ── */
+.note-card{break-inside:avoid;margin-bottom:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);cursor:pointer;transition:box-shadow .2s,transform .15s;position:relative;overflow:hidden;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.note-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.card-content{padding:14px 16px 10px}
+.card-title{font-size:16px;font-weight:600;margin-bottom:6px;color:var(--text);word-break:break-word}
+.card-body{font-size:14px;color:var(--text);max-height:220px;overflow:hidden;line-height:1.6;word-break:break-word}
+.card-body p{margin-bottom:4px}
+.card-body h1,.card-body h2,.card-body h3{font-size:14px;color:var(--text);margin-bottom:4px}
+.card-body code{background:var(--hover);padding:1px 4px;border-radius:3px;font-size:12px}
+.card-body ul,.card-body ol{padding-left:16px}
+.card-body li{margin-bottom:2px}
+.card-body strong{font-weight:700}
+.card-body em{font-style:italic}
+.card-body blockquote{border-left:3px solid var(--accent);padding-left:8px;color:var(--text2);margin:4px 0}
+.card-footer{display:none;padding:4px 8px;align-items:center;justify-content:space-between}
+.note-card:hover .card-footer{display:flex}
+.card-date{font-size:11px;color:var(--text2)}
+.card-acts{display:flex;gap:2px}
+.card-acts .ico-btn{width:30px;height:30px}
+.pin-badge{position:absolute;top:10px;right:10px;color:var(--accent);opacity:.7}
+
+/* Note colors */
+.note-card[data-color=coral]{background:#f28b82;border-color:#f28b82}
+.note-card[data-color=peach]{background:#fbbc04;border-color:#fbbc04}
+.note-card[data-color=yellow]{background:#fff475;border-color:#f5e642}
+.note-card[data-color=sage]{background:#ccff90;border-color:#b3f06e}
+.note-card[data-color=teal]{background:#a7ffeb;border-color:#85f5d5}
+.note-card[data-color=powder]{background:#cbf0f8;border-color:#a8e4f5}
+.note-card[data-color=lavender]{background:#aecbfa;border-color:#8ab4f8}
+.note-card[data-color=grape]{background:#d7aefb;border-color:#c58cf5}
+.note-card[data-color=pink]{background:#fdcfe8;border-color:#f8a8d1}
+.note-card[data-color=sand]{background:#e6c9a8;border-color:#d4a97e}
+.note-card[data-color]:not([data-color=default]) .card-body{color:rgba(0,0,0,.8)}
+.note-card[data-color]:not([data-color=default]) .card-title{color:rgba(0,0,0,.9)}
+.note-card[data-color]:not([data-color=default]) .card-date{color:rgba(0,0,0,.55)}
+.note-card[data-color]:not([data-color=default]) .ico-btn{color:rgba(0,0,0,.5)}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:80px 20px;color:var(--text2)}
+.empty-state svg{width:80px;height:80px;margin-bottom:16px;opacity:.25}
+.empty-state h2{font-size:22px;font-weight:400;margin-bottom:8px}
+.empty-state p{font-size:15px}
+.no-results{text-align:center;padding:48px;color:var(--text2);font-size:15px}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:32px;right:32px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 14px rgba(26,115,232,.45);display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s;z-index:99}
+.fab:hover{transform:scale(1.1) rotate(90deg);box-shadow:0 6px 20px rgba(26,115,232,.55)}
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:var(--r);width:100%;max-width:700px;height:min(680px,90vh);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.28);transform:translateY(20px) scale(.97);transition:transform .2s;overflow:hidden}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+
+/* ── EDITOR MODAL ── */
+.modal-hdr{display:flex;align-items:center;padding:14px 16px 10px;gap:8px}
+.ed-title{flex:1;border:none;background:transparent;color:var(--text);font-size:18px;font-weight:600;outline:none}
+.ed-title::placeholder{color:var(--text2);font-weight:400}
+
+/* ── MD TOOLBAR ── */
+.md-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:1px;padding:5px 10px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg)}
+.md-btn{padding:4px 7px;border-radius:6px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:13px;font-family:inherit;transition:background .15s,color .15s;line-height:1.4;display:flex;align-items:center;justify-content:center;min-width:30px;height:28px}
+.md-btn:hover{background:var(--hover);color:var(--text)}
+.md-btn.on{color:var(--accent);background:var(--hover)}
+.md-sep{width:1px;height:20px;background:var(--border);margin:0 3px;flex-shrink:0}
+.md-spacer{flex:1}
+
+/* ── EDITOR BODY ── */
+.modal-body{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.editor-wrap{flex:1;display:flex;overflow:hidden;min-height:0}
+.ed-textarea{flex:1;padding:14px 16px;border:none;background:transparent;color:var(--text);font-size:15px;line-height:1.65;resize:none;outline:none;font-family:'Segoe UI',system-ui,sans-serif;overflow-y:auto}
+.ed-preview{flex:1;padding:14px 16px;overflow-y:auto;font-size:15px;line-height:1.65;color:var(--text);display:none}
+.ed-preview.show{display:block}
+.editor-wrap.split .ed-textarea{border-right:1px solid var(--border)}
+.editor-wrap.split .ed-preview{display:block}
+.ed-preview h1{font-size:22px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.ed-preview h2{font-size:18px;margin-bottom:6px}
+.ed-preview h3{font-size:16px;margin-bottom:4px}
+.ed-preview p{margin-bottom:8px}
+.ed-preview ul,.ed-preview ol{padding-left:24px;margin-bottom:8px}
+.ed-preview li{margin-bottom:3px}
+.ed-preview code{background:var(--hover);padding:2px 6px;border-radius:4px;font-size:13px}
+.ed-preview pre{background:var(--hover);padding:12px;border-radius:var(--r-sm);overflow-x:auto;margin-bottom:10px}
+.ed-preview pre code{background:none;padding:0}
+.ed-preview blockquote{border-left:4px solid var(--accent);padding-left:12px;color:var(--text2);margin-bottom:8px;font-style:italic}
+.ed-preview a{color:var(--accent)}
+.ed-preview strong{font-weight:700}
+.ed-preview em{font-style:italic}
+.ed-preview hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+.ed-preview table{border-collapse:collapse;width:100%;margin-bottom:10px}
+.ed-preview th,.ed-preview td{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.ed-preview th{background:var(--hover);font-weight:600}
+.ed-preview input[type=checkbox]{margin-right:6px}
+.ed-preview del{text-decoration:line-through}
+
+/* ── MODAL FOOTER ── */
+.modal-footer{padding:10px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.color-picker{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.cdot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s;flex-shrink:0}
+.cdot:hover{transform:scale(1.25)}
+.cdot.selected{border-color:var(--text) !important;transform:scale(1.15)}
+.cdot[data-color=default]{background:var(--surface);border-color:var(--border)}
+.cdot[data-color=coral]{background:#f28b82}
+.cdot[data-color=peach]{background:#fbbc04}
+.cdot[data-color=yellow]{background:#fff475;border-color:#d0c52a}
+.cdot[data-color=sage]{background:#ccff90;border-color:#a0d070}
+.cdot[data-color=teal]{background:#a7ffeb;border-color:#70d4bc}
+.cdot[data-color=powder]{background:#cbf0f8;border-color:#90d0e8}
+.cdot[data-color=lavender]{background:#aecbfa;border-color:#7090d0}
+.cdot[data-color=grape]{background:#d7aefb;border-color:#a070d8}
+.cdot[data-color=pink]{background:#fdcfe8;border-color:#f090c0}
+.cdot[data-color=sand]{background:#e6c9a8;border-color:#c8a070}
+.footer-right{margin-left:auto;display:flex;gap:6px;align-items:center}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 16px;border-radius:var(--r-sm);border:none;cursor:pointer;font-size:14px;font-weight:500;transition:background .2s,color .2s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn-ghost{background:transparent;color:var(--text2)}
+.btn-ghost:hover{background:var(--hover);color:var(--text)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-danger{background:transparent;color:var(--danger)}
+.btn-danger:hover{background:#fce8e6}
+
+/* ── SETTINGS MODAL ── */
+.settings-modal{max-width:520px;height:auto !important;min-height:0}
+.settings-hdr{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.settings-hdr h2{font-size:20px}
+.settings-body{padding:20px 24px;overflow-y:auto;flex:1;max-height:calc(90vh - 80px)}
+.sset{margin-bottom:28px}
+.sset h3{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text2);margin-bottom:10px}
+.sitem{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+.sitem:last-child{border-bottom:none}
+.sitem-lbl{font-size:15px}
+.sitem-desc{font-size:13px;color:var(--text2);margin-top:2px}
+.exp-btn{padding:7px 13px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:5px;transition:background .2s,border-color .2s,color .2s}
+.exp-btn:hover{background:var(--hover);border-color:var(--accent);color:var(--accent)}
+.exp-btn.danger{color:var(--danger);border-color:var(--danger)}
+.exp-btn.danger:hover{background:#fce8e6}
+.toggle-sw{width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;position:relative;transition:background .2s;border:none;flex-shrink:0}
+.toggle-sw::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle-sw.on{background:var(--accent)}
+.toggle-sw.on::after{left:23px}
+
+/* ── CONTEXT MENU ── */
+.ctx-menu{position:fixed;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);box-shadow:var(--shadow-lg);z-index:300;min-width:168px;overflow:hidden;display:none}
+.ctx-menu.open{display:block}
+.ctx-item{padding:9px 15px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:9px;color:var(--text);transition:background .12s}
+.ctx-item:hover{background:var(--hover)}
+.ctx-item.danger{color:var(--danger)}
+.ctx-sep{height:1px;background:var(--border);margin:3px 0}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--text);color:var(--surface);padding:10px 22px;border-radius:24px;font-size:14px;box-shadow:var(--shadow-lg);animation:toastIn .3s ease,toastOut .3s ease 2.7s forwards;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{to{opacity:0}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){.notes-grid{columns:2 150px}main{padding:14px 8px}.fab{bottom:18px;right:18px}.logo span{display:none}.search-wrap{max-width:none}.md-toolbar{gap:0}.md-btn{font-size:12px;min-width:26px;padding:3px 5px}}
+@media(max-width:380px){.notes-grid{columns:1}}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="logo">
+    <div class="logo-icon">✎</div>
+    <span>NotesHub</span>
+  </div>
+  <div class="search-wrap">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Pesquisar notas...">
+  </div>
+  <div class="hdr-btns">
+    <button class="ico-btn" id="viewToggle" title="Alternar visualização">
+      <svg id="viewIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    </button>
+    <button class="ico-btn" id="themeToggle" title="Alternar tema">
+      <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+    <button class="ico-btn" id="settingsBtn" title="Configurações">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+  <div class="quick-note" id="quickNote">
+    <div class="qn-title"><input type="text" id="qnTitle" placeholder="Título"></div>
+    <div class="qn-body"><input type="text" id="qnBody" placeholder="Criar uma nota..."></div>
+    <div class="qn-actions">
+      <button class="btn btn-ghost" id="qnCancel">Cancelar</button>
+      <button class="btn btn-primary" id="qnSave">Salvar</button>
+    </div>
+  </div>
+  <div id="notesContainer"></div>
+</main>
+
+<!-- FAB -->
+<button class="fab" id="fabBtn" title="Nova nota">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- EDITOR MODAL -->
+<div class="modal-overlay" id="editorModal">
+  <div class="modal" id="editorModalInner">
+    <div class="modal-hdr">
+      <input type="text" class="ed-title" id="edTitle" placeholder="Título (opcional)">
+      <button class="ico-btn" id="pinBtn" title="Fixar nota">
+        <svg id="pinIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </button>
+    </div>
+    <div class="md-toolbar">
+      <button class="md-btn" id="btnBold" onclick="insertBold()" title="Negrito (Ctrl+B)"><b>B</b></button>
+      <button class="md-btn" id="btnItalic" onclick="insertItalic()" title="Itálico (Ctrl+I)"><i>I</i></button>
+      <button class="md-btn" id="btnStrike" onclick="insertStrike()" title="Tachado"><s>S</s></button>
+      <div class="md-sep"></div>
+      <button class="md-btn" onclick="insertH1()" title="Título 1" style="font-weight:700;font-size:12px">H1</button>
+      <button class="md-btn" onclick="insertH2()" title="Título 2" style="font-weight:700;font-size:12px">H2</button>
+      <button class="md-btn" onclick="insertH3()" title="Título 3" style="font-weight:700;font-size:12px">H3</button>
+      <div class="md-sep"></div>
+      <button class="md-btn" onclick="insertCode()" title="Código inline" style="font-family:monospace">`&nbsp;`</button>
+      <button class="md-btn" onclick="insertCodeBlock()" title="Bloco de código">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      </button>
+      <div class="md-sep"></div>
+      <button class="md-btn" onclick="insertQuote()" title="Citação">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+      </button>
+      <button class="md-btn" onclick="insertUL()" title="Lista">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>
+      </button>
+      <button class="md-btn" onclick="insertOL()" title="Lista numerada">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+      </button>
+      <button class="md-btn" onclick="insertTodo()" title="Lista de tarefas">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </button>
+      <div class="md-sep"></div>
+      <button class="md-btn" onclick="insertHR()" title="Divisor" style="font-size:16px;font-weight:300">—</button>
+      <button class="md-btn" onclick="insertLink()" title="Link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      </button>
+      <div class="md-spacer"></div>
+      <button class="md-btn" id="previewBtn" onclick="togglePreview()" title="Visualizar renderizado">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        &nbsp;Preview
+      </button>
+      <button class="md-btn" id="splitBtn" onclick="toggleSplit()" title="Divisão lado a lado">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+        &nbsp;Split
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="editor-wrap" id="editorWrap">
+        <textarea class="ed-textarea" id="edContent" placeholder="Escreva sua nota... (suporta Markdown)&#10;&#10;Dica: Ctrl+B = negrito, Ctrl+I = itálico, Ctrl+S = salvar"></textarea>
+        <div class="ed-preview" id="edPreview"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="color-picker" id="colorPicker">
+        <div class="cdot selected" data-color="default" title="Padrão"></div>
+        <div class="cdot" data-color="coral" title="Coral"></div>
+        <div class="cdot" data-color="peach" title="Pêssego"></div>
+        <div class="cdot" data-color="yellow" title="Amarelo"></div>
+        <div class="cdot" data-color="sage" title="Sálvia"></div>
+        <div class="cdot" data-color="teal" title="Teal"></div>
+        <div class="cdot" data-color="powder" title="Azul claro"></div>
+        <div class="cdot" data-color="lavender" title="Lavanda"></div>
+        <div class="cdot" data-color="grape" title="Uva"></div>
+        <div class="cdot" data-color="pink" title="Rosa"></div>
+        <div class="cdot" data-color="sand" title="Areia"></div>
+      </div>
+      <div class="footer-right">
+        <button class="btn btn-danger" id="deleteNoteBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Apagar
+        </button>
+        <button class="btn btn-ghost" id="exportNoteBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar
+        </button>
+        <button class="btn btn-ghost" id="closeEdBtn">Fechar</button>
+        <button class="btn btn-primary" id="saveNoteBtn">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal settings-modal">
+    <div class="settings-hdr">
+      <h2>Configurações</h2>
+      <button class="ico-btn" id="closeSettingsBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="settings-body">
+
+      <div class="sset">
+        <h3>Exportar notas</h3>
+        <div class="sitem">
+          <div>
+            <div class="sitem-lbl">Exportar todas como Markdown</div>
+            <div class="sitem-desc">Um único arquivo .md com todas as notas</div>
+          </div>
+          <button class="exp-btn" onclick="exportAllMd()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            .md
+          </button>
+        </div>
+        <div class="sitem">
+          <div>
+            <div class="sitem-lbl">Exportar todas como ZIP</div>
+            <div class="sitem-desc">Cada nota como arquivo .md individual</div>
+          </div>
+          <button class="exp-btn" onclick="exportAllZip()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            .zip
+          </button>
+        </div>
+        <div class="sitem">
+          <div>
+            <div class="sitem-lbl">Backup completo (JSON)</div>
+            <div class="sitem-desc">Inclui cores, datas e todos os dados</div>
+          </div>
+          <button class="exp-btn" onclick="exportJson()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            .json
+          </button>
+        </div>
+        <div class="sitem">
+          <div>
+            <div class="sitem-lbl">Importar notas</div>
+            <div class="sitem-desc">Restaurar de arquivo JSON</div>
+          </div>
+          <button class="exp-btn" onclick="importNotes()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3" transform="rotate(180 12 9)"/></svg>
+            Importar
+          </button>
+        </div>
+      </div>
+
+      <div class="sset">
+        <h3>Aparência</h3>
+        <div class="sitem">
+          <div class="sitem-lbl">Modo escuro</div>
+          <button class="toggle-sw" id="darkSw" onclick="toggleTheme()"></button>
+        </div>
+        <div class="sitem">
+          <div class="sitem-lbl">Visualização em lista</div>
+          <button class="toggle-sw" id="listSw" onclick="toggleView()"></button>
+        </div>
+      </div>
+
+      <div class="sset">
+        <h3>Dados</h3>
+        <div class="sitem">
+          <div class="sitem-lbl">Total de notas</div>
+          <span id="noteCount" style="color:var(--text2);font-size:14px">0</span>
+        </div>
+        <div class="sitem">
+          <div>
+            <div class="sitem-lbl">Apagar todas as notas</div>
+            <div class="sitem-desc">Esta ação não pode ser desfeita</div>
+          </div>
+          <button class="exp-btn danger" onclick="deleteAll()">Apagar tudo</button>
+        </div>
+      </div>
+
+      <div class="sset">
+        <h3>Sobre</h3>
+        <div class="sitem">
+          <div class="sitem-lbl">NotesHub</div>
+          <span style="color:var(--text2);font-size:13px">v1.0</span>
+        </div>
+        <div class="sitem">
+          <div class="sitem-lbl">Armazenamento</div>
+          <span style="color:var(--text2);font-size:13px">LocalStorage</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" id="ctxEdit">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Editar
+  </div>
+  <div class="ctx-item" id="ctxPin">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span id="ctxPinText">Fixar</span>
+  </div>
+  <div class="ctx-item" id="ctxExport">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Exportar nota
+  </div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" id="ctxDelete">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+    Apagar nota
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<input type="file" id="importInput" accept=".json" style="display:none">
+
+<script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let notes       = JSON.parse(localStorage.getItem('nh_notes') || '[]');
+let curNote     = null;
+let curColor    = 'default';
+let curPinned   = false;
+let isNew       = false;
+let searchQ     = '';
+let viewMode    = localStorage.getItem('nh_view') || 'grid';
+let darkMode    = localStorage.getItem('nh_dark') === 'true';
+let isPreview   = false;
+let isSplit     = false;
+let ctxNoteId   = null;
+
+const NOTE_COLORS = {
+  coral:'#f28b82', peach:'#fbbc04', yellow:'#fff475', sage:'#ccff90',
+  teal:'#a7ffeb', powder:'#cbf0f8', lavender:'#aecbfa', grape:'#d7aefb',
+  pink:'#fdcfe8', sand:'#e6c9a8'
+};
+
+if (darkMode) document.documentElement.setAttribute('data-theme','dark');
+if (typeof marked !== 'undefined') marked.setOptions({ breaks:true, gfm:true });
+
+// ══════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════
+function renderNotes() {
+  const c = document.getElementById('notesContainer');
+  let list = notes;
+
+  if (searchQ) {
+    const q = searchQ.toLowerCase();
+    list = notes.filter(n =>
+      (n.title||'').toLowerCase().includes(q) ||
+      (n.content||'').toLowerCase().includes(q)
+    );
+  }
+
+  const pinned = list.filter(n => n.pinned);
+  const others  = list.filter(n => !n.pinned);
+
+  if (!list.length) {
+    c.innerHTML = searchQ
+      ? `<div class="no-results">Nenhuma nota encontrada para "<strong>${esc(searchQ)}</strong>"</div>`
+      : `<div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <h2>Nenhuma nota ainda</h2>
+          <p>Clique no <strong>+</strong> ou no campo acima para criar sua primeira nota</p>
+        </div>`;
+    return;
+  }
+
+  const gridClass = `notes-grid${viewMode==='list'?' list':''}`;
+  let html = '';
+
+  if (pinned.length) {
+    html += `<div class="notes-section"><div class="sec-label">Fixadas</div>
+      <div class="${gridClass}">${pinned.map(cardHtml).join('')}</div></div>`;
+  }
+  if (others.length) {
+    html += `<div class="notes-section">${pinned.length?'<div class="sec-label">Outras notas</div>':''}
+      <div class="${gridClass}">${others.map(cardHtml).join('')}</div></div>`;
+  }
+
+  c.innerHTML = html;
+  document.getElementById('noteCount').textContent = notes.length;
+}
+
+function cardHtml(n) {
+  const ca = n.color && n.color!=='default' ? ` data-color="${n.color}"` : '';
+  const body = mdRender(n.content||'');
+  const date = fmtDate(n.updatedAt||n.createdAt);
+  return `<div class="note-card"${ca}
+    onclick="openNote('${n.id}')"
+    oncontextmenu="showCtx(event,'${n.id}')">
+    ${n.pinned?`<div class="pin-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>`:''}
+    <div class="card-content">
+      ${n.title?`<div class="card-title">${esc(n.title)}</div>`:''}
+      <div class="card-body">${body}</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-date">${date}</span>
+      <div class="card-acts">
+        <button class="ico-btn" onclick="event.stopPropagation();togglePin('${n.id}')" title="${n.pinned?'Desafixar':'Fixar'}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="${n.pinned?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </button>
+        <button class="ico-btn" onclick="event.stopPropagation();exportNote('${n.id}')" title="Exportar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="ico-btn" onclick="event.stopPropagation();deleteNote('${n.id}')" title="Apagar" style="color:var(--danger)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function mdRender(content) {
+  if (!content) return '';
+  try {
+    if (typeof marked !== 'undefined') return marked.parse(content);
+  } catch(e) {}
+  return esc(content).replace(/\n/g,'<br>');
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d), now = new Date(), diff = now - dt;
+  if (diff < 60000) return 'Agora mesmo';
+  if (diff < 3600000) return `${Math.floor(diff/60000)}min atrás`;
+  if (diff < 86400000) return `${Math.floor(diff/3600000)}h atrás`;
+  if (diff < 604800000) return dt.toLocaleDateString('pt-BR',{weekday:'short'});
+  return dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════
+// EDITOR
+// ══════════════════════════════════════════
+function openNote(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  curNote = n; isNew = false;
+  curColor = n.color || 'default';
+  curPinned = n.pinned || false;
+  isPreview = false; isSplit = false;
+
+  document.getElementById('edTitle').value = n.title||'';
+  document.getElementById('edContent').value = n.content||'';
+  document.getElementById('edPreview').innerHTML = '';
+  document.getElementById('deleteNoteBtn').style.display = '';
+
+  applyEditorColor();
+  syncColorPicker();
+  syncPinBtn();
+  resetEditorView();
+
+  document.getElementById('editorModal').classList.add('open');
+  setTimeout(() => document.getElementById('edContent').focus(), 100);
+}
+
+function newNote() {
+  curNote = null; isNew = true;
+  curColor = 'default'; curPinned = false;
+  isPreview = false; isSplit = false;
+
+  document.getElementById('edTitle').value = '';
+  document.getElementById('edContent').value = '';
+  document.getElementById('edPreview').innerHTML = '';
+  document.getElementById('deleteNoteBtn').style.display = 'none';
+
+  applyEditorColor();
+  syncColorPicker();
+  syncPinBtn();
+  resetEditorView();
+
+  document.getElementById('editorModal').classList.add('open');
+  setTimeout(() => document.getElementById('edTitle').focus(), 100);
+}
+
+function closeEditor() {
+  document.getElementById('editorModal').classList.remove('open');
+  curNote = null;
+}
+
+function saveNote() {
+  const title   = document.getElementById('edTitle').value.trim();
+  const content = document.getElementById('edContent').value.trim();
+  if (!title && !content) { closeEditor(); return; }
+
+  if (isNew) {
+    notes.unshift({
+      id: Date.now().toString(), title, content,
+      color: curColor, pinned: curPinned,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+    toast('Nota criada!');
+  } else if (curNote) {
+    const i = notes.findIndex(n => n.id === curNote.id);
+    if (i !== -1) {
+      notes[i] = { ...notes[i], title, content, color: curColor, pinned: curPinned, updatedAt: new Date().toISOString() };
+    }
+    toast('Nota salva!');
+  }
+  save(); renderNotes(); closeEditor();
+}
+
+function deleteNote(id) {
+  if (!confirm('Apagar esta nota?')) return;
+  notes = notes.filter(n => n.id !== id);
+  save(); renderNotes(); toast('Nota apagada');
+  closeEditor();
+}
+
+function togglePin(id) {
+  const i = notes.findIndex(n => n.id === id);
+  if (i !== -1) { notes[i].pinned = !notes[i].pinned; save(); renderNotes(); }
+}
+
+function setColor(color) {
+  curColor = color;
+  syncColorPicker();
+  applyEditorColor();
+}
+
+function applyEditorColor() {
+  const el = document.getElementById('editorModalInner');
+  el.style.background = curColor !== 'default' && NOTE_COLORS[curColor] ? NOTE_COLORS[curColor] : '';
+}
+
+function syncColorPicker() {
+  document.querySelectorAll('.cdot').forEach(d => d.classList.toggle('selected', d.dataset.color === curColor));
+}
+
+function syncPinBtn() {
+  const icon = document.getElementById('pinIcon');
+  const btn  = document.getElementById('pinBtn');
+  icon.setAttribute('fill', curPinned ? 'currentColor' : 'none');
+  btn.style.color = curPinned ? 'var(--accent)' : '';
+}
+
+function resetEditorView() {
+  document.getElementById('editorWrap').classList.remove('split');
+  document.getElementById('edContent').style.display = '';
+  document.getElementById('edPreview').classList.remove('show');
+  document.getElementById('previewBtn').classList.remove('on');
+  document.getElementById('splitBtn').classList.remove('on');
+}
+
+// ══════════════════════════════════════════
+// MARKDOWN TOOLBAR
+// ══════════════════════════════════════════
+function getTA() { return document.getElementById('edContent'); }
+
+function insertWrap(before, after) {
+  const ta = getTA(), s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.substring(s, e) || 'texto';
+  ta.value = ta.value.substring(0,s) + before + sel + after + ta.value.substring(e);
+  ta.selectionStart = s + before.length;
+  ta.selectionEnd   = s + before.length + sel.length;
+  ta.focus(); syncSplitPreview();
+}
+
+function insertLine(prefix) {
+  const ta = getTA(), s = ta.selectionStart;
+  const ls = ta.value.lastIndexOf('\n', s-1) + 1;
+  ta.value = ta.value.substring(0,ls) + prefix + ta.value.substring(ls);
+  ta.selectionStart = ta.selectionEnd = s + prefix.length;
+  ta.focus(); syncSplitPreview();
+}
+
+function insertBlock(before, after) {
+  const ta = getTA(), s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.substring(s, e);
+  ta.value = ta.value.substring(0,s) + before + sel + after + ta.value.substring(e);
+  ta.selectionStart = s + before.length;
+  ta.selectionEnd   = s + before.length + sel.length;
+  ta.focus(); syncSplitPreview();
+}
+
+function insertBold()      { insertWrap('**','**'); }
+function insertItalic()    { insertWrap('*','*'); }
+function insertStrike()    { insertWrap('~~','~~'); }
+function insertCode()      { insertWrap('`','`'); }
+function insertCodeBlock() { insertBlock('```\n','\n```'); }
+function insertH1()        { insertLine('# '); }
+function insertH2()        { insertLine('## '); }
+function insertH3()        { insertLine('### '); }
+function insertQuote()     { insertLine('> '); }
+function insertUL()        { insertLine('- '); }
+function insertOL()        { insertLine('1. '); }
+function insertTodo()      { insertLine('- [ ] '); }
+function insertHR()        { insertLine('\n---\n'); }
+function insertLink()      { insertWrap('[','](url)'); }
+
+function togglePreview() {
+  isPreview = !isPreview; isSplit = false;
+  const ta = getTA(), prev = document.getElementById('edPreview');
+  const wrap = document.getElementById('editorWrap');
+  wrap.classList.remove('split');
+  document.getElementById('splitBtn').classList.remove('on');
+  if (isPreview) {
+    prev.innerHTML = mdRender(ta.value);
+    prev.classList.add('show'); ta.style.display = 'none';
+    document.getElementById('previewBtn').classList.add('on');
+  } else {
+    prev.classList.remove('show'); ta.style.display = '';
+    document.getElementById('previewBtn').classList.remove('on');
+  }
+}
+
+function toggleSplit() {
+  isSplit = !isSplit; isPreview = false;
+  const ta = getTA(), prev = document.getElementById('edPreview');
+  const wrap = document.getElementById('editorWrap');
+  document.getElementById('previewBtn').classList.remove('on');
+  if (isSplit) {
+    wrap.classList.add('split');
+    prev.innerHTML = mdRender(ta.value);
+    ta.style.display = ''; prev.classList.remove('show');
+    document.getElementById('splitBtn').classList.add('on');
+  } else {
+    wrap.classList.remove('split'); prev.classList.remove('show');
+    ta.style.display = '';
+    document.getElementById('splitBtn').classList.remove('on');
+  }
+}
+
+function syncSplitPreview() {
+  if (isSplit) document.getElementById('edPreview').innerHTML = mdRender(getTA().value);
+}
+
+// ══════════════════════════════════════════
+// QUICK NOTE
+// ══════════════════════════════════════════
+function expandQN()   { document.getElementById('quickNote').classList.add('expanded'); }
+function collapseQN() {
+  document.getElementById('quickNote').classList.remove('expanded');
+  document.getElementById('qnTitle').value = '';
+  document.getElementById('qnBody').value = '';
+}
+function saveQN() {
+  const title   = document.getElementById('qnTitle').value.trim();
+  const content = document.getElementById('qnBody').value.trim();
+  if (!title && !content) { collapseQN(); return; }
+  notes.unshift({ id: Date.now().toString(), title, content, color:'default', pinned:false,
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+  save(); renderNotes(); collapseQN(); toast('Nota criada!');
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+function exportNote(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  let c = '';
+  if (n.title) c += `# ${n.title}\n\n`;
+  c += n.content || '';
+  c += `\n\n---\n*Criado: ${new Date(n.createdAt).toLocaleString('pt-BR')} | Atualizado: ${new Date(n.updatedAt).toLocaleString('pt-BR')}*`;
+  dlFile(sanitizeName(n.title||'nota') + '.md', c, 'text/markdown');
+  toast('Nota exportada!');
+}
+
+function exportCurrentNote() {
+  const title   = document.getElementById('edTitle').value.trim();
+  const content = document.getElementById('edContent').value.trim();
+  if (!title && !content) { toast('A nota está vazia!'); return; }
+  let c = '';
+  if (title)   c += `# ${title}\n\n`;
+  c += content;
+  if (curNote) c += `\n\n---\n*Criado: ${new Date(curNote.createdAt).toLocaleString('pt-BR')}*`;
+  dlFile(sanitizeName(title||'nota') + '.md', c, 'text/markdown');
+  toast('Nota exportada!');
+}
+
+function exportAllMd() {
+  if (!notes.length) { toast('Sem notas para exportar!'); return; }
+  let c = `# Minhas Notas\n\n*Exportado em: ${new Date().toLocaleString('pt-BR')}*\n\n---\n\n`;
+  notes.forEach((n,i) => {
+    c += n.title ? `## ${n.title}\n\n` : `## Nota ${i+1}\n\n`;
+    c += (n.content||'') + `\n\n*Criado: ${new Date(n.createdAt).toLocaleString('pt-BR')} | Atualizado: ${new Date(n.updatedAt).toLocaleString('pt-BR')}*\n\n---\n\n`;
+  });
+  dlFile('notas.md', c, 'text/markdown');
+  toast(`${notes.length} notas exportadas!`);
+}
+
+async function exportAllZip() {
+  if (!notes.length) { toast('Sem notas para exportar!'); return; }
+  if (typeof JSZip === 'undefined') { toast('JSZip não carregado. Verifique sua conexão.'); return; }
+  const zip = new JSZip();
+  const folder = zip.folder('notas');
+  notes.forEach((n,i) => {
+    let c = '';
+    if (n.title) c += `# ${n.title}\n\n`;
+    c += (n.content||'') + `\n\n---\n*Criado: ${new Date(n.createdAt).toLocaleString('pt-BR')}*`;
+    folder.file(sanitizeName(n.title||`nota-${i+1}`) + '.md', c);
+  });
+  const blob = await zip.generateAsync({ type:'blob' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'notas.zip'; a.click();
+  URL.revokeObjectURL(url);
+  toast(`${notes.length} notas exportadas como ZIP!`);
+}
+
+function exportJson() {
+  if (!notes.length) { toast('Sem notas para exportar!'); return; }
+  dlFile('noteshub-backup.json', JSON.stringify({ version:1, exportedAt:new Date().toISOString(), notes }, null, 2), 'application/json');
+  toast('Backup exportado!');
+}
+
+function importNotes() { document.getElementById('importInput').click(); }
+
+function dlFile(name, content, type) {
+  const b = new Blob([content],{type});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement('a');
+  a.href=u; a.download=name; a.click(); URL.revokeObjectURL(u);
+}
+
+function sanitizeName(s) {
+  return (s||'nota').replace(/[^a-zA-Z0-9\-_\u00C0-\u024F\s]/g,'').replace(/\s+/g,'-').toLowerCase().substring(0,50) || 'nota';
+}
+
+// ══════════════════════════════════════════
+// SETTINGS / THEME / VIEW
+// ══════════════════════════════════════════
+function openSettings() {
+  document.getElementById('noteCount').textContent = notes.length;
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+
+function toggleTheme() {
+  darkMode = !darkMode;
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : '');
+  localStorage.setItem('nh_dark', darkMode);
+  document.getElementById('darkSw').classList.toggle('on', darkMode);
+}
+
+function toggleView() {
+  viewMode = viewMode === 'grid' ? 'list' : 'grid';
+  localStorage.setItem('nh_view', viewMode);
+  document.getElementById('listSw').classList.toggle('on', viewMode === 'list');
+  const vi = document.getElementById('viewIcon');
+  if (viewMode === 'list') {
+    vi.innerHTML = '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>';
+  } else {
+    vi.innerHTML = '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>';
+  }
+  renderNotes();
+}
+
+function deleteAll() {
+  if (!confirm(`Apagar todas as ${notes.length} notas? Isso não pode ser desfeito.`)) return;
+  notes = []; save(); renderNotes(); toast('Todas as notas foram apagadas');
+}
+
+// ══════════════════════════════════════════
+// CONTEXT MENU
+// ══════════════════════════════════════════
+function showCtx(e, id) {
+  e.preventDefault(); e.stopPropagation();
+  ctxNoteId = id;
+  const n = notes.find(x => x.id === id);
+  document.getElementById('ctxPinText').textContent = n && n.pinned ? 'Desafixar' : 'Fixar';
+  const menu = document.getElementById('ctxMenu');
+  menu.style.left = Math.min(e.clientX, innerWidth-175) + 'px';
+  menu.style.top  = Math.min(e.clientY, innerHeight-165) + 'px';
+  menu.classList.add('open');
+}
+function hideCtx() { document.getElementById('ctxMenu').classList.remove('open'); ctxNoteId = null; }
+
+// ══════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════
+function save() { localStorage.setItem('nh_notes', JSON.stringify(notes)); }
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function toast(msg) {
+  const w = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  w.appendChild(t); setTimeout(() => t.remove(), 3000);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Sample notes on first visit
+  if (!notes.length) {
+    notes = [
+      { id:'demo1', title:'Bem-vindo ao NotesHub! ✎', pinned:true, color:'lavender',
+        content:'**NotesHub** é seu espaço para organizar ideias com suporte a Markdown.\n\n## O que você pode fazer\n- ✅ Criar e editar notas com Markdown\n- 🎨 Escolher cores para cada nota\n- 📌 Fixar notas importantes\n- 💾 Exportar como `.md`, `.zip` ou `.json`\n- 🔍 Pesquisar por título ou conteúdo\n\n> Clique nesta nota para editar ou use o botão **+** para criar novas!\n\n*Clique com o botão direito em qualquer nota para mais opções.*',
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+      { id:'demo2', title:'Guia de Markdown', pinned:false, color:'sage',
+        content:'# Títulos\n## Subtítulo\n### Sub-subtítulo\n\n**negrito** | *itálico* | ~~tachado~~\n\n`código inline` e blocos:\n```\nconst hello = "mundo";\nconsole.log(hello);\n```\n\n## Listas\n- Item 1\n- Item 2\n  - Sub-item\n\n1. Numerada\n2. Também funciona\n\n## Tarefas\n- [x] Tarefa feita\n- [ ] Tarefa pendente\n\n> Citação em bloco\n\n---\nDivisor horizontal acima',
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+      { id:'demo3', title:'Lista de compras', pinned:false, color:'yellow',
+        content:'- [ ] Pão\n- [ ] Leite\n- [x] Café\n- [ ] Frutas\n- [ ] Ovos',
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    ];
+    save();
+  }
+
+  renderNotes();
+
+  // Apply initial toggles
+  document.getElementById('darkSw').classList.toggle('on', darkMode);
+  document.getElementById('listSw').classList.toggle('on', viewMode === 'list');
+  if (viewMode === 'list') {
+    document.getElementById('viewIcon').innerHTML = '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>';
+  }
+
+  // FAB
+  document.getElementById('fabBtn').addEventListener('click', newNote);
+
+  // Quick note
+  document.getElementById('qnBody').addEventListener('focus', expandQN);
+  document.getElementById('qnCancel').addEventListener('click', collapseQN);
+  document.getElementById('qnSave').addEventListener('click', saveQN);
+  document.getElementById('qnBody').addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key==='Enter') saveQN();
+    if (e.key==='Escape') collapseQN();
+  });
+
+  // Color picker
+  document.querySelectorAll('.cdot').forEach(d => {
+    d.addEventListener('click', () => setColor(d.dataset.color));
+  });
+
+  // Pin
+  document.getElementById('pinBtn').addEventListener('click', () => {
+    curPinned = !curPinned; syncPinBtn();
+  });
+
+  // Editor live sync
+  document.getElementById('edContent').addEventListener('input', syncSplitPreview);
+
+  // Keyboard shortcuts
+  document.getElementById('edContent').addEventListener('keydown', e => {
+    if ((e.ctrlKey||e.metaKey)) {
+      if (e.key==='b') { e.preventDefault(); insertBold(); }
+      if (e.key==='i') { e.preventDefault(); insertItalic(); }
+      if (e.key==='s') { e.preventDefault(); saveNote(); }
+    }
+  });
+
+  // Editor buttons
+  document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
+  document.getElementById('closeEdBtn').addEventListener('click', closeEditor);
+  document.getElementById('deleteNoteBtn').addEventListener('click', () => { if (curNote) deleteNote(curNote.id); });
+  document.getElementById('exportNoteBtn').addEventListener('click', exportCurrentNote);
+
+  // Close on overlay click
+  document.getElementById('editorModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('editorModal')) closeEditor();
+  });
+  document.getElementById('settingsModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('settingsModal')) closeSettings();
+  });
+
+  // Header
+  document.getElementById('settingsBtn').addEventListener('click', openSettings);
+  document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+  document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+  document.getElementById('viewToggle').addEventListener('click', toggleView);
+
+  // Search
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchQ = e.target.value; renderNotes();
+  });
+
+  // Context menu
+  document.getElementById('ctxEdit').addEventListener('click', () => { if (ctxNoteId) openNote(ctxNoteId); hideCtx(); });
+  document.getElementById('ctxPin').addEventListener('click', () => { if (ctxNoteId) { togglePin(ctxNoteId); } hideCtx(); });
+  document.getElementById('ctxExport').addEventListener('click', () => { if (ctxNoteId) exportNote(ctxNoteId); hideCtx(); });
+  document.getElementById('ctxDelete').addEventListener('click', () => { if (ctxNoteId) deleteNote(ctxNoteId); hideCtx(); });
+
+  document.addEventListener('click', hideCtx);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { hideCtx(); closeEditor(); closeSettings(); }
+  });
+
+  // Import
+  document.getElementById('importInput').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.notes && Array.isArray(data.notes)) {
+          const count = data.notes.length;
+          if (confirm(`Importar ${count} nota(s)? As notas existentes serão mantidas.`)) {
+            data.notes.forEach(n => { if (!notes.find(x => x.id===n.id)) notes.push(n); });
+            save(); renderNotes(); toast(`${count} notas importadas!`);
+          }
+        } else toast('Arquivo inválido!');
+      } catch { toast('Erro ao ler o arquivo!'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+});
+</script>
+</body>
+</html>

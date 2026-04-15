@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BizEmpire - Simulador de Negócios Tycoon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #34d399;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --accent: #34d399;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #22c55e;
+        }
+        .theme-tech {
+            --primary: #06b6d4;
+            --primary-dark: #0891b2;
+            --secondary: #8b5cf6;
+            --bg: #0c0a1d;
+            --surface: #1a1333;
+            --surface-light: #2d2154;
+            --text: #e2e8f0;
+            --text-dim: #a5b4fc;
+            --accent: #a78bfa;
+        }
+        .theme-luxury {
+            --primary: #d4af37;
+            --primary-dark: #b8962e;
+            --secondary: #8b1538;
+            --bg: #1a1510;
+            --surface: #2d2518;
+            --surface-light: #4a3f2a;
+            --text: #fef3c7;
+            --text-dim: #d4c5a9;
+            --accent: #fcd34d;
+        }
+        * {
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        .game-bg {
+            background: linear-gradient(135deg, var(--bg) 0%, var(--surface) 100%);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--surface-light);
+        }
+        .card:not(.business-card):hover {
+            border-color: var(--primary);
+        }
+        .text-primary {
+            color: var(--primary);
+        }
+        .bg-primary {
+            background: var(--primary);
+        }
+        .border-primary {
+            border-color: var(--primary);
+        }
+        .progress-bar {
+            background: var(--surface-light);
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+        .glow {
+            box-shadow: 0 0 20px var(--primary);
+        }
+        .glow-text {
+            text-shadow: 0 0 10px var(--primary);
+        }
+        .tab-active {
+            background: var(--primary);
+            color: white;
+        }
+        .tab-btn {
+            background: var(--surface);
+            color: var(--text-dim);
+        }
+        .tab-btn:hover, .tab-btn.active {
+            color: var(--primary);
+        }
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: var(--surface);
+            border: 1px solid var(--surface-light);
+        }
+        .toast {
+            background: var(--surface);
+            border-left: 4px solid var(--primary);
+        }
+        .stock-up {
+            color: var(--success);
+        }
+        .stock-down {
+            color: var(--danger);
+        }
+        .tech-node {
+            cursor: pointer;
+        }
+        .tech-node.locked {
+            opacity: 0.5;
+        }
+        .tech-node.available {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes researchGlow {
+            0%, 100% { box-shadow: 0 0 5px var(--primary); }
+            50% { box-shadow: 0 0 20px var(--primary), 0 0 30px var(--accent); }
+        }
+        .researching {
+            animation: researchGlow 1s infinite;
+        }
+        @keyframes particle {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+        }
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: particle 1s ease-out forwards;
+        }
+        .business-card {
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            backface-visibility: hidden;
+        }
+        .business-card:hover {
+            transform: scale(1.03);
+            border-color: var(--primary);
+        }
+        .business-card.affordable {
+            border-color: var(--primary);
+        }
+        @keyframes business-purchase-pop {
+            0% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-6px) scale(1.045); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        .business-card--purchase {
+            animation: business-purchase-pop 0.45s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+        .business-income-bar-wrap {
+            margin-top: 12px;
+        }
+        .business-income-bar-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+        .business-income-bar-track {
+            height: 7px;
+            border-radius: 999px;
+            background: var(--surface-light);
+            overflow: hidden;
+        }
+        .business-income-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.45s ease;
+        }
+        .business-income-bar-fill--flow {
+            background: linear-gradient(
+                90deg,
+                var(--primary),
+                var(--accent),
+                var(--secondary),
+                var(--accent),
+                var(--primary)
+            );
+            background-size: 220% 100%;
+            animation: income-bar-flow 1.4s linear infinite;
+        }
+        @keyframes income-bar-flow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--surface-light);
+            border-radius: 8px;
+            height: 8px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        .achievement-locked {
+            filter: grayscale(100%);
+            opacity: 0.5;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .theme-btn {
+            background: var(--surface);
+            border: 1px solid var(--surface-light);
+        }
+        .theme-btn:hover, .theme-btn.active {
+            border-color: var(--primary);
+        }
+        .back-devlib {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface-light);
+            border: 1px solid var(--surface-light);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .back-devlib:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .toggle-equipe {
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: var(--primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen game-bg">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 px-4 py-3 flex items-center justify-between gap-2" style="background: var(--surface);">
+        <div class="flex items-center gap-2 min-w-0">
+            <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+            <span class="text-2xl shrink-0">🏢</span>
+            <h1 class="text-lg font-bold glow-text truncate" style="color: var(--primary);">BizEmpire</h1>
+        </div>
+        <div class="text-center">
+            <div id="money-display" class="text-xl font-bold text-primary">R$ 0</div>
+            <div id="income-display" class="text-xs" style="color: var(--text-dim);">+R$ 0/s</div>
+        </div>
+        <button id="theme-btn" class="theme-btn px-3 py-2 rounded-lg text-sm" onclick="toggleTheme()">
+            🎨
+        </button>
+    </header>
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs"></div>
+    <!-- Main Content -->
+    <main class="pt-20 pb-24 px-4">
+        <!-- Empresas Tab -->
+        <div id="tab-empresas" class="tab-content active">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span>🏭</span> Empresas
+            </h2>
+            <div id="business-grid" class="grid grid-cols-1 gap-3"></div>
+        </div>
+        <!-- Pesquisa Tab -->
+        <div id="tab-pesquisa" class="tab-content">
+            <h2 class="text-lg font-semibold mb-2 flex items-center gap-2">
+                <span>🔬</span> Pesquisa
+            </h2>
+            <div id="research-points" class="mb-4 p-3 rounded-lg" style="background: var(--surface-light);">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm" style="color: var(--text-dim);">Pontos de Pesquisa</span>
+                    <span id="rp-display" class="font-bold text-primary">0</span>
+                </div>
+                <div class="flex justify-between items-center mt-1 text-xs" style="color: var(--text-dim);">
+                    <span>Taxa</span>
+                    <span id="rp-rate">+1/10s</span>
+                </div>
+            </div>
+            <div class="flex gap-2 mb-4 overflow-x-auto scrollbar-hide pb-2">
+                <button onclick="filterTech('all')" class="tech-filter px-3 py-1 rounded-full text-xs whitespace-nowrap tab-btn active" data-filter="all">Todos</button>
+                <button onclick="filterTech('producao')" class="tech-filter px-3 py-1 rounded-full text-xs whitespace-nowrap tab-btn" data-filter="producao">🟢 Produção</button>
+                <button onclick="filterTech('marketing')" class="tech-filter px-3 py-1 rounded-full text-xs whitespace-nowrap tab-btn" data-filter="marketing">🩷 Marketing</button>
+                <button onclick="filterTech('financas')" class="tech-filter px-3 py-1 rounded-full text-xs whitespace-nowrap tab-btn" data-filter="financas">🔵 Finanças</button>
+                <button onclick="filterTech('global')" class="tech-filter px-3 py-1 rounded-full text-xs whitespace-nowrap tab-btn" data-filter="global">🟡 Global</button>
+            </div>
+            <div id="tech-tree-container" class="relative rounded-xl p-4" style="background: var(--surface); min-height: 400px;">
+                <canvas id="tech-canvas" class="w-full touch-none"></canvas>
+            </div>
+            <div id="tech-info" class="mt-4 p-4 rounded-xl hidden" style="background: var(--surface-light);">
+                <h3 id="tech-name" class="font-bold text-lg mb-2"></h3>
+                <p id="tech-desc" class="text-sm mb-3" style="color: var(--text-dim);"></p>
+                <div class="flex items-center justify-between">
+                    <span id="tech-cost" class="text-sm"></span>
+                    <div id="tech-action"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Marketing Tab -->
+        <div id="tab-marketing" class="tab-content">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span>📢</span> Marketing
+            </h2>
+            <div id="campaigns" class="grid grid-cols-1 gap-3"></div>
+        </div>
+        <!-- Equipe Tab -->
+        <div id="tab-equipe" class="tab-content">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span>👥</span> Equipe
+            </h2>
+            <div id="managers" class="grid grid-cols-1 gap-3"></div>
+        </div>
+        <!-- Mercado Tab -->
+        <div id="tab-mercado" class="tab-content">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span>📈</span> Mercado de Ações
+            </h2>
+            <div id="stocks-portfolio" class="mb-4 p-3 rounded-lg" style="background: var(--surface-light);">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm" style="color: var(--text-dim);">Carteira</span>
+                    <span id="portfolio-value" class="font-bold">R$ 0</span>
+                </div>
+            </div>
+            <div id="stocks-list" class="grid grid-cols-1 gap-3"></div>
+        </div>
+        <!-- Internacional Tab -->
+        <div id="tab-internacional" class="tab-content">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span>🌍</span> Expansão Internacional
+            </h2>
+            <div id="continents" class="grid grid-cols-2 gap-3"></div>
+        </div>
+        <!-- Finanças Tab -->
+        <div id="tab-financas" class="tab-content">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span>💰</span> Finanças
+            </h2>
+            <div class="grid grid-cols-1 gap-4">
+                <div class="p-4 rounded-xl" style="background: var(--surface);">
+                    <h3 class="font-semibold mb-3">Impostos</h3>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-sm" style="color: var(--text-dim);">Taxa atual</span>
+                        <span id="tax-rate" class="text-sm font-medium">15%</span>
+                    </div>
+                    <div class="progress-bar rounded-full h-2">
+                        <div id="tax-progress" class="progress-fill h-full rounded-full transition-all" style="width: 15%;"></div>
+                    </div>
+                    <p class="text-xs mt-2" style="color: var(--text-dim);">Próximo tributo em <span id="tax-timer">5:00</span></p>
+                </div>
+                <div class="p-4 rounded-xl" style="background: var(--surface);">
+                    <h3 class="font-semibold mb-3">Inflação</h3>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-sm" style="color: var(--text-dim);">Taxa acumulada</span>
+                        <span id="inflation-rate" class="text-sm font-medium">0%</span>
+                    </div>
+                    <p class="text-xs" style="color: var(--text-dim);">Custos aumentam gradualmente</p>
+                </div>
+                <div class="p-4 rounded-xl" style="background: var(--surface);">
+                    <h3 class="font-semibold mb-3">Empréstimo</h3>
+                    <div class="flex justify-between mb-2">
+                        <span class="text-sm" style="color: var(--text-dim);">Empréstimo ativo</span>
+                        <span id="loan-status" class="text-sm">Nenhum</span>
+                    </div>
+                    <button id="loan-btn" class="btn-primary w-full py-2 rounded-lg mt-2 font-medium" onclick="takeLoan()">
+                        Pegar Empréstimo (R$ 1bi, 5%)
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Conquistas Tab -->
+        <div id="tab-conquistas" class="tab-content">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span>🏆</span> Conquistas
+            </h2>
+            <div id="achievements-grid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+        <!-- Estatísticas Tab -->
+        <div id="tab-estatisticas" class="tab-content">
+            <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                <span>📊</span> Estatísticas
+            </h2>
+            <div class="grid grid-cols-1 gap-4">
+                <div class="p-4 rounded-xl" style="background: var(--surface);">
+                    <h3 class="font-semibold mb-3">Visão Geral</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-dim);">Dinheiro Total</span>
+                            <span id="stat-total-money" class="font-medium">R$ 0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-dim);">Renda por Segundo</span>
+                            <span id="stat-income" class="font-medium">R$ 0/s</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-dim);">Tempo de Jogo</span>
+                            <span id="stat-playtime" class="font-medium">0:00:00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-xl" style="background: var(--surface);">
+                    <h3 class="font-semibold mb-3">Negócios</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-dim);">Negócios Adquiridos</span>
+                            <span id="stat-businesses" class="font-medium">0/12</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-dim);">Gerentes Contratados</span>
+                            <span id="stat-managers" class="font-medium">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span style="color: var(--text-dim);">Tecnologias</span>
+                            <span id="stat-techs" class="font-medium">0/24</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-xl" style="background: var(--surface);">
+                    <h3 class="font-semibold mb-3">Prestige</h3>
+                    <div class="flex justify-between mb-2">
+                        <span style="color: var(--text-dim);">Estrelas</span>
+                        <span id="stat-stars" class="font-medium">0</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span style="color: var(--text-dim);">Multiplicador</span>
+                        <span id="stat-mult" class="font-medium">1.00x</span>
+                    </div>
+                    <div id="prestige-preview" class="mt-3 p-2 rounded" style="background: var(--surface-light);">
+                        <p class="text-xs" style="color: var(--text-dim);">Na próxima reset:</p>
+                        <p class="text-sm font-medium">+<span id="prestige-next">0</span> estrelas</p>
+                    </div>
+                    <button id="prestige-btn" class="btn-primary w-full py-2 rounded-lg mt-3 font-medium disabled:opacity-50" onclick="doPrestige()" disabled>
+                        Prestigiar
+                    </button>
+                </div>
+                <button class="btn-primary py-3 rounded-lg font-medium" onclick="saveGame()">
+                    💾 Salvar Jogo
+                </button>
+                <button class="py-3 rounded-lg font-medium" style="background: var(--surface);" onclick="resetGame()">
+                    🗑️ Resetar Jogo
+                </button>
+            </div>
+        </div>
+    </main>
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 px-2 py-2 flex justify-around" style="background: var(--surface); border-top: 1px solid var(--surface-light);">
+        <button onclick="switchTab('empresas')" class="tab-btn px-3 py-2 rounded-lg text-xs flex flex-col items-center gap-1 active" data-tab="empresas">
+            <span class="text-lg">🏭</span>
+            <span>Empresas</span>
+        </button>
+        <button onclick="switchTab('pesquisa')" class="tab-btn px-3 py-2 rounded-lg text-xs flex flex-col items-center gap-1" data-tab="pesquisa">
+            <span class="text-lg">🔬</span>
+            <span>Pesquisa</span>
+        </button>
+        <button onclick="switchTab('marketing')" class="tab-btn px-3 py-2 rounded-lg text-xs flex flex-col items-center gap-1" data-tab="marketing">
+            <span class="text-lg">📢</span>
+            <span>Marketing</span>
+        </button>
+        <button onclick="switchTab('equipe')" class="tab-btn px-3 py-2 rounded-lg text-xs flex flex-col items-center gap-1" data-tab="equipe">
+            <span class="text-lg">👥</span>
+            <span>Equipe</span>
+        </button>
+        <button type="button" onclick="openSubmenu()" class="tab-btn px-3 py-2 rounded-lg text-xs flex flex-col items-center gap-1" data-tab="mais">
+            <span class="text-lg">☰</span>
+            <span>Mais</span>
+        </button>
+    </nav>
+    <!-- Submenu Modal -->
+    <div id="submenu-modal" class="modal-overlay fixed inset-0 z-40 hidden flex items-end justify-center">
+        <div class="modal-content w-full max-w-lg rounded-t-3xl p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold">Mais Opções</h3>
+                <button onclick="closeSubmenu()" class="text-2xl" style="color: var(--text-dim);">&times;</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="switchTab('mercado'); closeSubmenu();" class="p-4 rounded-xl text-center" style="background: var(--surface-light);">
+                    <span class="text-2xl">📈</span>
+                    <p class="text-xs mt-1">Mercado</p>
+                </button>
+                <button onclick="switchTab('internacional'); closeSubmenu();" class="p-4 rounded-xl text-center" style="background: var(--surface-light);">
+                    <span class="text-2xl">🌍</span>
+                    <p class="text-xs mt-1">Internacional</p>
+                </button>
+                <button onclick="switchTab('financas'); closeSubmenu();" class="p-4 rounded-xl text-center" style="background: var(--surface-light);">
+                    <span class="text-2xl">💰</span>
+                    <p class="text-xs mt-1">Finanças</p>
+                </button>
+                <button onclick="switchTab('conquistas'); closeSubmenu();" class="p-4 rounded-xl text-center" style="background: var(--surface-light);">
+                    <span class="text-2xl">🏆</span>
+                    <p class="text-xs mt-1">Conquistas</p>
+                </button>
+                <button onclick="switchTab('estatisticas'); closeSubmenu();" class="p-4 rounded-xl text-center" style="background: var(--surface-light);">
+                    <span class="text-2xl">📊</span>
+                    <p class="text-xs mt-1">Estatísticas</p>
+                </button>
+                <button onclick="toggleSound(); closeSubmenu();" class="p-4 rounded-xl text-center" style="background: var(--surface-light);">
+                    <span class="text-2xl" id="sound-icon">🔊</span>
+                    <p class="text-xs mt-1">Som</p>
+                </button>
+            </div>
+            <div class="mt-5 pt-4 flex items-center justify-between gap-3" style="border-top: 1px solid var(--surface-light);">
+                <div class="min-w-0">
+                    <p class="text-sm font-medium">Equipe (gerentes)</p>
+                    <p class="text-xs mt-0.5" style="color: var(--text-dim);">Compra automática e contratação</p>
+                </div>
+                <input type="checkbox" id="submenu-team-toggle" class="toggle-equipe" title="Ativar ou desativar equipe"
+                    onchange="setTeamEnabled(this.checked)">
+            </div>
+        </div>
+    </div>
+    <!-- Tech Detail Modal -->
+    <div id="tech-modal" class="modal-overlay fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="modal-content w-full max-w-md rounded-2xl p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <span id="tech-modal-icon" class="text-4xl"></span>
+                    <h3 id="tech-modal-name" class="text-xl font-bold mt-2"></h3>
+                    <span id="tech-modal-category" class="text-xs px-2 py-1 rounded-full" style="background: var(--surface-light);"></span>
+                </div>
+                <button onclick="closeTechModal()" class="text-2xl" style="color: var(--text-dim);">&times;</button>
+            </div>
+            <p id="tech-modal-desc" class="text-sm mb-4" style="color: var(--text-dim);"></p>
+            <div class="space-y-2 mb-4 text-sm">
+                <div class="flex justify-between">
+                    <span style="color: var(--text-dim);">Custo</span>
+                    <span id="tech-modal-cost" class="font-medium"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span style="color: var(--text-dim);">Tempo</span>
+                    <span id="tech-modal-time" class="font-medium"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span style="color: var(--text-dim);">Pré-requisitos</span>
+                    <span id="tech-modal-reqs" class="font-medium"></span>
+                </div>
+            </div>
+            <div id="tech-modal-action"></div>
+        </div>
+    </div>
+    <!-- Stock Trade Modal -->
+    <div id="stock-modal" class="modal-overlay fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="modal-content w-full max-w-md rounded-2xl p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 id="stock-modal-name" class="text-xl font-bold"></h3>
+                    <p class="text-sm" style="color: var(--text-dim);"><span id="stock-modal-symbol"></span> • <span id="stock-modal-price"></span></p>
+                </div>
+                <button onclick="closeStockModal()" class="text-2xl" style="color: var(--text-dim);">&times;</button>
+            </div>
+            <div id="stock-chart" class="h-32 mb-4 rounded-lg flex items-end gap-1" style="background: var(--surface-light);"></div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="p-3 rounded-lg" style="background: var(--surface-light);">
+                    <p class="text-xs" style="color: var(--text-dim);">Você tem</p>
+                    <p id="stock-owned" class="font-bold">0 ações</p>
+                </div>
+                <div class="p-3 rounded-lg" style="background: var(--surface-light);">
+                    <p class="text-xs" style="color: var(--text-dim);">Total investido</p>
+                    <p id="stock-invested" class="font-bold">R$ 0</p>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="text-sm mb-2 block">Quantidade</label>
+                <input type="number" id="stock-qty" class="w-full p-3 rounded-lg" style="background: var(--surface-light); color: var(--text);" min="1" value="1">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="buyStock()" class="py-3 rounded-lg font-medium" style="background: var(--success); color: white;">
+                    Comprar
+                </button>
+                <button onclick="sellStock()" class="py-3 rounded-lg font-medium" style="background: var(--danger); color: white;">
+                    Vender
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Offline Summary Modal -->
+    <div id="offline-modal" class="modal-overlay fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="modal-content w-full max-w-md rounded-2xl p-6">
+            <div class="text-center mb-6">
+                <span class="text-6xl">👋</span>
+                <h3 class="text-xl font-bold mt-4">Bem-vindo de volta!</h3>
+                <p class="text-sm mt-2" style="color: var(--text-dim);">Você ficou fora por <span id="offline-time"></span></p>
+            </div>
+            <div class="p-4 rounded-xl mb-4" style="background: var(--surface-light);">
+                <p class="text-sm mb-2" style="color: var(--text-dim);">Seus negócios renderam:</p>
+                <p id="offline-earnings" class="text-2xl font-bold text-primary"></p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeOfflineModal()" class="flex-1 py-3 rounded-lg font-medium" style="background: var(--surface-light);">
+                    Fechar
+                </button>
+                <button onclick="claimOfflineBoost()" class="flex-1 py-3 rounded-lg font-medium btn-primary">
+                    2x Bônus 🎁
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Prestige Modal -->
+    <div id="prestige-modal" class="modal-overlay fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="modal-content w-full max-w-md rounded-2xl p-6">
+            <div class="text-center mb-6">
+                <span class="text-6xl">⭐</span>
+                <h3 class="text-xl font-bold mt-4">Prestigiar</h3>
+                <p class="text-sm mt-2" style="color: var(--text-dim);">Resetar seu império para ganhar estrelas</p>
+            </div>
+            <div class="p-4 rounded-xl mb-4" style="background: var(--surface-light);">
+                <div class="flex justify-between mb-2">
+                    <span class="text-sm" style="color: var(--text-dim);">Estrelas gainhas</span>
+                    <span id="prestige-stars" class="font-bold text-primary">0</span>
+                </div>
+                <p class="text-xs" style="color: var(--text-dim);">Multiplicador atual: <span id="prestige-mult">1.0x</span></p>
+            </div>
+            <p class="text-sm mb-4" style="color: var(--text-dim);">
+                O que será <strong>resetado:</strong> Dinheiro, negócios, empresas, itens comprados<br>
+                O que será <strong>preservado:</strong> Tecnologias, pontos de pesquisa, conquistas
+            </p>
+            <button onclick="confirmPrestige()" class="w-full py-3 rounded-lg font-bold btn-primary">
+                Confirmar Prestígio
+            </button>
+            <button onclick="closePrestigeModal()" class="w-full py-3 rounded-lg mt-2" style="background: var(--surface-light);">
+                Cancelar
+            </button>
+        </div>
+    </div>
+    <script>
+        // ============================================
+        // GAME STATE
+        // ============================================
+        const defaultState = {
+            money: 50,
+            totalEarned: 50,
+            totalSpent: 0,
+            playtime: 0,
+            lastSave: Date.now(),
+            lastTick: Date.now(),
+            theme: 'corporate',
+            soundEnabled: true,
+            teamEnabled: true,
+            
+            // Businesses
+            businesses: Array(12).fill(null).map((_, i) => ({
+                owned: i === 0 ? 1 : 0,
+                level: i === 0 ? 1 : 0
+            })),
+            
+            // Research
+            researchPoints: 0,
+            researchRate: 1,
+            unlockedTechs: [],
+            currentResearch: null,
+            researchProgress: 0,
+            
+            // Marketing
+            campaigns: [0, 0, 0],
+            activeCampaign: null,
+            campaignTime: 0,
+            
+            // Managers
+            managers: Array(12).fill(false),
+            
+            // Stocks
+            stocks: {},
+            stockPrices: {},
+            stockHistory: {},
+            
+            // International
+            continents: [false, false, false, false, false],
+            
+            // Finance
+            taxRate: 15,
+            inflation: 0,
+            loan: 0,
+            loanDue: 0,
+            
+            // Prestige
+            stars: 0,
+            prestigeMultiplier: 1,
+            
+            // Achievements
+            achievements: [],
+            
+            // Offline
+            lastOnline: Date.now()
+        };
+        let gameState = JSON.parse(JSON.stringify(defaultState));
+        // ============================================
+        // GAME DATA
+        // ============================================
+        const BUSINESS_DATA = [
+            { name: 'Padaria', icon: '🥖', baseCost: 10, baseIncome: 1, mult: 1.15 },
+            { name: 'Loja de Roupas', icon: '👕', baseCost: 100, baseIncome: 8, mult: 1.14 },
+            { name: 'Restaurante', icon: '🍽️', baseCost: 1100, baseIncome: 47, mult: 1.13 },
+            { name: 'Fábrica', icon: '🏭', baseCost: 12000, baseIncome: 260, mult: 1.12 },
+            { name: 'Startup Tech', icon: '💻', baseCost: 130000, baseIncome: 1400, mult: 1.11 },
+            { name: 'Imobiliária', icon: '🏠', baseCost: 1400000, baseIncome: 7800, mult: 1.10 },
+            { name: 'Agência de Marketing', icon: '📢', baseCost: 20000000, baseIncome: 44000, mult: 1.09 },
+            { name: 'Supermercado', icon: '🛒', baseCost: 330000000, baseIncome: 260000, mult: 1.08 },
+            { name: 'Hospital', icon: '🏥', baseCost: 5100000000, baseIncome: 1600000, mult: 1.07 },
+            { name: 'Logística', icon: '🚛', baseCost: 78000000000, baseIncome: 11000000, mult: 1.06 },
+            { name: 'Banco Digital', icon: '🏦', baseCost: 1200000000000, baseIncome: 78000000, mult: 1.05 },
+            { name: 'Rede de Hotéis', icon: '🏨', baseCost: 25000000000000, baseIncome: 580000000, mult: 1.04 }
+        ];
+        const TECH_DATA = [
+            // Produção (0-5)
+            { id: 'prod1', name: 'Eficiência I', category: 'producao', icon: '⚡', desc: '+10% renda de todas as empresas', cost: 10, time: 3, reqs: [], effect: { type: 'income', value: 0.1 } },
+            { id: 'prod2', name: 'Eficiência II', category: 'producao', icon: '⚡', desc: '+15% renda de todas as empresas', cost: 50, time: 5, reqs: ['prod1'], effect: { type: 'income', value: 0.15 } },
+            { id: 'prod3', name: 'Automação I', category: 'producao', icon: '🤖', desc: 'Reduz custo de gerentes em 20%', cost: 100, time: 6, reqs: ['prod2'], effect: { type: 'managerDiscount', value: 0.2 } },
+            { id: 'prod4', name: 'Eficiência III', category: 'producao', icon: '⚡', desc: '+20% renda de todas as empresas', cost: 250, time: 8, reqs: ['prod3'], effect: { type: 'income', value: 0.2 } },
+            { id: 'prod5', name: 'Automação II', category: 'producao', icon: '🤖', desc: 'Reduz custo de gerentes em 35%', cost: 500, time: 10, reqs: ['prod4'], effect: { type: 'managerDiscount', value: 0.35 } },
+            { id: 'prod6', name: 'Produção em Massa', category: 'producao', icon: '🏭', desc: '2x velocidade de Income', cost: 1000, time: 12, reqs: ['prod5'], effect: { type: 'speed', value: 2 } },
+            
+            // Marketing (6-11)
+            { id: 'mkt1', name: 'Branding I', category: 'marketing', icon: '📣', desc: '+15% renda de todas as empresas', cost: 15, time: 3, reqs: [], effect: { type: 'income', value: 0.15 } },
+            { id: 'mkt2', name: 'Redes Sociais', category: 'marketing', icon: '📱', desc: 'Campanhas 50% mais eficazes', cost: 40, time: 4, reqs: ['mkt1'], effect: { type: 'marketing', value: 0.5 } },
+            { id: 'mkt3', name: 'Branding II', category: 'marketing', icon: '📣', desc: '+20% renda de todas as empresas', cost: 120, time: 6, reqs: ['mkt2'], effect: { type: 'income', value: 0.2 } },
+            { id: 'mkt4', name: 'Marketing Viral', category: 'marketing', icon: '🦠', desc: '2x efeito de campanhas', cost: 300, time: 8, reqs: ['mkt3'], effect: { type: 'marketing', value: 1 } },
+            { id: 'mkt5', name: 'Influenciadores', category: 'marketing', icon: '⭐', desc: '+25% renda de todas as empresas', cost: 600, time: 10, reqs: ['mkt4'], effect: { type: 'income', value: 0.25 } },
+            { id: 'mkt6', name: 'Epic Brand', category: 'marketing', icon: '👑', desc: '+40% renda de todas as empresas', cost: 1200, time: 15, reqs: ['mkt5'], effect: { type: 'income', value: 0.4 } },
+            
+            // Finanças (12-17)
+            { id: 'fin1', name: 'Contabilidade', category: 'financas', icon: '📊', desc: '-5% taxa de impostos', cost: 20, time: 3, reqs: [], effect: { type: 'tax', value: -5 } },
+            { id: 'fin2', name: 'Investimentos', category: 'financas', icon: '📈', desc: 'Desbloqueia mercado de ações', cost: 50, time: 4, reqs: ['fin1'], effect: { type: 'unlock', value: 'stocks' } },
+            { id: 'fin3', name: 'Impostos II', category: 'financas', icon: '📊', desc: '-7% taxa de impostos', cost: 150, time: 6, reqs: ['fin2'], effect: { type: 'tax', value: -7 } },
+            { id: 'fin4', name: 'Capital de Risco', category: 'financas', icon: '💸', desc: 'Startups rendem 3x mais', cost: 400, time: 8, reqs: ['fin3'], effect: { type: 'businessMult', value: [4], multiplier: 3 } },
+            { id: 'fin5', name: 'Impostos III', category: 'financas', icon: '📊', desc: '-10% taxa de impostos', cost: 800, time: 10, reqs: ['fin4'], effect: { type: 'tax', value: -10 } },
+            { id: 'fin6', name: 'Banco Imperial', category: 'financas', icon: '🏛️', desc: '-15% taxa de impostos', cost: 1500, time: 15, reqs: ['fin5'], effect: { type: 'tax', value: -15 } },
+            
+            // Global (18-23)
+            { id: 'glo1', name: 'Expansão I', category: 'global', icon: '🌍', desc: 'Desbloqueia 2 continentes', cost: 30, time: 4, reqs: [], effect: { type: 'unlockContinent', value: 2 } },
+            { id: 'glo2', name: 'Franquia', category: 'global', icon: '🔗', desc: '+50% velocidade de todas as empresas', cost: 80, time: 5, reqs: ['glo1'], effect: { type: 'speed', value: 1.5 } },
+            { id: 'glo3', name: 'Expansão II', category: 'global', icon: '🌍', desc: 'Desbloqueia mais 2 continentes', cost: 200, time: 7, reqs: ['glo2'], effect: { type: 'unlockContinent', value: 2 } },
+            { id: 'glo4', name: 'Globalização', category: 'global', icon: '🌐', desc: '+30% renda de todas as empresas', cost: 500, time: 9, reqs: ['glo3'], effect: { type: 'income', value: 0.3 } },
+            { id: 'glo5', name: 'Conglomerado', category: 'global', icon: '🏢', desc: '+50% bônus de prestige', cost: 1000, time: 12, reqs: ['glo4'], effect: { type: 'prestigeBonus', value: 0.5 } },
+            { id: 'glo6', name: 'Imperium', category: 'global', icon: '👑', desc: '+100% renda, 2x prestige', cost: 2500, time: 20, reqs: ['glo5'], effect: { type: 'income', value: 1 } }
+        ];
+        const STOCK_DATA = [
+            { symbol: 'TFLOW', name: 'TechFlow', basePrice: 150, volatility: 0.02 },
+            { symbol: 'GNNRG', name: 'GreenEnergy', basePrice: 85, volatility: 0.015 },
+            { symbol: 'FDCRP', name: 'FoodCorp', basePrice: 45, volatility: 0.01 },
+            { symbol: 'MEGBK', name: 'MegaBank', basePrice: 200, volatility: 0.012 },
+            { symbol: 'BIOMD', name: 'BioMed', basePrice: 320, volatility: 0.025 },
+            { symbol: 'AUTOD', name: 'AutoDrive', basePrice: 95, volatility: 0.018 },
+            { symbol: 'MDSTR', name: 'MediaStar', basePrice: 55, volatility: 0.014 },
+            { symbol: 'RLSFE', name: 'RealSafe', basePrice: 120, volatility: 0.011 }
+        ];
+        const CAMPAIGN_DATA = [
+            { name: 'Panfletos', icon: '📄', cost: 1000, duration: 60, boost: 1.1 },
+            { name: 'Anúncios Online', icon: '🖥️', cost: 25000, duration: 120, boost: 1.25 },
+            { name: 'TV', icon: '📺', cost: 500000, duration: 300, boost: 1.5 }
+        ];
+        const MANAGER_COSTS = [100, 500, 2500, 15000, 100000, 800000, 10000000, 200000000, 3000000000, 50000000000, 800000000000, 15000000000000];
+        const CONTINENT_DATA = [
+            { name: 'América do Sul', icon: '🌎', cost: 10000000, mult: 1.1 },
+            { name: 'Europa', icon: '🏰', cost: 100000000, mult: 1.15 },
+            { name: 'Ásia', icon: '🏯', cost: 1000000000, mult: 1.2 },
+            { name: 'África', icon: '🦁', cost: 5000000000, mult: 1.25 },
+            { name: 'Oceania', icon: '🏝️', cost: 20000000000, mult: 1.3 }
+        ];
+        const ACHIEVEMENT_DATA = [
+            { id: 'first_business', name: 'Primeiro Passo', desc: 'Compre sua primeira empresa', icon: '🎯', reward: { type: 'money', value: 100 } },
+            { id: 'all_businesses', name: 'Imperador', desc: 'Possua todos os 12 tipos de empresa', icon: '🏆', reward: { type: 'multiplier', value: 0.1 } },
+            { id: 'rich_1m', name: 'Milionário', desc: 'Acumule R$ 1 milhão', icon: '💰', reward: { type: 'money', value: 10000 } },
+            { id: 'rich_1b', name: 'Bilionário', desc: 'Acumule R$ 1 bilhão', icon: '💎', reward: { type: 'money', value: 1000000 } },
+            { id: 'rich_1t', name: 'Trilionário', desc: 'Acumule R$ 1 trilhão', icon: '👑', reward: { type: 'multiplier', value: 0.25 } },
+            { id: 'tech_5', name: 'Pesquisador', desc: 'Desbloqueie 5 tecnologias', icon: '🔬', reward: { type: 'rp', value: 50 } },
+            { id: 'tech_12', name: 'Cientista', desc: 'Desbloqueie 12 tecnologias', icon: '🧪', reward: { type: 'rp', value: 200 } },
+            { id: 'tech_all', name: 'Genio', desc: 'Desbloqueie todas as tecnologias', icon: '🧠', reward: { type: 'multiplier', value: 0.5 } },
+            { id: 'manager_1', name: 'Chefão', desc: 'Contrate seu primeiro gerente', icon: '👔', reward: { type: 'money', value: 5000 } },
+            { id: 'manager_all', name: 'Magnata', desc: 'Contrate gerentes para todas as empresas', icon: '🎩', reward: { type: 'multiplier', value: 0.2 } },
+            { id: 'stock_1', name: 'Investidor', desc: 'Compre suas primeiras ações', icon: '📈', reward: { type: 'money', value: 100000 } },
+            { id: 'stock_10k', name: 'Day Trader', desc: 'Tenha R$ 10 mil em ações', icon: '📊', reward: { type: 'money', value: 500000 } },
+            { id: 'continent_1', name: 'Viajante', desc: 'Expanda para um continente', icon: '✈️', reward: { type: 'money', value: 1000000 } },
+            { id: 'continent_all', name: 'Global', desc: 'Expanda para todos os continentes', icon: '🌍', reward: { type: 'multiplier', value: 0.3 } },
+            { id: 'campaign_1', name: 'Marketeiro', desc: 'Rode sua primeira campanha', icon: '📢', reward: { type: 'money', value: 50000 } },
+            { id: 'prestige_1', name: 'Phoenix', desc: 'Faça seu primeiro prestige', icon: '🔥', reward: { type: 'multiplier', value: 0.25 } },
+            { id: 'prestige_5', name: 'Lendário', desc: 'Faça 5 prestiges', icon: '⭐', reward: { type: 'multiplier', value: 0.5 } },
+            { id: 'time_1h', name: 'Dedicado', desc: 'Jogue por 1 hora', icon: '⏰', reward: { type: 'money', value: 1000000 } },
+            { id: 'time_10h', name: 'Viciado', desc: 'Jogue por 10 horas', icon: '🎮', reward: { type: 'multiplier', value: 0.15 } },
+            { id: 'spent_1b', name: 'Gastador', desc: 'Gaste R$ 1 bilhão no total', icon: '🛒', reward: { type: 'money', value: 5000000 } },
+            { id: 'research_100', name: 'Cerebral', desc: 'Ganhe 100 pontos de pesquisa', icon: '💡', reward: { type: 'rp', value: 100 } },
+            { id: 'research_1000', name: 'Erudito', desc: 'Ganhe 1000 pontos de pesquisa', icon: '📚', reward: { type: 'rp', value: 500 } },
+            { id: 'star_1', name: 'Estrela', desc: 'Ganhe 1 estrela de prestige', icon: '⭐', reward: { type: 'multiplier', value: 0.1 } },
+            { id: 'star_10', name: 'Constelação', desc: 'Ganhe 10 estrelas', icon: '🌟', reward: { type: 'multiplier', value: 0.25 } },
+            { id: 'first_million', name: 'Sonho Americano', desc: 'Ganhe R$ 1 milhão em uma empresa', icon: '💵', reward: { type: 'money', value: 10000000 } }
+        ];
+        // ============================================
+        // AUDIO SYSTEM
+        // ============================================
+        const AudioManager = {
+            ctx: null,
+            enabled: true,
+            
+            init() {
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            },
+            
+            play(type) {
+                if (!this.enabled || !this.ctx) return;
+                
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                const now = this.ctx.currentTime;
+                
+                switch(type) {
+                    case 'purchase':
+                        osc.frequency.setValueAtTime(400, now);
+                        osc.frequency.exponentialRampToValueAtTime(600, now + 0.1);
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                        osc.start(now);
+                        osc.stop(now + 0.1);
+                        break;
+                    case 'research':
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(800, now);
+                        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.3);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                        osc.start(now);
+                        osc.stop(now + 0.3);
+                        break;
+                    case 'researchComplete':
+                        osc.type = 'sine';
+                        [1000, 1200, 1500].forEach((freq, i) => {
+                            const o = this.ctx.createOscillator();
+                            const g = this.ctx.createGain();
+                            o.connect(g);
+                            g.connect(this.ctx.destination);
+                            o.frequency.value = freq;
+                            g.gain.setValueAtTime(0.1, now + i * 0.15);
+                            g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.15 + 0.2);
+                            o.start(now + i * 0.15);
+                            o.stop(now + i * 0.15 + 0.2);
+                        });
+                        break;
+                    case 'achievement':
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(523, now);
+                        osc.frequency.setValueAtTime(659, now + 0.1);
+                        osc.frequency.setValueAtTime(784, now + 0.2);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                        osc.start(now);
+                        osc.stop(now + 0.4);
+                        break;
+                    case 'prestige':
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(200, now);
+                        osc.frequency.exponentialRampToValueAtTime(800, now + 0.5);
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                        osc.start(now);
+                        osc.stop(now + 0.5);
+                        break;
+                    case 'error':
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(200, now);
+                        osc.frequency.setValueAtTime(150, now + 0.1);
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                        osc.start(now);
+                        osc.stop(now + 0.2);
+                        break;
+                }
+            }
+        };
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function formatMoney(n) {
+            if (n < 1000) return 'R$ ' + n.toFixed(0);
+            if (n < 1000000) return 'R$ ' + (n / 1000).toFixed(1) + ' mil';
+            if (n < 1000000000) return 'R$ ' + (n / 1000000).toFixed(2) + ' mi';
+            if (n < 1000000000000) return 'R$ ' + (n / 1000000000).toFixed(2) + ' bi';
+            if (n < 1000000000000000) return 'R$ ' + (n / 1000000000000).toFixed(2) + ' tri';
+            return 'R$ ' + (n / 1000000000000000).toFixed(2) + ' qua';
+        }
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+        function formatDuration(seconds) {
+            if (seconds < 60) return `${seconds}s`;
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+            return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
+        }
+        // ============================================
+        // GAME CALCULATIONS
+        // ============================================
+        function getBusinessCost(index) {
+            const base = BUSINESS_DATA[index].baseCost;
+            const owned = gameState.businesses[index].owned;
+            const inflationMult = 1 + gameState.inflation / 100;
+            return Math.floor(base * Math.pow(BUSINESS_DATA[index].mult, owned) * inflationMult);
+        }
+        function getBusinessIncome(index) {
+            const data = BUSINESS_DATA[index];
+            const owned = gameState.businesses[index].owned;
+            if (owned === 0) return 0;
+            
+            const baseIncome = data.baseIncome * owned;
+            const prestigeMult = gameState.prestigeMultiplier;
+            
+            // Calculate tech bonuses
+            let techMult = 1;
+            gameState.unlockedTechs.forEach(techId => {
+                const tech = TECH_DATA.find(t => t.id === techId);
+                if (tech && tech.effect.type === 'income') {
+                    techMult += tech.effect.value;
+                }
+                if (tech && tech.effect.type === 'speed') {
+                    techMult *= tech.effect.value;
+                }
+            });
+            
+            // Special business multipliers
+            let specialMult = 1;
+            gameState.unlockedTechs.forEach(techId => {
+                const tech = TECH_DATA.find(t => t.id === techId);
+                if (tech && tech.effect.type === 'businessMult') {
+                    if (tech.effect.value.includes(index)) {
+                        specialMult *= tech.effect.multiplier;
+                    }
+                }
+            });
+            
+            // Continent bonus
+            const continentBonus = gameState.continents.filter(c => c).length * 0.05;
+            
+            // Campaign bonus
+            let campaignMult = 1;
+            if (gameState.activeCampaign !== null) {
+                const campaign = CAMPAIGN_DATA[gameState.activeCampaign];
+                campaignMult = campaign.boost;
+            }
+            
+            return baseIncome * prestigeMult * techMult * specialMult * (1 + continentBonus) * campaignMult;
+        }
+        function getTotalIncome() {
+            let total = 0;
+            for (let i = 0; i < 12; i++) {
+                total += getBusinessIncome(i);
+            }
+            return total;
+        }
+        /** Snapshot do que afeta o HTML dos cards — evita recriar o DOM sem mudança (hover piscando). */
+        function getBusinessGridKey() {
+            const ti = getTotalIncome();
+            const parts = ['bgk1', gameState.teamEnabled ? '1' : '0', String(Math.round(ti * 1e9) / 1e9)];
+            for (let i = 0; i < 12; i++) {
+                const cost = getBusinessCost(i);
+                const inc = getBusinessIncome(i);
+                parts.push(
+                    gameState.businesses[i].owned,
+                    gameState.managers[i] ? '1' : '0',
+                    gameState.money >= cost ? '1' : '0',
+                    String(cost),
+                    String(Math.round(inc * 1e9) / 1e9)
+                );
+            }
+            return parts.join('|');
+        }
+        function getCampaignCost(campaignIndex) {
+            const base = CAMPAIGN_DATA[campaignIndex].cost;
+            let marketingMult = 1;
+            gameState.unlockedTechs.forEach(techId => {
+                const tech = TECH_DATA.find(t => t.id === techId);
+                if (tech && tech.effect.type === 'marketing') {
+                    marketingMult += tech.effect.value;
+                }
+            });
+            return Math.floor(base / marketingMult);
+        }
+        function getManagerCost(businessIndex) {
+            const base = MANAGER_COSTS[businessIndex];
+            let discount = 0;
+            gameState.unlockedTechs.forEach(techId => {
+                const tech = TECH_DATA.find(t => t.id === techId);
+                if (tech && tech.effect.type === 'managerDiscount') {
+                    discount += tech.effect.value;
+                }
+            });
+            return Math.floor(base * (1 - discount));
+        }
+        function getTaxRate() {
+            let rate = gameState.taxRate;
+            gameState.unlockedTechs.forEach(techId => {
+                const tech = TECH_DATA.find(t => t.id === techId);
+                if (tech && tech.effect.type === 'tax') {
+                    rate += tech.effect.value;
+                }
+            });
+            return Math.max(0, rate);
+        }
+        function getPotentialStars() {
+            return Math.floor(Math.sqrt(gameState.totalEarned / 1e15));
+        }
+        // ============================================
+        // GAME ACTIONS
+        // ============================================
+        function buyBusiness(index) {
+            const cost = getBusinessCost(index);
+            if (gameState.money >= cost) {
+                gameState.money -= cost;
+                gameState.totalSpent += cost;
+                gameState.businesses[index].owned++;
+                AudioManager.play('purchase');
+                updateUI(true);
+                checkAchievements();
+                playFeedback('purchase', index);
+            } else {
+                AudioManager.play('error');
+                showToast('Dinheiro insuficiente!', 'error');
+            }
+        }
+        function buyManager(index) {
+            if (!gameState.teamEnabled) {
+                showToast('Equipe desativada. Ative na aba Equipe ou em Mais.', 'warning');
+                return;
+            }
+            if (gameState.managers[index]) return;
+            
+            const cost = getManagerCost(index);
+            if (gameState.money >= cost) {
+                gameState.money -= cost;
+                gameState.totalSpent += cost;
+                gameState.managers[index] = true;
+                AudioManager.play('purchase');
+                updateUI(true);
+                checkAchievements();
+            } else {
+                AudioManager.play('error');
+                showToast('Dinheiro insuficiente!', 'error');
+            }
+        }
+        function startCampaign(index) {
+            if (gameState.activeCampaign !== null) {
+                showToast('Uma campanha já está ativa!', 'error');
+                return;
+            }
+            
+            const cost = getCampaignCost(index);
+            if (gameState.money >= cost) {
+                gameState.money -= cost;
+                gameState.totalSpent += cost;
+                gameState.activeCampaign = index;
+                gameState.campaignTime = CAMPAIGN_DATA[index].duration;
+                updateUI(true);
+                checkAchievements();
+            } else {
+                AudioManager.play('error');
+                showToast('Dinheiro insuficiente!', 'error');
+            }
+        }
+        function expandContinent(index) {
+            if (gameState.continents[index]) return;
+            
+            const cost = CONTINENT_DATA[index].cost;
+            if (gameState.money >= cost) {
+                gameState.money -= cost;
+                gameState.totalSpent += cost;
+                gameState.continents[index] = true;
+                AudioManager.play('purchase');
+                updateUI(true);
+                checkAchievements();
+            } else {
+                AudioManager.play('error');
+                showToast('Dinheiro insuficiente!', 'error');
+            }
+        }
+        function takeLoan() {
+            if (gameState.loan > 0) {
+                showToast('Você já tem um empréstimo ativo!', 'error');
+                return;
+            }
+            
+            const loanAmount = 1000000000;
+            if (gameState.money >= loanAmount) {
+                gameState.money -= loanAmount;
+                gameState.loan = loanAmount * 1.05;
+                gameState.loanDue = Date.now() + 300000; // 5 minutes
+                showToast('Empréstimo de R$ 1bi aprovado!', 'success');
+                updateUI(true);
+            } else {
+                AudioManager.play('error');
+                showToast('É necessário ter pelo menos R$ 1 bi em caixa para este empréstimo.', 'error');
+            }
+        }
+        function repayLoan() {
+            if (gameState.loan <= 0) return;
+            
+            if (gameState.money >= gameState.loan) {
+                gameState.money -= gameState.loan;
+                gameState.totalSpent += gameState.loan;
+                gameState.loan = 0;
+                showToast('Empréstimo quitado!', 'success');
+                updateUI(true);
+            } else {
+                AudioManager.play('error');
+                showToast('Dinheiro insuficiente!', 'error');
+            }
+        }
+        // ============================================
+        // TECH TREE SYSTEM
+        // ============================================
+        let techCanvas, techCtx;
+        let techFilter = 'all';
+        let selectedTech = null;
+        let canvasScale = 1;
+        let canvasOffset = { x: 0, y: 0 };
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+        const TECH_POSITIONS = {
+            producao: [
+                { x: 0.2, y: 0.15 }, { x: 0.2, y: 0.32 }, { x: 0.2, y: 0.49 },
+                { x: 0.2, y: 0.66 }, { x: 0.2, y: 0.83 }, { x: 0.08, y: 0.75 }
+            ],
+            marketing: [
+                { x: 0.4, y: 0.15 }, { x: 0.4, y: 0.32 }, { x: 0.4, y: 0.49 },
+                { x: 0.4, y: 0.66 }, { x: 0.4, y: 0.83 }, { x: 0.32, y: 0.75 }
+            ],
+            financas: [
+                { x: 0.6, y: 0.15 }, { x: 0.6, y: 0.32 }, { x: 0.6, y: 0.49 },
+                { x: 0.6, y: 0.66 }, { x: 0.6, y: 0.83 }, { x: 0.68, y: 0.75 }
+            ],
+            global: [
+                { x: 0.8, y: 0.15 }, { x: 0.8, y: 0.32 }, { x: 0.8, y: 0.49 },
+                { x: 0.8, y: 0.66 }, { x: 0.8, y: 0.83 }, { x: 0.92, y: 0.75 }
+            ]
+        };
+        const CATEGORY_COLORS = {
+            producao: '#22c55e',
+            marketing: '#ec4899',
+            financas: '#3b82f6',
+            global: '#eab308'
+        };
+        function initTechTree() {
+            techCanvas = document.getElementById('tech-canvas');
+            techCtx = techCanvas.getContext('2d');
+            
+            resizeTechCanvas();
+            window.addEventListener('resize', resizeTechCanvas);
+            
+            techCanvas.addEventListener('mousedown', handleTechMouseDown);
+            techCanvas.addEventListener('mousemove', handleTechMouseMove);
+            techCanvas.addEventListener('mouseup', handleTechMouseUp);
+            techCanvas.addEventListener('click', handleTechClick);
+            
+            techCanvas.addEventListener('touchstart', handleTechTouchStart, { passive: false });
+            techCanvas.addEventListener('touchmove', handleTechTouchMove, { passive: false });
+            techCanvas.addEventListener('touchend', handleTechTouchEnd);
+        }
+        function resizeTechCanvas() {
+            const container = document.getElementById('tech-tree-container');
+            techCanvas.width = container.clientWidth - 32;
+            techCanvas.height = 450;
+            drawTechTree();
+        }
+        function drawTechTree() {
+            if (!techCtx) return;
+            
+            techCtx.clearRect(0, 0, techCanvas.width, techCanvas.height);
+            
+            // Draw connections first
+            TECH_DATA.forEach((tech, index) => {
+                if (tech.reqs.length > 0) {
+                    tech.reqs.forEach(reqId => {
+                        const reqIndex = TECH_DATA.findIndex(t => t.id === reqId);
+                        if (reqIndex !== -1) {
+                            drawConnection(reqIndex, index, tech.category);
+                        }
+                    });
+                }
+            });
+            
+            // Draw nodes
+            TECH_DATA.forEach((tech, index) => {
+                if (techFilter !== 'all' && tech.category !== techFilter) return;
+                drawTechNode(tech, index);
+            });
+        }
+        function drawConnection(fromIndex, toIndex, category) {
+            const fromTech = TECH_DATA[fromIndex];
+            const toTech = TECH_DATA[toIndex];
+            
+            if (techFilter !== 'all' && fromTech.category !== techFilter && toTech.category !== techFilter) return;
+            
+            const fromPos = getTechPosition(fromIndex);
+            const toPos = getTechPosition(toIndex);
+            
+            const unlocked = gameState.unlockedTechs.includes(fromTech.id);
+            
+            techCtx.beginPath();
+            techCtx.moveTo(fromPos.x, fromPos.y + 25);
+            techCtx.lineTo(toPos.x, toPos.y - 25);
+            techCtx.strokeStyle = unlocked ? CATEGORY_COLORS[category] : '#475569';
+            techCtx.lineWidth = unlocked ? 3 : 2;
+            
+            if (unlocked) {
+                techCtx.shadowBlur = 10;
+                techCtx.shadowColor = CATEGORY_COLORS[category];
+            } else {
+                techCtx.setLineDash([5, 5]);
+            }
+            
+            techCtx.stroke();
+            techCtx.setLineDash([]);
+            techCtx.shadowBlur = 0;
+        }
+        function drawTechNode(tech, index) {
+            const pos = getTechPosition(index);
+            const size = 50;
+            
+            const isUnlocked = gameState.unlockedTechs.includes(tech.id);
+            const isResearching = gameState.currentResearch === tech.id;
+            const canResearch = canUnlockTech(tech.id) && !isUnlocked && !gameState.currentResearch;
+            const isSelected = selectedTech === tech.id;
+            
+            // Node background
+            techCtx.beginPath();
+            roundRect(techCtx, pos.x - size/2, pos.y - size/2, size, size, 12);
+            
+            if (isUnlocked) {
+                techCtx.fillStyle = CATEGORY_COLORS[tech.category];
+                techCtx.shadowBlur = 15;
+                techCtx.shadowColor = CATEGORY_COLORS[tech.category];
+            } else if (canResearch) {
+                techCtx.fillStyle = '#1e293b';
+                techCtx.strokeStyle = CATEGORY_COLORS[tech.category];
+                techCtx.lineWidth = 2;
+            } else {
+                techCtx.fillStyle = '#1e293b';
+                techCtx.strokeStyle = '#475569';
+                techCtx.lineWidth = 1;
+                techCtx.setLineDash([3, 3]);
+            }
+            
+            techCtx.fill();
+            techCtx.stroke();
+            techCtx.setLineDash([]);
+            techCtx.shadowBlur = 0;
+            
+            // Icon
+            techCtx.font = '20px Arial';
+            techCtx.textAlign = 'center';
+            techCtx.textBaseline = 'middle';
+            techCtx.fillText(tech.icon, pos.x, pos.y - 5);
+            
+            // Progress bar if researching
+            if (isResearching) {
+                const progress = gameState.researchProgress;
+                const barWidth = size - 10;
+                const barHeight = 6;
+                const barX = pos.x - size/2 + 5;
+                const barY = pos.y + size/2 - 12;
+                
+                techCtx.fillStyle = '#0f172a';
+                techCtx.fillRect(barX, barY, barWidth, barHeight);
+                
+                techCtx.fillStyle = CATEGORY_COLORS[tech.category];
+                techCtx.fillRect(barX, barY, barWidth * progress, barHeight);
+                
+                // Pulsing glow
+                techCtx.shadowBlur = 20 + Math.sin(Date.now() / 200) * 10;
+                techCtx.shadowColor = CATEGORY_COLORS[tech.category];
+                techCtx.strokeStyle = CATEGORY_COLORS[tech.category];
+                techCtx.lineWidth = 2;
+                techCtx.stroke();
+                techCtx.shadowBlur = 0;
+                
+                // Cancel button
+                techCtx.font = '10px Inter';
+                techCtx.fillStyle = '#ef4444';
+                techCtx.fillText('✕ Cancelar', pos.x, pos.y + size/2 + 8);
+            }
+            
+            // Checkmark if unlocked
+            if (isUnlocked) {
+                techCtx.font = 'bold 14px Inter';
+                techCtx.fillStyle = 'white';
+                techCtx.fillText('✓', pos.x + size/2 - 8, pos.y - size/2 + 8);
+            }
+            
+            // Selected highlight
+            if (isSelected) {
+                techCtx.strokeStyle = 'white';
+                techCtx.lineWidth = 3;
+                techCtx.stroke();
+            }
+            
+            // Name below
+            techCtx.font = '9px Inter';
+            techCtx.fillStyle = isUnlocked ? CATEGORY_COLORS[tech.category] : '#94a3b8';
+            techCtx.fillText(tech.name, pos.x, pos.y + size/2 + 14);
+        }
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+        function getTechPosition(index) {
+            const tech = TECH_DATA[index];
+            const relPos = TECH_POSITIONS[tech.category][index % 6];
+            return {
+                x: relPos.x * techCanvas.width,
+                y: relPos.y * techCanvas.height
+            };
+        }
+        function canUnlockTech(techId) {
+            const tech = TECH_DATA.find(t => t.id === techId);
+            if (!tech) return false;
+            if (gameState.unlockedTechs.includes(techId)) return false;
+            
+            // Check prerequisites
+            for (const reqId of tech.reqs) {
+                if (!gameState.unlockedTechs.includes(reqId)) return false;
+            }
+            
+            return true;
+        }
+        function handleTechClick(e) {
+            if (isDragging) return;
+            
+            const rect = techCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            TECH_DATA.forEach((tech, index) => {
+                const pos = getTechPosition(index);
+                const size = 50;
+                
+                if (x >= pos.x - size/2 && x <= pos.x + size/2 &&
+                    y >= pos.y - size/2 && y <= pos.y + size/2) {
+                    
+                    // Check for cancel button
+                    if (gameState.currentResearch === tech.id) {
+                        cancelResearch();
+                        return;
+                    }
+                    
+                    // Check if researching
+                    if (gameState.currentResearch) return;
+                    
+                    // Show tech modal
+                    selectedTech = tech.id;
+                    showTechModal(tech);
+                    drawTechTree();
+                }
+            });
+        }
+        function handleTechMouseDown(e) {
+            isDragging = false;
+            dragStart = { x: e.clientX, y: e.clientY };
+        }
+        function handleTechMouseMove(e) {
+            if (Math.abs(e.clientX - dragStart.x) > 5 || Math.abs(e.clientY - dragStart.y) > 5) {
+                isDragging = true;
+            }
+        }
+        function handleTechMouseUp() {
+            setTimeout(() => { isDragging = false; }, 100);
+        }
+        function handleTechTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            isDragging = false;
+            dragStart = { x: touch.clientX, y: touch.clientY };
+        }
+        function handleTechTouchMove(e) {
+            e.preventDefault();
+            if (e.touches.length === 1) {
+                const touch = e.touches[0];
+                if (Math.abs(touch.clientX - dragStart.x) > 10 || Math.abs(touch.clientY - dragStart.y) > 10) {
+                    isDragging = true;
+                }
+            }
+        }
+        function handleTechTouchEnd(e) {
+            if (!isDragging && e.changedTouches.length === 1) {
+                const touch = e.changedTouches[0];
+                handleTechClick({ clientX: touch.clientX, clientY: touch.clientY });
+            }
+            setTimeout(() => { isDragging = false; }, 100);
+        }
+        function showTechModal(tech) {
+            document.getElementById('tech-modal-icon').textContent = tech.icon;
+            document.getElementById('tech-modal-name').textContent = tech.name;
+            document.getElementById('tech-modal-category').textContent = tech.category.charAt(0).toUpperCase() + tech.category.slice(1);
+            document.getElementById('tech-modal-category').style.background = CATEGORY_COLORS[tech.category] + '33';
+            document.getElementById('tech-modal-category').style.color = CATEGORY_COLORS[tech.category];
+            document.getElementById('tech-modal-desc').textContent = tech.desc;
+            document.getElementById('tech-modal-cost').textContent = tech.cost + ' RP';
+            document.getElementById('tech-modal-time').textContent = formatDuration(tech.time);
+            
+            const reqNames = tech.reqs.map(reqId => {
+                const t = TECH_DATA.find(x => x.id === reqId);
+                return t ? t.name : reqId;
+            });
+            document.getElementById('tech-modal-reqs').textContent = reqNames.length > 0 ? reqNames.join(', ') : 'Nenhum';
+            
+            const isUnlocked = gameState.unlockedTechs.includes(tech.id);
+            const canResearch = canUnlockTech(tech.id);
+            const isResearching = gameState.currentResearch === tech.id;
+            
+            let actionHtml = '';
+            if (isUnlocked) {
+                actionHtml = '<span class="px-4 py-2 rounded-lg" style="background: var(--success); color: white;">✓ Desbloqueado</span>';
+            } else if (isResearching) {
+                actionHtml = '<button onclick="cancelResearch(); closeTechModal();" class="px-4 py-2 rounded-lg" style="background: var(--danger); color: white;">Cancelar Pesquisa</button>';
+            } else if (canResearch) {
+                if (gameState.researchPoints >= tech.cost) {
+                    actionHtml = '<button onclick="startResearch(\'' + tech.id + '\'); closeTechModal();" class="btn-primary px-6 py-2 rounded-lg font-medium">Iniciar Pesquisa</button>';
+                } else {
+                    actionHtml = '<button disabled class="px-4 py-2 rounded-lg opacity-50" style="background: var(--surface-light); color: var(--text-dim);">Pontos insuficientes</button>';
+                }
+            } else {
+                actionHtml = '<button disabled class="px-4 py-2 rounded-lg opacity-50" style="background: var(--surface-light); color: var(--text-dim);">Pré-requisitos não atendidos</button>';
+            }
+            
+            document.getElementById('tech-modal-action').innerHTML = actionHtml;
+            document.getElementById('tech-modal').classList.remove('hidden');
+        }
+        function closeTechModal() {
+            document.getElementById('tech-modal').classList.add('hidden');
+            selectedTech = null;
+            drawTechTree();
+        }
+        function startResearch(techId) {
+            const tech = TECH_DATA.find(t => t.id === techId);
+            if (!tech || gameState.researchPoints < tech.cost) return;
+            
+            gameState.researchPoints -= tech.cost;
+            gameState.currentResearch = techId;
+            gameState.researchProgress = 0;
+            
+            AudioManager.play('research');
+            showToast('Pesquisa iniciada: ' + tech.name, 'success');
+            updateUI(true);
+        }
+        function cancelResearch() {
+            if (!gameState.currentResearch) return;
+            
+            const tech = TECH_DATA.find(t => t.id === gameState.currentResearch);
+            gameState.researchPoints += Math.floor(tech.cost * 0.5); // 50% refund
+            gameState.currentResearch = null;
+            gameState.researchProgress = 0;
+            
+            showToast('Pesquisa cancelada', 'info');
+            drawTechTree();
+            updateUI(true);
+        }
+        function completeResearch() {
+            const tech = TECH_DATA.find(t => t.id === gameState.currentResearch);
+            if (!tech) return;
+            
+            gameState.unlockedTechs.push(tech.id);
+            gameState.currentResearch = null;
+            gameState.researchProgress = 0;
+            
+            // Apply effects
+            if (tech.effect.type === 'unlockContinent') {
+                let unlocked = 0;
+                for (let i = 0; i < gameState.continents.length && unlocked < tech.effect.value; i++) {
+                    if (!gameState.continents[i]) {
+                        gameState.continents[i] = true;
+                        unlocked++;
+                    }
+                }
+            }
+            
+            if (tech.effect.type === 'prestigeBonus') {
+                // Recalculate prestige multiplier
+                let bonus = gameState.stars * 0.1;
+                gameState.unlockedTechs.forEach(tId => {
+                    const t = TECH_DATA.find(x => x.id === tId);
+                    if (t && t.effect.type === 'prestigeBonus') {
+                        bonus += t.effect.value;
+                    }
+                });
+                gameState.prestigeMultiplier = 1 + bonus;
+            }
+            
+            AudioManager.play('researchComplete');
+            createParticles();
+            showToast('Pesquisa completa: ' + tech.name + '!', 'success');
+            checkAchievements();
+            updateUI(true);
+            drawTechTree();
+        }
+        function filterTech(category) {
+            techFilter = category;
+            document.querySelectorAll('.tech-filter').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === category);
+                btn.classList.toggle('tab-active', btn.dataset.filter === category);
+            });
+            drawTechTree();
+        }
+        // ============================================
+        // STOCK MARKET
+        // ============================================
+        function initStocks() {
+            STOCK_DATA.forEach(stock => {
+                if (!gameState.stockPrices[stock.symbol]) {
+                    gameState.stockPrices[stock.symbol] = stock.basePrice;
+                    gameState.stockHistory[stock.symbol] = Array(20).fill(stock.basePrice);
+                }
+                if (!gameState.stocks[stock.symbol]) {
+                    gameState.stocks[stock.symbol] = { qty: 0, avgPrice: 0, invested: 0 };
+                }
+            });
+        }
+        function updateStocks() {
+            STOCK_DATA.forEach(stock => {
+                const change = (Math.random() - 0.5) * 2 * stock.volatility;
+                const newPrice = gameState.stockPrices[stock.symbol] * (1 + change);
+                gameState.stockPrices[stock.symbol] = Math.max(1, newPrice);
+                
+                // Update history
+                gameState.stockHistory[stock.symbol].push(newPrice);
+                gameState.stockHistory[stock.symbol].shift();
+            });
+        }
+        function openStockModal(symbol) {
+            const stock = STOCK_DATA.find(s => s.symbol === symbol);
+            const holding = gameState.stocks[symbol];
+            const currentPrice = gameState.stockPrices[symbol];
+            
+            document.getElementById('stock-modal-name').textContent = stock.name;
+            document.getElementById('stock-modal-symbol').textContent = stock.symbol;
+            document.getElementById('stock-modal-price').textContent = formatMoney(currentPrice);
+            document.getElementById('stock-owned').textContent = holding.qty + ' ações';
+            document.getElementById('stock-invested').textContent = formatMoney(holding.invested);
+            
+            // Draw chart
+            const chart = document.getElementById('stock-chart');
+            chart.innerHTML = '';
+            const history = gameState.stockHistory[symbol];
+            const max = Math.max(...history);
+            const min = Math.min(...history);
+            const range = max - min || 1;
+            
+            history.forEach((price, i) => {
+                const bar = document.createElement('div');
+                bar.className = 'flex-1 rounded-t transition-all';
+                const height = ((price - min) / range) * 100;
+                bar.style.height = Math.max(10, height) + '%';
+                bar.style.background = price >= history[0] ? 'var(--success)' : 'var(--danger)';
+                chart.appendChild(bar);
+            });
+            
+            document.getElementById('stock-modal').dataset.symbol = symbol;
+            document.getElementById('stock-qty').value = 1;
+            document.getElementById('stock-modal').classList.remove('hidden');
+        }
+        function closeStockModal() {
+            document.getElementById('stock-modal').classList.add('hidden');
+        }
+        function buyStock() {
+            const symbol = document.getElementById('stock-modal').dataset.symbol;
+            const qty = parseInt(document.getElementById('stock-qty').value) || 1;
+            const price = gameState.stockPrices[symbol];
+            const totalCost = price * qty;
+            
+            if (gameState.money >= totalCost) {
+                gameState.money -= totalCost;
+                gameState.stocks[symbol].invested += totalCost;
+                gameState.stocks[symbol].qty += qty;
+                gameState.stocks[symbol].avgPrice = gameState.stocks[symbol].invested / gameState.stocks[symbol].qty;
+                
+                AudioManager.play('purchase');
+                showToast('Compradas ' + qty + ' ações de ' + symbol, 'success');
+                checkAchievements();
+                updateUI(true);
+                closeStockModal();
+            } else {
+                AudioManager.play('error');
+                showToast('Dinheiro insuficiente!', 'error');
+            }
+        }
+        function sellStock() {
+            const symbol = document.getElementById('stock-modal').dataset.symbol;
+            const qty = Math.min(parseInt(document.getElementById('stock-qty').value) || 1, gameState.stocks[symbol].qty);
+            const price = gameState.stockPrices[symbol];
+            const totalValue = price * qty;
+            
+            if (qty > 0) {
+                const profit = totalValue - (gameState.stocks[symbol].avgPrice * qty);
+                gameState.money += totalValue;
+                gameState.totalEarned += totalValue;
+                gameState.stocks[symbol].qty -= qty;
+                gameState.stocks[symbol].invested -= gameState.stocks[symbol].avgPrice * qty;
+                
+                if (gameState.stocks[symbol].qty === 0) {
+                    gameState.stocks[symbol].invested = 0;
+                    gameState.stocks[symbol].avgPrice = 0;
+                }
+                
+                const profitText = profit > 0 ? '+' + formatMoney(profit) : formatMoney(profit);
+                AudioManager.play(profit > 0 ? 'purchase' : 'error');
+                showToast('Vendidas ' + qty + ' ações (' + profitText + ')', profit > 0 ? 'success' : 'info');
+                checkAchievements();
+                updateUI(true);
+                closeStockModal();
+            }
+        }
+        // ============================================
+        // PRESTIGE SYSTEM
+        // ============================================
+        function doPrestige() {
+            const stars = getPotentialStars();
+            if (stars < 1) {
+                showToast('Você precisa de pelo menos 1 estrela!', 'error');
+                return;
+            }
+            
+            document.getElementById('prestige-stars').textContent = '+' + stars;
+            document.getElementById('prestige-mult').textContent = (1 + (gameState.stars + stars) * 0.1).toFixed(1) + 'x';
+            document.getElementById('prestige-modal').classList.remove('hidden');
+        }
+        function confirmPrestige() {
+            const stars = getPotentialStars();
+            
+            // Reset most things
+            gameState.money = 50;
+            gameState.totalEarned = 50;
+            gameState.businesses = Array(12).fill(null).map((_, i) => ({
+                owned: i === 0 ? 1 : 0,
+                level: i === 0 ? 1 : 0
+            }));
+            gameState.managers = Array(12).fill(false);
+            gameState.campaigns = [0, 0, 0];
+            gameState.activeCampaign = null;
+            gameState.campaignTime = 0;
+            gameState.continents = [false, false, false, false, false];
+            gameState.taxRate = 15;
+            gameState.inflation = 0;
+            gameState.loan = 0;
+            gameState.stocks = {};
+            gameState.stockHistory = {};
+            gameState.stockPrices = {};
+            
+            // Preserve progress
+            gameState.stars += stars;
+            gameState.prestigeMultiplier = 1 + gameState.stars * 0.1;
+            
+            // Re-init stocks
+            initStocks();
+            
+            AudioManager.play('prestige');
+            showToast('Prestígio realizado! +' + stars + ' estrelas', 'success');
+            closePrestigeModal();
+            checkAchievements();
+            updateUI(true);
+        }
+        function closePrestigeModal() {
+            document.getElementById('prestige-modal').classList.add('hidden');
+        }
+        // ============================================
+        // ACHIEVEMENTS
+        // ============================================
+        function checkAchievements() {
+            const earned = [];
+            
+            // First business
+            if (!gameState.achievements.includes('first_business') && 
+                gameState.businesses.some(b => b.owned > 0)) {
+                earned.push('first_business');
+            }
+            
+            // All businesses
+            if (!gameState.achievements.includes('all_businesses') && 
+                gameState.businesses.every(b => b.owned > 0)) {
+                earned.push('all_businesses');
+            }
+            
+            // Money milestones
+            const milestones = [
+                { id: 'rich_1m', check: n => n >= 1e6 },
+                { id: 'rich_1b', check: n => n >= 1e9 },
+                { id: 'rich_1t', check: n => n >= 1e12 },
+                { id: 'first_million', check: () => getTotalIncome() >= 1e6 },
+                { id: 'spent_1b', check: () => gameState.totalSpent >= 1e9 }
+            ];
+            
+            milestones.forEach(m => {
+                if (!gameState.achievements.includes(m.id) && m.check(gameState.money)) {
+                    earned.push(m.id);
+                }
+            });
+            
+            // Tech milestones
+            const techCount = gameState.unlockedTechs.length;
+            const techAchievs = [
+                { id: 'tech_5', check: () => techCount >= 5 },
+                { id: 'tech_12', check: () => techCount >= 12 },
+                { id: 'tech_all', check: () => techCount >= 24 }
+            ];
+            
+            techAchievs.forEach(a => {
+                if (!gameState.achievements.includes(a.id) && a.check()) {
+                    earned.push(a.id);
+                }
+            });
+            
+            // Manager achievements
+            const managerCount = gameState.managers.filter(m => m).length;
+            if (!gameState.achievements.includes('manager_1') && managerCount >= 1) {
+                earned.push('manager_1');
+            }
+            if (!gameState.achievements.includes('manager_all') && managerCount >= 12) {
+                earned.push('manager_all');
+            }
+            
+            // Stock achievements
+            const stockValue = Object.entries(gameState.stocks).reduce((sum, [sym, s]) => {
+                const p = gameState.stockPrices[sym];
+                return sum + (s.qty * (typeof p === 'number' && !Number.isNaN(p) ? p : 0));
+            }, 0);
+            
+            if (!gameState.achievements.includes('stock_1') && Object.values(gameState.stocks).some(s => s.qty > 0)) {
+                earned.push('stock_1');
+            }
+            if (!gameState.achievements.includes('stock_10k') && stockValue >= 10000) {
+                earned.push('stock_10k');
+            }
+            
+            // Continent achievements
+            const continentsCount = gameState.continents.filter(c => c).length;
+            if (!gameState.achievements.includes('continent_1') && continentsCount >= 1) {
+                earned.push('continent_1');
+            }
+            if (!gameState.achievements.includes('continent_all') && continentsCount >= 5) {
+                earned.push('continent_all');
+            }
+            
+            // Campaign
+            if (!gameState.achievements.includes('campaign_1') && gameState.campaigns.some(c => c > 0)) {
+                earned.push('campaign_1');
+            }
+            
+            // Prestige
+            if (!gameState.achievements.includes('prestige_1') && gameState.stars >= 1) {
+                earned.push('prestige_1');
+            }
+            if (!gameState.achievements.includes('prestige_5') && gameState.stars >= 5) {
+                earned.push('prestige_5');
+            }
+            
+            // Time
+            if (!gameState.achievements.includes('time_1h') && gameState.playtime >= 3600) {
+                earned.push('time_1h');
+            }
+            if (!gameState.achievements.includes('time_10h') && gameState.playtime >= 36000) {
+                earned.push('time_10h');
+            }
+            
+            // Research
+            if (!gameState.achievements.includes('research_100') && gameState.researchPoints >= 100) {
+                earned.push('research_100');
+            }
+            if (!gameState.achievements.includes('research_1000') && gameState.researchPoints >= 1000) {
+                earned.push('research_1000');
+            }
+            
+            // Stars
+            if (!gameState.achievements.includes('star_1') && gameState.stars >= 1) {
+                earned.push('star_1');
+            }
+            if (!gameState.achievements.includes('star_10') && gameState.stars >= 10) {
+                earned.push('star_10');
+            }
+            
+            // Grant rewards
+            earned.forEach(id => {
+                gameState.achievements.push(id);
+                const ach = ACHIEVEMENT_DATA.find(a => a.id === id);
+                if (ach) {
+                    if (ach.reward.type === 'money') {
+                        gameState.money += ach.reward.value;
+                    } else if (ach.reward.type === 'rp') {
+                        gameState.researchPoints += ach.reward.value;
+                    } else if (ach.reward.type === 'multiplier') {
+                        gameState.prestigeMultiplier += ach.reward.value;
+                    }
+                    AudioManager.play('achievement');
+                    showToast('🏆 Conquista: ' + ach.name + '!', 'success');
+                }
+            });
+        }
+        // ============================================
+        // OFFLINE PROGRESS
+        // ============================================
+        function calculateOfflineProgress() {
+            const now = Date.now();
+            const elapsed = now - gameState.lastOnline;
+            const maxOffline = 8 * 60 * 60 * 1000; // 8 hours
+            const cappedElapsed = Math.min(elapsed, maxOffline);
+            
+            if (cappedElapsed < 60000) return null; // Less than 1 minute
+            
+            const seconds = cappedElapsed / 1000;
+            const incomePerSecond = getTotalIncome();
+            const offlineEfficiency = 0.5;
+            const earnings = incomePerSecond * seconds * offlineEfficiency;
+            
+            return {
+                time: cappedElapsed,
+                earnings: earnings
+            };
+        }
+        function claimOfflineBoost() {
+            gameState.money += getTotalIncome() * 60 * 2; // 2 minutes of income
+            closeOfflineModal();
+            showToast('Bônus de retorno reivindicado!', 'success');
+            updateUI(true);
+        }
+        function closeOfflineModal() {
+            document.getElementById('offline-modal').classList.add('hidden');
+        }
+        // ============================================
+        // UI UPDATES
+        // ============================================
+        /** Painéis que recriam listas no DOM: não podem rodar a cada frame ou cliques falham. */
+        let lastHeavyUIUpdate = 0;
+        const HEAVY_UI_INTERVAL_MS = 250;
+        let lastBusinessGridKey = null;
+        function updateHeavyPanels() {
+            const bizKey = getBusinessGridKey();
+            if (lastBusinessGridKey !== bizKey) {
+                lastBusinessGridKey = bizKey;
+                updateBusinesses();
+            }
+            updateCampaigns();
+            updateManagers();
+            updateStocksUI();
+            updateContinents();
+            updateAchievements();
+        }
+        function updateUI(forceHeavy = false) {
+            // Money
+            document.getElementById('money-display').textContent = formatMoney(gameState.money);
+            document.getElementById('income-display').textContent = '+' + formatMoney(getTotalIncome()) + '/s';
+            
+            // Research
+            document.getElementById('rp-display').textContent = Math.floor(gameState.researchPoints);
+            document.getElementById('rp-rate').textContent = '+' + gameState.researchRate + '/10s';
+            
+            // Stats
+            document.getElementById('stat-total-money').textContent = formatMoney(gameState.totalEarned);
+            document.getElementById('stat-income').textContent = formatMoney(getTotalIncome()) + '/s';
+            document.getElementById('stat-playtime').textContent = formatTime(gameState.playtime);
+            document.getElementById('stat-businesses').textContent = gameState.businesses.filter(b => b.owned > 0).length + '/12';
+            document.getElementById('stat-managers').textContent = gameState.managers.filter(m => m).length;
+            document.getElementById('stat-techs').textContent = gameState.unlockedTechs.length + '/24';
+            document.getElementById('stat-stars').textContent = gameState.stars;
+            document.getElementById('stat-mult').textContent = gameState.prestigeMultiplier.toFixed(2) + 'x';
+            
+            // Prestige preview
+            const potentialStars = getPotentialStars();
+            document.getElementById('prestige-next').textContent = potentialStars;
+            document.getElementById('prestige-btn').disabled = potentialStars < 1;
+            
+            // Finance
+            document.getElementById('tax-rate').textContent = getTaxRate() + '%';
+            document.getElementById('tax-progress').style.width = getTaxRate() + '%';
+            document.getElementById('inflation-rate').textContent = gameState.inflation.toFixed(1) + '%';
+            
+            if (gameState.loan > 0) {
+                document.getElementById('loan-status').textContent = formatMoney(gameState.loan);
+                document.getElementById('loan-btn').textContent = 'Quitar Empréstimo';
+                document.getElementById('loan-btn').onclick = repayLoan;
+            } else {
+                document.getElementById('loan-status').textContent = 'Nenhum';
+                document.getElementById('loan-btn').textContent = 'Pegar Empréstimo (R$ 1bi, 5%)';
+                document.getElementById('loan-btn').onclick = takeLoan;
+            }
+            
+            // Portfolio
+            const portfolioValue = Object.entries(gameState.stocks).reduce((sum, [sym, s]) => {
+                const price = gameState.stockPrices[sym];
+                return sum + (s.qty * (typeof price === 'number' && !Number.isNaN(price) ? price : 0));
+            }, 0);
+            document.getElementById('portfolio-value').textContent = formatMoney(portfolioValue);
+            
+            const now = performance.now();
+            if (forceHeavy || (now - lastHeavyUIUpdate >= HEAVY_UI_INTERVAL_MS)) {
+                lastHeavyUIUpdate = now;
+                updateHeavyPanels();
+            }
+        }
+        function updateBusinesses() {
+            const grid = document.getElementById('business-grid');
+            grid.innerHTML = '';
+            
+            const totalIncomeAll = getTotalIncome();
+            BUSINESS_DATA.forEach((biz, i) => {
+                const owned = gameState.businesses[i].owned;
+                const cost = getBusinessCost(i);
+                const income = getBusinessIncome(i);
+                const canAfford = gameState.money >= cost;
+                const hasManager = gameState.managers[i];
+                const sharePct = totalIncomeAll > 0
+                    ? Math.min(100, Math.round((income / totalIncomeAll) * 1000) / 10)
+                    : 0;
+                const flowClass = income > 0 ? ' business-income-bar-fill--flow' : '';
+                
+                const card = document.createElement('div');
+                card.className = 'business-card card p-4 rounded-xl cursor-pointer' + (canAfford ? ' affordable' : '');
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('aria-label', `Comprar ${biz.name} por ${formatMoney(cost)}`);
+                card.addEventListener('click', () => buyBusiness(i));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        buyBusiness(i);
+                    }
+                });
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl">${biz.icon}</span>
+                            <div>
+                                <h3 class="font-semibold">${biz.name}</h3>
+                                <p class="text-xs" style="color: var(--text-dim);">Nível ${owned}</p>
+                            </div>
+                        </div>
+                        ${hasManager && gameState.teamEnabled ? '<span class="text-xs px-2 py-1 rounded-full" style="background: var(--primary); color: white;">👔 Auto</span>' : ''}
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-sm" style="color: var(--text-dim);">Renda</p>
+                            <p class="font-bold text-primary">${formatMoney(income)}/s</p>
+                        </div>
+                        <span class="btn-primary px-4 py-2 rounded-lg text-sm font-medium inline-block ${canAfford ? '' : 'opacity-50'}">
+                            ${formatMoney(cost)}
+                        </span>
+                    </div>
+                    <div class="business-income-bar-wrap">
+                        <div class="business-income-bar-label">
+                            <span>Parte da sua renda/s</span>
+                            <span>${sharePct}%</span>
+                        </div>
+                        <div class="business-income-bar-track" title="${income > 0 ? formatMoney(income) + ' por segundo deste negócio' : 'Sem renda ainda'}">
+                            <div class="business-income-bar-fill${flowClass}" style="width: ${sharePct}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        function updateCampaigns() {
+            const container = document.getElementById('campaigns');
+            container.innerHTML = '';
+            
+            CAMPAIGN_DATA.forEach((camp, i) => {
+                const cost = getCampaignCost(i);
+                const isActive = gameState.activeCampaign === i;
+                const canAfford = gameState.money >= cost;
+                
+                const div = document.createElement('div');
+                div.className = 'card p-4 rounded-xl';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${camp.icon}</span>
+                            <div>
+                                <h3 class="font-semibold">${camp.name}</h3>
+                                <p class="text-xs" style="color: var(--text-dim);">+${Math.round((camp.boost - 1) * 100)}% renda por ${formatDuration(camp.duration)}</p>
+                            </div>
+                        </div>
+                        ${isActive ? '<span class="text-xs px-2 py-1 rounded-full" style="background: var(--warning); color: black;">Ativa</span>' : ''}
+                    </div>
+                    <button class="w-full py-2 rounded-lg text-sm font-medium ${isActive ? 'opacity-50' : canAfford ? 'btn-primary' : 'opacity-50'}" 
+                            onclick="startCampaign(${i})" ${isActive ? 'disabled' : ''}>
+                        ${isActive ? 'Em andamento...' : cost > gameState.money ? 'Saldo insuficiente' : formatMoney(cost)}
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+        function setTeamEnabled(enabled) {
+            gameState.teamEnabled = !!enabled;
+            const sub = document.getElementById('submenu-team-toggle');
+            if (sub) sub.checked = gameState.teamEnabled;
+            updateUI(true);
+        }
+        function updateManagers() {
+            const container = document.getElementById('managers');
+            container.innerHTML = '';
+            
+            const settings = document.createElement('div');
+            settings.className = 'card p-4 rounded-xl mb-3';
+            settings.innerHTML = `
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div class="min-w-0">
+                        <span class="font-medium">Equipe ativa</span>
+                        <p class="text-xs mt-1" style="color: var(--text-dim);">Desligue para pausar compras automáticas dos gerentes e novas contratações.</p>
+                    </div>
+                    <input type="checkbox" class="toggle-equipe" ${gameState.teamEnabled ? 'checked' : ''}
+                        onchange="setTeamEnabled(this.checked)" aria-label="Equipe ativa">
+                </label>
+            `;
+            container.appendChild(settings);
+            
+            if (!gameState.teamEnabled) {
+                const off = document.createElement('div');
+                off.className = 'card p-5 rounded-xl text-center';
+                off.innerHTML = `
+                    <p class="text-sm" style="color: var(--text-dim);">Equipe desligada. Seus gerentes continuam contratados, mas não agem até você ativar de novo.</p>
+                `;
+                container.appendChild(off);
+                return;
+            }
+            
+            BUSINESS_DATA.forEach((biz, i) => {
+                const hasManager = gameState.managers[i];
+                const cost = getManagerCost(i);
+                const canAfford = gameState.money >= cost;
+                
+                const div = document.createElement('div');
+                div.className = 'card p-4 rounded-xl flex items-center justify-between';
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${biz.icon}</span>
+                        <div>
+                            <h3 class="font-medium">Gerente ${biz.name}</h3>
+                            <p class="text-xs" style="color: var(--text-dim);">Gerencia automaticamente</p>
+                        </div>
+                    </div>
+                    ${hasManager ? 
+                        '<span class="text-sm" style="color: var(--success);">✓ Ativo</span>' :
+                        `<button class="btn-primary px-4 py-2 rounded-lg text-sm font-medium ${canAfford ? '' : 'opacity-50'}" onclick="buyManager(${i})">${formatMoney(cost)}</button>`
+                    }
+                `;
+                container.appendChild(div);
+            });
+        }
+        function updateStocksUI() {
+            const container = document.getElementById('stocks-list');
+            container.innerHTML = '';
+            
+            STOCK_DATA.forEach(stock => {
+                const price = gameState.stockPrices[stock.symbol];
+                const history = gameState.stockHistory[stock.symbol];
+                const change = history.length >= 2 ? ((price - history[0]) / history[0] * 100) : 0;
+                const holding = gameState.stocks[stock.symbol];
+                const holdingValue = holding.qty * price;
+                const profit = holding.qty > 0 ? (price - holding.avgPrice) * holding.qty : 0;
+                
+                const div = document.createElement('div');
+                div.className = 'card p-4 rounded-xl cursor-pointer' + (holding.qty > 0 ? ' border-2' : '');
+                div.style.borderColor = holding.qty > 0 ? 'var(--primary)' : '';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="font-semibold">${stock.name}</h3>
+                            <p class="text-xs" style="color: var(--text-dim);">${stock.symbol}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold">${formatMoney(price)}</p>
+                            <p class="text-sm ${change >= 0 ? 'stock-up' : 'stock-down'}">${change >= 0 ? '+' : ''}${change.toFixed(2)}%</p>
+                        </div>
+                    </div>
+                    ${holding.qty > 0 ? `
+                        <div class="flex justify-between text-xs" style="color: var(--text-dim);">
+                            <span>${holding.qty} ações (${formatMoney(holdingValue)})</span>
+                            <span class="${profit >= 0 ? 'stock-up' : 'stock-down'}">${profit >= 0 ? '+' : ''}${formatMoney(profit)}</span>
+                        </div>
+                    ` : ''}
+                `;
+                div.onclick = () => openStockModal(stock.symbol);
+                container.appendChild(div);
+            });
+        }
+        function updateContinents() {
+            const container = document.getElementById('continents');
+            container.innerHTML = '';
+            
+            CONTINENT_DATA.forEach((cont, i) => {
+                const unlocked = gameState.continents[i];
+                const canAfford = gameState.money >= cont.cost;
+                
+                const div = document.createElement('div');
+                div.className = 'card p-4 rounded-xl text-center' + (unlocked ? ' border-2' : '');
+                div.style.borderColor = unlocked ? 'var(--success)' : '';
+                div.innerHTML = `
+                    <span class="text-4xl">${cont.icon}</span>
+                    <h3 class="font-medium mt-2">${cont.name}</h3>
+                    <p class="text-xs mb-2" style="color: var(--text-dim);">+${Math.round((cont.mult - 1) * 100)}% renda</p>
+                    ${unlocked ? 
+                        '<span class="text-sm" style="color: var(--success);">✓ Desbloqueado</span>' :
+                        `<button class="btn-primary px-4 py-2 rounded-lg text-sm font-medium w-full ${canAfford ? '' : 'opacity-50'}" onclick="expandContinent(${i})">${formatMoney(cont.cost)}</button>`
+                    }
+                `;
+                container.appendChild(div);
+            });
+        }
+        function updateAchievements() {
+            const grid = document.getElementById('achievements-grid');
+            grid.innerHTML = '';
+            
+            ACHIEVEMENT_DATA.forEach(ach => {
+                const unlocked = gameState.achievements.includes(ach.id);
+                
+                const div = document.createElement('div');
+                div.className = 'card p-3 rounded-xl text-center' + (unlocked ? '' : ' achievement-locked');
+                div.innerHTML = `
+                    <span class="text-3xl">${ach.icon}</span>
+                    <h4 class="font-medium text-sm mt-1">${ach.name}</h4>
+                    <p class="text-xs mt-1" style="color: var(--text-dim);">${ach.desc}</p>
+                `;
+                grid.appendChild(div);
+            });
+        }
+        // ============================================
+        // TAB NAVIGATION
+        // ============================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.toggle('active', tab.id === 'tab-' + tabName);
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+                btn.classList.toggle('tab-active', btn.dataset.tab === tabName);
+            });
+            
+            if (tabName === 'pesquisa') {
+                setTimeout(() => resizeTechCanvas(), 100);
+            }
+            updateUI(true);
+        }
+        function openSubmenu() {
+            document.getElementById('submenu-modal').classList.remove('hidden');
+            const sub = document.getElementById('submenu-team-toggle');
+            if (sub) sub.checked = gameState.teamEnabled;
+        }
+        function closeSubmenu() {
+            document.getElementById('submenu-modal').classList.add('hidden');
+        }
+        // ============================================
+        // THEME SYSTEM
+        // ============================================
+        function toggleTheme() {
+            const themes = ['corporate', 'tech', 'luxury'];
+            const currentIndex = themes.indexOf(gameState.theme);
+            gameState.theme = themes[(currentIndex + 1) % themes.length];
+            
+            document.body.classList.remove('theme-tech', 'theme-luxury');
+            if (gameState.theme === 'tech') {
+                document.body.classList.add('theme-tech');
+            } else if (gameState.theme === 'luxury') {
+                document.body.classList.add('theme-luxury');
+            }
+            
+            document.getElementById('theme-btn').textContent = 
+                gameState.theme === 'corporate' ? '🎨' : 
+                gameState.theme === 'tech' ? '🌐' : '👑';
+        }
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            AudioManager.enabled = gameState.soundEnabled;
+            document.getElementById('sound-icon').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+            closeSubmenu();
+        }
+        // ============================================
+        // NOTIFICATIONS
+        // ============================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast p-4 rounded-xl shadow-lg';
+            toast.style.borderLeftColor = 
+                type === 'success' ? 'var(--success)' : 
+                type === 'error' ? 'var(--danger)' : 
+                type === 'warning' ? 'var(--warning)' : 'var(--primary)';
+            
+            toast.innerHTML = `
+                <p class="text-sm font-medium">${message}</p>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        function createParticles() {
+            const container = document.getElementById('tech-tree-container');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = (container.clientWidth / 2) + 'px';
+                particle.style.top = (container.clientHeight / 2) + 'px';
+                particle.style.setProperty('--tx', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.setProperty('--ty', (Math.random() - 0.5) * 200 + 'px');
+                particle.style.background = ['var(--primary)', 'var(--accent)', 'var(--success)'][Math.floor(Math.random() * 3)];
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+        function playFeedback(type, businessIndex) {
+            if (type !== 'purchase' || businessIndex === undefined || businessIndex === null) return;
+            const grid = document.getElementById('business-grid');
+            const card = grid && grid.children[businessIndex];
+            if (!card || !card.classList.contains('business-card')) return;
+            card.classList.remove('business-card--purchase');
+            void card.offsetWidth;
+            card.classList.add('business-card--purchase');
+            const onEnd = () => {
+                card.classList.remove('business-card--purchase');
+                card.removeEventListener('animationend', onEnd);
+            };
+            card.addEventListener('animationend', onEnd);
+        }
+        // ============================================
+        // SAVE/LOAD
+        // ============================================
+        function saveGame() {
+            gameState.lastSave = Date.now();
+            gameState.lastTick = Date.now();
+            localStorage.setItem('bizempire_save', JSON.stringify(gameState));
+            showToast('Jogo salvo!', 'success');
+        }
+        function loadGame() {
+            const saved = localStorage.getItem('bizempire_save');
+            if (saved) {
+                try {
+                    const loaded = JSON.parse(saved);
+                    if (!loaded || typeof loaded !== 'object') throw new Error('Save inválido');
+                    gameState = { ...JSON.parse(JSON.stringify(defaultState)), ...loaded };
+                    if (typeof gameState.teamEnabled !== 'boolean') {
+                        gameState.teamEnabled = true;
+                    }
+                    lastBusinessGridKey = null;
+                    
+                    // Calculate offline progress
+                    const offline = calculateOfflineProgress();
+                    if (offline && offline.earnings > 0) {
+                        gameState.money += offline.earnings;
+                        gameState.totalEarned += offline.earnings;
+                        
+                        document.getElementById('offline-time').textContent = formatDuration(offline.time / 1000);
+                        document.getElementById('offline-earnings').textContent = formatMoney(offline.earnings);
+                        document.getElementById('offline-modal').classList.remove('hidden');
+                    }
+                    
+                    // Apply theme
+                    if (gameState.theme === 'tech') {
+                        document.body.classList.add('theme-tech');
+                    } else if (gameState.theme === 'luxury') {
+                        document.body.classList.add('theme-luxury');
+                    }
+                } catch (err) {
+                    console.warn('BizEmpire: não foi possível carregar o save.', err);
+                    try { localStorage.removeItem('bizempire_save'); } catch (_) {}
+                    gameState = JSON.parse(JSON.stringify(defaultState));
+                    lastBusinessGridKey = null;
+                }
+            }
+            
+            gameState.lastOnline = Date.now();
+            initStocks();
+        }
+        function resetGame() {
+            if (confirm('Tem certeza? Todos os progressos serão perdidos!')) {
+                localStorage.removeItem('bizempire_save');
+                location.reload();
+            }
+        }
+        // ============================================
+        // GAME LOOP
+        // ============================================
+        let lastUpdate = Date.now();
+        let taxTimer = 0;
+        let inflationTimer = 0;
+        let stockTimer = 0;
+        let researchTimer = 0;
+        let autoSaveTimer = 0;
+        function gameLoop() {
+            const now = Date.now();
+            const delta = (now - lastUpdate) / 1000;
+            lastUpdate = now;
+            
+            // Playtime
+            gameState.playtime += delta;
+            
+            // Income (with delta for smoothness)
+            const income = getTotalIncome() * delta;
+            if (income > 0) {
+                gameState.money += income;
+                gameState.totalEarned += income;
+            }
+            
+            // Managers auto-buy businesses
+            if (gameState.teamEnabled) {
+                for (let i = 0; i < 12; i++) {
+                    if (gameState.managers[i]) {
+                        const cost = getBusinessCost(i);
+                        if (gameState.money >= cost) {
+                            gameState.money -= cost;
+                            gameState.businesses[i].owned++;
+                        }
+                    }
+                }
+            }
+            
+            // Research points
+            researchTimer += delta;
+            if (researchTimer >= 10) {
+                researchTimer = 0;
+                gameState.researchPoints += gameState.researchRate;
+            }
+            
+            // Active research progress
+            if (gameState.currentResearch) {
+                const tech = TECH_DATA.find(t => t.id === gameState.currentResearch);
+                if (tech) {
+                    gameState.researchProgress += delta / tech.time;
+                    if (gameState.researchProgress >= 1) {
+                        completeResearch();
+                    }
+                }
+            }
+            
+            // Campaign timer
+            if (gameState.activeCampaign !== null) {
+                gameState.campaignTime -= delta;
+                if (gameState.campaignTime <= 0) {
+                    gameState.activeCampaign = null;
+                    gameState.campaignTime = 0;
+                }
+            }
+            
+            // Tax collection (every 5 minutes)
+            taxTimer += delta;
+            if (taxTimer >= 300) {
+                taxTimer = 0;
+                const tax = getTotalIncome() * 60 * 5 * (getTaxRate() / 100);
+                if (tax > 0) {
+                    gameState.money -= tax;
+                }
+            }
+            
+            // Inflation (every 10 minutes)
+            inflationTimer += delta;
+            if (inflationTimer >= 600) {
+                inflationTimer = 0;
+                gameState.inflation += 0.5;
+            }
+            
+            // Stock updates (every 5 seconds)
+            stockTimer += delta;
+            if (stockTimer >= 5) {
+                stockTimer = 0;
+                updateStocks();
+            }
+            
+            // Auto-save (every 30 seconds)
+            autoSaveTimer += delta;
+            if (autoSaveTimer >= 30) {
+                autoSaveTimer = 0;
+                saveGame();
+            }
+            
+            // Update tax timer display
+            const taxRemaining = 300 - taxTimer;
+            document.getElementById('tax-timer').textContent = formatDuration(taxRemaining);
+            
+            // Update UI
+            updateUI();
+            
+            // Redraw tech tree if researching
+            if (gameState.currentResearch) {
+                drawTechTree();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            loadGame();
+            initTechTree();
+            AudioManager.init();
+            updateUI(true);
+            
+            // Check for unlocked stock access
+            const hasStockAccess = gameState.unlockedTechs.includes('fin2');
+            if (!hasStockAccess) {
+                // Hide stock tab or show locked state
+            }
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+            
+            // Handle visibility change for offline calculation
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    saveGame();
+                } else {
+                    gameState.lastOnline = Date.now();
+                    lastUpdate = Date.now();
+                }
+            });
+            
+            // Close modals on outside click
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                    }
+                });
+            });
+        }
+        // Start the game
+        init();
+    </script>
+</body>
+</html>

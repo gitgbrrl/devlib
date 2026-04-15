@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frases — DevLib</title>
+  <link rel="icon" href="img/devlib.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Tokens ── */
+    :root {
+      --bg:       #0d0f14;
+      --surface:  #13161e;
+      --border:   rgba(255,255,255,.08);
+      --accent:   #7c6bff;
+      --accent2:  #3ecfcf;
+      --accent3:  #ff6b9d;
+      --text:     #e8eaf0;
+      --muted:    rgba(232,234,240,.45);
+      --radius:   1.25rem;
+      --ease:     cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated background ── */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: .18;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: clamp(260px, 50vw, 520px);
+      height: clamp(260px, 50vw, 520px);
+      background: var(--accent);
+      top: -12%;
+      left: -10%;
+      animation: drift1 34s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: clamp(200px, 38vw, 400px);
+      height: clamp(200px, 38vw, 400px);
+      background: var(--accent2);
+      bottom: -8%;
+      right: -6%;
+      animation: drift2 28s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: clamp(160px, 28vw, 320px);
+      height: clamp(160px, 28vw, 320px);
+      background: var(--accent3);
+      top: 50%;
+      left: 55%;
+      animation: drift3 40s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(8%, 12%) scale(1.12); }
+    }
+    @keyframes drift2 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(-10%, -8%) scale(1.08); }
+    }
+    @keyframes drift3 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(-12%, 10%) scale(1.15); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb { animation: none; }
+    }
+
+    /* ── Layout ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding: clamp(1rem, 4vw, 2rem) clamp(1rem, 5vw, 2.5rem);
+      gap: 2rem;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      padding: .4rem .75rem;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+    }
+    .back-link:hover, .back-link:focus-visible {
+      color: var(--text);
+      border-color: rgba(255,255,255,.2);
+      background: rgba(255,255,255,.06);
+    }
+    .back-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .back-arrow { font-size: .9em; }
+
+    .brand {
+      margin-left: auto;
+      font-family: 'Epilogue', sans-serif;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1.5rem, 4vw, 2.5rem);
+      padding-block: clamp(1rem, 4vw, 2rem);
+    }
+
+    .section-label {
+      font-family: 'Epilogue', sans-serif;
+      font-size: clamp(.7rem, 1.8vw, .8rem);
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      opacity: .7;
+      text-align: center;
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      max-width: min(680px, 92vw);
+      background: rgba(19, 22, 30, .55);
+      backdrop-filter: blur(18px) saturate(1.4);
+      -webkit-backdrop-filter: blur(18px) saturate(1.4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(2rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 3rem);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.04) inset,
+        0 24px 64px rgba(0,0,0,.45),
+        0 0 80px rgba(124,107,255,.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(124,107,255,.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .quote-mark {
+      font-family: 'Epilogue', sans-serif;
+      font-size: clamp(3rem, 8vw, 5rem);
+      line-height: .7;
+      color: var(--accent);
+      opacity: .25;
+      user-select: none;
+      display: block;
+      margin-bottom: .5rem;
+    }
+
+    blockquote {
+      font-family: 'Epilogue', sans-serif;
+      font-size: clamp(1.2rem, 3.2vw, 1.75rem);
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text);
+      max-width: 52ch;
+      animation: none;
+    }
+
+    blockquote.fade-out {
+      animation: fadeOut .2s var(--ease) forwards;
+    }
+    blockquote.fade-in {
+      animation: fadeIn .35s var(--ease) forwards;
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to   { opacity: 0; transform: translateY(-10px) scale(.98); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      blockquote.fade-out, blockquote.fade-in { animation: none; }
+    }
+
+    .counter {
+      margin-top: 1.5rem;
+      font-size: .78rem;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: .04em;
+    }
+
+    /* ── Actions ── */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      justify-content: center;
+      width: 100%;
+      max-width: min(680px, 92vw);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      min-height: 44px;
+      padding: .65rem 1.6rem;
+      border-radius: 99px;
+      font-family: 'Outfit', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform .15s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease), color .2s var(--ease);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .btn:active { transform: scale(.96); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(124,107,255,.35);
+      flex: 1 1 160px;
+    }
+    .btn-primary:hover {
+      background: #9387ff;
+      box-shadow: 0 6px 28px rgba(124,107,255,.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 0 1 auto;
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,.1);
+      border-color: rgba(255,255,255,.18);
+      transform: translateY(-1px);
+    }
+
+    .btn-share {
+      background: rgba(62,207,207,.1);
+      color: var(--accent2);
+      border: 1px solid rgba(62,207,207,.2);
+      flex: 0 1 auto;
+    }
+    .btn-share:hover {
+      background: rgba(62,207,207,.18);
+      border-color: rgba(62,207,207,.35);
+      transform: translateY(-1px);
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: rgba(30, 34, 46, .95);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: .6rem 1.4rem;
+      border-radius: 99px;
+      font-size: .88rem;
+      font-weight: 500;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s var(--ease), transform .2s var(--ease);
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding-bottom: 1.5rem;
+      font-size: .78rem;
+      color: var(--muted);
+      opacity: .5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="page">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+      <span class="brand">DevLib</span>
+    </header>
+
+    <!-- Main -->
+    <main>
+      <p class="section-label">✦ Inspiração do dia</p>
+
+      <div class="card">
+        <span class="quote-mark" aria-hidden="true">"</span>
+        <blockquote
+          id="quote"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></blockquote>
+        <p class="counter" id="counter"></p>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btnNova" aria-label="Gerar nova frase">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+          Nova frase
+        </button>
+
+        <button class="btn btn-secondary" id="btnCopiar" aria-label="Copiar frase">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar
+        </button>
+
+        <button class="btn btn-share" id="btnShare" aria-label="Compartilhar frase" style="display:none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Compartilhar
+        </button>
+      </div>
+    </main>
+
+    <footer>DevLib · Gerador de Frases Motivacionais</footer>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  <script>
+    const frases = [
+      "A persistência é o caminho do êxito.",
+      "O único modo de fazer um ótimo trabalho é amar o que você faz.",
+      "Não espere por oportunidades extraordinárias. Agarre ocasiões comuns e as torne grandes.",
+      "Você é mais corajoso do que acredita, mais forte do que parece e mais inteligente do que pensa.",
+      "O sucesso nasce do querer, da determinação e da persistência em se chegar a um objetivo.",
+      "Cada dia é uma nova chance de mudar sua vida.",
+      "A jornada de mil milhas começa com um único passo.",
+      "Não é sobre ter tempo, é sobre fazer tempo.",
+      "Acredite em si mesmo e chegará um dia em que os outros não terão escolha senão acreditar em você.",
+      "Errar é humano, persistir no erro é burrice — mas desistir também. Continue tentando.",
+      "O segredo é começar. Feito é melhor do que perfeito.",
+      "Grandes realizações são possíveis quando você não liga para quem leva o crédito.",
+      "A dificuldade é um convite para que você mostre sua criatividade.",
+      "Você não precisa ser ótimo para começar, mas precisa começar para ser ótimo.",
+      "O futuro pertence àqueles que acreditam na beleza de seus sonhos.",
+      "Não importa o quão devagar você vá, desde que não pare.",
+      "A melhor maneira de prever o futuro é criá-lo.",
+      "Sua limitação é apenas a sua imaginação.",
+      "Empurre-se, porque ninguém vai fazer isso por você.",
+      "Às vezes mais tarde se torna nunca. Faça agora.",
+      "Grandes coisas nunca vêm da zona de conforto.",
+      "O sonho é de graça; a luta não.",
+      "Trabalhe enquanto eles dormem. Aprenda enquanto eles se divertem. Economize enquanto eles gastam.",
+      "Só porque o caminho é difícil não significa que você vai na direção errada.",
+      "Sucesso não é a chave para a felicidade. Felicidade é a chave para o sucesso.",
+      "A vida é 10% o que acontece com você e 90% como você reage a isso.",
+      "Não conte os dias, faça os dias contarem.",
+      "Se você pode sonhar, você pode fazer.",
+      "O talento vence jogos, mas trabalho em equipe e inteligência vencem campeonatos.",
+      "Disciplina é fazer o que precisa ser feito, mesmo quando não quer.",
+      "Você não falhou. Você encontrou dez mil maneiras que não funcionam.",
+      "A determinação de hoje é o sucesso de amanhã.",
+      "Quem tem um porquê para viver suporta quase qualquer como.",
+      "Não desista. Normalmente é a última chave do molho que abre a porta.",
+      "Seja tão bom que eles não possam ignorar você.",
+      "Cada conquista começa com a decisão de tentar.",
+      "Pequenas ações diárias somadas criam resultados extraordinários.",
+      "A coragem não é a ausência do medo, mas o julgamento de que algo é mais importante que o medo.",
+      "Você cresce quando está desconfortável. Fique desconfortável.",
+      "Ninguém que deu seu melhor se arrependeu disso.",
+      "O que você pensa, você se torna. O que você sente, você atrai. O que você imagina, você cria.",
+      "Se a oportunidade não bater à sua porta, construa uma porta.",
+      "Cada passo que você dá te coloca mais perto de onde você quer estar.",
+      "Faça acontecer. Choque-os.",
+      "A diferença entre ordinário e extraordinário é aquele pequeno extra.",
+      "Comece onde você está. Use o que você tem. Faça o que você pode.",
+      "Desafios são o que tornam a vida interessante; superar eles é o que torna a vida significativa.",
+      "Vença o dia antes de ele vencer você.",
+      "O esforço de hoje é o resultado de amanhã.",
+      "Acreditar é o primeiro passo. Agir é o segundo. Persistir é o terceiro.",
+      "Foque no progresso, não na perfeição.",
+      "Seu único limite é você mesmo.",
+      "A vida não fica melhor por acaso. Fica melhor por mudança.",
+      "Se você está passando pelo inferno, continue andando.",
+      "Toda conquista começa com a crença de que é possível.",
+    ];
+
+    let atual = -1;
+
+    function getQuote() {
+      let idx;
+      do { idx = Math.floor(Math.random() * frases.length); }
+      while (idx === atual && frases.length > 1);
+      atual = idx;
+      return frases[idx];
+    }
+
+    const quoteEl   = document.getElementById('quote');
+    const counterEl = document.getElementById('counter');
+    const btnNova   = document.getElementById('btnNova');
+    const btnCopiar = document.getElementById('btnCopiar');
+    const btnShare  = document.getElementById('btnShare');
+    const toast     = document.getElementById('toast');
+
+    let toastTimer;
+
+    function showToast(msg) {
+      clearTimeout(toastTimer);
+      toast.textContent = msg;
+      toast.classList.add('show');
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function updateCounter() {
+      counterEl.textContent = `frase ${atual + 1} de ${frases.length}`;
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function setQuote(text) {
+      if (reducedMotion) {
+        quoteEl.textContent = text;
+        updateCounter();
+        return;
+      }
+      quoteEl.classList.remove('fade-in');
+      quoteEl.classList.add('fade-out');
+      quoteEl.addEventListener('animationend', function handler() {
+        quoteEl.removeEventListener('animationend', handler);
+        quoteEl.textContent = text;
+        updateCounter();
+        quoteEl.classList.remove('fade-out');
+        quoteEl.classList.add('fade-in');
+      }, { once: true });
+    }
+
+    function novaFrase() {
+      btnNova.disabled = true;
+      setQuote(getQuote());
+      setTimeout(() => { btnNova.disabled = false; }, 500);
+    }
+
+    // Init
+    quoteEl.textContent = getQuote();
+    updateCounter();
+    if (!reducedMotion) {
+      quoteEl.classList.add('fade-in');
+    }
+
+    btnNova.addEventListener('click', novaFrase);
+
+    btnCopiar.addEventListener('click', () => {
+      const text = quoteEl.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('✓ Copiado!'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✓ Copiado!');
+      } catch {
+        showToast('Não foi possível copiar.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    if (navigator.share) {
+      btnShare.style.display = 'inline-flex';
+      btnShare.addEventListener('click', () => {
+        navigator.share({
+          title: 'Frase motivacional',
+          text: quoteEl.textContent,
+        }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

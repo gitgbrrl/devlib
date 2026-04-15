@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Fases da Lua</title>
+    <style>
+        :root {
+            --bg-color: #05070a;
+            --card-bg: #1a1d23;
+            --text-color: #e0e0e0;
+            --accent-color: #f0e68c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        /* Estilo da Lua Atualizado - Via SVG Perfeito */
+        .moon-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            border-radius: 50%;
+            box-shadow: 0 0 50px rgba(240, 230, 140, 0.25);
+            background: transparent;
+        }
+
+        .moon-svg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            transform: rotate(-15deg); /* Leve inclinação natural */
+            transition: all 0.5s ease-in-out;
+        }
+
+        /* Interface */
+        .controls {
+            margin: 20px 0;
+        }
+
+        input[type="date"] {
+            background: #333;
+            border: 1px solid var(--accent-color);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .info-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .phase-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 10px 0;
+        }
+
+        /* Explicação */
+        .explanation {
+            margin-top: 40px;
+            text-align: left;
+            line-height: 1.6;
+            border-top: 1px solid #444;
+            padding-top: 20px;
+        }
+
+        .explanation h2 {
+            color: var(--accent-color);
+        }
+
+        .phase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .phase-item {
+            background: #252a33;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .info-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- BOTÃO DEVLIB UNIVERSAL (Adicionado compulsoriamente pela arquitetura) -->
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+        position: fixed; top: 16px; left: 16px; z-index: 99999;
+        display: inline-flex; align-items: center; gap: 8px;
+        background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #f8fafc; padding: 8px 16px; border-radius: 99px;
+        font-family: system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; text-decoration: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    " onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        <span>DevLib</span>
+    </a>
+
+    <div class="container">
+        <h1>Simulador Lunar</h1>
+        <p>Selecione uma data para ver o estado da Lua</p>
+
+        <div class="controls">
+            <input type="date" id="dateInput">
+        </div>
+
+        <div class="moon-container">
+            <!-- Representação geométrica exata do terminador usando vetores SVG -->
+            <svg class="moon-svg" id="moonSvg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="50" fill="#111" />
+                <path id="moonLit" fill="var(--accent-color)" d="" />
+            </svg>
+        </div>
+
+        <div id="phaseName" class="phase-name">Carregando...</div>
+
+        <div class="info-panel">
+            <div>Iluminação: <span id="illumination">-</span>%</div>
+            <div>Idade da Lua: <span id="moonAge">-</span> dias</div>
+            <div id="distance">Próxima Lua Cheia: <span id="nextFull">-</span></div>
+            <div>Hemisfério: Norte/Sul (Média)</div>
+        </div>
+
+        <div class="explanation">
+            <h2>Como as fases funcionam?</h2>
+            <p>As fases da Lua são causadas pela posição relativa da Terra, do Sol e da Lua. Enquanto a Lua orbita a
+                Terra, diferentes partes da sua face iluminada pelo Sol tornam-se visíveis para nós.</p>
+
+            <div class="phase-grid">
+                <div class="phase-item">
+                    <strong>Nova:</strong> A Lua está entre a Terra e o Sol. A face voltada para nós está no escuro.
+                </div>
+                <div class="phase-item">
+                    <strong>Crescente:</strong> Uma pequena parte iluminada começa a aparecer no lado direito (no
+                    Hemisfério Sul).
+                </div>
+                <div class="phase-item">
+                    <strong>Cheia:</strong> A Terra está entre o Sol e a Lua. Vemos toda a face iluminada.
+                </div>
+                <div class="phase-item">
+                    <strong>Minguante:</strong> A iluminação diminui gradualmente até desaparecer novamente.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dateInput = document.getElementById('dateInput');
+        const moonLit = document.getElementById('moonLit');
+        const moonSvg = document.getElementById('moonSvg');
+        const phaseNameDisplay = document.getElementById('phaseName');
+        const illuminationDisplay = document.getElementById('illumination');
+        const moonAgeDisplay = document.getElementById('moonAge');
+        const nextFullDisplay = document.getElementById('nextFull');
+
+        // Referência: Lua Nova em 11 de Jan de 2024
+        const KNOWN_NEW_MOON = new Date('2024-01-11T11:57:00');
+        const LUNAR_MONTH = 29.530588853; // Ciclo Sinódico médio
+
+        // Inicializa com a data de hoje
+        const today = new Date();
+        dateInput.value = today.toISOString().split('T')[0];
+
+        function calculateMoonPhase(date) {
+            const diffTime = date - KNOWN_NEW_MOON;
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+            let age = diffDays % LUNAR_MONTH;
+            if (age < 0) age += LUNAR_MONTH;
+
+            const phasePercent = age / LUNAR_MONTH;
+
+            // Determinar o nome da fase
+            let phaseName = "";
+            if (age < 1) phaseName = "Lua Nova";
+            else if (age < 6.38) phaseName = "Crescente Côncava";
+            else if (age < 8.38) phaseName = "Quarto Crescente";
+            else if (age < 13.76) phaseName = "Crescente Gibosa";
+            else if (age < 15.76) phaseName = "Lua Cheia";
+            else if (age < 21.14) phaseName = "Minguante Gibosa";
+            else if (age < 23.14) phaseName = "Quarto Minguante";
+            else if (age < 28.53) phaseName = "Minguante Côncava";
+            else phaseName = "Lua Nova";
+
+            // Iluminação (aproximada por função cosseno)
+            const illumination = (1 - Math.cos(2 * Math.PI * phasePercent)) / 2 * 100;
+
+            return {
+                age: age.toFixed(1),
+                phasePercent: phasePercent,
+                phaseName: phaseName,
+                illumination: Math.round(illumination)
+            };
+        }
+
+        function getMoonPath(phase) {
+            // Desenha a elipse do terminador sobre a esfera
+            if (phase <= 0.5) {
+                // Nova -> Cheia (Crescente)
+                let terminator = 50 - (phase * 2) * 100;
+                let sweep = terminator > 0 ? 0 : 1;
+                return `M 50,0 A 50,50 0 0,1 50,100 A ${Math.abs(terminator)},50 0 0,${sweep} 50,0`;
+            } else {
+                // Cheia -> Nova (Minguante)
+                let phaseAdj = phase - 0.5;
+                let terminator = -50 + (phaseAdj * 2) * 100;
+                let sweep = terminator < 0 ? 0 : 1;
+                return `M 50,100 A 50,50 0 0,1 50,0 A ${Math.abs(terminator)},50 0 0,${sweep} 50,100`;
+            }
+        }
+
+        function updateVisuals() {
+            const selectedDate = new Date(dateInput.value + "T12:00:00");
+            const data = calculateMoonPhase(selectedDate);
+
+            phaseNameDisplay.innerText = data.phaseName;
+            illuminationDisplay.innerText = data.illumination;
+            moonAgeDisplay.innerText = data.age;
+
+            // Insere o path mágico recalculado em tempo real
+            moonLit.setAttribute('d', getMoonPath(data.phasePercent));
+
+            // Estimativa simples de próxima lua cheia
+            const daysToFull = (14.76 - data.age + LUNAR_MONTH) % LUNAR_MONTH;
+            const nextFullDate = new Date(selectedDate.getTime() + daysToFull * 86400000);
+            nextFullDisplay.innerText = nextFullDate.toLocaleDateString('pt-BR');
+        }
+
+        dateInput.addEventListener('change', updateVisuals);
+
+        // Executa ao carregar
+        updateVisuals();
+    </script>
+</body>
+
+</html>

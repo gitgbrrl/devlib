@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de matemática – DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #fff;
+      --surface2: #eef1f7;
+      --border: #dde2eb;
+      --text: #141826;
+      --muted: #5c6478;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --focus: rgba(37, 99, 235, 0.35);
+    }
+    [data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #181c26;
+      --surface2: #222836;
+      --border: #2e3548;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #60a5fa;
+      --ok: #4ade80;
+      --bad: #f87171;
+      --focus: rgba(96, 165, 250, 0.35);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 16px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .back-btn:hover { border-color: var(--accent); background: var(--surface2); }
+    .back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .top-actions {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+    }
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .wrap { max-width: 520px; margin: 0 auto; }
+
+    h1 {
+      font-size: clamp(1.45rem, 4vw, 1.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .lead {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 20px 22px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h2 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .op-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+    .op-item:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .op-item input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    select:focus {
+      outline: 2px solid var(--focus);
+      border-color: var(--accent);
+    }
+
+    .err-msg {
+      font-size: 0.8125rem;
+      color: var(--bad);
+      margin-top: 10px;
+      min-height: 1.2em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      margin-top: 10px;
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .progress {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .expr {
+      font-size: clamp(1.75rem, 6vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      margin: 24px 0 20px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .answer-row input[type="number"] {
+      flex: 1 1 120px;
+      min-width: 0;
+      padding: 14px 16px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .answer-row input:focus {
+      outline: 2px solid var(--focus);
+      border-color: var(--accent);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      min-height: 3.2em;
+    }
+    .feedback.neutral {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .feedback.ok {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: var(--ok);
+    }
+    [data-theme="dark"] .feedback.ok {
+      background: rgba(74, 222, 128, 0.12);
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+    .feedback.bad {
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: var(--bad);
+    }
+    [data-theme="dark"] .feedback.bad {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn-row .btn { width: 100%; }
+
+    .results-score {
+      font-size: 2.5rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 8px 0 4px;
+      color: var(--accent);
+    }
+    .results-pct {
+      text-align: center;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="top-actions">
+    <button type="button" class="theme-btn" id="themeBtn" title="Tema" aria-label="Alternar tema">🌙</button>
+  </div>
+
+  <div class="wrap">
+    <h1>Quiz de matemática</h1>
+    <p class="lead">Expressões geradas ao acaso: adição, subtração, multiplicação e divisão. Escolhe a dificuldade e quantas questões queres.</p>
+
+    <div id="screen-setup" class="screen active">
+      <div class="card">
+        <h2>Operações</h2>
+        <div class="ops-grid" role="group" aria-label="Operações incluídas">
+          <label class="op-item"><input type="checkbox" id="opAdd" checked> Adição (+)</label>
+          <label class="op-item"><input type="checkbox" id="opSub" checked> Subtração (−)</label>
+          <label class="op-item"><input type="checkbox" id="opMul" checked> Multiplicação (×)</label>
+          <label class="op-item"><input type="checkbox" id="opDiv" checked> Divisão (÷)</label>
+        </div>
+        <div class="field">
+          <label for="difficulty">Dificuldade</label>
+          <select id="difficulty">
+            <option value="easy">Fácil</option>
+            <option value="medium" selected>Médio</option>
+            <option value="hard">Difícil</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="numQuestions">Número de questões</label>
+          <select id="numQuestions">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+        <p class="err-msg" id="setupErr" role="alert"></p>
+        <button type="button" class="btn btn-primary" id="btnStart">Começar quiz</button>
+      </div>
+    </div>
+
+    <div id="screen-quiz" class="screen">
+      <div class="card">
+        <p class="progress" id="progressText" aria-live="polite">Questão 1 de 10</p>
+        <p class="expr" id="exprText" aria-live="polite">0 + 0 = ?</p>
+        <label class="field" for="answerInput" style="margin-bottom:10px">A tua resposta</label>
+        <div class="answer-row">
+          <input type="number" id="answerInput" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="?" aria-label="Resposta numérica">
+          <button type="button" class="btn btn-primary" id="btnConfirm" style="flex:0 0 auto;min-width:130px;width:auto;padding-left:22px;padding-right:22px">Confirmar</button>
+        </div>
+        <div class="feedback neutral" id="feedback" aria-live="polite" aria-atomic="true">Escreve o resultado e confirma.</div>
+        <div class="btn-row" id="nextRow" style="display:none">
+          <button type="button" class="btn btn-primary" id="btnNext">Seguinte</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-results" class="screen">
+      <div class="card">
+        <h2>Resultado</h2>
+        <p class="results-score" id="resultsScore">0 / 10</p>
+        <p class="results-pct" id="resultsPct">0% de acertos</p>
+        <button type="button" class="btn btn-primary" id="btnAgain">Jogar outra vez</button>
+        <button type="button" class="btn btn-secondary" id="btnChangeOpts">Alterar opções</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+    try { localStorage.setItem('devlib_quizmat_theme', t); } catch (_) {}
+  }
+  (function initTheme() {
+    try {
+      const s = localStorage.getItem('devlib_quizmat_theme');
+      if (s === 'light' || s === 'dark') { applyTheme(s); return; }
+    } catch (_) {}
+    applyTheme('light');
+  })();
+  themeBtn.addEventListener('click', () => {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  function randInt(a, b) {
+    return a + Math.floor(Math.random() * (b - a + 1));
+  }
+
+  function pickOp(enabled) {
+    const k = Object.keys(enabled).filter(function (o) { return enabled[o]; });
+    return k[randInt(0, k.length - 1)];
+  }
+
+  function boundsFor(diff) {
+    if (diff === 'easy') {
+      return {
+        addMax: 12,
+        subMax: 12,
+        mulMax: 10,
+        divQuotMax: 10,
+        divDivMax: 10
+      };
+    }
+    if (diff === 'medium') {
+      return {
+        addMax: 50,
+        subMax: 50,
+        mulMax: 15,
+        divQuotMax: 15,
+        divDivMax: 15
+      };
+    }
+    return {
+      addMax: 99,
+      subMax: 99,
+      mulMax: 99,
+      divQuotMax: 25,
+      divDivMax: 25
+    };
+  }
+
+  function generateOne(enabled, diff) {
+    const b = boundsFor(diff);
+    const op = pickOp(enabled);
+    let left, right, answer, sym;
+
+    if (op === 'add') {
+      left = randInt(0, b.addMax);
+      right = randInt(0, b.addMax);
+      answer = left + right;
+      sym = '+';
+    } else if (op === 'sub') {
+      left = randInt(0, b.subMax);
+      right = randInt(0, left);
+      answer = left - right;
+      sym = '−';
+    } else if (op === 'mul') {
+      left = randInt(1, b.mulMax);
+      right = randInt(1, b.mulMax);
+      answer = left * right;
+      sym = '×';
+    } else {
+      let divisor = randInt(2, b.divDivMax);
+      let quotient = randInt(1, b.divQuotMax);
+      let dividend = divisor * quotient;
+      if (diff === 'hard' && dividend > 500) {
+        divisor = randInt(2, 12);
+        quotient = randInt(1, 20);
+        dividend = divisor * quotient;
+      }
+      left = dividend;
+      right = divisor;
+      answer = quotient;
+      sym = '÷';
+    }
+
+    var text = left + ' ' + sym + ' ' + right + ' = ?';
+    return { text: text, answer: answer, left: left, right: right, sym: sym };
+  }
+
+  function buildQuiz(enabled, diff, n) {
+    const list = [];
+    for (var i = 0; i < n; i++) {
+      list.push(generateOne(enabled, diff));
+    }
+    return list;
+  }
+
+  const screenSetup = document.getElementById('screen-setup');
+  const screenQuiz = document.getElementById('screen-quiz');
+  const screenResults = document.getElementById('screen-results');
+  const setupErr = document.getElementById('setupErr');
+  const opAdd = document.getElementById('opAdd');
+  const opSub = document.getElementById('opSub');
+  const opMul = document.getElementById('opMul');
+  const opDiv = document.getElementById('opDiv');
+  const difficulty = document.getElementById('difficulty');
+  const numQuestions = document.getElementById('numQuestions');
+  const btnStart = document.getElementById('btnStart');
+  const progressText = document.getElementById('progressText');
+  const exprText = document.getElementById('exprText');
+  const answerInput = document.getElementById('answerInput');
+  const btnConfirm = document.getElementById('btnConfirm');
+  const feedback = document.getElementById('feedback');
+  const nextRow = document.getElementById('nextRow');
+  const btnNext = document.getElementById('btnNext');
+  const resultsScore = document.getElementById('resultsScore');
+  const resultsPct = document.getElementById('resultsPct');
+  const btnAgain = document.getElementById('btnAgain');
+  const btnChangeOpts = document.getElementById('btnChangeOpts');
+
+  let questions = [];
+  let index = 0;
+  let score = 0;
+  let answered = false;
+
+  function showScreen(name) {
+    screenSetup.classList.toggle('active', name === 'setup');
+    screenQuiz.classList.toggle('active', name === 'quiz');
+    screenResults.classList.toggle('active', name === 'results');
+  }
+
+  function readEnabled() {
+    return {
+      add: opAdd.checked,
+      sub: opSub.checked,
+      mul: opMul.checked,
+      div: opDiv.checked
+    };
+  }
+
+  btnStart.addEventListener('click', function () {
+    setupErr.textContent = '';
+    const en = readEnabled();
+    if (!en.add && !en.sub && !en.mul && !en.div) {
+      setupErr.textContent = 'Marca pelo menos uma operação.';
+      return;
+    }
+    const n = Number(numQuestions.value) || 10;
+    questions = buildQuiz(en, difficulty.value, n);
+    index = 0;
+    score = 0;
+    answered = false;
+    showScreen('quiz');
+    renderQuestion();
+  });
+
+  function renderQuestion() {
+    const q = questions[index];
+    const total = questions.length;
+    progressText.textContent = 'Questão ' + (index + 1) + ' de ' + total;
+    exprText.textContent = q.text;
+    answerInput.value = '';
+    answerInput.disabled = false;
+    btnConfirm.disabled = false;
+    feedback.className = 'feedback neutral';
+    feedback.textContent = 'Escreve o resultado e confirma.';
+    nextRow.style.display = 'none';
+    answered = false;
+    answerInput.focus();
+  }
+
+  function checkAnswer() {
+    if (answered) return;
+    const q = questions[index];
+    const raw = answerInput.value.trim();
+    if (raw === '') {
+      feedback.className = 'feedback bad';
+      feedback.textContent = 'Introduz um número.';
+      return;
+    }
+    const val = Number(raw);
+    if (!Number.isFinite(val) || !Number.isInteger(val)) {
+      feedback.className = 'feedback bad';
+      feedback.textContent = 'Usa apenas números inteiros.';
+      return;
+    }
+    answered = true;
+    answerInput.disabled = true;
+    btnConfirm.disabled = true;
+    const ok = val === q.answer;
+    if (ok) {
+      score++;
+      feedback.className = 'feedback ok';
+      feedback.textContent = 'Correto.';
+    } else {
+      feedback.className = 'feedback bad';
+      feedback.textContent = 'Errado. A resposta certa é ' + q.answer + '.';
+    }
+    nextRow.style.display = 'flex';
+    btnNext.focus();
+  }
+
+  btnConfirm.addEventListener('click', checkAnswer);
+  answerInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!answered) checkAnswer();
+      else btnNext.click();
+    }
+  });
+
+  btnNext.addEventListener('click', function () {
+    index++;
+    if (index >= questions.length) {
+      const total = questions.length;
+      const pct = total ? Math.round((score / total) * 100) : 0;
+      resultsScore.textContent = score + ' / ' + total;
+      resultsPct.textContent = pct + '% de acertos';
+      showScreen('results');
+      return;
+    }
+    renderQuestion();
+  });
+
+  btnAgain.addEventListener('click', function () {
+    const en = readEnabled();
+    const n = Number(numQuestions.value) || 10;
+    questions = buildQuiz(en, difficulty.value, n);
+    index = 0;
+    score = 0;
+    showScreen('quiz');
+    renderQuestion();
+  });
+
+  btnChangeOpts.addEventListener('click', function () {
+    showScreen('setup');
+  });
+})();
+  </script>
+</body>
+</html>

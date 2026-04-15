@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A vida em semanas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #0b0b14;
+      padding: 32px 20px 60px;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e2e0ff;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e2e0ff;
+      background: #12121e;
+      border: 1px solid #2a2a3d;
+      border-radius: 8px;
+      text-decoration: none;
+      flex-shrink: 0;
+      align-self: flex-start;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .back-btn:hover {
+      background: #1a1a2e;
+      border-color: #7c3aed;
+    }
+
+    .header-content {
+      flex: 1;
+      text-align: right;
+      min-width: 0;
+    }
+
+    h1 {
+      color: #e2e0ff;
+      font-weight: 300;
+      font-size: 1.75rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #6b6b99;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 480px) {
+      .page-header {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .header-content {
+        text-align: left;
+      }
+    }
+
+    .card {
+      background: #12121e;
+      border: 1px solid #2a2a3d;
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    .card h2 {
+      color: #e2e0ff;
+      font-weight: 400;
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+
+    .card-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stat {
+      color: #9d9dc7;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .hi {
+      color: #c4b5fd;
+      font-weight: 600;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 12px;
+      background: #1a1a2e;
+      border: 1px solid #3a3a5c;
+      border-radius: 8px;
+      color: #e2e0ff;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="date"]:focus {
+      border-color: #7c3aed;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.7);
+      cursor: pointer;
+    }
+
+    .btn-visualize {
+      width: 100%;
+      padding: 11px 0;
+      background: #2a2a3d;
+      color: #555;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: not-allowed;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-visualize.active {
+      background: #7c3aed;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .btn-visualize.active:hover {
+      background: #6d28d9;
+    }
+
+    .btn-reset {
+      width: 100%;
+      margin-top: 24px;
+      padding: 11px 0;
+      background: #1a1a2e;
+      color: #9d9dc7;
+      border: 1px solid #2a2a3d;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: #22223a;
+    }
+
+    /* Grade de semanas */
+    #weekGrid {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .week-row {
+      display: flex;
+    }
+
+    .week-cell {
+      aspect-ratio: 1;
+      margin: 1px;
+      border-radius: 2px;
+      cursor: default;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+    }
+
+    .week-cell:hover {
+      opacity: 0.75;
+    }
+
+    .week-cell.past    { background: #a78bfa; }
+    .week-cell.current { background: #7c3aed; }
+    .week-cell.future  { background: #1f1f2e; border: 1px solid #2d2d45; }
+
+    .hover-info {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: #9d9dc7;
+      min-height: 20px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-label {
+      font-size: 0.82rem;
+      color: #9d9dc7;
+    }
+
+    /* Seções */
+    #stepInput  { display: block; }
+    #stepResult { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="page-header">
+      <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+      <div class="header-content">
+        <h1>A vida em semanas</h1>
+        <p class="subtitle">Uma visualização simples para refletir sobre a passagem do tempo</p>
+      </div>
+    </div>
+
+    <!-- Passo 1: formulário -->
+    <div id="stepInput" class="card">
+      <h2>Digite uma data de nascimento</h2>
+      <input type="date" id="birthdateInput">
+      <button class="btn-visualize" id="btnVisualizar" disabled>Visualizar meu tempo</button>
+    </div>
+
+    <!-- Passo 2: resultado -->
+    <div id="stepResult">
+      <!-- Grade de semanas -->
+      <div class="card" style="margin-top: 24px;">
+        <h2>Sua vida em semanas</h2>
+        <div id="weekGrid"></div>
+        <p class="hover-info" id="hoverInfo"></p>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#a78bfa;"></div>
+            <span class="legend-label">Passado</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#7c3aed;"></div>
+            <span class="legend-label">Presente</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#1f1f2e; border:1px solid #3a3a5c;"></div>
+            <span class="legend-label">Futuro</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards de estatísticas -->
+      <div id="statsCards"></div>
+
+      <button class="btn-reset" id="btnReset">Recomeçar</button>
+    </div>
+  </div>
+
+  <script>
+    const input    = document.getElementById('birthdateInput');
+    const btnVis   = document.getElementById('btnVisualizar');
+    const btnReset = document.getElementById('btnReset');
+    const stepInput  = document.getElementById('stepInput');
+    const stepResult = document.getElementById('stepResult');
+    const weekGrid   = document.getElementById('weekGrid');
+    const hoverInfo  = document.getElementById('hoverInfo');
+    const statsCards = document.getElementById('statsCards');
+
+    const fmt = n => new Intl.NumberFormat('pt-BR').format(n);
+
+    input.addEventListener('input', () => {
+      const ok = !!input.value;
+      btnVis.disabled = !ok;
+      btnVis.classList.toggle('active', ok);
+    });
+
+    btnVis.addEventListener('click', () => {
+      if (!input.value) return;
+      const stats = calcStats(input.value);
+      renderAll(stats);
+      stepInput.style.display  = 'none';
+      stepResult.style.display = 'block';
+    });
+
+    btnReset.addEventListener('click', () => {
+      input.value = '';
+      btnVis.disabled = true;
+      btnVis.classList.remove('active');
+      stepResult.style.display = 'none';
+      stepInput.style.display  = 'block';
+      weekGrid.innerHTML   = '';
+      statsCards.innerHTML = '';
+      hoverInfo.textContent = '';
+    });
+
+    function calcStats(dateStr) {
+      const birth   = new Date(dateStr);
+      const today   = new Date();
+      const msWeek  = 1000 * 60 * 60 * 24 * 7;
+      const msDay   = 1000 * 60 * 60 * 24;
+      const weeksLived    = Math.floor((today - birth) / msWeek);
+      const totalWeeks    = 4160;
+      const percentageLived = Math.round((weeksLived / totalWeeks) * 100);
+      const daysLived     = Math.floor((today - birth) / msDay);
+      return {
+        weeksLived,
+        totalWeeks,
+        percentageLived,
+        daysLived,
+        hoursSlept:  Math.floor(daysLived * 8),
+        heartbeats:  Math.floor(daysLived * 24 * 60 * 70),
+        breaths:     Math.floor(daysLived * 24 * 60 * 16),
+        seasons:     Math.floor(daysLived / 91.25),
+        birthYear:   birth.getFullYear(),
+      };
+    }
+
+    function getPopulation(year) {
+      const data = { 1950: 2.5, 1960: 3.0, 1970: 3.7, 1980: 4.4, 1990: 5.3, 2000: 6.1, 2010: 6.9, 2020: 7.8, 2025: 8.1 };
+      const years = Object.keys(data).map(Number);
+      const closest = years.reduce((p, c) => Math.abs(c - year) < Math.abs(p - year) ? c : p);
+      return Math.round(data[closest] * 1e9);
+    }
+
+    function renderAll(s) {
+      renderGrid(s);
+      renderStats(s);
+    }
+
+    function renderGrid(s) {
+      weekGrid.innerHTML = '';
+      const weeksPerRow = 52;
+      const totalRows   = Math.ceil(s.totalWeeks / weeksPerRow);
+      const cellPct     = `calc((100% - ${weeksPerRow * 2}px) / ${weeksPerRow})`;
+
+      for (let row = 0; row < totalRows; row++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'week-row';
+        for (let col = 0; col < weeksPerRow; col++) {
+          const wk = row * weeksPerRow + col;
+          if (wk >= s.totalWeeks) break;
+          const cell = document.createElement('div');
+          cell.className = 'week-cell ' + (wk < s.weeksLived ? 'past' : wk === s.weeksLived ? 'current' : 'future');
+          cell.style.width = cellPct;
+          cell.addEventListener('mouseenter', () => {
+            const tipo = wk < s.weeksLived
+              ? 'Uma semana do seu passado'
+              : wk === s.weeksLived
+              ? 'Sua semana atual'
+              : 'Uma semana do seu futuro potencial';
+            hoverInfo.textContent = `Semana ${wk + 1}: ${tipo}`;
+          });
+          cell.addEventListener('mouseleave', () => { hoverInfo.textContent = ''; });
+          rowEl.appendChild(cell);
+        }
+        weekGrid.appendChild(rowEl);
+      }
+    }
+
+    function hi(text) {
+      return `<span class="hi">${text}</span>`;
+    }
+
+    function card(title, stats) {
+      return `
+        <div class="card">
+          <h2>${title}</h2>
+          <div class="card-stats">
+            ${stats.map(s => `<p class="stat">${s}</p>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderStats(s) {
+      const pop = getPopulation(s.birthYear);
+      const peopleKnown = fmt(Math.round(80000 * (s.percentageLived / 100)));
+      const births = fmt(Math.round(s.daysLived * 385000));
+      const deaths = fmt(Math.round(s.daysLived * 166000));
+      const kmSun  = fmt(Math.round(s.daysLived * 1.6e6));
+      const kmMilky = fmt(Math.round(s.daysLived * 24 * 828000));
+      const lunarCycles = fmt(Math.round(s.daysLived / 29.53));
+      const orbits = fmt(Math.floor(s.daysLived / 365.25));
+      const sequoiaPct = ((s.daysLived / 365.25) / 3000 * 100).toFixed(2);
+      const universePct = (80 / 13800000000 * 100).toFixed(10);
+
+      statsCards.innerHTML =
+        card('Destaques da sua vida', [
+          `Você viveu ${hi(fmt(s.weeksLived))} semanas, que representam ${hi(s.percentageLived + '%')} de uma vida completa.`,
+          `São ${hi(fmt(s.daysLived))} dias de experiência e aproximadamente ${hi(fmt(s.seasons))} estações observadas.`,
+          `Seu coração bateu aproximadamente ${hi(fmt(s.heartbeats))} vezes.`,
+          `Você respirou cerca de ${hi(fmt(s.breaths))} vezes e dormiu aproximadamente ${hi(fmt(s.hoursSlept))} horas.`,
+        ]) +
+        card('Contexto social', [
+          `Durante sua vida, a população humana cresceu de ${hi(fmt(pop))} para mais de ${hi('8')} bilhões de pessoas.`,
+          `Uma pessoa comum conhece cerca de ${hi('80.000')} pessoas na vida. Você provavelmente já conheceu aproximadamente ${hi(peopleKnown)} indivíduos.`,
+          `Desde seu nascimento, a humanidade experimentou coletivamente aproximadamente ${hi(births)} nascimentos e ${hi(deaths)} mortes.`,
+        ]) +
+        card('Perspectiva cósmica', [
+          `Desde seu nascimento, a Terra percorreu aproximadamente ${hi(kmSun)} quilômetros pelo espaço ao redor do Sol.`,
+          `O universo observável tem cerca de ${hi('93')} bilhões de anos-luz de diâmetro, ou seja, a luz leva ${hi('93')} bilhões de anos para atravessá-lo. Toda a sua vida é apenas ${hi(universePct + '%')} da idade do universo.`,
+          `Durante sua vida, nosso sistema solar se moveu cerca de ${hi(kmMilky)} quilômetros pela Via Láctea.`,
+        ]) +
+        card('Mundo natural', [
+          `Você vivenciou aproximadamente ${hi(lunarCycles)} ciclos lunares e ${hi(orbits)} voltas ao redor do Sol.`,
+          `Uma sequoia gigante pode viver mais de 3.000 anos. Sua idade atual representa ${hi(sequoiaPct + '%')} de sua vida potencial.`,
+          `Durante sua vida, seu corpo substituiu a maioria de suas células várias vezes. Você não é feito dos mesmos átomos com que nasceu.`,
+        ]);
+    }
+  </script>
+</body>
+</html>

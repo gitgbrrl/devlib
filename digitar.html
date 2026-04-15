@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo de digitação – DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #2a2a3a;
+      --accent: #7c6cfc;
+      --accent2: #fc6cbc;
+      --text: #e8e8f0;
+      --muted: #6b6b85;
+      --ok: #6cfcbc;
+      --danger: #fc6c6c;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 20px 32px;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 20%, rgba(124,108,252,0.12) 0%, transparent 45%),
+                  radial-gradient(ellipse at 70% 80%, rgba(252,108,188,0.08) 0%, transparent 45%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    a.back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    a.back-btn:hover { border-color: var(--accent); background: #1c1c27; }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    h1 {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .stats strong { color: var(--text); font-weight: 700; }
+    .stats .pace { color: var(--ok); }
+    .timer-bar {
+      height: 6px;
+      background: var(--surface);
+      border-radius: 100px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform-origin: left;
+      transition: transform 0.05s linear;
+    }
+    .timer-fill.urgent { background: linear-gradient(90deg, #fc6c6c, var(--accent2)); }
+    .word-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.75rem, 7vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 28px 20px;
+      background: rgba(22, 22, 31, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 20px;
+      min-height: 5.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .word-box span.done { color: var(--ok); }
+    .word-box span.todo { color: var(--muted); }
+    .word-box span.current { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--accent); }
+    input#typed {
+      width: 100%;
+      max-width: 400px;
+      padding: 16px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input#typed:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 108, 252, 0.2);
+    }
+    .actions { margin-top: 24px; }
+    button#start {
+      padding: 14px 32px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    button#start:hover { transform: translateY(-2px); opacity: 0.95; }
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(0,0,0,0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #16161f;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      max-width: 360px;
+      text-align: center;
+    }
+    .modal h2 { font-size: 1.35rem; margin-bottom: 12px; }
+    .modal p { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="wrap">
+    <h1>⌨️ Velocidade</h1>
+    <p class="hint">Digite a palavra antes do tempo acabar. Quanto mais rápido você acerta, menos tempo você ganha na próxima — o jogo acelera com você.</p>
+    <div class="stats">
+      <span>Pontos: <strong id="score">0</strong></span>
+      <span class="pace">Ritmo: <strong id="pace">1,0×</strong></span>
+      <span>Recorde: <strong id="best">0</strong></span>
+    </div>
+    <div class="timer-bar" aria-hidden="true"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="word-box" id="wordDisplay" aria-live="polite"></div>
+    <input type="text" id="typed" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled placeholder="Clique em Começar">
+    <div class="actions">
+      <button type="button" id="start">Começar</button>
+    </div>
+  </div>
+  <div class="overlay" id="gameOver" role="dialog" aria-labelledby="goTitle">
+    <div class="modal">
+      <h2 id="goTitle">Tempo esgotado</h2>
+      <p>Pontuação: <strong id="finalScore">0</strong>. Quanto mais rápido você digitava, mais o ritmo subia.</p>
+      <button type="button" id="restart" class="start" style="padding:12px 28px;font-family:Outfit,sans-serif;font-weight:700;border:none;border-radius:12px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;">Jogar de novo</button>
+    </div>
+  </div>
+  <script>
+(function () {
+  var WORDS = [
+    'barra', 'tempo', 'veloz', 'tecla', 'foco', 'ritmo', 'dados', 'redes', 'claro', 'sonho',
+    'pulso', 'marca', 'livro', 'praia', 'noite', 'astro', 'campo', 'porta', 'vidro', 'menta',
+    'fluxo', 'norte', 'somar', 'ideal', 'papel', 'terra', 'nuvem', 'ferro', 'doces', 'manto',
+    'barco', 'carta', 'massa', 'costa', 'creme', 'monte', 'resto', 'reino', 'prego', 'prova',
+    'primo', 'porco', 'sinal', 'jogo', 'venda', 'venta', 'turma', 'valor', 'vapor', 'alto',
+    'azul', 'tema', 'vida', 'moto', 'gema', 'gota', 'ajuste', 'corvo', 'couro', 'capim',
+    'alvo', 'anjo', 'base', 'bola', 'cabo', 'cama', 'cedo', 'cego', 'come', 'dente',
+    'erro', 'face', 'fama', 'farol', 'flor', 'mosca', 'pente', 'preto', 'saco', 'salto'
+  ];
+  var BASE_MS = 5200;
+  var MIN_MS = 900;
+  var paceEl = document.getElementById('pace');
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var wordDisplay = document.getElementById('wordDisplay');
+  var input = document.getElementById('typed');
+  var timerFill = document.getElementById('timerFill');
+  var startBtn = document.getElementById('start');
+  var overlay = document.getElementById('gameOver');
+  var finalScore = document.getElementById('finalScore');
+  var restartBtn = document.getElementById('restart');
+
+  var playing = false;
+  var score = 0;
+  var pace = 1;
+  var current = '';
+  var deadline = 0;
+  var raf = null;
+  var wordStart = 0;
+  var best = 0;
+  try {
+    best = parseInt(localStorage.getItem('devlib_digitar_best') || '0', 10) || 0;
+  } catch (e) {}
+  bestEl.textContent = String(best);
+
+  function pickWord() {
+    return WORDS[Math.floor(Math.random() * WORDS.length)];
+  }
+
+  function renderWord(typed) {
+    var t = typed || '';
+    var html = '';
+    for (var i = 0; i < current.length; i++) {
+      var ch = current[i];
+      var cls = 'todo';
+      if (i < t.length) cls = t[i] === ch ? 'done' : 'done';
+      if (i === t.length) cls = 'current';
+      if (i < t.length && t[i] !== ch) cls = 'todo';
+      html += '<span class="' + cls + '">' + (ch === ' ' ? '·' : escapeHtml(ch)) + '</span>';
+    }
+    wordDisplay.innerHTML = html || '<span class="todo">…</span>';
+  }
+
+  function escapeHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function timeLimitMs() {
+    var ms = BASE_MS / pace;
+    return Math.max(MIN_MS, Math.round(ms));
+  }
+
+  function tick() {
+    if (!playing) return;
+    var now = performance.now();
+    var total = timeLimitMs();
+    var left = deadline - now;
+    var p = Math.max(0, left / total);
+    timerFill.style.transform = 'scaleX(' + p + ')';
+    timerFill.classList.toggle('urgent', p < 0.22);
+    if (left <= 0) {
+      endGame();
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function nextWord() {
+    current = pickWord();
+    wordStart = performance.now();
+    input.value = '';
+    renderWord('');
+    var limit = timeLimitMs();
+    deadline = performance.now() + limit;
+    input.focus();
+    if (raf) cancelAnimationFrame(raf);
+    tick();
+  }
+
+  function bumpPace(elapsed) {
+    var expected = current.length * 280;
+    if (elapsed < expected * 0.55) pace = Math.min(3.2, pace * 1.12);
+    else if (elapsed < expected) pace = Math.min(3.2, pace * 1.05);
+    else pace = Math.max(0.85, pace * 0.97);
+    paceEl.textContent = pace.toFixed(1).replace('.', ',') + '×';
+  }
+
+  function onInput() {
+    if (!playing) return;
+    var v = input.value;
+    if (current.indexOf(v) !== 0) {
+      input.value = v.slice(0, -1);
+      return;
+    }
+    renderWord(v);
+    if (v === current) {
+      var elapsed = performance.now() - wordStart;
+      bumpPace(elapsed);
+      score += 1;
+      scoreEl.textContent = String(score);
+      if (raf) cancelAnimationFrame(raf);
+      nextWord();
+    }
+  }
+
+  function startGame() {
+    playing = true;
+    score = 0;
+    pace = 1;
+    scoreEl.textContent = '0';
+    paceEl.textContent = '1,0×';
+    input.disabled = false;
+    input.placeholder = 'Digite aqui';
+    startBtn.style.display = 'none';
+    overlay.classList.remove('open');
+    nextWord();
+  }
+
+  function endGame() {
+    playing = false;
+    if (raf) cancelAnimationFrame(raf);
+    input.disabled = true;
+    input.placeholder = 'Fim de jogo';
+    startBtn.style.display = 'inline-block';
+    startBtn.textContent = 'Jogar de novo';
+    finalScore.textContent = String(score);
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem('devlib_digitar_best', String(best)); } catch (e) {}
+      bestEl.textContent = String(best);
+    }
+    overlay.classList.add('open');
+  }
+
+  input.addEventListener('input', onInput);
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', function () {
+    overlay.classList.remove('open');
+    startGame();
+  });
+  renderWord('');
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="color-scheme" content="dark"/>
+<title>Simulador de rotina — DevLib</title>
+<link rel="icon" href="img/devlib.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,400;0,700;0,800;1,400&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #0a0a0f;
+  --surface:  #111118;
+  --surface2: #1a1a24;
+  --border:   rgba(255,255,255,.08);
+  --border2:  rgba(255,255,255,.14);
+  --accent:   #7c3aed;
+  --accent-hi:#9d5ff5;
+  --accent2:  #06b6d4;
+  --text:     #e8e8f2;
+  --muted:    rgba(232,234,240,.45);
+  --danger:   #f43f5e;
+  --radius:   1rem;
+  --ease:     cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(100px); opacity: .14; will-change: transform;
+}
+.orb-1 { width: 480px; height: 480px; background: var(--accent); top: -12%; left: -8%; animation: d1 36s ease-in-out infinite alternate; }
+.orb-2 { width: 360px; height: 360px; background: var(--accent2); bottom: -8%; right: -6%; animation: d2 28s ease-in-out infinite alternate; }
+.orb-3 { width: 280px; height: 280px; background: #c026d3; top: 42%; left: 48%; animation: d3 40s ease-in-out infinite alternate; }
+@keyframes d1 { to { transform: translate(5%,8%) scale(1.08); } }
+@keyframes d2 { to { transform: translate(-6%,-5%) scale(1.06); } }
+@keyframes d3 { to { transform: translate(-8%,6%) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+
+.page {
+  position: relative; z-index: 1;
+  max-width: 1320px; margin: 0 auto;
+  padding: clamp(1rem, 3vw, 1.75rem) clamp(1rem, 3vw, 1.75rem) 3rem;
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+
+.header {
+  display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+}
+.header-copy { max-width: 52ch; }
+.header-title {
+  font-family: 'Epilogue', sans-serif;
+  font-size: clamp(1.35rem, 3.5vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.header-title em { font-style: italic; color: var(--accent-hi); }
+.header-sub {
+  margin-top: .4rem;
+  font-size: .9rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.back-link {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .8rem; font-weight: 600; color: var(--muted);
+  text-decoration: none; padding: .45rem .95rem;
+  border-radius: 99px; border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  transition: color .2s, border-color .2s, background .2s;
+  flex-shrink: 0;
+}
+.back-link:hover { color: var(--text); border-color: var(--border2); background: rgba(255,255,255,.08); }
+.back-link:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+.grid-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .grid-main { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: rgba(17,17,24,.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.2rem;
+  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+}
+.card h2 {
+  font-family: 'Epilogue', sans-serif;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.window-row {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem;
+  margin-bottom: 1rem;
+}
+.field-group { display: flex; flex-direction: column; gap: .35rem; }
+.field-group label {
+  font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+}
+.field-group input[type="number"] {
+  width: 5.5rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: .95rem; font-weight: 600;
+  padding: .55rem .65rem;
+  border-radius: .55rem;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.field-group input:focus-visible {
+  outline: none; border-color: var(--accent2);
+  box-shadow: 0 0 0 3px rgba(6,182,212,.2);
+}
+
+.presets {
+  display: flex; flex-wrap: wrap; gap: .4rem; align-items: center;
+}
+.presets span { font-size: .65rem; color: var(--muted); margin-right: .2rem; }
+.preset-chip {
+  font-family: 'Outfit', sans-serif;
+  font-size: .72rem; font-weight: 600;
+  padding: .35rem .7rem;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+.preset-chip:hover, .preset-chip:focus-visible {
+  color: var(--text); border-color: var(--accent2); background: rgba(6,182,212,.1);
+}
+.preset-chip:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: .78rem; font-weight: 600;
+  padding: .5rem 1rem;
+  min-height: 38px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.06);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.btn:hover { background: rgba(255,255,255,.1); border-color: var(--border2); }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #9333ea);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(124,58,237,.35);
+}
+.btn-primary:hover { filter: brightness(1.08); border-color: transparent; }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { color: var(--text); }
+
+.blocks-scroll {
+  max-height: min(52vh, 520px);
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: .6rem;
+  padding-right: .25rem;
+  margin-right: -.15rem;
+}
+.blocks-scroll::-webkit-scrollbar { width: 5px; }
+.blocks-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+.block-card {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: .5rem .65rem;
+  align-items: center;
+  padding: .65rem .75rem;
+  border-radius: .75rem;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.06);
+  transition: border-color .15s, background .15s;
+}
+.block-card:hover { border-color: rgba(255,255,255,.1); background: rgba(255,255,255,.06); }
+@media (max-width: 520px) {
+  .block-card { grid-template-columns: 1fr; }
+}
+
+.block-card input[type="text"] {
+  grid-column: 1 / -1;
+  font-family: 'Outfit', sans-serif;
+  font-size: .88rem;
+  padding: .45rem .55rem;
+  border-radius: .5rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+}
+@media (min-width: 521px) {
+  .block-card input[type="text"] { grid-column: 1; }
+}
+
+.dur-row {
+  display: flex; align-items: center; gap: .35rem; flex-wrap: wrap;
+}
+.dur-row input[type="number"] {
+  width: 3.4rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: .85rem; font-weight: 600;
+  padding: .4rem .4rem;
+  border-radius: .45rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.dur-row span { font-size: .7rem; color: var(--muted); }
+
+.color-row { display: flex; gap: .25rem; flex-wrap: wrap; }
+.color-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s;
+}
+.color-dot:hover { transform: scale(1.12); }
+.color-dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent2);
+}
+
+.block-actions {
+  display: flex; gap: .25rem;
+  justify-self: end;
+}
+.icon-btn {
+  width: 32px; height: 32px;
+  border-radius: .45rem;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.05);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: .85rem;
+  line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.icon-btn:hover { color: var(--text); background: rgba(255,255,255,.1); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent2); outline-offset: 1px; }
+.icon-btn.danger:hover { color: #fff; background: rgba(244,63,94,.25); border-color: rgba(244,63,94,.4); }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .65rem;
+  margin-bottom: 1.1rem;
+}
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: 1fr; }
+}
+.stat-pill {
+  padding: .75rem .85rem;
+  border-radius: .75rem;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+}
+.stat-pill .lbl { font-size: .65rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.stat-pill .val {
+  font-family: 'Epilogue', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin-top: .2rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+.stat-pill.warn { border-color: rgba(244,63,94,.45); background: rgba(244,63,94,.08); }
+.stat-pill.warn .val { color: #fda4af; }
+.stat-pill.ok .val { color: var(--accent2); }
+
+.alert-banner {
+  display: none;
+  align-items: center; gap: .5rem;
+  padding: .65rem .85rem;
+  border-radius: .65rem;
+  background: rgba(244,63,94,.12);
+  border: 1px solid rgba(244,63,94,.35);
+  color: #fecdd3;
+  font-size: .82rem;
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+.alert-banner.show { display: flex; }
+
+.timeline-outer {
+  position: relative;
+  border-radius: .85rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-height: 64px;
+  margin-bottom: 1rem;
+  isolation: isolate;
+}
+
+.timeline-track {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: stretch;
+}
+
+.seg {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .35rem .5rem;
+  font-size: .68rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  color: rgba(255,255,255,.92);
+  text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  transition: flex-grow .25s var(--ease);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  hyphens: auto;
+}
+.seg.free {
+  background: rgba(255,255,255,.06);
+  color: var(--muted);
+  text-shadow: none;
+  font-weight: 600;
+}
+.window-marker {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--accent2);
+  box-shadow: 0 0 12px rgba(6,182,212,.6);
+  pointer-events: none;
+  z-index: 3;
+  border-radius: 2px;
+}
+.overflow-shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(244,63,94,.25));
+  pointer-events: none;
+  z-index: 2;
+  border-left: 2px dashed rgba(244,63,94,.55);
+}
+
+.legend {
+  display: flex; flex-wrap: wrap; gap: .5rem .85rem;
+  margin-bottom: 1rem;
+}
+.legend-item {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .78rem;
+  color: var(--muted);
+}
+.legend-swatch {
+  width: 10px; height: 10px; border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.summary-table-wrap {
+  overflow-x: auto;
+  border-radius: .65rem;
+  border: 1px solid var(--border);
+}
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+}
+.summary-table th {
+  text-align: left;
+  padding: .55rem .7rem;
+  background: rgba(255,255,255,.04);
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .65rem;
+}
+.summary-table td {
+  padding: .5rem .7rem;
+  border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.summary-table tr:hover td { background: rgba(255,255,255,.03); }
+
+.empty-hint {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+</style>
+</head>
+<body>
+<div class="bg-layer" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="page">
+  <header class="header">
+    <div class="header-copy">
+      <h1 class="header-title">Simulador de <em>rotina</em></h1>
+      <p class="header-sub">Distribua o tempo disponível em blocos de atividade. Veja o que cabe na janela, o tempo livre e alertas quando ultrapassar o limite.</p>
+    </div>
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  </header>
+
+  <div class="grid-main">
+    <div class="card panel-left">
+      <h2>Janela e blocos</h2>
+
+      <div class="window-row">
+        <div class="field-group">
+          <label for="winH">Horas</label>
+          <input id="winH" type="number" min="0" max="24" value="8" inputmode="numeric"/>
+        </div>
+        <div class="field-group">
+          <label for="winM">Minutos</label>
+          <input id="winM" type="number" min="0" max="59" value="0" inputmode="numeric"/>
+        </div>
+        <div class="presets" role="group" aria-label="Atalhos de duração">
+          <span>Atalhos</span>
+          <button type="button" class="preset-chip" data-min="240">4h</button>
+          <button type="button" class="preset-chip" data-min="480">8h</button>
+          <button type="button" class="preset-chip" data-min="720">12h</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btnAdd">+ Adicionar bloco</button>
+        <button type="button" class="btn btn-ghost" id="btnReset">Limpar tudo</button>
+      </div>
+
+      <h2 style="margin-top:1.35rem">Atividades</h2>
+      <div class="blocks-scroll" id="blocksList"></div>
+      <p class="empty-hint" id="emptyHint" hidden>Nenhum bloco ainda. Use «Adicionar bloco» para começar.</p>
+    </div>
+
+    <div class="card panel-right">
+      <h2>Distribuição</h2>
+
+      <div class="stats-row">
+        <div class="stat-pill" id="statAvail">
+          <div class="lbl">Disponível</div>
+          <div class="val" id="valAvail">8h 00m</div>
+        </div>
+        <div class="stat-pill" id="statAlloc">
+          <div class="lbl">Alocado</div>
+          <div class="val" id="valAlloc">0h 00m</div>
+        </div>
+        <div class="stat-pill ok" id="statFree">
+          <div class="lbl" id="lblFree">Livre</div>
+          <div class="val" id="valFree">8h 00m</div>
+        </div>
+      </div>
+
+      <div class="alert-banner" id="alertOver" role="status">
+        <span aria-hidden="true">⚠</span>
+        <span id="alertOverText"></span>
+      </div>
+
+      <div class="timeline-outer" id="timelineOuter" aria-label="Barra de tempo proporcional">
+        <div class="timeline-track" id="timelineTrack"></div>
+      </div>
+
+      <div class="legend" id="legend"></div>
+
+      <h2 style="margin-top:.25rem">Resumo</h2>
+      <div class="summary-table-wrap">
+        <table class="summary-table" id="summaryTable">
+          <thead>
+            <tr>
+              <th>Atividade</th>
+              <th>Duração</th>
+              <th>% do alocado</th>
+              <th>% da janela</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'devlib_rotina_v1';
+  const PALETTE = [
+    '#7c3aed', '#06b6d4', '#22c55e', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#ef4444'
+  ];
+
+  let blocks = [];
+  let uid = 1;
+
+  const winH = document.getElementById('winH');
+  const winM = document.getElementById('winM');
+  const blocksList = document.getElementById('blocksList');
+  const emptyHint = document.getElementById('emptyHint');
+  const timelineTrack = document.getElementById('timelineTrack');
+  const timelineOuter = document.getElementById('timelineOuter');
+  const legend = document.getElementById('legend');
+  const summaryBody = document.getElementById('summaryBody');
+  const valAvail = document.getElementById('valAvail');
+  const valAlloc = document.getElementById('valAlloc');
+  const valFree = document.getElementById('valFree');
+  const lblFree = document.getElementById('lblFree');
+  const statFree = document.getElementById('statFree');
+  const alertOver = document.getElementById('alertOver');
+  const alertOverText = document.getElementById('alertOverText');
+
+  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+  function getAvailableMinutes() {
+    const h = clamp(parseInt(winH.value, 10) || 0, 0, 24);
+    const m = clamp(parseInt(winM.value, 10) || 0, 0, 59);
+    winH.value = h;
+    winM.value = m;
+    return h * 60 + m;
+  }
+
+  function formatDur(min) {
+    min = Math.max(0, Math.round(min));
+    const h = Math.floor(min / 60);
+    const mm = min % 60;
+    return h + 'h ' + String(mm).padStart(2, '0') + 'm';
+  }
+
+  function save() {
+    try {
+      const payload = {
+        winH: parseInt(winH.value, 10) || 0,
+        winM: parseInt(winM.value, 10) || 0,
+        blocks: blocks.map(b => ({ id: b.id, name: b.name, minutes: b.minutes, color: b.color })),
+        uid
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (typeof data.winH === 'number') winH.value = clamp(data.winH, 0, 24);
+      if (typeof data.winM === 'number') winM.value = clamp(data.winM, 0, 59);
+      if (Array.isArray(data.blocks)) {
+        blocks = data.blocks.map((b, i) => ({
+          id: b.id != null ? b.id : i + 1,
+          name: String(b.name || 'Atividade'),
+          minutes: Math.max(0, Number(b.minutes) || 0),
+          color: PALETTE.includes(b.color) ? b.color : PALETTE[i % PALETTE.length]
+        }));
+        uid = Math.max(...blocks.map(b => b.id), 0) + 1;
+      }
+      if (typeof data.uid === 'number' && data.uid > uid) uid = data.uid;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function addBlock() {
+    blocks.push({
+      id: uid++,
+      name: 'Nova atividade',
+      minutes: 60,
+      color: PALETTE[blocks.length % PALETTE.length]
+    });
+    save();
+    render();
+  }
+
+  function removeBlock(id) {
+    blocks = blocks.filter(b => b.id !== id);
+    save();
+    render();
+  }
+
+  function dupBlock(id) {
+    const b = blocks.find(x => x.id === id);
+    if (!b) return;
+    blocks.splice(blocks.findIndex(x => x.id === id) + 1, 0, {
+      id: uid++,
+      name: b.name + ' (cópia)',
+      minutes: b.minutes,
+      color: b.color
+    });
+    save();
+    render();
+  }
+
+  function moveBlock(id, dir) {
+    const i = blocks.findIndex(x => x.id === id);
+    if (i < 0) return;
+    const j = i + dir;
+    if (j < 0 || j >= blocks.length) return;
+    const t = blocks[i];
+    blocks[i] = blocks[j];
+    blocks[j] = t;
+    save();
+    render();
+  }
+
+  function renderBlockEditor(b) {
+    const card = document.createElement('div');
+    card.className = 'block-card';
+    card.dataset.id = String(b.id);
+
+    const nameIn = document.createElement('input');
+    nameIn.type = 'text';
+    nameIn.value = b.name;
+    nameIn.setAttribute('aria-label', 'Nome da atividade');
+    nameIn.addEventListener('input', () => {
+      b.name = nameIn.value;
+      save();
+      renderVizOnly();
+    });
+
+    const durRow = document.createElement('div');
+    durRow.className = 'dur-row';
+    const hIn = document.createElement('input');
+    hIn.type = 'number';
+    hIn.min = '0';
+    hIn.max = '99';
+    hIn.value = String(Math.floor(b.minutes / 60));
+    hIn.setAttribute('aria-label', 'Horas');
+    const mIn = document.createElement('input');
+    mIn.type = 'number';
+    mIn.min = '0';
+    mIn.max = '59';
+    mIn.value = String(b.minutes % 60);
+    mIn.setAttribute('aria-label', 'Minutos');
+    function syncDur() {
+      const hh = clamp(parseInt(hIn.value, 10) || 0, 0, 99);
+      const mm = clamp(parseInt(mIn.value, 10) || 0, 0, 59);
+      hIn.value = hh;
+      mIn.value = mm;
+      b.minutes = hh * 60 + mm;
+      save();
+      renderVizOnly();
+    }
+    hIn.addEventListener('change', syncDur);
+    mIn.addEventListener('change', syncDur);
+    hIn.addEventListener('input', syncDur);
+    mIn.addEventListener('input', syncDur);
+    durRow.appendChild(hIn);
+    durRow.appendChild(document.createElement('span')).textContent = 'h';
+    durRow.appendChild(mIn);
+    durRow.appendChild(document.createElement('span')).textContent = 'min';
+
+    const colorRow = document.createElement('div');
+    colorRow.className = 'color-row';
+    colorRow.setAttribute('role', 'group');
+    colorRow.setAttribute('aria-label', 'Cor do bloco');
+    PALETTE.forEach(c => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'color-dot';
+      dot.style.background = c;
+      dot.setAttribute('aria-pressed', b.color === c ? 'true' : 'false');
+      dot.title = 'Cor';
+      dot.addEventListener('click', () => {
+        b.color = c;
+        save();
+        render();
+      });
+      colorRow.appendChild(dot);
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'block-actions';
+    [['↑', () => moveBlock(b.id, -1)], ['↓', () => moveBlock(b.id, 1)], ['⎘', () => dupBlock(b.id)], ['✕', () => removeBlock(b.id)]].forEach(([label, fn], idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'icon-btn' + (idx === 3 ? ' danger' : '');
+      btn.textContent = label;
+      const names = ['Mover para cima', 'Mover para baixo', 'Duplicar', 'Remover'];
+      btn.title = names[idx];
+      btn.addEventListener('click', fn);
+      actions.appendChild(btn);
+    });
+
+    card.appendChild(nameIn);
+    card.appendChild(durRow);
+    card.appendChild(colorRow);
+    card.appendChild(actions);
+    return card;
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function updateViz(available, allocated) {
+    valAvail.textContent = formatDur(available);
+    valAlloc.textContent = formatDur(allocated);
+
+    const over = allocated > available;
+
+    statFree.classList.toggle('warn', over);
+    statFree.classList.toggle('ok', !over);
+    lblFree.textContent = over ? 'Excedente' : 'Livre';
+    valFree.textContent = over ? formatDur(allocated - available) : formatDur(Math.max(0, available - allocated));
+
+    if (over) {
+      alertOver.classList.add('show');
+      alertOverText.textContent =
+        'A soma dos blocos (' + formatDur(allocated) + ') ultrapassa a janela (' + formatDur(available) +
+        ') em ' + formatDur(allocated - available) + '. Ajuste durações ou a janela.';
+    } else {
+      alertOver.classList.remove('show');
+    }
+
+    timelineOuter.querySelectorAll('.window-marker, .overflow-shade').forEach(el => el.remove());
+    timelineTrack.innerHTML = '';
+
+    if (available <= 0) {
+      const seg = document.createElement('div');
+      seg.className = 'seg free';
+      seg.style.flex = '1';
+      seg.textContent = 'Defina uma janela maior que zero';
+      timelineTrack.appendChild(seg);
+    } else if (blocks.length === 0) {
+      const seg = document.createElement('div');
+      seg.className = 'seg free';
+      seg.style.flex = '1';
+      seg.textContent = 'Adicione atividades no painel esquerdo';
+      timelineTrack.appendChild(seg);
+    } else if (!over) {
+      blocks.forEach(b => {
+        if (b.minutes <= 0) return;
+        const seg = document.createElement('div');
+        seg.className = 'seg';
+        seg.style.flex = String(b.minutes);
+        seg.style.background = b.color;
+        seg.title = b.name + ' — ' + formatDur(b.minutes);
+        seg.textContent = b.name.length > 14 ? b.name.slice(0, 12) + '…' : b.name;
+        timelineTrack.appendChild(seg);
+      });
+      const freeRem = available - allocated;
+      if (freeRem > 0) {
+        const seg = document.createElement('div');
+        seg.className = 'seg free';
+        seg.style.flex = String(freeRem);
+        seg.title = 'Tempo livre: ' + formatDur(freeRem);
+        seg.textContent = 'Livre ' + formatDur(freeRem);
+        timelineTrack.appendChild(seg);
+      }
+    } else {
+      blocks.forEach(b => {
+        if (b.minutes <= 0) return;
+        const seg = document.createElement('div');
+        seg.className = 'seg';
+        seg.style.flex = String(b.minutes);
+        seg.style.background = b.color;
+        seg.title = b.name + ' — ' + formatDur(b.minutes);
+        seg.textContent = b.name.length > 12 ? b.name.slice(0, 10) + '…' : b.name;
+        timelineTrack.appendChild(seg);
+      });
+      const pct = (100 * available) / allocated;
+      const marker = document.createElement('div');
+      marker.className = 'window-marker';
+      marker.style.left = pct + '%';
+      timelineOuter.appendChild(marker);
+      const shade = document.createElement('div');
+      shade.className = 'overflow-shade';
+      shade.style.left = pct + '%';
+      shade.style.width = (100 - pct) + '%';
+      timelineOuter.appendChild(shade);
+    }
+
+    legend.innerHTML = '';
+    blocks.forEach(b => {
+      if (b.minutes <= 0) return;
+      const item = document.createElement('span');
+      item.className = 'legend-item';
+      const sw = document.createElement('span');
+      sw.className = 'legend-swatch';
+      sw.style.background = b.color;
+      item.appendChild(sw);
+      item.appendChild(document.createTextNode(b.name + ' · ' + formatDur(b.minutes)));
+      legend.appendChild(item);
+    });
+
+    summaryBody.innerHTML = '';
+    const hasPositive = blocks.some(b => b.minutes > 0);
+    if (!hasPositive) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="4" style="color:var(--muted);text-align:center;padding:1.2rem">Sem blocos com duração maior que zero</td>';
+      summaryBody.appendChild(tr);
+    } else {
+      blocks.forEach(b => {
+        if (b.minutes <= 0) return;
+        const tr = document.createElement('tr');
+        const pctAlloc = allocated ? ((100 * b.minutes) / allocated).toFixed(1) : '0';
+        const pctWin = available ? ((100 * b.minutes) / available).toFixed(1) : '—';
+        tr.innerHTML =
+          '<td>' + escapeHtml(b.name) + '</td>' +
+          '<td>' + formatDur(b.minutes) + '</td>' +
+          '<td>' + pctAlloc + '%</td>' +
+          '<td>' + pctWin + '%</td>';
+        summaryBody.appendChild(tr);
+      });
+    }
+  }
+
+  function renderVizOnly() {
+    const available = getAvailableMinutes();
+    const allocated = blocks.reduce((s, b) => s + b.minutes, 0);
+    updateViz(available, allocated);
+  }
+
+  function render() {
+    const available = getAvailableMinutes();
+    const allocated = blocks.reduce((s, b) => s + b.minutes, 0);
+
+    emptyHint.hidden = blocks.length > 0;
+    blocksList.innerHTML = '';
+    blocks.forEach(b => blocksList.appendChild(renderBlockEditor(b)));
+
+    updateViz(available, allocated);
+  }
+
+  document.getElementById('btnAdd').addEventListener('click', addBlock);
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (blocks.length && !confirm('Remover todos os blocos e repor a janela?')) return;
+    blocks = [];
+    winH.value = 8;
+    winM.value = 0;
+    save();
+    render();
+  });
+
+  winH.addEventListener('change', () => { save(); renderVizOnly(); });
+  winM.addEventListener('change', () => { save(); renderVizOnly(); });
+  winH.addEventListener('input', () => { save(); renderVizOnly(); });
+  winM.addEventListener('input', () => { save(); renderVizOnly(); });
+
+  document.querySelectorAll('.preset-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const min = parseInt(btn.dataset.min, 10);
+      winH.value = Math.floor(min / 60);
+      winM.value = min % 60;
+      save();
+      renderVizOnly();
+    });
+  });
+
+  if (!load()) {
+    blocks = [
+      { id: uid++, name: 'Trabalho focado', minutes: 180, color: PALETTE[0] },
+      { id: uid++, name: 'Estudo', minutes: 90, color: PALETTE[1] },
+      { id: uid++, name: 'Exercício', minutes: 45, color: PALETTE[2] }
+    ];
+    save();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

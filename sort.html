@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de ordenação – DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, [data-theme="dark"] {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c27;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --muted: #6b6b85;
+      --accent: #7c6cfc;
+      --accent2: #fc6cbc;
+      --compare: #fbbf24;
+      --swap: #fc6cbc;
+      --pivot: #34d399;
+      --merge: #60a5fa;
+    }
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --surface: #fff;
+      --surface2: #e8e8ed;
+      --border: #d1d1d6;
+      --text: #1a1a1f;
+      --muted: #6b6b85;
+      --compare: #d97706;
+      --swap: #db2777;
+      --pivot: #059669;
+      --merge: #2563eb;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 64px 20px 32px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-btn {
+      position: fixed; top: 16px; left: 16px; z-index: 100;
+      padding: 10px 18px; font-size: 0.9rem; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; text-decoration: none; color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover { background: var(--surface2); border-color: var(--accent); }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 16px;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; font-weight: 800; color: #fff;
+    }
+    .logo-title { font-size: 1.2rem; font-weight: 700; }
+
+    .theme-btn {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--text); font-size: 1.25rem;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .theme-btn:hover { background: var(--surface2); border-color: var(--accent); }
+
+    .main-title {
+      font-size: clamp(1.35rem, 4vw, 1.85rem); font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .subtitle { font-size: 0.95rem; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px 22px; margin-bottom: 20px;
+    }
+
+    .panel-section {
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .panel-section:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    .panel-section-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .controls-grid {
+      display: grid; gap: 18px 28px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      align-items: end;
+    }
+
+    label.field { display: flex; flex-direction: column; gap: 8px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    label.field span.val { font-weight: 700; color: var(--accent); margin-left: 4px; }
+
+    select, input[type="range"] {
+      width: 100%; font-family: inherit; font-size: 0.9rem;
+    }
+    select {
+      padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text); cursor: pointer;
+    }
+    select:focus { outline: none; border-color: var(--accent); }
+    select:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    input[type="range"] { accent-color: var(--accent); height: 32px; }
+
+    .shuffle-block {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 14px 20px;
+    }
+    .shuffle-block .btn {
+      align-self: flex-start;
+      min-height: 36px;
+    }
+    .shuffle-hint {
+      flex: 1;
+      min-width: 200px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--muted);
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .playback-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .playback-card .panel-section-title { margin-bottom: 12px; }
+
+    .playback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .playback-actions .btn {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .playback-actions .btn-primary {
+      flex: 1 1 200px;
+      font-weight: 700;
+    }
+
+    .btn {
+      padding: 7px 14px; border-radius: 8px; font-family: inherit;
+      font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+      min-height: 36px;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface2); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; color: #fff;
+      box-shadow: 0 1px 8px rgba(124, 108, 252, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 2px 12px rgba(124, 108, 252, 0.28);
+    }
+
+    .canvas-wrap {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 20px;
+      min-height: 320px;
+    }
+    canvas {
+      display: block; width: 100%; height: 300px; border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .viz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px 28px;
+      margin-top: 14px;
+    }
+    .viz-footer-left {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .viz-footer-right {
+      flex: 0 1 320px;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    @media (min-width: 720px) {
+      .viz-footer-right { align-items: flex-end; }
+    }
+    @media (max-width: 719px) {
+      .viz-footer-right { flex: 1 1 100%; max-width: none; }
+      .viz-footer-right .chrono-stat-hint { text-align: left; max-width: none; }
+      .stats { max-width: none; }
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 0;
+      width: 100%;
+    }
+    @media (min-width: 720px) {
+      .stats { width: 100%; max-width: 320px; }
+    }
+    .stat {
+      padding: 5px 4px;
+      min-width: 0;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat .num {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.15;
+    }
+    .stat .lbl {
+      font-size: 0.5rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      margin-top: 2px;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 12px 20px;
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; }
+    .dot-compare { background: var(--compare); }
+    .dot-swap { background: var(--swap); }
+    .dot-pivot { background: var(--pivot); }
+    .dot-merge { background: var(--merge); }
+
+    .progress-meta {
+      font-size: 0.85rem; color: var(--muted); margin-top: 12px;
+    }
+
+    .playback-shuffle-block {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .playback-shuffle-block .shuffle-block { margin-top: 0; }
+
+    .algo-info {
+      font-size: 0.8125rem; color: var(--text); line-height: 1.55;
+      padding: 14px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .algo-info p { margin: 0 0 10px; color: var(--muted); }
+    .algo-info p:last-child { margin-bottom: 0; }
+    .algo-info strong { color: var(--text); font-weight: 600; }
+    .chrono-stat-hint {
+      font-size: 0.68rem; color: var(--muted); line-height: 1.4;
+      margin: 0;
+      max-width: 320px;
+    }
+    @media (min-width: 720px) {
+      .viz-footer-right .chrono-stat-hint { text-align: right; margin-left: auto; }
+    }
+
+    .stat .num.stat-dim { color: var(--muted); font-size: 0.92rem; font-weight: 700; }
+
+    .adv-block { margin-top: 18px; }
+    .adv-toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .adv-panel {
+      margin-top: 14px; padding: 16px; border-radius: 12px;
+      background: var(--surface2); border: 1px solid var(--border);
+    }
+    .adv-panel[hidden] { display: none !important; }
+    .adv-panel .adv-hint {
+      font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin-bottom: 14px;
+    }
+    .adv-grid {
+      display: grid; gap: 14px 20px;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      align-items: end; margin-bottom: 16px;
+    }
+    .adv-grid label.field input[type="number"] {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.9rem; width: 100%;
+    }
+    .adv-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+  <div class="container">
+    <header class="header">
+      <div class="logo-wrap">
+        <div class="logo-icon" aria-hidden="true">↕</div>
+        <span class="logo-title">Simulador de ordenação</span>
+      </div>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Alternar tema">☀</button>
+    </header>
+
+    <main>
+      <h1 class="main-title">Visualize passo a passo</h1>
+      <p class="subtitle">Bubble, selection, insertion, merge, quick (Lomuto), bitonic paralelo, sleep, gravidade (contas / bead), bogo. Gere os passos, depois reproduza ou avance um a um.</p>
+
+      <div class="canvas-wrap">
+        <canvas id="cv" width="900" height="300" aria-label="Barras dos valores do array"></canvas>
+        <p class="progress-meta" id="progressMeta">Frame 0 / 0 · algoritmo —</p>
+        <div class="viz-footer">
+          <div class="viz-footer-left">
+            <div class="legend" aria-hidden="true">
+              <span><i class="dot dot-compare"></i> Comparação</span>
+              <span><i class="dot dot-swap"></i> Troca</span>
+              <span><i class="dot dot-pivot"></i> Pivô (quick)</span>
+              <span><i class="dot dot-merge"></i> Merge (escrita)</span>
+            </div>
+          </div>
+          <div class="viz-footer-right">
+            <div class="stats">
+              <div class="stat"><div class="num" id="cmpStat">0</div><div class="lbl">Comparações</div></div>
+              <div class="stat"><div class="num" id="swapStat">0</div><div class="lbl">Trocas</div></div>
+              <div class="stat"><div class="num" id="frameStat">0</div><div class="lbl">Frames</div></div>
+              <div class="stat"><div class="num stat-dim" id="chronoStat">—</div><div class="lbl">Tempo (reprodução)</div></div>
+            </div>
+            <p class="chrono-stat-hint">Mede só a reprodução automática; pausas não entram. Use «Continuar» após pausar.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <section class="panel-section" aria-labelledby="playTitle">
+          <h2 class="panel-section-title" id="playTitle">Reprodução</h2>
+          <div class="playback-card">
+            <div class="playback-actions">
+              <button type="button" class="btn btn-primary" id="playBtn">Gerar e reproduzir</button>
+              <button type="button" class="btn" id="pauseBtn" disabled>Pausar</button>
+              <button type="button" class="btn" id="stepBtn" disabled>Um passo</button>
+            </div>
+          </div>
+          <div class="playback-shuffle-block">
+            <div class="shuffle-block">
+              <button type="button" class="btn" id="shuffleBtn">Embaralhar</button>
+              <p class="shuffle-hint" id="shuffleHint">Cria uma nova permutação aleatória (1…N). Use antes de ordenar se quiser outro desafio.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section" aria-labelledby="cfgTitle">
+          <h2 class="panel-section-title" id="cfgTitle">Configuração</h2>
+          <div class="controls-grid">
+            <label class="field">Algoritmo
+              <select id="algoSelect" aria-label="Algoritmo de ordenação">
+                <option value="bubble">Bubble sort</option>
+                <option value="selection">Selection sort</option>
+                <option value="insertion">Insertion sort</option>
+                <option value="merge">Merge sort</option>
+                <option value="quick">Quick sort (Lomuto)</option>
+                <option value="bitonic">Bitonic sort (rede paralela)</option>
+                <option value="bogo">Bogo sort</option>
+                <option value="sleep">Sleep sort</option>
+                <option value="gravity">Gravity sort (bead)</option>
+              </select>
+            </label>
+            <label class="field">Tamanho do array<span class="val" id="sizeVal">40</span>
+              <input type="range" id="sizeRange" min="10" max="80" value="40" aria-label="Tamanho do array">
+            </label>
+            <label class="field">Intervalo entre frames<span class="val" id="speedVal">30 ms</span>
+              <input type="range" id="speedRange" min="5" max="200" value="30" aria-label="Intervalo entre frames em milissegundos">
+            </label>
+          </div>
+          <div class="adv-block">
+            <div class="adv-toggle-row">
+              <button type="button" class="btn" id="advToggle" aria-expanded="false" aria-controls="advPanel">Configurações avançadas</button>
+            </div>
+            <div class="adv-panel" id="advPanel" hidden>
+              <p class="adv-hint">Ajuste os limites dos controles deslizantes. Intervalos muito baixos podem pesar no CPU; arrays muito grandes geram muitos frames e podem travar o navegador.</p>
+              <div class="adv-grid">
+                <label class="field">Mínimo do intervalo (ms)
+                  <input type="number" id="advMsMin" min="0" max="100" step="1" value="5" aria-label="Valor mínimo do slider de intervalo em milissegundos">
+                </label>
+                <label class="field">Máximo do intervalo (ms)
+                  <input type="number" id="advMsMax" min="10" max="5000" step="1" value="200" aria-label="Valor máximo do slider de intervalo em milissegundos">
+                </label>
+                <label class="field">Mínimo do tamanho (N)
+                  <input type="number" id="advSizeMin" min="2" max="500" step="1" value="10" aria-label="Valor mínimo do slider de tamanho do array">
+                </label>
+                <label class="field">Máximo do tamanho (N)
+                  <input type="number" id="advSizeMax" min="20" max="3000" step="1" value="80" aria-label="Valor máximo do slider de tamanho do array">
+                </label>
+              </div>
+              <div class="adv-actions">
+                <button type="button" class="btn btn-primary" id="advApply">Aplicar</button>
+                <button type="button" class="btn" id="advReset">Restaurar padrão</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section" aria-labelledby="algoInfoTitle">
+          <h2 class="panel-section-title" id="algoInfoTitle">Sobre este algoritmo</h2>
+          <div class="algo-info" id="algoInfo" role="region" aria-live="polite" aria-labelledby="algoInfoTitle"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+(function () {
+  const canvas = document.getElementById('cv');
+  const ctx = canvas.getContext('2d');
+  const algoSelect = document.getElementById('algoSelect');
+  const sizeRange = document.getElementById('sizeRange');
+  const sizeVal = document.getElementById('sizeVal');
+  const speedRange = document.getElementById('speedRange');
+  const speedVal = document.getElementById('speedVal');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const playBtn = document.getElementById('playBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const stepBtn = document.getElementById('stepBtn');
+  const progressMeta = document.getElementById('progressMeta');
+  const cmpStat = document.getElementById('cmpStat');
+  const swapStat = document.getElementById('swapStat');
+  const frameStat = document.getElementById('frameStat');
+  const algoInfoEl = document.getElementById('algoInfo');
+  const chronoStat = document.getElementById('chronoStat');
+  const themeBtn = document.getElementById('themeBtn');
+  const advToggle = document.getElementById('advToggle');
+  const advPanel = document.getElementById('advPanel');
+  const advMsMin = document.getElementById('advMsMin');
+  const advMsMax = document.getElementById('advMsMax');
+  const advSizeMin = document.getElementById('advSizeMin');
+  const advSizeMax = document.getElementById('advSizeMax');
+  const advApply = document.getElementById('advApply');
+  const advReset = document.getElementById('advReset');
+
+  const css = getComputedStyle(document.documentElement);
+  function col(name) { return css.getPropertyValue(name).trim() || '#888'; }
+
+  let arr = [];
+
+  function clamp(x, lo, hi) {
+    if (x < lo) return lo;
+    if (x > hi) return hi;
+    return x;
+  }
+
+  const ADV_KEY = 'devlib_sort_adv';
+  const ADV_DEFAULT = { speedMin: 5, speedMax: 200, sizeMin: 10, sizeMax: 80 };
+
+  function normalizeAdv(o) {
+    let speedMin = clamp(Math.round(Number(o.speedMin)), 0, 100);
+    if (isNaN(speedMin)) speedMin = ADV_DEFAULT.speedMin;
+    let speedMax = clamp(Math.round(Number(o.speedMax)), 10, 5000);
+    if (isNaN(speedMax)) speedMax = ADV_DEFAULT.speedMax;
+    if (speedMin >= speedMax) speedMax = Math.min(5000, speedMin + 1);
+    let sizeMin = clamp(Math.round(Number(o.sizeMin)), 2, 500);
+    if (isNaN(sizeMin)) sizeMin = ADV_DEFAULT.sizeMin;
+    let sizeMax = clamp(Math.round(Number(o.sizeMax)), 20, 3000);
+    if (isNaN(sizeMax)) sizeMax = ADV_DEFAULT.sizeMax;
+    if (sizeMin >= sizeMax) sizeMax = Math.min(3000, sizeMin + 1);
+    return { speedMin, speedMax, sizeMin, sizeMax };
+  }
+
+  function loadAdvSettingsNormalized() {
+    try {
+      const raw = localStorage.getItem(ADV_KEY);
+      if (raw) return normalizeAdv(JSON.parse(raw));
+    } catch (e) {}
+    return normalizeAdv(ADV_DEFAULT);
+  }
+
+  function saveAdvSettings(s) {
+    try {
+      localStorage.setItem(ADV_KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+
+  function applyAdvSettingsToSliders(s) {
+    const n = normalizeAdv(s);
+    speedRange.min = String(n.speedMin);
+    speedRange.max = String(n.speedMax);
+    sizeRange.min = String(n.sizeMin);
+    sizeRange.max = String(n.sizeMax);
+    let sv = Number(speedRange.value);
+    if (isNaN(sv)) sv = 30;
+    speedRange.value = String(clamp(sv, n.speedMin, n.speedMax));
+    let nv = Number(sizeRange.value);
+    if (isNaN(nv)) nv = 40;
+    const prevN = arr.length;
+    sizeRange.value = String(clamp(nv, n.sizeMin, n.sizeMax));
+    sizeVal.textContent = sizeRange.value;
+    speedVal.textContent = speedRange.value + ' ms';
+    return { normalized: n, sizeLenChanged: prevN !== Number(sizeRange.value) };
+  }
+
+  function syncAdvFormFromSliders() {
+    advMsMin.value = speedRange.min;
+    advMsMax.value = speedRange.max;
+    advSizeMin.value = sizeRange.min;
+    advSizeMax.value = sizeRange.max;
+  }
+
+  function getPlaybackIntervalMs() {
+    const lo = Number(speedRange.min);
+    const vmin = isNaN(lo) ? 0 : lo;
+    const v = Number(speedRange.value);
+    const ms = isNaN(v) ? 30 : v;
+    return Math.max(vmin, ms);
+  }
+  let frames = [];
+  let frameIndex = 0;
+  let playing = false;
+  let timer = null;
+  let totalComparisons = 0;
+  let totalSwaps = 0;
+  let logicalW = 800;
+  let logicalH = 300;
+
+  let chronoAccumMs = 0;
+  let chronoSegmentT0 = 0;
+  let chronoRunning = false;
+  let chronoRaf = null;
+
+  const ALGO_INFO_HTML = {
+    bubble: '<p><strong>Bubble sort</strong> percorre o array várias vezes. Em cada passagem, compara pares vizinhos: se estiverem na ordem errada (maior à esquerda), troca. Os maiores valores “borbulham” para o fim até não haver mais trocas necessárias.</p>',
+    selection: '<p><strong>Selection sort</strong> em cada posição <em>i</em> procura o menor elemento entre <em>i</em> e o fim e coloca-o na posição <em>i</em>. Assim o prefixo ordenado cresce da esquerda para a direita.</p>',
+    insertion: '<p><strong>Insertion sort</strong> mantém o início do array sempre ordenado. Para cada novo elemento, compara com os anteriores e desloca-os até achar o lugar certo, como ordenar cartas na mão.</p>',
+    merge: '<p><strong>Merge sort</strong> divide o intervalo ao meio recursivamente até pedaços de um elemento, depois intercala (<em>merge</em>) dois trechos já ordenados em um só, usando um array auxiliar.</p>',
+    quick: '<p><strong>Quick sort</strong> (partição de Lomuto) escolhe um pivô (aqui, o último do intervalo), rearranja para que tudo menor fique à esquerda e tudo maior à direita, e ordena recursivamente os dois lados.</p>',
+    bitonic: '<p><strong>Bitonic sort</strong> só se aplica naturalmente a tamanhos potência de 2. Este simulador preenche com valores sentinela (barras extras à direita). Cada frame agrupa comparações/trocas entre pares <em>(i, i ⊕ j)</em> que num hardware paralelo ocorreriam ao mesmo tempo.</p>',
+    bogo: '<p><strong>Bogo sort</strong> verifica se o array está ordenado; se não estiver, embaralha aleatoriamente e repete. Esperança de tempo é fatorial em <em>n</em>. O simulador limita tentativas para não travar; com <em>n</em> grande use tamanho menor.</p>',
+    sleep: '<p><strong>Sleep sort</strong> (versão desta página) simula um relógio: para cada valor <em>t</em> (do menor ao maior), os elementos iguais a <em>t</em> “acordam” e são encaixados no prefixo já ordenado. Não usa espera real em milissegundos — só passos na animação.</p>',
+    gravity: '<p><strong>Gravity sort (bead)</strong> modela contas em colunas (altura = valor). As contas caem no fundo de cada coluna; em seguida lê-se cada linha horizontal (quantas contas há por nível), o que produz a sequência ordenada. A animação mostra isso e depois trocas até o vetor coincidir com esse resultado.</p>'
+  };
+
+  function updateAlgoInfo() {
+    const key = algoSelect.value;
+    algoInfoEl.innerHTML = ALGO_INFO_HTML[key] || ALGO_INFO_HTML.bubble;
+  }
+
+  function formatChrono(ms) {
+    if (ms < 1000) return Math.round(ms) + ' ms';
+    return (ms / 1000).toFixed(2) + ' s';
+  }
+
+  function stopChronoRaf() {
+    if (chronoRaf != null) {
+      cancelAnimationFrame(chronoRaf);
+      chronoRaf = null;
+    }
+  }
+
+  function currentChronoMs() {
+    if (chronoRunning) return chronoAccumMs + (performance.now() - chronoSegmentT0);
+    return chronoAccumMs;
+  }
+
+  function updateChronoDisplay() {
+    const ms = currentChronoMs();
+    chronoStat.textContent = formatChrono(ms);
+    if (ms === 0 && !chronoRunning) {
+      chronoStat.classList.add('stat-dim');
+    } else {
+      chronoStat.classList.remove('stat-dim');
+    }
+  }
+
+  function chronoLoop() {
+    if (!chronoRunning) return;
+    updateChronoDisplay();
+    chronoRaf = requestAnimationFrame(chronoLoop);
+  }
+
+  function resetChronoDisplay() {
+    chronoRunning = false;
+    chronoAccumMs = 0;
+    chronoSegmentT0 = 0;
+    stopChronoRaf();
+    updateChronoDisplay();
+  }
+
+  function startChrono() {
+    if (frames.length === 0) return;
+    stopChronoRaf();
+    chronoAccumMs = 0;
+    chronoSegmentT0 = performance.now();
+    chronoRunning = true;
+    updateChronoDisplay();
+    chronoRaf = requestAnimationFrame(chronoLoop);
+  }
+
+  function freezeChrono() {
+    if (!chronoRunning) return;
+    chronoAccumMs = currentChronoMs();
+    chronoRunning = false;
+    stopChronoRaf();
+    updateChronoDisplay();
+  }
+
+  function resumeChrono() {
+    chronoSegmentT0 = performance.now();
+    chronoRunning = true;
+    stopChronoRaf();
+    updateChronoDisplay();
+    chronoRaf = requestAnimationFrame(chronoLoop);
+  }
+
+  function finishChrono() {
+    if (!chronoRunning) return;
+    chronoAccumMs = currentChronoMs();
+    chronoRunning = false;
+    stopChronoRaf();
+    updateChronoDisplay();
+  }
+
+  function canResumePlayback() {
+    return frames.length > 0 && frameIndex < frames.length - 1;
+  }
+
+  function randomArray(n) {
+    const a = [];
+    for (let i = 1; i <= n; i++) a.push(i);
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildRecorder() {
+    const frames = [];
+    let comparisons = 0;
+    let swaps = 0;
+
+    function push(phase, highlight, a) {
+      frames.push({
+        phase,
+        highlight: highlight ? highlight.slice() : [],
+        arr: a.slice()
+      });
+    }
+
+    return {
+      frames,
+      get comparisons() { return comparisons; },
+      get swaps() { return swaps; },
+      snap(phase, highlight, a) {
+        push(phase, highlight, a);
+      },
+      compare(highlight, a) {
+        comparisons++;
+        push('compare', highlight, a);
+      },
+      swap(highlight, a) {
+        swaps++;
+        push('swap', highlight, a);
+      },
+      pivot(highlight, a) {
+        push('pivot', highlight, a);
+      },
+      merge(highlight, a) {
+        push('merge', highlight, a);
+      },
+      done(a) {
+        push('done', [], a);
+      }
+    };
+  }
+
+  function bubbleSort(a, rec) {
+    const n = a.length;
+    const arr = a;
+    for (let i = 0; i < n - 1; i++) {
+      for (let j = 0; j < n - i - 1; j++) {
+        rec.compare([j, j + 1], arr);
+        if (arr[j] > arr[j + 1]) {
+          const t = arr[j];
+          arr[j] = arr[j + 1];
+          arr[j + 1] = t;
+          rec.swap([j, j + 1], arr);
+        }
+      }
+    }
+    rec.done(arr);
+  }
+
+  function selectionSort(a, rec) {
+    const n = a.length;
+    const arr = a;
+    for (let i = 0; i < n - 1; i++) {
+      let minIdx = i;
+      rec.compare([i, minIdx], arr);
+      for (let j = i + 1; j < n; j++) {
+        rec.compare([minIdx, j], arr);
+        if (arr[j] < arr[minIdx]) minIdx = j;
+      }
+      if (minIdx !== i) {
+        const t = arr[i];
+        arr[i] = arr[minIdx];
+        arr[minIdx] = t;
+        rec.swap([i, minIdx], arr);
+      }
+    }
+    rec.done(arr);
+  }
+
+  function insertionSort(a, rec) {
+    const n = a.length;
+    const arr = a;
+    for (let i = 1; i < n; i++) {
+      const key = arr[i];
+      let j = i - 1;
+      rec.compare([j, i], arr);
+      while (j >= 0 && arr[j] > key) {
+        arr[j + 1] = arr[j];
+        rec.swap([j, j + 1], arr);
+        j--;
+        if (j >= 0) rec.compare([j, i], arr);
+      }
+      arr[j + 1] = key;
+      rec.snap('compare', [j + 1], arr);
+    }
+    rec.done(arr);
+  }
+
+  function mergeSort(a, rec) {
+    const arr = a;
+    const aux = new Array(arr.length);
+
+    function merge(l, m, r) {
+      let i = l;
+      let j = m + 1;
+      let k = l;
+      while (i <= m && j <= r) {
+        rec.compare([i, j], arr);
+        rec.merge([k, i, j], arr);
+        if (arr[i] <= arr[j]) {
+          aux[k++] = arr[i++];
+        } else {
+          aux[k++] = arr[j++];
+        }
+      }
+      while (i <= m) {
+        rec.merge([k, i], arr);
+        aux[k++] = arr[i++];
+      }
+      while (j <= r) {
+        rec.merge([k, j], arr);
+        aux[k++] = arr[j++];
+      }
+      for (let t = l; t <= r; t++) {
+        arr[t] = aux[t];
+        rec.merge([t], arr);
+      }
+    }
+
+    function sortRange(l, r) {
+      if (l >= r) return;
+      const m = (l + r) >> 1;
+      sortRange(l, m);
+      sortRange(m + 1, r);
+      merge(l, m, r);
+    }
+
+    sortRange(0, arr.length - 1);
+    rec.done(arr);
+  }
+
+  function quickSort(a, rec) {
+    const arr = a;
+
+    function partition(lo, hi) {
+      const p = hi;
+      rec.pivot([p], arr);
+      let i = lo;
+      for (let j = lo; j < hi; j++) {
+        rec.compare([j, p], arr);
+        if (arr[j] < arr[p]) {
+          if (i !== j) {
+            const t = arr[i];
+            arr[i] = arr[j];
+            arr[j] = t;
+            rec.swap([i, j], arr);
+          }
+          i++;
+        }
+      }
+      if (i !== p) {
+        const t = arr[i];
+        arr[i] = arr[p];
+        arr[p] = t;
+        rec.swap([i, p], arr);
+      }
+      return i;
+    }
+
+    function sortRange(lo, hi) {
+      if (lo >= hi) return;
+      const pi = partition(lo, hi);
+      sortRange(lo, pi - 1);
+      sortRange(pi + 1, hi);
+    }
+
+    sortRange(0, arr.length - 1);
+    rec.done(arr);
+  }
+
+  function nextPow2(x) {
+    let p = 1;
+    while (p < x) p <<= 1;
+    return p;
+  }
+
+  /** Bitonic sort; completa n até potência de 2 com sentinela maior que max, depois corta de volta ao tamanho original. Cada passo (k,j) anima todos os pares (i, i^j) em paralelo. */
+  function bitonicSortParallel(a, rec) {
+    const origN = a.length;
+    if (origN <= 1) {
+      rec.done(a);
+      return;
+    }
+    const maxV = Math.max.apply(null, a);
+    const m = nextPow2(origN);
+    for (let i = a.length; i < m; i++) {
+      a.push(maxV + 1 + (i - origN));
+    }
+    const n = a.length;
+
+    for (let k = 2; k <= n; k <<= 1) {
+      for (let j = k >> 1; j > 0; j >>= 1) {
+        const pairs = [];
+        for (let i = 0; i < n; i++) {
+          const l = i ^ j;
+          if (l > i) pairs.push([i, l]);
+        }
+        const hi = [];
+        for (let p = 0; p < pairs.length; p++) {
+          hi.push(pairs[p][0], pairs[p][1]);
+        }
+        rec.compare(hi, a);
+        const swapped = [];
+        for (let p = 0; p < pairs.length; p++) {
+          const i = pairs[p][0];
+          const l = pairs[p][1];
+          const ascending = (i & k) === 0;
+          if (ascending ? a[i] > a[l] : a[i] < a[l]) {
+            const t = a[i];
+            a[i] = a[l];
+            a[l] = t;
+            swapped.push(i, l);
+          }
+        }
+        if (swapped.length) rec.swap(swapped, a);
+      }
+    }
+    a.length = origN;
+    rec.done(a);
+  }
+
+  /** Embaralha até ordenar (esperança n!). Limita tentativas para não travar o navegador. */
+  function bogoSort(a, rec) {
+    const n = a.length;
+    if (n <= 1) {
+      rec.done(a);
+      return;
+    }
+    const maxAttempts = n <= 6 ? 1200 : n <= 9 ? 400 : n <= 12 ? 120 : 40;
+    let attempt = 0;
+    while (attempt < maxAttempts) {
+      let sorted = true;
+      for (let i = 1; i < n; i++) {
+        rec.compare([i - 1, i], a);
+        if (a[i - 1] > a[i]) sorted = false;
+      }
+      if (sorted) {
+        rec.done(a);
+        return;
+      }
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        if (j !== i) {
+          const t = a[i];
+          a[i] = a[j];
+          a[j] = t;
+          rec.swap([i, j], a);
+        }
+      }
+      attempt++;
+    }
+    rec.done(a);
+  }
+
+  /**
+   * Sleep sort (simulação): a cada valor t do menor ao maior, todos os elementos com valor t “despertam”
+   * e são colocados no prefixo ordenado (equivalente a ordenar por instante de conclusão).
+   */
+  function sleepSort(a, rec) {
+    const n = a.length;
+    if (n <= 1) {
+      rec.done(a);
+      return;
+    }
+    const minV = Math.min.apply(null, a);
+    const maxV = Math.max.apply(null, a);
+    let filled = 0;
+    for (let t = minV; t <= maxV; t++) {
+      while (true) {
+        let idx = -1;
+        for (let i = filled; i < n; i++) {
+          rec.compare([i], a);
+          if (a[i] === t) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx < 0) break;
+        rec.merge([idx], a);
+        if (idx !== filled) {
+          const tmp = a[idx];
+          a[idx] = a[filled];
+          a[filled] = tmp;
+          rec.swap([idx, filled], a);
+        }
+        filled++;
+      }
+    }
+    rec.done(a);
+  }
+
+  /** Resultado do bead sort (ábaco): linhas horizontais após queda nas colunas, lidas de cima para baixo. */
+  function beadSortResult(values) {
+    const A = values;
+    if (A.length === 0) return [];
+    const max = Math.max.apply(null, A);
+    const n = A.length;
+    const grid = [];
+    for (let c = 0; c < n; c++) {
+      const col = new Array(max).fill(0);
+      for (let r = 0; r < A[c]; r++) col[r] = 1;
+      grid.push(col);
+    }
+    for (let c = 0; c < n; c++) {
+      let cnt = 0;
+      for (let r = 0; r < max; r++) if (grid[c][r]) cnt++;
+      const col = new Array(max).fill(0);
+      for (let r = 0; r < cnt; r++) col[r] = 1;
+      grid[c] = col;
+    }
+    const out = [];
+    for (let r = max - 1; r >= 0; r--) {
+      let s = 0;
+      for (let c = 0; c < n; c++) s += grid[c][r];
+      out.push(s);
+    }
+    return out;
+  }
+
+  /** Gravity / bead sort: queda por coluna, leitura por linhas, rearranjo por trocas até o vetor-alvo. */
+  function gravitySort(a, rec) {
+    const n = a.length;
+    if (n <= 1) {
+      rec.done(a);
+      return;
+    }
+    const max = Math.max.apply(null, a);
+    const target = beadSortResult(a.slice());
+
+    for (let c = 0; c < n; c++) {
+      rec.merge([c], a);
+    }
+
+    const grid = [];
+    for (let c = 0; c < n; c++) {
+      const col = new Array(max).fill(0);
+      for (let r = 0; r < a[c]; r++) col[r] = 1;
+      grid.push(col);
+    }
+    for (let c = 0; c < n; c++) {
+      let cnt = 0;
+      for (let r = 0; r < max; r++) if (grid[c][r]) cnt++;
+      const col = new Array(max).fill(0);
+      for (let r = 0; r < cnt; r++) col[r] = 1;
+      grid[c] = col;
+    }
+    for (let r = max - 1; r >= 0; r--) {
+      const hi = [];
+      for (let c = 0; c < n; c++) if (grid[c][r]) hi.push(c);
+      if (hi.length) rec.compare(hi, a);
+    }
+
+    let filled = 0;
+    for (let k = 0; k < n; k++) {
+      const want = target[k];
+      let idx = -1;
+      for (let i = filled; i < n; i++) {
+        rec.compare([i, filled], a);
+        if (a[i] === want) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx < 0) {
+        for (let i = 0; i < filled; i++) {
+          rec.compare([i, filled], a);
+          if (a[i] === want) {
+            idx = i;
+            break;
+          }
+        }
+      }
+      if (idx < 0) continue;
+      rec.merge([idx], a);
+      if (idx !== filled) {
+        const t = a[idx];
+        a[idx] = a[filled];
+        a[filled] = t;
+        rec.swap([idx, filled], a);
+      }
+      filled++;
+    }
+    rec.done(a);
+  }
+
+  function runAlgorithm(name, source) {
+    const a = source.slice();
+    const rec = buildRecorder();
+    if (a.length === 0) {
+      return { frames: [], comparisons: 0, swaps: 0 };
+    }
+    switch (name) {
+      case 'bubble': bubbleSort(a, rec); break;
+      case 'selection': selectionSort(a, rec); break;
+      case 'insertion': insertionSort(a, rec); break;
+      case 'merge': mergeSort(a, rec); break;
+      case 'quick': quickSort(a, rec); break;
+      case 'bitonic': bitonicSortParallel(a, rec); break;
+      case 'bogo': bogoSort(a, rec); break;
+      case 'sleep': sleepSort(a, rec); break;
+      case 'gravity': gravitySort(a, rec); break;
+      default: bubbleSort(a, rec);
+    }
+    return {
+      frames: rec.frames,
+      comparisons: rec.comparisons,
+      swaps: rec.swaps
+    };
+  }
+
+  function resizeCanvas() {
+    const wrap = canvas.parentElement;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    logicalW = Math.max(200, Math.floor(wrap.clientWidth - 32));
+    logicalH = 300;
+    canvas.style.width = logicalW + 'px';
+    canvas.style.height = logicalH + 'px';
+    canvas.width = Math.floor(logicalW * dpr);
+    canvas.height = Math.floor(logicalH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawCurrent();
+  }
+
+  function drawCurrent() {
+    ctx.clearRect(0, 0, logicalW, logicalH);
+
+    const f = frames[frameIndex];
+    const data = f ? f.arr : arr;
+    if (!data.length) return;
+
+    const n = data.length;
+    const maxV = Math.max.apply(null, data);
+    const pad = 8;
+    const barW = (logicalW - pad * 2) / n;
+    const maxBarH = logicalH - pad * 2;
+
+    const hi = f ? f.highlight : [];
+    const phase = f ? f.phase : 'idle';
+
+    for (let i = 0; i < n; i++) {
+      const v = data[i];
+      const bh = (v / maxV) * maxBarH;
+      const x = pad + i * barW;
+      const y = logicalH - pad - bh;
+      const bw = Math.max(1, barW - 1);
+
+      let fill = col('--accent');
+      if (phase === 'done') {
+        fill = col('--pivot');
+      } else if (hi.indexOf(i) >= 0) {
+        if (phase === 'compare') fill = col('--compare');
+        else if (phase === 'swap') fill = col('--swap');
+        else if (phase === 'pivot') fill = col('--pivot');
+        else if (phase === 'merge') fill = col('--merge');
+      }
+
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, bw, bh);
+    }
+  }
+
+  function setStats() {
+    cmpStat.textContent = totalComparisons;
+    swapStat.textContent = totalSwaps;
+    frameStat.textContent = frames.length;
+    const name = algoSelect.options[algoSelect.selectedIndex].text;
+    progressMeta.textContent = frames.length
+      ? 'Frame ' + (frameIndex + 1) + ' / ' + frames.length + ' · ' + name
+      : 'Gere os passos com o botão principal · ' + name;
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    playing = false;
+  }
+
+  function applyFrame(i) {
+    frameIndex = Math.max(0, Math.min(i, Math.max(0, frames.length - 1)));
+    drawCurrent();
+    setStats();
+  }
+
+  function tick() {
+    if (frameIndex >= frames.length - 1) {
+      finishChrono();
+      stopTimer();
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Pausar';
+      playBtn.disabled = false;
+      stepBtn.disabled = frames.length === 0;
+      shuffleBtn.disabled = false;
+      algoSelect.disabled = false;
+      sizeRange.disabled = false;
+      return;
+    }
+    applyFrame(frameIndex + 1);
+  }
+
+  function beginPlayback(isResume) {
+    if (frames.length === 0) return;
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    playing = true;
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = 'Pausar';
+    playBtn.disabled = true;
+    stepBtn.disabled = true;
+    shuffleBtn.disabled = true;
+    algoSelect.disabled = true;
+    sizeRange.disabled = true;
+    const ms = getPlaybackIntervalMs();
+    timer = setInterval(tick, ms);
+    if (isResume) resumeChrono();
+    else startChrono();
+  }
+
+  function startPlay() {
+    beginPlayback(false);
+  }
+
+  function resumePlay() {
+    beginPlayback(true);
+  }
+
+  function generateFrames() {
+    stopTimer();
+    resetChronoDisplay();
+    const result = runAlgorithm(algoSelect.value, arr);
+    frames = result.frames;
+    totalComparisons = result.comparisons;
+    totalSwaps = result.swaps;
+    frameIndex = 0;
+    drawCurrent();
+    setStats();
+    stepBtn.disabled = frames.length === 0;
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = 'Pausar';
+    playBtn.disabled = false;
+    shuffleBtn.disabled = false;
+    algoSelect.disabled = false;
+    sizeRange.disabled = false;
+  }
+
+  playBtn.addEventListener('click', function () {
+    generateFrames();
+    if (frames.length) startPlay();
+  });
+
+  pauseBtn.addEventListener('click', function () {
+    if (playing) {
+      stopTimer();
+      freezeChrono();
+      pauseBtn.disabled = false;
+      pauseBtn.textContent = 'Continuar';
+      playBtn.disabled = false;
+      stepBtn.disabled = frames.length === 0;
+      shuffleBtn.disabled = false;
+      algoSelect.disabled = false;
+      sizeRange.disabled = false;
+      return;
+    }
+    if (canResumePlayback()) resumePlay();
+  });
+
+  stepBtn.addEventListener('click', function () {
+    if (frames.length === 0) {
+      generateFrames();
+      return;
+    }
+    if (frameIndex >= frames.length - 1) applyFrame(0);
+    else applyFrame(frameIndex + 1);
+    stopTimer();
+    playing = false;
+    playBtn.disabled = false;
+    stepBtn.disabled = frames.length === 0;
+    shuffleBtn.disabled = false;
+    algoSelect.disabled = false;
+    sizeRange.disabled = false;
+    if (canResumePlayback()) {
+      pauseBtn.disabled = false;
+      pauseBtn.textContent = 'Continuar';
+    } else {
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Pausar';
+    }
+  });
+
+  shuffleBtn.addEventListener('click', function () {
+    stopTimer();
+    resetChronoDisplay();
+    const n = Number(sizeRange.value);
+    arr = randomArray(n);
+    frames = [];
+    frameIndex = 0;
+    totalComparisons = 0;
+    totalSwaps = 0;
+    drawCurrent();
+    setStats();
+    stepBtn.disabled = true;
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = 'Pausar';
+    playBtn.disabled = false;
+    algoSelect.disabled = false;
+    sizeRange.disabled = false;
+  });
+
+  sizeRange.addEventListener('input', function () {
+    sizeVal.textContent = sizeRange.value;
+  });
+
+  sizeRange.addEventListener('change', function () {
+    shuffleBtn.click();
+  });
+
+  speedRange.addEventListener('input', function () {
+    speedVal.textContent = speedRange.value + ' ms';
+    if (playing && timer) {
+      stopTimer();
+      timer = setInterval(tick, getPlaybackIntervalMs());
+      playing = true;
+      pauseBtn.disabled = false;
+      pauseBtn.textContent = 'Pausar';
+      playBtn.disabled = true;
+    }
+  });
+
+  algoSelect.addEventListener('change', function () {
+    stopTimer();
+    resetChronoDisplay();
+    updateAlgoInfo();
+    frames = [];
+    frameIndex = 0;
+    totalComparisons = 0;
+    totalSwaps = 0;
+    drawCurrent();
+    setStats();
+    stepBtn.disabled = true;
+    pauseBtn.disabled = true;
+    pauseBtn.textContent = 'Pausar';
+    playBtn.disabled = false;
+  });
+
+  const THEME_KEY = 'devlib_sort_theme';
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '☀' : '☾';
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    drawCurrent();
+  }
+  themeBtn.addEventListener('click', function () {
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(t);
+  });
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') applyTheme(saved);
+  } catch (e) {}
+
+  window.addEventListener('resize', resizeCanvas);
+
+  advToggle.addEventListener('click', function () {
+    const willOpen = advPanel.hidden;
+    advPanel.hidden = !willOpen;
+    advToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen) syncAdvFormFromSliders();
+  });
+
+  advApply.addEventListener('click', function () {
+    const s = normalizeAdv({
+      speedMin: advMsMin.value,
+      speedMax: advMsMax.value,
+      sizeMin: advSizeMin.value,
+      sizeMax: advSizeMax.value
+    });
+    saveAdvSettings(s);
+    const r = applyAdvSettingsToSliders(s);
+    syncAdvFormFromSliders();
+    if (r.sizeLenChanged) shuffleBtn.click();
+    else drawCurrent();
+  });
+
+  advReset.addEventListener('click', function () {
+    saveAdvSettings(ADV_DEFAULT);
+    applyAdvSettingsToSliders(ADV_DEFAULT);
+    syncAdvFormFromSliders();
+    shuffleBtn.click();
+  });
+
+  const advInitial = loadAdvSettingsNormalized();
+  saveAdvSettings(advInitial);
+  applyAdvSettingsToSliders(advInitial);
+  syncAdvFormFromSliders();
+
+  arr = randomArray(Number(sizeRange.value));
+  resizeCanvas();
+  updateAlgoInfo();
+  setStats();
+  updateChronoDisplay();
+})();
+  </script>
+</body>
+</html>

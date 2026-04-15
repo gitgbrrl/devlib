@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor Markdown — DevLib</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1114;
+  --surface: #161a1f;
+  --surface-hover: #1c2128;
+  --border: #2d333b;
+  --border-subtle: #24292f;
+  --accent: #3b82f6;
+  --accent-muted: #1d4ed866;
+  --green: #3fb950;
+  --amber: #d29922;
+  --danger: #f85149;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --muted: #6e7681;
+  --editor-font: 'IBM Plex Mono', ui-monospace, monospace;
+  --ui-font: 'IBM Plex Sans', system-ui, sans-serif;
+  --preview-font: 'IBM Plex Sans', Georgia, serif;
+  --radius: 4px;
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ui-font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER (flat) ── */
+.header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  z-index: 10;
+}
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--editor-font);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: color .15s, border-color .15s, background .15s;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.back-btn:hover { color: var(--text); border-color: var(--muted); background: var(--surface-hover); }
+.back-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.file-name-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-width: 0; }
+#fileName {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  min-width: 100px;
+  max-width: 200px;
+  padding: 5px 10px;
+}
+#fileName:focus { border-color: var(--accent); }
+#fileName:focus-visible { box-shadow: var(--focus); }
+
+.saved-pill {
+  font-family: var(--editor-font);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: var(--radius);
+  background: #1c2d2318;
+  border: 1px solid #3fb95040;
+  color: var(--green);
+  transition: border-color .2s, color .2s, background .2s;
+  white-space: nowrap;
+}
+.saved-pill.unsaved {
+  background: #2d241c18;
+  border-color: #d2992240;
+  color: var(--amber);
+}
+
+/* ── TOOLBAR ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.toolbar::-webkit-scrollbar { display: none; }
+
+.tb-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.tb-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--editor-font);
+  font-weight: 600;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 1;
+}
+.tb-btn:hover { background: var(--surface-hover); color: var(--text); }
+.tb-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.tb-btn.is-active {
+  background: var(--accent-muted);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.tb-btn.danger:hover { color: var(--danger); background: #f8514914; border-color: #f8514940; }
+
+.tb-btn[data-fmt="bold"] { font-weight: 800; font-size: 13px; }
+.tb-btn[data-fmt="italic"] { font-style: italic; }
+
+.view-toggle {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+.view-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: var(--editor-font);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  border-right: 1px solid var(--border);
+}
+.view-btn:last-child { border-right: none; }
+.view-btn:hover { color: var(--text); background: var(--surface-hover); }
+.view-btn.active { background: var(--surface); color: var(--text); font-weight: 600; }
+.view-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+
+.devlib-logo {
+  font-family: var(--editor-font);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  flex-shrink: 0;
+  margin-left: 4px;
+  letter-spacing: 0.02em;
+}
+.devlib-logo em { color: var(--text); font-style: normal; }
+
+/* ── LAYOUT ── */
+.app { display: flex; flex-direction: column; height: 100vh; }
+.workspace { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+.pane { display: flex; flex-direction: column; flex: 1; overflow: hidden; min-width: 0; transition: flex .2s ease; }
+.pane.hidden { flex: 0 0 0; min-width: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.pane + .pane { border-left: 1px solid var(--border-subtle); }
+
+.pane-header {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  gap: 8px;
+}
+.pane-label {
+  font-family: var(--editor-font);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.pane-stat {
+  font-family: var(--editor-font);
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* ── EDITOR ── */
+#editor {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--editor-font);
+  font-size: 14px;
+  line-height: 1.75;
+  padding: 24px 32px;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  tab-size: 2;
+  caret-color: var(--accent);
+}
+#editor::selection { background: #3b82f640; }
+#editor::placeholder { color: var(--muted); }
+
+/* ── PREVIEW (flat typography) ── */
+#preview {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 36px;
+  background: var(--surface);
+  font-family: var(--preview-font);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+}
+#preview h1, #preview h2, #preview h3, #preview h4, #preview h5, #preview h6 {
+  font-family: var(--ui-font);
+  font-weight: 600;
+  color: var(--text);
+  margin: 1.25em 0 0.45em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+#preview h1 { font-size: 1.75em; padding-bottom: 0.35em; border-bottom: 1px solid var(--border); }
+#preview h2 { font-size: 1.35em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border-subtle); }
+#preview h3 { font-size: 1.12em; color: var(--text); }
+#preview h4 { font-size: 1em; color: var(--text-dim); }
+#preview p { margin: 0.65em 0; }
+#preview a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+#preview strong { font-weight: 600; }
+#preview em { font-style: italic; color: var(--text-dim); }
+#preview code {
+  font-family: var(--editor-font);
+  font-size: 0.88em;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius);
+  color: var(--accent);
+}
+#preview pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+#preview pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+#preview blockquote {
+  border-left: 3px solid var(--border);
+  margin: 1em 0;
+  padding: 0.4em 0 0.4em 1em;
+  color: var(--text-dim);
+  background: var(--bg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+#preview ul, #preview ol { padding-left: 1.4em; margin: 0.65em 0; }
+#preview li { margin: 0.25em 0; }
+#preview li input[type=checkbox] { accent-color: var(--accent); margin-right: 8px; vertical-align: middle; }
+#preview table { border-collapse: collapse; width: 100%; margin: 1em 0; font-family: var(--editor-font); font-size: 12px; }
+#preview th { background: var(--bg); color: var(--text); font-weight: 600; padding: 8px 10px; border: 1px solid var(--border); text-align: left; }
+#preview td { padding: 7px 10px; border: 1px solid var(--border-subtle); }
+#preview tr:nth-child(even) td { background: #ffffff04; }
+#preview hr { border: none; border-top: 1px solid var(--border); margin: 1.25em 0; }
+#preview img { max-width: 100%; border-radius: var(--radius); border: 1px solid var(--border); }
+#preview mark { background: #3b82f633; color: var(--text); padding: 0.05em 0.25em; border-radius: 2px; }
+#preview del { color: var(--muted); }
+
+/* ── STATUS BAR ── */
+.statusbar {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.sb-item { font-family: var(--editor-font); font-size: 10px; color: var(--muted); white-space: nowrap; }
+.sb-item span { color: var(--text-dim); }
+.sb-dot { color: var(--border); font-size: 8px; }
+
+/* ── FIND BAR ── */
+.find-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.find-bar.open { display: flex; }
+.find-input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--editor-font);
+  font-size: 11px;
+  padding: 6px 10px;
+  outline: none;
+  width: min(200px, 42vw);
+}
+.find-input:focus { border-color: var(--accent); box-shadow: var(--focus); }
+.find-info { font-family: var(--editor-font); font-size: 10px; color: var(--muted); min-width: 72px; }
+.find-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+}
+.find-close:hover { color: var(--text); background: var(--surface-hover); }
+.find-close:focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--editor-font);
+  font-size: 11px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+  pointer-events: none;
+  z-index: 999;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+@media (max-width: 700px) {
+  .hide-sm { display: none !important; }
+  #editor { padding: 16px; font-size: 13px; }
+  #preview { padding: 16px; font-size: 14px; }
+  .header { flex-wrap: wrap; height: auto; min-height: 48px; padding-bottom: 8px; }
+  .toolbar { margin-left: 0; width: 100%; padding-top: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+    <div class="file-name-wrap">
+      <input type="text" id="fileName" value="sem-título" spellcheck="false" title="Nome do arquivo (sem .md)" aria-label="Nome do arquivo">
+      <span class="saved-pill" id="savedPill" aria-live="polite">salvo</span>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="Formatação e ações">
+      <button type="button" class="tb-btn hide-sm" id="btn-bold"   data-fmt="bold"   onclick="fmt('bold')"   title="Negrito (Ctrl+B)">B</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-italic" data-fmt="italic" onclick="fmt('italic')" title="Itálico (Ctrl+I)">I</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-strike" onclick="fmt('strike')" title="Tachado">S</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-code"   onclick="fmt('code')"   title="Código inline">&lt;&gt;</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-mark"   onclick="fmt('mark')"   title="Destaque (==)">H</button>
+
+      <div class="tb-sep hide-sm" role="separator" aria-hidden="true"></div>
+
+      <button type="button" class="tb-btn hide-sm" id="btn-h1" onclick="fmt('h1')" title="Título nível 1">H1</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-h2" onclick="fmt('h2')" title="Título nível 2">H2</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-h3" onclick="fmt('h3')" title="Título nível 3">H3</button>
+
+      <div class="tb-sep hide-sm" role="separator" aria-hidden="true"></div>
+
+      <button type="button" class="tb-btn hide-sm" id="btn-ul"        onclick="fmt('ul')"        title="Lista">•</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-ol"        onclick="fmt('ol')"        title="Lista numerada">1.</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-check"     onclick="fmt('check')"     title="Tarefas">[ ]</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-quote"     onclick="fmt('quote')"     title="Citação">&gt;</button>
+      <button type="button" class="tb-btn hide-sm" id="btn-codeblock" onclick="fmt('codeblock')" title="Bloco de código">{ }</button>
+
+      <div class="tb-sep hide-sm" role="separator" aria-hidden="true"></div>
+
+      <button type="button" class="tb-btn hide-sm" onclick="fmt('link')"  title="Link">URL</button>
+      <button type="button" class="tb-btn hide-sm" onclick="fmt('img')"   title="Imagem">IMG</button>
+      <button type="button" class="tb-btn hide-sm" onclick="fmt('table')" title="Tabela">Tbl</button>
+      <button type="button" class="tb-btn hide-sm" onclick="fmt('hr')"    title="Linha horizontal">—</button>
+
+      <div class="tb-sep" role="separator" aria-hidden="true"></div>
+
+      <button type="button" class="tb-btn" id="btn-find" onclick="toggleFind()" title="Buscar (Ctrl+F)" aria-expanded="false" aria-controls="findBar">Buscar</button>
+      <button type="button" class="tb-btn" onclick="saveFile()" title="Baixar .md (Ctrl+S)">Salvar</button>
+      <button type="button" class="tb-btn hide-sm" onclick="copyMd()" title="Copiar Markdown">MD</button>
+      <button type="button" class="tb-btn hide-sm" onclick="copyHtml()" title="Copiar HTML">HTML</button>
+      <button type="button" class="tb-btn danger" onclick="clearAll()" title="Novo documento">Limpar</button>
+
+      <div class="tb-sep" role="separator" aria-hidden="true"></div>
+
+      <div class="view-toggle" role="group" aria-label="Modo de visualização">
+        <button type="button" class="view-btn"        id="vb-editor"  onclick="setView('editor')">Ed.</button>
+        <button type="button" class="view-btn active" id="vb-split"   onclick="setView('split')">Split</button>
+        <button type="button" class="view-btn"        id="vb-preview" onclick="setView('preview')">Prev.</button>
+      </div>
+    </div>
+
+    <div class="devlib-logo hide-sm">+<em>DevLib</em></div>
+  </header>
+
+  <div class="find-bar" id="findBar" role="search" aria-label="Buscar no documento">
+    <input class="find-input" id="findInput" placeholder="Buscar…" aria-label="Texto a buscar" autocomplete="off">
+    <input class="find-input" id="replaceInput" placeholder="Substituir por…" aria-label="Substituir por" autocomplete="off">
+    <button type="button" class="tb-btn" onclick="findNext()" title="Enter / F3">Próx.</button>
+    <button type="button" class="tb-btn hide-sm" onclick="findPrev()" title="Shift+Enter">Ant.</button>
+    <button type="button" class="tb-btn" onclick="doReplace()">Subst. 1</button>
+    <button type="button" class="tb-btn" onclick="doReplaceAll()">Todos</button>
+    <span class="find-info" id="findInfo" aria-live="polite"></span>
+    <button type="button" class="find-close" onclick="toggleFind()" aria-label="Fechar busca">×</button>
+  </div>
+
+  <div class="workspace">
+    <div class="pane" id="editorPane">
+      <div class="pane-header">
+        <span class="pane-label">Markdown</span>
+        <span class="pane-stat" id="editorStat">0 palavras · 0 linhas</span>
+      </div>
+      <textarea id="editor" spellcheck="true"
+        aria-label="Conteúdo Markdown"
+        placeholder="# Título&#10;&#10;Escreva em **Markdown**…"></textarea>
+    </div>
+    <div class="pane" id="previewPane">
+      <div class="pane-header">
+        <span class="pane-label">Preview</span>
+        <span class="pane-stat" id="previewStat"></span>
+      </div>
+      <div id="preview"></div>
+    </div>
+  </div>
+
+  <div class="statusbar" role="status" aria-live="polite">
+    <span class="sb-item">Ln <span id="sbLn">1</span></span>
+    <span class="sb-dot">·</span>
+    <span class="sb-item">Col <span id="sbCol">1</span></span>
+    <span class="sb-dot">·</span>
+    <span class="sb-item"><span id="sbWords">0</span> pal.</span>
+    <span class="sb-dot">·</span>
+    <span class="sb-item"><span id="sbChars">0</span> chars</span>
+    <span class="sb-dot">·</span>
+    <span class="sb-item">~<span id="sbRead">0</span> min</span>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function safeHref(url) {
+  const u = String(url).trim();
+  if (/^javascript:/i.test(u) || /^vbscript:/i.test(u) || /^data:(?!image\/)/i.test(u)) return '#';
+  return u;
+}
+
+function safeImgSrc(url) {
+  const u = String(url).trim();
+  if (/^javascript:/i.test(u) || /^vbscript:/i.test(u)) return '';
+  if (/^data:/i.test(u) && !/^data:image\//i.test(u)) return '';
+  return u;
+}
+
+/* ══════════════════════════════════════
+   MARKDOWN PARSER
+══════════════════════════════════════ */
+function parseMarkdown(md) {
+  if (!md) return '';
+  const esc = s => escHtml(s);
+
+  const codeBlocks = [];
+  md = md.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const i = codeBlocks.length;
+    const cls = lang ? ' class="lang-' + escHtml(lang) + '"' : '';
+    codeBlocks.push('<pre><code' + cls + '>' + esc(code.trimEnd()) + '</code></pre>');
+    return '\x00CB' + i + '\x00';
+  });
+
+  const inlineCodes = [];
+  md = md.replace(/`([^`\n]+)`/g, (_, c) => {
+    const i = inlineCodes.length;
+    inlineCodes.push('<code>' + esc(c) + '</code>');
+    return '\x00IC' + i + '\x00';
+  });
+
+  md = md.replace(/(\|.+\|\n\|[-| :]+\|\n(?:\|.+\|\n?)*)/g, block => {
+    const rows = block.trim().split('\n');
+    const hs = rows[0].split('|').filter(c => c.trim());
+    let t = '<table><thead><tr>' + hs.map(h => '<th>' + esc(h.trim()) + '</th>').join('') + '</tr></thead><tbody>';
+    rows.slice(2).forEach(row => {
+      const cs = row.split('|').filter(c => c.trim());
+      if (cs.length) t += '<tr>' + cs.map(c => '<td>' + esc(c.trim()) + '</td>').join('') + '</tr>';
+    });
+    return t + '</tbody></table>';
+  });
+
+  md = md.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+  md = md.replace(/^(---|\*\*\*|___)\s*$/gm, '<hr>');
+  md = md.replace(/^###### (.+)$/gm,'<h6>$1</h6>');
+  md = md.replace(/^##### (.+)$/gm, '<h5>$1</h5>');
+  md = md.replace(/^#### (.+)$/gm,  '<h4>$1</h4>');
+  md = md.replace(/^### (.+)$/gm,   '<h3>$1</h3>');
+  md = md.replace(/^## (.+)$/gm,    '<h2>$1</h2>');
+  md = md.replace(/^# (.+)$/gm,     '<h1>$1</h1>');
+  md = md.replace(/^- \[x\] (.+)$/gim, '<li><input type="checkbox" checked disabled> $1</li>');
+  md = md.replace(/^- \[ \] (.+)$/gim, '<li><input type="checkbox" disabled> $1</li>');
+  md = md.replace(/^[ \t]*[-*+] (.+)$/gm, '<li>$1</li>');
+  md = md.replace(/^[ \t]*\d+\. (.+)$/gm, '<li>$1</li>');
+  md = md.replace(/(<li>[\s\S]*?<\/li>\n?)+/g, m => '<ul>' + m + '</ul>');
+  md = md.replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>');
+  md = md.replace(/\*\*(.+?)\*\*/g,    '<strong>$1</strong>');
+  md = md.replace(/__(.+?)__/g,         '<strong>$1</strong>');
+  md = md.replace(/\*([^*\n]+)\*/g,    '<em>$1</em>');
+  md = md.replace(/_([^_\n]+)_/g,       '<em>$1</em>');
+  md = md.replace(/~~(.+?)~~/g, '<del>$1</del>');
+  md = md.replace(/==(.+?)==/g, '<mark>$1</mark>');
+  md = md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+    const s = safeImgSrc(src);
+    if (!s) return esc(alt || 'imagem');
+    return '<img src="' + escHtml(s) + '" alt="' + esc(alt) + '">';
+  });
+  md = md.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+    const h = safeHref(href);
+    return '<a href="' + escHtml(h) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+  });
+  md = md.replace(/(?<![">])(https?:\/\/[^\s<"]+)/g, (url) => {
+    const h = safeHref(url);
+    return '<a href="' + escHtml(h) + '" target="_blank" rel="noopener noreferrer">' + escHtml(url) + '</a>';
+  });
+
+  const lines = md.split('\n');
+  const out = [];
+  let para = [];
+  const isBlock = l => /^<(h[1-6]|ul|ol|li|pre|blockquote|table|hr|\x00CB)/.test(l.trim()) || l.trim() === '';
+  lines.forEach(line => {
+    if (isBlock(line)) {
+      if (para.length) { out.push('<p>' + para.join(' ') + '</p>'); para = []; }
+      if (line.trim()) out.push(line);
+    } else para.push(line);
+  });
+  if (para.length) out.push('<p>' + para.join(' ') + '</p>');
+
+  let res = out.join('\n');
+  res = res.replace(/\x00CB(\d+)\x00/g, (_, i) => codeBlocks[i]);
+  res = res.replace(/\x00IC(\d+)\x00/g, (_, i) => inlineCodes[i]);
+  return res;
+}
+
+/* ══════════════════════════════════════
+   ESTADO
+══════════════════════════════════════ */
+const editor  = document.getElementById('editor');
+const preview = document.getElementById('preview');
+const STORAGE = 'devlib_md_v2';
+const VIEW_KEY = 'devlib_md_view';
+let viewMode = 'split';
+let isSaved = true;
+let saveTimer = null;
+let renderTimer = null;
+let toastTimer = null;
+let findOpen = false;
+let findMatchIndex = -1;
+
+function escapeRegExp(q) {
+  return q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+(function init() {
+  try {
+    const raw = localStorage.getItem(STORAGE);
+    if (raw) {
+      const d = JSON.parse(raw);
+      editor.value = d.content || '';
+      document.getElementById('fileName').value = d.name || 'sem-título';
+      resizeFileNameInput();
+      if (d.content) showToast('Documento restaurado do navegador');
+    } else {
+      editor.value = defaultContent();
+    }
+  } catch (e) {
+    editor.value = defaultContent();
+  }
+  try {
+    const savedView = localStorage.getItem(VIEW_KEY);
+    if (savedView === 'editor' || savedView === 'split' || savedView === 'preview') setView(savedView);
+  } catch (e) { /* ignore */ }
+  renderPreview();
+  updateStats();
+  updateCursor();
+  updateActiveButtons();
+})();
+
+function defaultContent() {
+  return `# Editor Markdown DevLib\n\nPreview em tempo real, tema **flat** e atalhos úteis.\n\n## Atalhos\n\n| Atalho | Ação |\n|--------|------|\n| Ctrl+B | Negrito |\n| Ctrl+I | Itálico |\n| Ctrl+S | Baixar .md |\n| Ctrl+F | Buscar |\n| F3 | Próxima ocorrência |\n| Esc | Fechar busca |\n| Tab | Indentar (Shift+Tab remove) |\n\n## Exemplo\n\n\`\`\`js\nfunction hello(name) {\n  return \`Olá, \${name}!\`;\n}\n\`\`\`\n\n> Arraste um ficheiro .md para abrir.\n\n---\n\nComece a editar.`;
+}
+
+function resizeFileNameInput() {
+  const fn = document.getElementById('fileName');
+  const ch = Math.max(fn.value.length, 8);
+  fn.style.width = Math.min(200, Math.max(100, ch * 8 + 24)) + 'px';
+}
+
+/* ══════════════════════════════════════
+   RENDER & EVENTOS
+══════════════════════════════════════ */
+function renderPreview() {
+  preview.innerHTML = parseMarkdown(editor.value);
+}
+
+editor.addEventListener('input', () => {
+  markUnsaved();
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderPreview, 80);
+  updateStats();
+  scheduleAutoSave();
+  if (findOpen) doFind();
+});
+editor.addEventListener('keydown', handleEditorKeys);
+editor.addEventListener('click',  () => { updateCursor(); updateActiveButtons(); });
+editor.addEventListener('keyup',  () => { updateCursor(); updateActiveButtons(); });
+
+document.getElementById('findInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (e.shiftKey) findPrev();
+    else findNext();
+  }
+  if (e.key === 'Escape') { e.preventDefault(); toggleFind(false); }
+});
+document.getElementById('replaceInput').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); toggleFind(false); }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'F3' && !e.ctrlKey && !e.metaKey) {
+    if (findOpen || document.activeElement === editor) {
+      e.preventDefault();
+      if (!findOpen) toggleFind(true);
+      if (e.shiftKey) findPrev();
+      else findNext();
+    }
+  }
+});
+
+function updateActiveButtons() {
+  const val = editor.value;
+  const s   = editor.selectionStart;
+  const e   = editor.selectionEnd;
+  const sel = val.slice(s, e);
+
+  function isWrappedContext(marker) {
+    const mlen = marker.length;
+    if (sel.length >= mlen * 2 && sel.startsWith(marker) && sel.endsWith(marker)) return true;
+    const before = val.slice(0, s);
+    const after  = val.slice(e);
+    const li = before.lastIndexOf(marker);
+    if (li === -1) return false;
+    const textBetween = before.slice(li + mlen);
+    if (textBetween.includes(marker)) return false;
+    const ri = after.indexOf(marker);
+    if (ri === -1) return false;
+    const span = val.slice(li, e + ri + mlen);
+    if (span.includes('\n')) return false;
+    return true;
+  }
+
+  const ls  = val.lastIndexOf('\n', s - 1) + 1;
+  const le  = val.indexOf('\n', s);
+  const end = le === -1 ? val.length : le;
+  const line = val.slice(ls, end);
+
+  const inBold   = isWrappedContext('**');
+  const inItalic = !inBold && isWrappedContext('*');
+
+  setActive('btn-bold',      inBold);
+  setActive('btn-italic',    inItalic);
+  setActive('btn-strike',    isWrappedContext('~~'));
+  setActive('btn-code',      isWrappedContext('`'));
+  setActive('btn-mark',      isWrappedContext('=='));
+  setActive('btn-h1',   /^# [^#]/.test(line));
+  setActive('btn-h2',   /^## [^#]/.test(line));
+  setActive('btn-h3',   /^### [^#]/.test(line));
+  setActive('btn-ul',   /^[-*+] (?!\[)/.test(line));
+  setActive('btn-ol',   /^\d+\. /.test(line));
+  setActive('btn-check',/^[-*+] \[[ x]\]/.test(line));
+  setActive('btn-quote',/^> /.test(line));
+  setActive('btn-codeblock', false);
+}
+
+function setActive(id, on) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('is-active', !!on);
+}
+
+function updateStats() {
+  const text  = editor.value;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const chars = text.length;
+  const lines = text.split('\n').length;
+  const read  = Math.max(1, Math.round(words / 200));
+  document.getElementById('sbWords').textContent     = words;
+  document.getElementById('sbChars').textContent     = chars;
+  document.getElementById('sbRead').textContent      = read;
+  document.getElementById('editorStat').textContent  = words + ' palavras · ' + lines + ' linhas';
+  document.getElementById('previewStat').textContent = '~' + read + ' min leitura';
+}
+
+function updateCursor() {
+  const before = editor.value.substring(0, editor.selectionStart);
+  const ln  = before.split('\n').length;
+  const col = before.split('\n').pop().length + 1;
+  document.getElementById('sbLn').textContent  = ln;
+  document.getElementById('sbCol').textContent = col;
+}
+
+function handleEditorKeys(e) {
+  if (e.ctrlKey || e.metaKey) {
+    if (e.key === 'b') { e.preventDefault(); fmt('bold'); }
+    if (e.key === 'i') { e.preventDefault(); fmt('italic'); }
+    if (e.key === 's') { e.preventDefault(); saveFile(); }
+    if (e.key === 'f') { e.preventDefault(); toggleFind(true); }
+  }
+
+  if (e.key === 'Escape' && findOpen) {
+    e.preventDefault();
+    toggleFind(false);
+    return;
+  }
+
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = editor.selectionStart, end = editor.selectionEnd, val = editor.value;
+    if (e.shiftKey) {
+      const ls = val.lastIndexOf('\n', s - 1) + 1;
+      const indent = val.slice(ls, ls + 2);
+      const rem = indent.startsWith('  ') ? 2 : indent.startsWith('\t') ? 1 : indent.startsWith(' ') ? 1 : 0;
+      if (rem) {
+        editor.value = val.slice(0, ls) + val.slice(ls + rem);
+        editor.selectionStart = editor.selectionEnd = s - rem;
+      }
+    } else {
+      editor.value = val.slice(0, s) + '  ' + val.slice(end);
+      editor.selectionStart = editor.selectionEnd = s + 2;
+    }
+    renderPreview();
+    markUnsaved();
+    scheduleAutoSave();
+    updateStats();
+  }
+
+  if (e.key === 'Enter') {
+    const s = editor.selectionStart, val = editor.value;
+    const ls = val.lastIndexOf('\n', s - 1) + 1;
+    const cur = val.slice(ls, s);
+    const chk = cur.match(/^(\s*)([-*+]) \[([ x])\] /);
+    const ul  = cur.match(/^(\s*)([-*+]) /);
+    const ol  = cur.match(/^(\s*)(\d+)\. /);
+
+    if (chk) {
+      e.preventDefault();
+      insertRaw('\n' + chk[1] + chk[2] + ' [ ] ');
+    } else if (ul) {
+      if (cur.trim() === ul[2]) {
+        e.preventDefault();
+        editor.value = val.slice(0, ls) + val.slice(s);
+        editor.selectionStart = editor.selectionEnd = ls;
+      } else {
+        e.preventDefault();
+        insertRaw('\n' + ul[1] + ul[2] + ' ');
+      }
+    } else if (ol) {
+      if (cur.trim() === ol[2] + '.') {
+        e.preventDefault();
+        editor.value = val.slice(0, ls) + val.slice(s);
+        editor.selectionStart = editor.selectionEnd = ls;
+      } else {
+        e.preventDefault();
+        insertRaw('\n' + ol[1] + (parseInt(ol[2], 10) + 1) + '. ');
+      }
+    }
+    setTimeout(() => { renderPreview(); updateStats(); updateActiveButtons(); }, 0);
+  }
+}
+
+function insertRaw(text) {
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  editor.value = editor.value.slice(0, s) + text + editor.value.slice(e);
+  editor.selectionStart = editor.selectionEnd = s + text.length;
+  editor.focus();
+  markUnsaved();
+  scheduleAutoSave();
+  renderPreview();
+  updateStats();
+}
+
+function wrapToggle(marker, markerEnd, placeholder) {
+  markerEnd   = markerEnd   || marker;
+  placeholder = placeholder || 'texto';
+  const mlen = marker.length, mlenE = markerEnd.length;
+
+  const val = editor.value;
+  const s   = editor.selectionStart;
+  const e   = editor.selectionEnd;
+  const sel = val.slice(s, e);
+
+  if (sel.length >= mlen + mlenE && sel.startsWith(marker) && sel.endsWith(markerEnd)) {
+    const inner = sel.slice(mlen, sel.length - mlenE);
+    editor.value = val.slice(0, s) + inner + val.slice(e);
+    editor.selectionStart = s;
+    editor.selectionEnd   = s + inner.length;
+    editor.focus();
+    afterFmt();
+    return;
+  }
+
+  const before = val.slice(0, s);
+  const afterT = val.slice(e);
+  const li = before.lastIndexOf(marker);
+  if (li !== -1) {
+    const between = before.slice(li + mlen);
+    if (!between.includes(marker) && !between.includes('\n')) {
+      const ri = afterT.indexOf(markerEnd);
+      const afterNoNL = ri !== -1 ? afterT.slice(0, ri).indexOf('\n') === -1 : false;
+      if (ri !== -1 && afterNoNL) {
+        const content = val.slice(li + mlen, e + ri);
+        editor.value  = val.slice(0, li) + content + val.slice(e + ri + mlenE);
+        const newS = li + (s - li - mlen);
+        editor.selectionStart = editor.selectionEnd = Math.max(li, newS);
+        editor.focus();
+        afterFmt();
+        return;
+      }
+    }
+  }
+
+  const text    = sel || placeholder;
+  const wrapped = marker + text + markerEnd;
+  editor.value  = val.slice(0, s) + wrapped + val.slice(e);
+  editor.selectionStart = s + mlen;
+  editor.selectionEnd   = s + mlen + text.length;
+  editor.focus();
+  afterFmt();
+
+  function afterFmt() {
+    markUnsaved();
+    scheduleAutoSave();
+    renderPreview();
+    updateStats();
+    updateActiveButtons();
+  }
+}
+
+function prefixToggle(prefix) {
+  const val  = editor.value;
+  const s    = editor.selectionStart;
+  const ls   = val.lastIndexOf('\n', s - 1) + 1;
+  const le   = val.indexOf('\n', s);
+  const end  = le === -1 ? val.length : le;
+  const line = val.slice(ls, end);
+
+  let newLine, delta;
+  if (line.startsWith(prefix)) {
+    newLine = line.slice(prefix.length);
+    delta   = -prefix.length;
+  } else {
+    const hp = ['#### ', '### ', '## ', '# '];
+    let stripped = line;
+    let removedLen = 0;
+    for (const h of hp) {
+      if (line.startsWith(h)) { stripped = line.slice(h.length); removedLen = h.length; break; }
+    }
+    newLine = prefix + stripped;
+    delta   = prefix.length - removedLen;
+  }
+
+  editor.value = val.slice(0, ls) + newLine + val.slice(end);
+  editor.selectionStart = editor.selectionEnd = Math.max(ls, s + delta);
+  editor.focus();
+  markUnsaved();
+  scheduleAutoSave();
+  renderPreview();
+  updateStats();
+  updateActiveButtons();
+}
+
+function fmt(type) {
+  editor.focus();
+  switch (type) {
+    case 'bold':      wrapToggle('**', '**', 'negrito');    break;
+    case 'italic':    wrapToggle('*', '*', 'itálico');      break;
+    case 'strike':    wrapToggle('~~', '~~', 'tachado');    break;
+    case 'code':      wrapToggle('`', '`', 'código');       break;
+    case 'mark':      wrapToggle('==', '==', 'destaque');   break;
+    case 'h1':        prefixToggle('# ');    break;
+    case 'h2':        prefixToggle('## ');   break;
+    case 'h3':        prefixToggle('### ');  break;
+    case 'ul':        prefixToggle('- ');    break;
+    case 'ol':        prefixToggle('1. ');   break;
+    case 'check':     prefixToggle('- [ ] '); break;
+    case 'quote':     prefixToggle('> ');    break;
+    case 'codeblock': {
+      const s = editor.selectionStart, e = editor.selectionEnd;
+      const sel = editor.value.slice(s, e);
+      insertRaw('\n```' + (sel ? '' : 'js') + '\n' + (sel || 'código') + '\n```\n');
+      break;
+    }
+    case 'link': {
+      const s = editor.selectionStart, e = editor.selectionEnd;
+      const sel = editor.value.slice(s, e) || 'texto do link';
+      const url = prompt('URL do link:', 'https://');
+      if (url) {
+        const repl = '[' + sel + '](' + url.trim() + ')';
+        editor.value = editor.value.slice(0, s) + repl + editor.value.slice(e);
+        editor.selectionStart = s;
+        editor.selectionEnd = s + repl.length;
+        editor.focus();
+        markUnsaved();
+        scheduleAutoSave();
+        renderPreview();
+        updateStats();
+      }
+      break;
+    }
+    case 'img': {
+      const url = prompt('URL da imagem:', 'https://');
+      if (url) {
+        const alt = prompt('Texto alternativo:', 'imagem') || 'imagem';
+        insertRaw('![' + alt + '](' + url.trim() + ')');
+      }
+      break;
+    }
+    case 'table':
+      insertRaw('\n| Coluna 1 | Coluna 2 | Coluna 3 |\n|----------|----------|----------|\n| Célula   | Célula   | Célula   |\n');
+      break;
+    case 'hr':
+      insertRaw('\n\n---\n\n');
+      break;
+  }
+}
+
+function setView(mode) {
+  viewMode = mode;
+  document.getElementById('editorPane').classList.toggle('hidden', mode === 'preview');
+  document.getElementById('previewPane').classList.toggle('hidden', mode === 'editor');
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  const vb = document.getElementById('vb-' + mode);
+  if (vb) vb.classList.add('active');
+  try { localStorage.setItem(VIEW_KEY, mode); } catch (err) { /* ignore */ }
+}
+
+function markUnsaved() {
+  if (isSaved) {
+    isSaved = false;
+    const p = document.getElementById('savedPill');
+    p.textContent = 'não salvo';
+    p.classList.add('unsaved');
+  }
+}
+
+function markSaved() {
+  isSaved = true;
+  const p = document.getElementById('savedPill');
+  p.textContent = 'salvo';
+  p.classList.remove('unsaved');
+}
+
+function persistToStorage() {
+  try {
+    localStorage.setItem(STORAGE, JSON.stringify({
+      content: editor.value,
+      name: document.getElementById('fileName').value,
+      ts: Date.now()
+    }));
+    markSaved();
+  } catch (err) {
+    showToast('Armazenamento cheio ou indisponível');
+  }
+}
+
+function scheduleAutoSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persistToStorage, 1000);
+}
+
+function saveFile() {
+  const name = (document.getElementById('fileName').value || 'documento').replace(/\.md$/i, '');
+  const blob = new Blob([editor.value], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name + '.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  persistToStorage();
+  showToast('Ficheiro guardado: ' + a.download);
+}
+
+function clearAll() {
+  if (!confirm('Limpar o editor? O conteúdo em memória será apagado.')) return;
+  editor.value = '';
+  document.getElementById('fileName').value = 'sem-título';
+  resizeFileNameInput();
+  try { localStorage.removeItem(STORAGE); } catch (e) { /* ignore */ }
+  renderPreview();
+  updateStats();
+  markSaved();
+  editor.focus();
+  showToast('Documento limpo');
+}
+
+function copyMd() {
+  navigator.clipboard.writeText(editor.value).then(
+    () => showToast('Markdown copiado'),
+    () => showToast('Copiar falhou (permissão?)')
+  );
+}
+
+function copyHtml() {
+  navigator.clipboard.writeText(preview.innerHTML).then(
+    () => showToast('HTML copiado'),
+    () => showToast('Copiar falhou (permissão?)')
+  );
+}
+
+function toggleFind(force) {
+  if (typeof force === 'boolean') findOpen = force;
+  else findOpen = !findOpen;
+  const bar = document.getElementById('findBar');
+  const btn = document.getElementById('btn-find');
+  bar.classList.toggle('open', findOpen);
+  if (btn) btn.setAttribute('aria-expanded', findOpen ? 'true' : 'false');
+  if (findOpen) {
+    findMatchIndex = -1;
+    document.getElementById('findInput').focus();
+    doFind();
+  } else {
+    document.getElementById('findInfo').textContent = '';
+    findMatchIndex = -1;
+    editor.focus();
+  }
+}
+
+function getFindRegex() {
+  const q = document.getElementById('findInput').value;
+  if (!q) return null;
+  try {
+    return new RegExp(escapeRegExp(q), 'gi');
+  } catch (e) {
+    return null;
+  }
+}
+
+function doFind() {
+  const q = document.getElementById('findInput').value;
+  const info = document.getElementById('findInfo');
+  if (!q) { info.textContent = ''; findMatchIndex = -1; return; }
+  const re = getFindRegex();
+  if (!re) { info.textContent = 'inválido'; return; }
+  const m = [...editor.value.matchAll(re)];
+  info.textContent = m.length ? m.length + ' ocorr.' : 'nenhum';
+  findMatchIndex = -1;
+}
+
+function findNext() {
+  const q = document.getElementById('findInput').value;
+  if (!q) return;
+  const re = getFindRegex();
+  if (!re) return;
+  const val = editor.value;
+  re.lastIndex = Math.max(0, editor.selectionEnd);
+  let match = re.exec(val);
+  if (!match) {
+    re.lastIndex = 0;
+    match = re.exec(val);
+  }
+  if (match) {
+    editor.focus();
+    editor.selectionStart = match.index;
+    editor.selectionEnd = match.index + match[0].length;
+    findMatchIndex = match.index;
+    const all = [...val.matchAll(new RegExp(escapeRegExp(q), 'gi'))];
+    const idx = all.findIndex(x => x.index === match.index);
+    document.getElementById('findInfo').textContent = (idx >= 0 ? idx + 1 : 1) + '/' + all.length;
+  }
+}
+
+function findPrev() {
+  const q = document.getElementById('findInput').value;
+  if (!q) return;
+  const val = editor.value;
+  const all = [...val.matchAll(new RegExp(escapeRegExp(q), 'gi'))];
+  if (!all.length) return;
+  const pos = editor.selectionStart;
+  let i = -1;
+  for (let j = all.length - 1; j >= 0; j--) {
+    if (all[j].index < pos) { i = j; break; }
+  }
+  if (i < 0) i = all.length - 1;
+  const m = all[i];
+  editor.focus();
+  editor.selectionStart = m.index;
+  editor.selectionEnd = m.index + m[0].length;
+  document.getElementById('findInfo').textContent = (i + 1) + '/' + all.length;
+}
+
+function doReplace() {
+  const q = document.getElementById('findInput').value;
+  const r = document.getElementById('replaceInput').value;
+  if (!q) return;
+  const escQ = escapeRegExp(q);
+  const val = editor.value;
+  const s = editor.selectionStart;
+  const e = editor.selectionEnd;
+  const slice = val.slice(s, e);
+  const reSel = new RegExp(escQ, 'i');
+  if (reSel.test(slice)) {
+    const next = slice.replace(reSel, r);
+    editor.value = val.slice(0, s) + next + val.slice(e);
+    editor.selectionStart = s;
+    editor.selectionEnd = s + next.length;
+  } else {
+    const reFirst = new RegExp(escQ, 'i');
+    const m = val.match(reFirst);
+    if (!m || m.index === undefined) return;
+    const idx = m.index;
+    const len = m[0].length;
+    editor.value = val.slice(0, idx) + r + val.slice(idx + len);
+    editor.selectionStart = idx;
+    editor.selectionEnd = idx + r.length;
+  }
+  renderPreview();
+  updateStats();
+  markUnsaved();
+  scheduleAutoSave();
+  doFind();
+  showToast('Substituição feita');
+}
+
+function doReplaceAll() {
+  const q = document.getElementById('findInput').value;
+  const r = document.getElementById('replaceInput').value;
+  if (!q) return;
+  let re;
+  try {
+    re = new RegExp(escapeRegExp(q), 'gi');
+  } catch (e) { return; }
+  const count = (editor.value.match(re) || []).length;
+  editor.value = editor.value.replace(re, r);
+  renderPreview();
+  updateStats();
+  markUnsaved();
+  scheduleAutoSave();
+  doFind();
+  showToast(count + ' substituição(ões)');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+document.getElementById('fileName').addEventListener('input', function () {
+  resizeFileNameInput();
+  scheduleAutoSave();
+});
+
+document.addEventListener('dragover', e => { e.preventDefault(); });
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (!file || !file.name.match(/\.(md|txt|markdown)$/i)) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    editor.value = ev.target.result;
+    const fn = document.getElementById('fileName');
+    fn.value = file.name.replace(/\.(md|txt|markdown)$/i, '');
+    resizeFileNameInput();
+    renderPreview();
+    updateStats();
+    markUnsaved();
+    scheduleAutoSave();
+    showToast(file.name + ' aberto');
+  };
+  reader.readAsText(file);
+});
+</script>
+</body>
+</html>

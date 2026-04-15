@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full antialiased">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="color-scheme" content="dark" />
+  <title>Visualizador de Partículas com Som</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    html, body { height: 100%; overscroll-behavior: none; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; }
+    /* Foco acessível */
+    :focus-visible { outline: 2px solid rgb(236 72 153 / .8); outline-offset: 2px; }
+    /* Esconde scrollbar */
+    ::-webkit-scrollbar { width: 0; height: 0; }
+  </style>
+</head>
+<body class="bg-black text-zinc-100 selection:bg-fuchsia-500/30 selection:text-white overflow-hidden">
+  <div id="app" class="relative w-screen h-screen touch-none">
+    <canvas id="canvas" class="absolute inset-0 w-full h-full touch-none block cursor-crosshair"></canvas>
+
+    <!-- Véu suave e vinheta -->
+    <div class="pointer-events-none absolute inset-0">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_60%)]"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/50"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10 pointer-events-none select-none px-5 md:px-8 pt-6 md:pt-8 flex items-start justify-between gap-4">
+      <div class="pointer-events-auto">
+        <h1 class="text-2xl md:text-3xl font-semibold tracking-tight leading-tight">
+          Visualizador de Partículas com Som
+        </h1>
+        <p class="mt-1 text-sm md:text-[15px] text-zinc-300/90 max-w-[48ch]">
+          Clique ou toque para gerar partículas e tons. Arraste para um fluxo contínuo. A posição horizontal escolhe a nota, a vertical muda a oitava.
+        </p>
+      </div>
+
+      <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
+        <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+        <button id="muteBtn" aria-pressed="false" aria-label="Alternar som" class="group inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/15 active:bg-white/20 transition px-3 py-2 backdrop-blur-xl ring-1 ring-white/10 shadow-lg">
+          <svg id="iconSoundOn" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M5 9v6h4l5 5V4L9 9H5z"/><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.74 2.5-2.26 2.5-4.03z"/><path d="M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <svg id="iconSoundOff" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.74 2.5-2.26 2.5-4.03z"/><path d="M5 9v6h4l5 5V4L9 9H5z"/><path d="M19.07 4.93l-1.41 1.41C19.1 7.79 20 9.81 20 12s-.9 4.21-2.34 5.66l1.41 1.41C20.79 17.35 22 14.83 22 12s-1.21-5.35-2.93-7.07zM4.27 3L3 4.27 7.73 9H5v6h4l5 5v-6.73l4.25 4.25 1.27-1.27L4.27 3z"/></svg>
+          <span class="text-sm font-medium hidden sm:inline">Som</span>
+        </button>
+        <button id="clearBtn" class="rounded-full bg-white/10 hover:bg-white/15 active:bg-white/20 transition px-3 py-2 backdrop-blur-xl ring-1 ring-white/10 shadow-lg text-sm font-medium">
+          Limpar
+        </button>
+      </div>
+    </header>
+
+    <!-- Painel de controles -->
+    <section class="absolute z-10 left-1/2 -translate-x-1/2 bottom-4 md:bottom-6 w-[min(94vw,980px)] pointer-events-none">
+      <div class="pointer-events-auto mx-auto bg-zinc-900/60 backdrop-blur-2xl rounded-[24px] ring-1 ring-white/10 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.6)] p-4 md:p-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-center">
+          <!-- Escala -->
+          <div class="md:col-span-3">
+            <label for="scale" class="block text-xs uppercase tracking-widest text-zinc-400 mb-1">Escala</label>
+            <select id="scale" class="w-full rounded-xl bg-white/5 hover:bg-white/10 transition px-3 py-2.5 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/60 text-sm">
+              <option value="pentatonic">Pentatônica Maior (suave)</option>
+              <option value="major">Maior</option>
+              <option value="minor">Menor natural</option>
+              <option value="chromatic">Cromática</option>
+            </select>
+          </div>
+
+          <!-- Volume -->
+          <div class="md:col-span-3">
+            <div class="flex items-center justify-between">
+              <label for="volume" class="block text-xs uppercase tracking-widest text-zinc-400 mb-1">Volume</label>
+              <span id="volumeVal" class="text-[11px] text-zinc-400 tabular-nums">0.35</span>
+            </div>
+            <input id="volume" type="range" min="0" max="1" step="0.01" value="0.35" class="w-full accent-fuchsia-500" />
+          </div>
+
+          <!-- Densidade -->
+          <div class="md:col-span-3">
+            <div class="flex items-center justify-between">
+              <label for="density" class="block text-xs uppercase tracking-widest text-zinc-400 mb-1">Partículas</label>
+              <span id="densityVal" class="text-[11px] text-zinc-400 tabular-nums">8</span>
+            </div>
+            <input id="density" type="range" min="1" max="20" step="1" value="8" class="w-full accent-fuchsia-500" />
+          </div>
+
+          <!-- Contínuo / Dicas -->
+          <div class="md:col-span-3 flex flex-col gap-3">
+            <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+              <input id="continuous" type="checkbox" class="sr-only peer" />
+              <span class="relative w-11 h-6 bg-white/10 rounded-full transition peer-checked:bg-fuchsia-600/80 ring-1 ring-white/10">
+                <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition peer-checked:translate-x-5"></span>
+              </span>
+              <span class="text-sm text-zinc-200">Arraste gera fluxo</span>
+            </label>
+            <p class="text-[11px] leading-relaxed text-zinc-400">
+              Dica: use fones. As notas seguem a escala escolhida. No celular, toque com um dedo; arraste para criar trilhas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rodapé sutil -->
+    <footer class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] text-zinc-500 select-none pointer-events-none">
+      © 2026 — Toque o som, veja a cor.
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+
+      // UI
+      const scaleSelect = document.getElementById('scale');
+      const volumeSlider = document.getElementById('volume');
+      const volumeVal = document.getElementById('volumeVal');
+      const densitySlider = document.getElementById('density');
+      const densityVal = document.getElementById('densityVal');
+      const muteBtn = document.getElementById('muteBtn');
+      const iconOn = document.getElementById('iconSoundOn');
+      const iconOff = document.getElementById('iconSoundOff');
+      const clearBtn = document.getElementById('clearBtn');
+      const continuousToggle = document.getElementById('continuous');
+
+      // Estado
+      let width = 0, height = 0, dpr = 1;
+      let muted = false;
+      let dragging = false;
+      let lastEmit = 0;
+      const particles = [];
+      const rings = [];
+
+      const scales = {
+        pentatonic: [0, 2, 4, 7, 9],
+        major: [0, 2, 4, 5, 7, 9, 11],
+        minor: [0, 2, 3, 5, 7, 8, 10],
+        chromatic: [...Array(12).keys()]
+      };
+
+      // Audio
+      let audioCtx = null;
+      let masterGain = null;
+
+      function ensureAudio() {
+        if (audioCtx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = parseFloat(volumeSlider.value);
+        masterGain.connect(audioCtx.destination);
+      }
+
+      function resumeAudio() {
+        if (!audioCtx) ensureAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playNote(freq, velocity = 0.22) {
+        if (muted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filt = audioCtx.createBiquadFilter();
+        const detune = (Math.random() * 10 - 5); // cents
+
+        filt.type = 'lowpass';
+        filt.frequency.value = 4200;
+        filt.Q.value = 0.8;
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.detune.value = detune;
+
+        // Leve vibrato
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        lfo.frequency.value = 5.5;
+        lfoGain.gain.value = 6; // cents
+        lfo.connect(lfoGain).connect(osc.detune);
+        lfo.start(now);
+        lfo.stop(now + 1.2);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(velocity, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+        osc.connect(filt).connect(gain).connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 1.2);
+      }
+
+      // Util: MIDI -> freq
+      function midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      function getNoteFromPos(x, y) {
+        const scale = scales[scaleSelect.value] || scales.pentatonic;
+        const normX = Math.min(Math.max(x / width, 0), 0.999);
+        const normY = 1 - Math.min(Math.max(y / height, 0), 0.999);
+        const octaves = 3;
+        const baseMidi = 48; // C3
+
+        const octave = Math.floor(normY * octaves); // 0..2
+        const step = Math.floor(normX * scale.length);
+        const note = scale[step % scale.length];
+        const midi = baseMidi + octave * 12 + note;
+
+        // Pequena variação com Y para mais expressão
+        const fine = (normY - 0.5) * 0.5; // -0.25..+0.25 semitons
+        const freq = midiToFreq(midi + fine);
+
+        // Cor: matiz por passo + brilho por oitava
+        const hue = (step / scale.length) * 360 + octave * 18;
+        const light = 55 + octave * 6;
+
+        return { freq, midi, hue, light, step, octave };
+      }
+
+      // Partículas
+      function spawn(x, y, opts = {}) {
+        const density = parseInt(densitySlider.value, 10);
+        const count = Math.max(1, Math.round(density * (opts.burst ? 1.6 : 1.0) * 4));
+        const note = getNoteFromPos(x, y);
+
+        if (opts.sound !== false) {
+          // Evita spam de notas
+          const now = performance.now();
+          if (now - lastEmit > (opts.burst ? 0 : 70)) {
+            const vel = opts.burst ? 0.28 : 0.18;
+            playNote(note.freq, vel * (muted ? 0 : 1));
+            lastEmit = now;
+          }
+        }
+
+        // Anel
+        rings.push({ x, y, r: 0, maxR: 120 + Math.random() * 80, life: 0, ttl: 0.7, hue: note.hue, light: note.light });
+
+        // Partículas
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (opts.burst ? 140 : 90) + Math.random() * 220;
+          const vx = Math.cos(ang) * spd;
+          const vy = Math.sin(ang) * spd - 30;
+          const size = 1.5 + Math.random() * 3.5;
+          const life = 0.8 + Math.random() * 1.0;
+          particles.push({
+            x, y, vx, vy,
+            size, life, age: 0,
+            hue: note.hue + (Math.random() * 30 - 15),
+            light: note.light + (Math.random() * 10 - 5),
+            alpha: 1,
+            drag: 0.98,
+            gravity: 190 + Math.random() * 60
+          });
+        }
+
+        // Limite de partículas
+        if (particles.length > 1400) {
+          particles.splice(0, particles.length - 1400);
+        }
+      }
+
+      // Loop
+      let last = performance.now();
+      function loop(t) {
+        requestAnimationFrame(loop);
+        const dt = Math.min(0.033, (t - last) / 1000);
+        last = t;
+
+        // Fundo com rastro
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(0,0,0,0.09)';
+        ctx.fillRect(0, 0, width, height);
+
+        // Atualiza e desenha anéis
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const r = rings[i];
+          r.life += dt;
+          const p = r.life / r.ttl;
+          if (p >= 1) { rings.splice(i, 1); continue; }
+          r.r = r.maxR * (0.15 + 0.85 * p);
+          const alpha = (1 - p) * 0.55;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `hsla(${r.hue}, 90%, ${r.light}%, ${alpha})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Partículas
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.age += dt;
+          if (p.age >= p.life) { particles.splice(i, 1); continue; }
+
+          // Física
+          p.vy += p.gravity * dt;
+          p.vx *= Math.pow(p.drag, dt * 60);
+          p.vy *= Math.pow(p.drag, dt * 60);
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          // Fade
+          const lifeT = p.age / p.life;
+          const alpha = (1 - lifeT) * (0.85 + 0.15 * Math.sin(p.age * 20));
+          const size = p.size * (1 + 0.25 * Math.sin(p.age * 14));
+
+          // Brilho com gradiente
+          const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, size * 8);
+          const hsl = `hsl(${p.hue}, 95%, ${p.light}%)`;
+          grd.addColorStop(0, `hsla(${p.hue}, 98%, ${p.light + 8}%, ${alpha})`);
+          grd.addColorStop(0.2, `hsla(${p.hue}, 95%, ${p.light}%, ${alpha * 0.6})`);
+          grd.addColorStop(1, `hsla(${p.hue}, 90%, ${p.light - 10}%, 0)`);
+
+          ctx.fillStyle = grd;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, size * 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Núcleo
+          ctx.fillStyle = `hsla(${p.hue}, 100%, 98%, ${Math.min(1, alpha * 1.2)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.8, size * 0.9), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      // Resize
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        // Escala para desenhar em pixels CSS
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // Limpa com preto
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Eventos
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      let pointerActive = false;
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        resumeAudio();
+        ensureAudio();
+        pointerActive = true;
+        canvas.setPointerCapture(e.pointerId);
+        const { x, y } = getPos(e);
+        spawn(x, y, { burst: true });
+        dragging = !!continuousToggle.checked;
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointerActive) return;
+        const { x, y } = getPos(e);
+        if (dragging) {
+          // Espalha menos e cuida do ritmo de notas
+          spawn(x, y, { burst: false, sound: true });
+        }
+      });
+
+      function endPointer(e) {
+        pointerActive = false;
+        dragging = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+      canvas.addEventListener('pointerleave', endPointer);
+
+      // Touch fallback para alguns navegadores
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        resumeAudio();
+        ensureAudio();
+        pointerActive = true;
+        const { x, y } = getPos(e);
+        spawn(x, y, { burst: true });
+        dragging = !!continuousToggle.checked;
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (!pointerActive) return;
+        e.preventDefault();
+        const { x, y } = getPos(e);
+        if (dragging) spawn(x, y, { burst: false, sound: true });
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => { pointerActive = false; dragging = false; });
+
+      // Teclado simples (home row)
+      const keyMap = ['a','s','d','f','g','h','j','k','l',';'];
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const idx = keyMap.indexOf(e.key.toLowerCase());
+        if (idx >= 0) {
+          ensureAudio(); resumeAudio();
+          const x = (idx + 0.5) / keyMap.length * width;
+          const y = height * 0.62;
+          spawn(x, y, { burst: true });
+        }
+        if (e.code === 'Space') {
+          particles.length = 0; rings.length = 0;
+        }
+      });
+
+      // UI
+      volumeSlider.addEventListener('input', () => {
+        const v = parseFloat(volumeSlider.value);
+        volumeVal.textContent = v.toFixed(2);
+        if (masterGain) masterGain.gain.value = v;
+      });
+
+      densitySlider.addEventListener('input', () => {
+        densityVal.textContent = densitySlider.value;
+      });
+
+      muteBtn.addEventListener('click', () => {
+        muted = !muted;
+        muteBtn.setAttribute('aria-pressed', String(muted));
+        iconOn.classList.toggle('hidden', muted);
+        iconOff.classList.toggle('hidden', !muted);
+        if (muted && masterGain) {
+          masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.01);
+        } else if (masterGain) {
+          masterGain.gain.setTargetAtTime(parseFloat(volumeSlider.value), audioCtx.currentTime, 0.02);
+        }
+      });
+
+      clearBtn.addEventListener('click', () => {
+        particles.length = 0;
+        rings.length = 0;
+        // Flash sutil
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(0,0,width,height);
+      });
+
+      // Inicialização
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Demo inicial su
+      setTimeout(() => {
+        const cx = width * 0.5;
+        const cy = height * 0.55;
+        spawn(cx, cy, { burst: true, sound: false });
+      }, 400);
+
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

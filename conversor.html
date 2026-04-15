@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de unidades – DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c27;
+      --border: #2a2a3a;
+      --accent: #7c6cfc;
+      --accent2: #fc6cbc;
+      --text: #e8e8f0;
+      --muted: #6b6b85;
+      --ok: #6cfcbc;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 20px 40px;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 25% 15%, rgba(124,108,252,0.1) 0%, transparent 50%),
+                  radial-gradient(ellipse at 85% 75%, rgba(252,108,188,0.07) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    a.back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    a.back-btn:hover { border-color: var(--accent); background: var(--surface2); }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: clamp(1.45rem, 5vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .sub {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+    .cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .cats button {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+    .cats button:hover { border-color: var(--accent); color: var(--text); }
+    .cats button.active {
+      background: linear-gradient(135deg, rgba(124,108,252,0.35), rgba(252,108,188,0.25));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .panel {
+      background: rgba(22, 22, 31, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .row { margin-bottom: 18px; }
+    .row:last-of-type { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      padding: 12px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b6b85' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+    select:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 108, 252, 0.18);
+    }
+    .io {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 480px) {
+      .io { grid-template-columns: 1fr; }
+      .swap-wrap { justify-self: center; order: 2; }
+      .io .col-a { order: 1; }
+      .io .col-b { order: 3; }
+    }
+    .swap-wrap { padding-bottom: 2px; }
+    button.swap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.2rem;
+      line-height: 1;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    button.swap:hover { border-color: var(--accent); background: var(--surface); }
+    button.swap:active { transform: scale(0.95); }
+    .result-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .result-box .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.15rem, 4vw, 1.45rem);
+      font-weight: 600;
+      color: var(--ok);
+      word-break: break-all;
+    }
+    .result-box .unit-hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .note {
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="wrap">
+    <h1>📐 Conversor de unidades</h1>
+    <p class="sub">Tempo, distância, massa, temperatura, volume, área, velocidade e dados digitais — tudo no navegador.</p>
+
+    <div class="cats" id="cats" role="tablist" aria-label="Categoria"></div>
+
+    <div class="panel">
+      <div class="row">
+        <label for="val">Valor</label>
+        <input type="text" id="val" inputmode="decimal" autocomplete="off" placeholder="Ex: 1,5 ou 10">
+      </div>
+      <div class="io">
+        <div class="col-a">
+          <label for="from">De</label>
+          <select id="from"></select>
+        </div>
+        <div class="swap-wrap">
+          <button type="button" class="swap" id="swap" title="Trocar unidades">⇄</button>
+        </div>
+        <div class="col-b">
+          <label for="to">Para</label>
+          <select id="to"></select>
+        </div>
+      </div>
+      <div class="result-box">
+        <div class="val" id="out">—</div>
+        <div class="unit-hint" id="outHint"></div>
+      </div>
+    </div>
+    <p class="note">Use vírgula ou ponto como separador decimal. Temperaturas usam escalas absolutas onde aplicável (0 K = −273,15 °C).</p>
+  </div>
+  <script>
+(function () {
+  var CATEGORIES = [
+    { id: 'time', label: 'Tempo' },
+    { id: 'length', label: 'Distância' },
+    { id: 'mass', label: 'Massa' },
+    { id: 'temp', label: 'Temperatura' },
+    { id: 'volume', label: 'Volume' },
+    { id: 'area', label: 'Área' },
+    { id: 'speed', label: 'Velocidade' },
+    { id: 'data', label: 'Dados' }
+  ];
+
+  var UNITS = {
+    time: [
+      { id: 'ns', name: 'Nanosegundo (ns)', toSI: 1e-9 },
+      { id: 'us', name: 'Microssegundo (µs)', toSI: 1e-6 },
+      { id: 'ms', name: 'Milissegundo (ms)', toSI: 1e-3 },
+      { id: 's', name: 'Segundo (s)', toSI: 1 },
+      { id: 'min', name: 'Minuto (min)', toSI: 60 },
+      { id: 'h', name: 'Hora (h)', toSI: 3600 },
+      { id: 'd', name: 'Dia (d)', toSI: 86400 },
+      { id: 'wk', name: 'Semana', toSI: 604800 },
+      { id: 'yr', name: 'Ano (365 d)', toSI: 31536000 }
+    ],
+    length: [
+      { id: 'nm', name: 'Nanômetro (nm)', toSI: 1e-9 },
+      { id: 'um', name: 'Micrômetro (µm)', toSI: 1e-6 },
+      { id: 'mm', name: 'Milímetro (mm)', toSI: 1e-3 },
+      { id: 'cm', name: 'Centímetro (cm)', toSI: 0.01 },
+      { id: 'm', name: 'Metro (m)', toSI: 1 },
+      { id: 'km', name: 'Quilômetro (km)', toSI: 1000 },
+      { id: 'in', name: 'Polegada (in)', toSI: 0.0254 },
+      { id: 'ft', name: 'Pé (ft)', toSI: 0.3048 },
+      { id: 'yd', name: 'Jarda (yd)', toSI: 0.9144 },
+      { id: 'mi', name: 'Milha (mi)', toSI: 1609.344 },
+      { id: 'nmi', name: 'Milha náutica', toSI: 1852 }
+    ],
+    mass: [
+      { id: 'mcg', name: 'Micrograma (µg)', toSI: 1e-9 },
+      { id: 'mg', name: 'Miligrama (mg)', toSI: 1e-6 },
+      { id: 'g', name: 'Grama (g)', toSI: 0.001 },
+      { id: 'kg', name: 'Quilograma (kg)', toSI: 1 },
+      { id: 't', name: 'Tonelada (t)', toSI: 1000 },
+      { id: 'oz', name: 'Onça avoirdupois (oz)', toSI: 0.028349523125 },
+      { id: 'lb', name: 'Libra (lb)', toSI: 0.45359237 }
+    ],
+    temp: [
+      { id: 'C', name: 'Celsius (°C)', kind: 'celsius' },
+      { id: 'F', name: 'Fahrenheit (°F)', kind: 'fahrenheit' },
+      { id: 'K', name: 'Kelvin (K)', kind: 'kelvin' },
+      { id: 'R', name: 'Rankine (°R)', kind: 'rankine' }
+    ],
+    volume: [
+      { id: 'ml', name: 'Mililitro (ml)', toSI: 1e-6 },
+      { id: 'l', name: 'Litro (l)', toSI: 0.001 },
+      { id: 'm3', name: 'Metro cúbico (m³)', toSI: 1 },
+      { id: 'gal_us', name: 'Galão EUA (liq.)', toSI: 0.003785411784 },
+      { id: 'qt_us', name: 'Quarto EUA (liq.)', toSI: 0.946352946e-3 },
+      { id: 'cup_us', name: 'Xícara EUA', toSI: 0.2365882365e-3 },
+      { id: 'floz_us', name: 'Onça fluida EUA', toSI: 29.5735295625e-6 },
+      { id: 'gal_uk', name: 'Galão imperial', toSI: 4.54609e-3 },
+      { id: 'floz_uk', name: 'Onça fluida imperial', toSI: 28.4130625e-6 }
+    ],
+    area: [
+      { id: 'mm2', name: 'Milímetro quadrado (mm²)', toSI: 1e-6 },
+      { id: 'cm2', name: 'Centímetro quadrado (cm²)', toSI: 1e-4 },
+      { id: 'm2', name: 'Metro quadrado (m²)', toSI: 1 },
+      { id: 'ha', name: 'Hectare (ha)', toSI: 10000 },
+      { id: 'km2', name: 'Quilômetro quadrado (km²)', toSI: 1e6 },
+      { id: 'in2', name: 'Polegada quadrada (in²)', toSI: 0.00064516 },
+      { id: 'ft2', name: 'Pé quadrado (ft²)', toSI: 0.09290304 },
+      { id: 'yd2', name: 'Jarda quadrada (yd²)', toSI: 0.83612736 },
+      { id: 'acre', name: 'Acre', toSI: 4046.8564224 },
+      { id: 'mi2', name: 'Milha quadrada (mi²)', toSI: 2589988.110336 }
+    ],
+    speed: [
+      { id: 'ms', name: 'Metro por segundo (m/s)', toSI: 1 },
+      { id: 'kmh', name: 'Quilômetro por hora (km/h)', toSI: 1 / 3.6 },
+      { id: 'mph', name: 'Milha por hora (mph)', toSI: 0.44704 },
+      { id: 'kn', name: 'Nó (kn)', toSI: 0.514444444 },
+      { id: 'fts', name: 'Pé por segundo (ft/s)', toSI: 0.3048 },
+      { id: 'mach', name: 'Mach (ar, ~15 °C)', toSI: 340.3 }
+    ],
+    data: [
+      { id: 'b', name: 'Bit (b)', toSI: 0.125 },
+      { id: 'B', name: 'Byte (B)', toSI: 1 },
+      { id: 'KB', name: 'Kilobyte (KB, 10³)', toSI: 1e3 },
+      { id: 'MB', name: 'Megabyte (MB)', toSI: 1e6 },
+      { id: 'GB', name: 'Gigabyte (GB)', toSI: 1e9 },
+      { id: 'TB', name: 'Terabyte (TB)', toSI: 1e12 },
+      { id: 'KiB', name: 'Kibibyte (KiB, 2¹⁰)', toSI: 1024 },
+      { id: 'MiB', name: 'Mebibyte (MiB)', toSI: 1048576 },
+      { id: 'GiB', name: 'Gibibyte (GiB)', toSI: 1073741824 },
+      { id: 'TiB', name: 'Tebibyte (TiB)', toSI: 1099511627776 }
+    ]
+  };
+
+  function tempToKelvin(val, kind) {
+    switch (kind) {
+      case 'celsius': return val + 273.15;
+      case 'fahrenheit': return (val - 32) * 5 / 9 + 273.15;
+      case 'kelvin': return val;
+      case 'rankine': return val * 5 / 9;
+      default: return NaN;
+    }
+  }
+  function kelvinToTemp(k, kind) {
+    switch (kind) {
+      case 'celsius': return k - 273.15;
+      case 'fahrenheit': return (k - 273.15) * 9 / 5 + 32;
+      case 'kelvin': return k;
+      case 'rankine': return k * 9 / 5;
+      default: return NaN;
+    }
+  }
+
+  function parseNum(s) {
+    if (s == null) return NaN;
+    var t = String(s).trim().replace(/\s/g, '').replace(',', '.');
+    if (t === '' || t === '-' || t === '+') return NaN;
+    var n = Number(t);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function formatNum(n) {
+    if (!Number.isFinite(n)) return '—';
+    var abs = Math.abs(n);
+    var digits = abs >= 1e9 || (abs > 0 && abs < 1e-4) ? 6 : abs >= 1 ? 6 : 8;
+    var s = n.toPrecision(digits);
+    if (s.indexOf('e') >= 0) return s;
+    s = s.replace(/\.?0+$/, '');
+    return s || '0';
+  }
+
+  var catId = 'time';
+  var catsEl = document.getElementById('cats');
+  var fromEl = document.getElementById('from');
+  var toEl = document.getElementById('to');
+  var valEl = document.getElementById('val');
+  var outEl = document.getElementById('out');
+  var hintEl = document.getElementById('outHint');
+
+  function fillSelect(sel, list, selectedId) {
+    sel.innerHTML = list.map(function (u) {
+      return '<option value="' + u.id + '">' + u.name + '</option>';
+    }).join('');
+    var i = list.findIndex(function (u) { return u.id === selectedId; });
+    sel.selectedIndex = i >= 0 ? i : 0;
+  }
+
+  function currentUnits() {
+    return UNITS[catId];
+  }
+
+  function renderCats() {
+    catsEl.innerHTML = CATEGORIES.map(function (c) {
+      return '<button type="button" role="tab" data-cat="' + c.id + '" class="' + (c.id === catId ? 'active' : '') + '" aria-selected="' + (c.id === catId) + '">' + c.label + '</button>';
+    }).join('');
+  }
+
+  function syncSelects(preservePair) {
+    var list = currentUnits();
+    var fromId = preservePair ? fromEl.value : list[0].id;
+    var toId = preservePair ? toEl.value : (list[1] ? list[1].id : list[0].id);
+    fillSelect(fromEl, list, fromId);
+    fillSelect(toEl, list, toId);
+    if (fromEl.value === toEl.value && list.length > 1) {
+      var j = list.findIndex(function (u) { return u.id !== fromEl.value; });
+      if (j >= 0) toEl.selectedIndex = j;
+    }
+  }
+
+  function convert() {
+    var v = parseNum(valEl.value);
+    var list = currentUnits();
+    var fu = list.find(function (u) { return u.id === fromEl.value; });
+    var tu = list.find(function (u) { return u.id === toEl.value; });
+    if (!fu || !tu) {
+      outEl.textContent = '—';
+      hintEl.textContent = '';
+      return;
+    }
+    if (!Number.isFinite(v)) {
+      outEl.textContent = '—';
+      hintEl.textContent = 'Digite um número válido.';
+      return;
+    }
+    var result;
+    if (catId === 'temp') {
+      var k = tempToKelvin(v, fu.kind);
+      if (!Number.isFinite(k)) {
+        outEl.textContent = '—';
+        hintEl.textContent = '';
+        return;
+      }
+      result = kelvinToTemp(k, tu.kind);
+    } else {
+      var base = v * fu.toSI;
+      result = base / tu.toSI;
+    }
+    if (!Number.isFinite(result)) {
+      outEl.textContent = '—';
+      hintEl.textContent = '';
+      return;
+    }
+    outEl.textContent = formatNum(result);
+    hintEl.textContent = tu.name.split('(').pop().replace(/\)$/, '') || '';
+  }
+
+  catsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-cat]');
+    if (!btn) return;
+    catId = btn.getAttribute('data-cat');
+    renderCats();
+    syncSelects(false);
+    convert();
+  });
+
+  fromEl.addEventListener('change', convert);
+  toEl.addEventListener('change', convert);
+  valEl.addEventListener('input', convert);
+
+  document.getElementById('swap').addEventListener('click', function () {
+    var a = fromEl.value;
+    fromEl.value = toEl.value;
+    toEl.value = a;
+    convert();
+  });
+
+  renderCats();
+  syncSelects(false);
+  convert();
+})();
+  </script>
+</body>
+</html>

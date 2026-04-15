@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rastreador de humor diário – DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #fff;
+      --surface2: #eef1f7;
+      --border: #dde2eb;
+      --text: #141826;
+      --muted: #5c6478;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --focus: rgba(99, 102, 241, 0.35);
+      --danger: #dc2626;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #181c26;
+      --surface2: #222836;
+      --border: #2e3548;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #818cf8;
+      --accent-hover: #a5b4fc;
+      --focus: rgba(129, 140, 248, 0.35);
+      --danger: #f87171;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 18px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .back-btn:hover { border-color: var(--accent); background: var(--surface2); }
+    .back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .top-actions {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+    }
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 4vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .lead {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .today-date {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .mood-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .mood-btn {
+      flex: 1;
+      min-width: 56px;
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface2);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s, background 0.15s;
+    }
+    .mood-btn:hover { border-color: var(--accent); }
+    .mood-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .mood-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface2));
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    textarea.note {
+      width: 100%;
+      min-height: 72px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface2);
+      color: var(--text);
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+    textarea.note:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border));
+    }
+    .btn-danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+    .week-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 140px;
+      padding: 12px 4px 0;
+    }
+    .week-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .week-bar-wrap {
+      width: 100%;
+      max-width: 44px;
+      height: 100px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin: 0 auto;
+    }
+    .week-bar {
+      width: 100%;
+      border-radius: 8px 8px 4px 4px;
+      min-height: 8px;
+      transition: height 0.2s ease;
+      background: var(--border);
+    }
+    .week-bar.has { background: var(--accent); opacity: 0.85; }
+    .week-bar.is-today { box-shadow: 0 0 0 2px var(--accent); }
+    .week-emoji { font-size: 1.15rem; min-height: 1.4em; }
+    .week-day {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .cal-nav button {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    .cal-nav button:hover { border-color: var(--accent); }
+    .cal-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 160px;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .cal-weekdays span {
+      text-align: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-cell {
+      aspect-ratio: 1;
+      max-height: 72px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .cal-cell:hover { border-color: var(--accent); }
+    .cal-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cal-cell.other { opacity: 0.45; }
+    .cal-cell.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .cal-cell .cal-num { font-size: 0.8rem; }
+    .cal-cell .cal-m { font-size: 1.1rem; line-height: 1; }
+
+    .sr-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+    .modal h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="top-actions">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Alternar tema claro ou escuro">
+      <span id="themeIcon">🌙</span>
+    </button>
+  </div>
+
+  <div class="wrap">
+    <h1>Rastreador de humor diário</h1>
+    <p class="lead">Registre como você está, anote se quiser e acompanhe na semana e no calendário. Tudo fica salvo neste navegador.</p>
+
+    <div id="srStatus" class="sr-status" aria-live="polite"></div>
+
+    <div class="card">
+      <h2>Hoje</h2>
+      <div class="today-date" id="todayDate"></div>
+      <div class="mood-row" id="todayMoods" role="group" aria-label="Como você está hoje?"></div>
+      <label class="field-label" for="todayNote">Observação (opcional)</label>
+      <textarea id="todayNote" class="note" placeholder="Algo que queira lembrar deste dia…"></textarea>
+      <button type="button" class="btn btn-primary" id="btnSaveNote">Salvar observação</button>
+    </div>
+
+    <div class="card">
+      <h2>Esta semana</h2>
+      <p class="field-label" style="margin-bottom:10px;font-weight:500">Domingo a sábado da semana atual</p>
+      <div class="week-chart" id="weekChart" role="img" aria-label="Gráfico de humor da semana"></div>
+    </div>
+
+    <div class="card">
+      <h2>Calendário</h2>
+      <div class="cal-nav">
+        <button type="button" id="navYearPrev" aria-label="Ano anterior">‹‹</button>
+        <button type="button" id="navMonthPrev" aria-label="Mês anterior">‹</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button type="button" id="navMonthNext" aria-label="Próximo mês">›</button>
+        <button type="button" id="navYearNext" aria-label="Próximo ano">››</button>
+      </div>
+      <div class="cal-weekdays" aria-hidden="true">
+        <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay" role="presentation">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalBox">
+      <h3 id="modalTitle">Dia</h3>
+      <div class="mood-row" id="modalMoods" role="group" aria-label="Humor neste dia"></div>
+      <label class="field-label" for="modalNote">Observação</label>
+      <textarea id="modalNote" class="note" placeholder="Opcional"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="modalSave">Salvar</button>
+        <button type="button" class="btn btn-danger" id="modalClear">Limpar dia</button>
+        <button type="button" class="btn btn-ghost" id="modalClose">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var STORAGE_KEY = 'devlib_humor_daily';
+      var STORAGE_THEME = 'devlib_humor_theme';
+
+      var MOODS = [
+        { emoji: '😢', label: 'Péssimo', bar: 0.2 },
+        { emoji: '😟', label: 'Ruim', bar: 0.4 },
+        { emoji: '😐', label: 'Neutro', bar: 0.55 },
+        { emoji: '🙂', label: 'Bom', bar: 0.75 },
+        { emoji: '😄', label: 'Excelente', bar: 1 }
+      ];
+
+      var store = {};
+      var calYear, calMonth;
+      var todayKey = '';
+      var selectedModalKey = null;
+      var todaySelectedM = null;
+
+      var todayDateEl = document.getElementById('todayDate');
+      var todayMoodsEl = document.getElementById('todayMoods');
+      var todayNoteEl = document.getElementById('todayNote');
+      var btnSaveNote = document.getElementById('btnSaveNote');
+      var weekChartEl = document.getElementById('weekChart');
+      var calTitleEl = document.getElementById('calTitle');
+      var calGridEl = document.getElementById('calGrid');
+      var srStatus = document.getElementById('srStatus');
+      var modalOverlay = document.getElementById('modalOverlay');
+      var modalTitle = document.getElementById('modalTitle');
+      var modalMoodsEl = document.getElementById('modalMoods');
+      var modalNoteEl = document.getElementById('modalNote');
+      var modalSave = document.getElementById('modalSave');
+      var modalClear = document.getElementById('modalClear');
+      var modalClose = document.getElementById('modalClose');
+      var themeBtn = document.getElementById('themeBtn');
+      var themeIcon = document.getElementById('themeIcon');
+
+      var fmtLong = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function dateKey(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function parseKey(k) {
+        var p = k.split('-');
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      }
+
+      function loadStore() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          store = raw ? JSON.parse(raw) : {};
+          if (!store || typeof store !== 'object') store = {};
+        } catch (e) {
+          store = {};
+        }
+      }
+
+      function saveStore() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      }
+
+      function announce(msg) {
+        srStatus.textContent = '';
+        setTimeout(function() { srStatus.textContent = msg; }, 30);
+      }
+
+      function getWeekSunday(d) {
+        var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        var day = x.getDay();
+        x.setDate(x.getDate() - day);
+        return x;
+      }
+
+      function getWeekDays(d) {
+        var sun = getWeekSunday(d);
+        var days = [];
+        for (var i = 0; i < 7; i++) {
+          var c = new Date(sun);
+          c.setDate(sun.getDate() + i);
+          days.push(c);
+        }
+        return days;
+      }
+
+      function buildMonthCells(y, m0) {
+        var first = new Date(y, m0, 1);
+        var start = new Date(first);
+        start.setDate(1 - first.getDay());
+        var cells = [];
+        var cur = new Date(start);
+        for (var n = 0; n < 42; n++) {
+          cells.push({
+            date: new Date(cur),
+            key: dateKey(cur),
+            inMonth: cur.getMonth() === m0
+          });
+          cur.setDate(cur.getDate() + 1);
+        }
+        return cells;
+      }
+
+      function setEntry(key, m, note) {
+        if (m === null || m === undefined) {
+          delete store[key];
+        } else {
+          var o = { m: m };
+          if (note && String(note).trim()) o.note = String(note).trim();
+          store[key] = o;
+        }
+        saveStore();
+      }
+
+      function getEntry(key) {
+        return store[key] || null;
+      }
+
+      function renderTodayMoodButtons(container, selectedM, onPick) {
+        container.innerHTML = '';
+        for (var i = 0; i < MOODS.length; i++) {
+          (function(idx) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mood-btn';
+            b.setAttribute('aria-label', MOODS[idx].label);
+            b.setAttribute('aria-pressed', selectedM === idx ? 'true' : 'false');
+            b.textContent = MOODS[idx].emoji;
+            b.addEventListener('click', function() { onPick(idx); });
+            container.appendChild(b);
+          })(i);
+        }
+      }
+
+      function openModal(key) {
+        selectedModalKey = key;
+        var d = parseKey(key);
+        modalTitle.textContent = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+        var ent = getEntry(key);
+        var sel = ent && typeof ent.m === 'number' ? ent.m : null;
+        modalNoteEl.value = ent && ent.note ? ent.note : '';
+        modalMoodsEl.innerHTML = '';
+        for (var i = 0; i < MOODS.length; i++) {
+          (function(idx) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mood-btn';
+            b.setAttribute('aria-label', MOODS[idx].label);
+            b.setAttribute('aria-pressed', sel === idx ? 'true' : 'false');
+            b.textContent = MOODS[idx].emoji;
+            b.addEventListener('click', function() {
+              var all = modalMoodsEl.querySelectorAll('.mood-btn');
+              for (var j = 0; j < all.length; j++) {
+                all[j].setAttribute('aria-pressed', j === idx ? 'true' : 'false');
+              }
+              modalMoodsEl.dataset.selected = String(idx);
+            });
+            modalMoodsEl.appendChild(b);
+          })(i);
+        }
+        if (sel !== null) modalMoodsEl.dataset.selected = String(sel);
+        else delete modalMoodsEl.dataset.selected;
+        modalOverlay.classList.add('open');
+        setTimeout(function() {
+          var first = modalMoodsEl.querySelector('.mood-btn');
+          if (first) first.focus();
+          else modalSave.focus();
+        }, 50);
+      }
+
+      function closeModal() {
+        modalOverlay.classList.remove('open');
+        selectedModalKey = null;
+      }
+
+      function readModalMood() {
+        var s = modalMoodsEl.dataset.selected;
+        if (s === undefined || s === '') return null;
+        return Number(s);
+      }
+
+      function refresh() {
+        loadStore();
+        var now = new Date();
+        todayKey = dateKey(now);
+        todayDateEl.textContent = fmtLong.format(now);
+
+        var tEnt = getEntry(todayKey);
+        todaySelectedM = tEnt && typeof tEnt.m === 'number' ? tEnt.m : null;
+        todayNoteEl.value = tEnt && tEnt.note ? tEnt.note : '';
+
+        renderTodayMoodButtons(todayMoodsEl, todaySelectedM, function(idx) {
+          todaySelectedM = idx;
+          setEntry(todayKey, idx, todayNoteEl.value);
+          announce('Humor salvo: ' + MOODS[idx].label);
+          refresh();
+        });
+
+        var weekDays = getWeekDays(now);
+        weekChartEl.innerHTML = '';
+        var shortDay = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
+        for (var w = 0; w < weekDays.length; w++) {
+          var dk = dateKey(weekDays[w]);
+          var ent = getEntry(dk);
+          var col = document.createElement('div');
+          col.className = 'week-col';
+          var wrap = document.createElement('div');
+          wrap.className = 'week-bar-wrap';
+          var bar = document.createElement('div');
+          bar.className = 'week-bar';
+          if (ent && typeof ent.m === 'number') {
+            bar.classList.add('has');
+            var pct = Math.round(MOODS[ent.m].bar * 100);
+            bar.style.height = pct + '%';
+          } else {
+            bar.style.height = '12%';
+          }
+          if (dk === todayKey) bar.classList.add('is-today');
+          wrap.appendChild(bar);
+          var em = document.createElement('div');
+          em.className = 'week-emoji';
+          em.textContent = ent && typeof ent.m === 'number' ? MOODS[ent.m].emoji : '';
+          var dl = document.createElement('div');
+          dl.className = 'week-day';
+          dl.textContent = shortDay.format(weekDays[w]);
+          col.appendChild(wrap);
+          col.appendChild(em);
+          col.appendChild(dl);
+          weekChartEl.appendChild(col);
+        }
+
+        calTitleEl.textContent = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(calYear, calMonth, 1));
+        var cells = buildMonthCells(calYear, calMonth);
+        calGridEl.innerHTML = '';
+        for (var c = 0; c < cells.length; c++) {
+          (function(cell) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cal-cell';
+            if (!cell.inMonth) btn.classList.add('other');
+            if (cell.key === todayKey) btn.classList.add('today');
+            var entC = getEntry(cell.key);
+            var num = document.createElement('span');
+            num.className = 'cal-num';
+            num.textContent = cell.date.getDate();
+            var mspan = document.createElement('span');
+            mspan.className = 'cal-m';
+            mspan.textContent = entC && typeof entC.m === 'number' ? MOODS[entC.m].emoji : '';
+            btn.appendChild(num);
+            btn.appendChild(mspan);
+            var tip = entC && entC.note ? entC.note.slice(0, 80) + (entC.note.length > 80 ? '…' : '') : '';
+            if (tip) btn.title = tip;
+            var ariaD = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(cell.date);
+            btn.setAttribute('aria-label', 'Dia ' + ariaD + (entC && typeof entC.m === 'number' ? ', humor ' + MOODS[entC.m].label : ', sem registro'));
+            btn.addEventListener('click', function() { openModal(cell.key); });
+            calGridEl.appendChild(btn);
+          })(cells[c]);
+        }
+      }
+
+      btnSaveNote.addEventListener('click', function() {
+        if (todaySelectedM === null) {
+          announce('Escolha um humor antes de salvar a observação, ou use o calendário.');
+          return;
+        }
+        setEntry(todayKey, todaySelectedM, todayNoteEl.value);
+        announce('Observação salva.');
+        refresh();
+      });
+
+      modalSave.addEventListener('click', function() {
+        if (!selectedModalKey) return;
+        var m = readModalMood();
+        if (m === null || isNaN(m)) {
+          announce('Selecione um humor.');
+          return;
+        }
+        setEntry(selectedModalKey, m, modalNoteEl.value);
+        announce('Dia atualizado.');
+        closeModal();
+        refresh();
+      });
+
+      modalClear.addEventListener('click', function() {
+        if (!selectedModalKey) return;
+        delete store[selectedModalKey];
+        saveStore();
+        announce('Registro deste dia removido.');
+        closeModal();
+        refresh();
+      });
+
+      modalClose.addEventListener('click', closeModal);
+      modalOverlay.addEventListener('click', function(e) {
+        if (e.target === modalOverlay) closeModal();
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+      });
+
+      function initCalNav() {
+        var n = new Date();
+        calYear = n.getFullYear();
+        calMonth = n.getMonth();
+      }
+
+      document.getElementById('navMonthPrev').addEventListener('click', function() {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        refresh();
+      });
+      document.getElementById('navMonthNext').addEventListener('click', function() {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        refresh();
+      });
+      document.getElementById('navYearPrev').addEventListener('click', function() {
+        calYear--;
+        refresh();
+      });
+      document.getElementById('navYearNext').addEventListener('click', function() {
+        calYear++;
+        refresh();
+      });
+
+      function initTheme() {
+        var saved = localStorage.getItem(STORAGE_THEME) || 'light';
+        document.documentElement.setAttribute('data-theme', saved);
+        themeIcon.textContent = saved === 'dark' ? '☀' : '🌙';
+      }
+      themeBtn.addEventListener('click', function() {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem(STORAGE_THEME, next);
+        themeIcon.textContent = next === 'dark' ? '☀' : '🌙';
+      });
+
+      initCalNav();
+      initTheme();
+      refresh();
+    })();
+  </script>
+</body>
+</html>

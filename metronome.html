@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Metrônomo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#020810;
+  --surface:#07101f;
+  --surface2:#0c1a2e;
+  --border:rgba(0,180,255,.12);
+  --neon:#00b4ff;
+  --neon2:#0066ff;
+  --neon-dim:rgba(0,180,255,.18);
+  --neon-glow:rgba(0,180,255,.5);
+  --accent:#ff3cac;
+  --text:#d0eeff;
+  --muted:#4a7a9b;
+  --beat1:#00b4ff;
+  --beat2:#ff3cac;
+  --font:'Outfit',system-ui,sans-serif;
+}
+
+html,body{height:100%;overflow-x:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100dvh;position:relative}
+
+/* ─── ANIMATED BG ─── */
+.bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+canvas{display:block;width:100%;height:100%}
+
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,180,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,180,255,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);
+}
+
+.bg-glow{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%,rgba(0,102,255,.08) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 80% 80%,rgba(255,60,172,.06) 0%,transparent 60%),
+    radial-gradient(ellipse 30% 25% at 10% 60%,rgba(0,180,255,.05) 0%,transparent 60%);
+  animation:bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse{0%{opacity:.6}100%{opacity:1}}
+
+/* ─── SCANLINES ─── */
+.scanlines{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);
+  opacity:.4;
+}
+
+/* ─── LAYOUT ─── */
+.app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column;padding:16px 16px 32px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:12px 0 24px}
+.logo{
+  font-size:1.3rem;font-weight:900;letter-spacing:-.02em;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-shadow:none;filter:drop-shadow(0 0 8px rgba(0,180,255,.6));
+}
+.back-btn{
+  display:flex;align-items:center;gap:6px;
+  background:transparent;border:1px solid var(--border);border-radius:10px;
+  padding:8px 14px;color:var(--muted);font-family:var(--font);font-size:.8rem;
+  font-weight:600;cursor:pointer;text-decoration:none;
+  transition:all .2s;letter-spacing:.04em;text-transform:uppercase;
+}
+.back-btn:hover{border-color:var(--neon);color:var(--neon);box-shadow:0 0 12px var(--neon-dim)}
+
+/* ─── BPM BLOCK ─── */
+.bpm-block{
+  text-align:center;padding:24px 0 20px;
+  border:1px solid var(--border);border-radius:24px;
+  background:var(--surface);
+  box-shadow:0 0 0 1px rgba(0,180,255,.05),inset 0 1px 0 rgba(255,255,255,.03);
+  margin-bottom:16px;position:relative;overflow:hidden;
+}
+.bpm-block::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:60%;height:1px;background:linear-gradient(90deg,transparent,var(--neon),transparent);
+  opacity:.6;
+}
+.bpm-label{font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.bpm-display{
+  font-size:clamp(5rem,20vw,8rem);font-weight:900;line-height:1;letter-spacing:-.04em;
+  color:var(--neon);
+  text-shadow:0 0 20px var(--neon-glow),0 0 60px rgba(0,180,255,.3),0 0 100px rgba(0,180,255,.15);
+  cursor:default;user-select:none;
+  transition:text-shadow .1s;
+}
+.bpm-display.flash{
+  text-shadow:0 0 30px #fff,0 0 60px var(--neon),0 0 120px var(--neon-glow);
+}
+.bpm-unit{font-size:1rem;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:.15em;text-transform:uppercase}
+
+.bpm-slider-wrap{padding:0 24px;margin-top:16px}
+.bpm-slider{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:4px;border-radius:100px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--neon) var(--pct,50%),var(--surface2) var(--pct,50%));
+  transition:background .05s;
+}
+.bpm-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--neon);
+  box-shadow:0 0 12px var(--neon-glow),0 0 24px rgba(0,180,255,.3);
+  cursor:grab;transition:transform .15s,box-shadow .15s;
+}
+.bpm-slider::-webkit-slider-thumb:active{transform:scale(1.2);cursor:grabbing;box-shadow:0 0 20px var(--neon),0 0 40px var(--neon-glow)}
+.bpm-slider::-moz-range-thumb{
+  width:24px;height:24px;border-radius:50%;border:none;
+  background:var(--neon);box-shadow:0 0 12px var(--neon-glow);cursor:grab;
+}
+
+.bpm-range-row{display:flex;justify-content:space-between;padding:6px 2px 0;font-size:.72rem;color:var(--muted);font-weight:600}
+
+.bpm-tap-row{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px;padding:0 16px}
+.bpm-adj{display:flex;align-items:center;gap:8px}
+.adj-btn{
+  width:44px;height:44px;border-radius:12px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);font-size:1.3rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;font-family:var(--font);
+}
+.adj-btn:active{border-color:var(--neon);color:var(--neon);box-shadow:0 0 12px var(--neon-dim);transform:scale(.93)}
+
+/* ─── BEAT INDICATOR ─── */
+.beat-indicator{
+  display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,16px);
+  padding:20px 0;
+}
+.beat-led{
+  flex:1;max-width:clamp(40px,12vw,72px);
+  aspect-ratio:1;border-radius:16px;
+  border:1px solid rgba(0,180,255,.15);
+  background:var(--surface2);
+  transition:all .08s ease;
+  position:relative;overflow:hidden;
+}
+.beat-led::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.15),transparent 60%);
+  pointer-events:none;
+}
+.beat-led.beat1{
+  background:var(--beat1);
+  box-shadow:0 0 20px var(--beat1),0 0 40px rgba(0,180,255,.4),inset 0 0 20px rgba(255,255,255,.15);
+  border-color:var(--beat1);
+  transform:scale(1.08);
+}
+.beat-led.beat2{
+  background:var(--accent);
+  box-shadow:0 0 20px var(--accent),0 0 40px rgba(255,60,172,.4),inset 0 0 20px rgba(255,255,255,.15);
+  border-color:var(--accent);
+  transform:scale(1.05);
+}
+
+/* ─── CONTROLS GRID ─── */
+.controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+
+.ctrl-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:16px;position:relative;overflow:hidden;
+}
+.ctrl-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--neon),transparent);
+  opacity:.3;
+}
+.ctrl-title{font-size:.65rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+
+/* Time Signature */
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sig-btn{
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:10px 6px;color:var(--muted);font-family:var(--font);font-weight:700;font-size:.9rem;
+  cursor:pointer;text-align:center;transition:all .2s;letter-spacing:.02em;
+}
+.sig-btn:active{transform:scale(.95)}
+.sig-btn.active{
+  background:rgba(0,180,255,.1);border-color:var(--neon);color:var(--neon);
+  box-shadow:0 0 12px var(--neon-dim);
+}
+
+/* Subdivision */
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sub-btn{
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:10px 6px;color:var(--muted);font-family:var(--font);font-weight:700;font-size:.85rem;
+  cursor:pointer;text-align:center;transition:all .2s;
+}
+.sub-btn:active{transform:scale(.95)}
+.sub-btn.active{
+  background:rgba(255,60,172,.1);border-color:var(--accent);color:var(--accent);
+  box-shadow:0 0 12px rgba(255,60,172,.2);
+}
+
+/* Sound picker */
+.sound-card{grid-column:1/-1}
+.sound-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sound-btn{
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  padding:12px 8px;cursor:pointer;text-align:center;transition:all .2s;
+}
+.sound-btn:active{transform:scale(.95)}
+.sound-btn.active{background:rgba(0,180,255,.1);border-color:var(--neon)}
+.sound-icon{font-size:1.3rem;margin-bottom:4px}
+.sound-name{font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.sound-btn.active .sound-name{color:var(--neon)}
+
+/* Volume */
+.vol-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.vol-icon{color:var(--muted);flex-shrink:0}
+.vol-slider{
+  flex:1;-webkit-appearance:none;appearance:none;
+  height:4px;border-radius:100px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--neon) var(--vol,80%),var(--surface2) var(--vol,80%));
+}
+.vol-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--neon);box-shadow:0 0 8px var(--neon-glow);cursor:grab;
+}
+
+/* ─── PLAY BUTTON ─── */
+@keyframes rotateBorder{to{transform:rotate(360deg)}}
+.btn-play{
+  width:72px;height:72px;flex-shrink:0;
+  border-radius:50%;border:2px solid var(--neon);
+  background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 20px var(--neon-dim),0 0 40px rgba(0,180,255,.1),inset 0 0 20px rgba(0,180,255,.05);
+  position:relative;
+}
+.btn-play::before{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid rgba(0,180,255,.15);
+  animation:rotateBorder 8s linear infinite;
+  background:conic-gradient(from 0deg,transparent 0%,transparent 70%,var(--neon) 85%,transparent 100%);
+}
+.btn-play svg{transition:all .2s;position:relative;z-index:1}
+.btn-play:hover{box-shadow:0 0 30px var(--neon-glow),0 0 60px rgba(0,180,255,.2),inset 0 0 30px rgba(0,180,255,.08);transform:scale(1.05)}
+.btn-play:active{transform:scale(.95)}
+.btn-play.playing{
+  border-color:var(--accent);
+  box-shadow:0 0 30px rgba(255,60,172,.4),0 0 60px rgba(255,60,172,.2),inset 0 0 20px rgba(255,60,172,.08);
+}
+.btn-play.playing::before{
+  background:conic-gradient(from 0deg,transparent 0%,transparent 70%,var(--accent) 85%,transparent 100%);
+  border-color:rgba(255,60,172,.2);
+  animation:rotateBorder .5s linear infinite;
+}
+.btn-play.playing svg{color:var(--accent)!important}
+
+/* ─── PENDULUM ─── */
+.pendulum-wrap{
+  display:flex;flex-direction:column;align-items:center;
+  padding:8px 0 4px;
+  height:80px;
+  margin-bottom:8px;
+}
+.pendulum-track{width:80%;height:4px;background:var(--surface2);border-radius:100px;position:relative;margin-top:38px}
+.pendulum-ball{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--neon);
+  box-shadow:0 0 12px var(--neon),0 0 24px var(--neon-glow);
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  left:50%;
+  transition:left .05s linear,background .1s,box-shadow .1s;
+}
+.pendulum-ball.accent{
+  background:var(--accent);
+  box-shadow:0 0 12px var(--accent),0 0 24px rgba(255,60,172,.5);
+}
+
+/* ─── FOOTER ─── */
+.footer-space{height:24px}
+
+/* ─── RESPONSIVE ─── */
+@media(min-width:480px){
+  .app{padding:20px 24px 40px;max-width:480px;margin:0 auto}
+}
+@media(min-width:768px){
+  .app{max-width:560px}
+}
+
+/* ─── NEON TEXT UTIL ─── */
+.neon-text{color:var(--neon);text-shadow:0 0 8px var(--neon-glow)}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="scanlines"></div>
+<canvas id="bgCanvas" class="bg-canvas"></canvas>
+
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">⬡ Metrônomo</div>
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  </header>
+
+  <!-- BPM Display -->
+  <div class="bpm-block">
+    <div class="bpm-label">Andamento</div>
+    <div class="bpm-display" id="bpmDisplay">120</div>
+    <div class="bpm-unit">BPM</div>
+    <div class="bpm-slider-wrap">
+      <input type="range" class="bpm-slider" id="bpmSlider" min="20" max="300" value="120" oninput="setBPM(+this.value)">
+      <div class="bpm-range-row"><span>20</span><span>300</span></div>
+    </div>
+    <div class="bpm-tap-row">
+      <div class="bpm-adj">
+        <button class="adj-btn" onclick="adjustBPM(-10)" title="-10">−−</button>
+        <button class="adj-btn" onclick="adjustBPM(-1)" title="-1">−</button>
+      </div>
+      <button class="btn-play" id="btnPlay" onclick="togglePlay()">
+        <svg id="playIcon" width="26" height="26" fill="currentColor" viewBox="0 0 24 24" style="color:var(--neon);margin-left:3px">
+          <polygon points="5,3 19,12 5,21"/>
+        </svg>
+      </button>
+      <div class="bpm-adj">
+        <button class="adj-btn" onclick="adjustBPM(1)" title="+1">+</button>
+        <button class="adj-btn" onclick="adjustBPM(10)" title="+10">++</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pendulum -->
+  <div class="pendulum-wrap">
+    <div class="pendulum-track">
+      <div class="pendulum-ball" id="pendulumBall"></div>
+    </div>
+  </div>
+
+  <!-- Beat LEDs -->
+  <div class="beat-indicator" id="beatLeds"></div>
+
+  <!-- Controls -->
+  <div class="controls-grid">
+
+    <!-- Compasso -->
+    <div class="ctrl-card">
+      <div class="ctrl-title">Compasso</div>
+      <div class="sig-grid" id="sigGrid">
+        <button class="sig-btn" data-beats="2" data-name="2/4" onclick="setSignature(this)">2/4</button>
+        <button class="sig-btn" data-beats="3" data-name="3/4" onclick="setSignature(this)">3/4</button>
+        <button class="sig-btn active" data-beats="4" data-name="4/4" onclick="setSignature(this)">4/4</button>
+        <button class="sig-btn" data-beats="6" data-name="6/8" onclick="setSignature(this)">6/8</button>
+        <button class="sig-btn" data-beats="5" data-name="5/4" onclick="setSignature(this)">5/4</button>
+        <button class="sig-btn" data-beats="7" data-name="7/8" onclick="setSignature(this)">7/8</button>
+      </div>
+    </div>
+
+    <!-- Subdivisão -->
+    <div class="ctrl-card">
+      <div class="ctrl-title">Subdivisão</div>
+      <div class="sub-grid" id="subGrid">
+        <button class="sub-btn active" data-sub="1" onclick="setSubdivision(this)">♩ Inteira</button>
+        <button class="sub-btn" data-sub="2" onclick="setSubdivision(this)">♩♩ ×2</button>
+        <button class="sub-btn" data-sub="3" onclick="setSubdivision(this)">Tri plet</button>
+        <button class="sub-btn" data-sub="4" onclick="setSubdivision(this)">♬ ×4</button>
+      </div>
+    </div>
+
+    <!-- Sons -->
+    <div class="ctrl-card sound-card">
+      <div class="ctrl-title">Som do clique</div>
+      <div class="sound-grid">
+        <button class="sound-btn active" data-sound="click" onclick="setSound(this)">
+          <div class="sound-icon">🔵</div>
+          <div class="sound-name">Click</div>
+        </button>
+        <button class="sound-btn" data-sound="beep" onclick="setSound(this)">
+          <div class="sound-icon">📡</div>
+          <div class="sound-name">Beep</div>
+        </button>
+        <button class="sound-btn" data-sound="wood" onclick="setSound(this)">
+          <div class="sound-icon">🥁</div>
+          <div class="sound-name">Wood</div>
+        </button>
+        <button class="sound-btn" data-sound="synth" onclick="setSound(this)">
+          <div class="sound-icon">🎛️</div>
+          <div class="sound-name">Synth</div>
+        </button>
+        <button class="sound-btn" data-sound="cowbell" onclick="setSound(this)">
+          <div class="sound-icon">🔔</div>
+          <div class="sound-name">Bell</div>
+        </button>
+        <button class="sound-btn" data-sound="laser" onclick="setSound(this)">
+          <div class="sound-icon">⚡</div>
+          <div class="sound-name">Laser</div>
+        </button>
+      </div>
+      <!-- Volume -->
+      <div style="margin-top:16px">
+        <div class="ctrl-title">Volume</div>
+        <div class="vol-row">
+          <svg class="vol-icon" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="80" oninput="setVolume(this.value)">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-space"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  AUDIO ENGINE
+// ══════════════════════════════════════════════════════
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let masterGain = audioCtx.createGain();
+masterGain.gain.value = 0.8;
+masterGain.connect(audioCtx.destination);
+
+// beatType: 'accent' | 'normal' | 'sub'
+function playSound(beatType) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const fn = { click:playClick, beep:playBeep, wood:playWood, synth:playSynth, cowbell:playCowbell, laser:playLaser };
+  (fn[currentSound] || fn.click)(now, beatType);
+}
+
+// ── helpers ──
+function osc(type, freq, dur, gainVal, now) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.connect(g); g.connect(masterGain);
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(gainVal, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  o.start(now); o.stop(now + dur + 0.01);
+}
+
+function noiseBurst(dur, filterFreq, gainVal, now) {
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random()*2-1) * Math.exp(-i/(data.length*.15));
+  const src = audioCtx.createBufferSource();
+  const filt = audioCtx.createBiquadFilter();
+  const g = audioCtx.createGain();
+  src.buffer = buf; filt.type = 'bandpass'; filt.frequency.value = filterFreq; filt.Q.value = .5;
+  src.connect(filt); filt.connect(g); g.connect(masterGain);
+  g.gain.setValueAtTime(gainVal, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  src.start(now);
+}
+
+// ── Click ──
+function playClick(now, t) {
+  if (t === 'accent') {
+    noiseBurst(0.05, 3200, 1.3, now);
+    // extra high ping on accent
+    osc('sine', 1800, 0.12, 0.5, now);
+  } else if (t === 'normal') {
+    noiseBurst(0.04, 1600, 0.8, now);
+  } else {
+    noiseBurst(0.025, 1000, 0.35, now);
+  }
+}
+
+// ── Beep ──
+function playBeep(now, t) {
+  if (t === 'accent') {
+    osc('sine', 1760, 0.14, 0.8, now);
+    osc('sine', 2093, 0.1, 0.35, now);  // added 5th interval
+  } else if (t === 'normal') {
+    osc('sine', 880, 0.1, 0.5, now);
+  } else {
+    osc('sine', 660, 0.06, 0.25, now);
+  }
+}
+
+// ── Wood ──
+function playWood(now, t) {
+  if (t === 'accent') {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(masterGain); o.type = 'triangle';
+    o.frequency.setValueAtTime(1100, now);
+    o.frequency.exponentialRampToValueAtTime(350, now + 0.08);
+    g.gain.setValueAtTime(1.0, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    o.start(now); o.stop(now + 0.11);
+  } else if (t === 'normal') {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(masterGain); o.type = 'triangle';
+    o.frequency.setValueAtTime(600, now);
+    o.frequency.exponentialRampToValueAtTime(250, now + 0.07);
+    g.gain.setValueAtTime(0.65, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    o.start(now); o.stop(now + 0.09);
+  } else {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(masterGain); o.type = 'triangle';
+    o.frequency.setValueAtTime(400, now);
+    o.frequency.exponentialRampToValueAtTime(180, now + 0.05);
+    g.gain.setValueAtTime(0.35, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+    o.start(now); o.stop(now + 0.07);
+  }
+}
+
+// ── Synth ──
+function playSynth(now, t) {
+  const base = t === 'accent' ? 523 : t === 'normal' ? 330 : 220;
+  const gainVal = t === 'accent' ? 0.55 : t === 'normal' ? 0.38 : 0.2;
+  const dur = t === 'accent' ? 0.18 : 0.1;
+  [0, 0.012, 0.024].forEach((delay, i) => {
+    osc('sawtooth', base * (1 + i * 0.003), dur, gainVal * (1 - i * 0.2), now + delay);
+  });
+  if (t === 'accent') osc('sine', base * 2, 0.12, 0.3, now);  // octave ping
+}
+
+// ── Cowbell ──
+function playCowbell(now, t) {
+  const freqs = t === 'accent' ? [652, 1004] : t === 'normal' ? [543, 835] : [460, 710];
+  const gainVal = t === 'accent' ? 0.45 : t === 'normal' ? 0.3 : 0.15;
+  const dur = t === 'accent' ? 0.5 : t === 'normal' ? 0.28 : 0.15;
+  freqs.forEach(freq => osc('square', freq, dur, gainVal, now));
+}
+
+// ── Laser ──
+function playLaser(now, t) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.connect(g); g.connect(masterGain); o.type = 'sawtooth';
+  if (t === 'accent') {
+    o.frequency.setValueAtTime(300, now);
+    o.frequency.exponentialRampToValueAtTime(2400, now + 0.04);  // UP sweep
+    o.frequency.exponentialRampToValueAtTime(180, now + 0.15);
+    g.gain.setValueAtTime(0.7, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    o.start(now); o.stop(now + 0.19);
+  } else if (t === 'normal') {
+    o.frequency.setValueAtTime(1400, now);
+    o.frequency.exponentialRampToValueAtTime(150, now + 0.12);
+    g.gain.setValueAtTime(0.4, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    o.start(now); o.stop(now + 0.15);
+  } else {
+    o.frequency.setValueAtTime(800, now);
+    o.frequency.exponentialRampToValueAtTime(120, now + 0.07);
+    g.gain.setValueAtTime(0.2, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    o.start(now); o.stop(now + 0.09);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let bpm = 120;
+let beatsPerMeasure = 4;
+let subdivision = 1;
+let currentSound = 'click';
+let isPlaying = false;
+let currentBeat = 0;
+let currentSubBeat = 0;
+let schedulerTimer = null;
+let nextBeatTime = 0;
+let tapTimes = [];
+
+const SCHEDULE_AHEAD = 0.1;
+const LOOK_AHEAD = 25;
+
+// ══════════════════════════════════════════════════════
+//  BPM
+// ══════════════════════════════════════════════════════
+function setBPM(val) {
+  bpm = Math.max(20, Math.min(300, val));
+  document.getElementById('bpmDisplay').textContent = bpm;
+  document.getElementById('bpmSlider').value = bpm;
+  updateSliderBg();
+}
+
+function adjustBPM(delta) {
+  setBPM(bpm + delta);
+  flashBPM();
+}
+
+function flashBPM() {
+  const el = document.getElementById('bpmDisplay');
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 150);
+}
+
+function updateSliderBg() {
+  const slider = document.getElementById('bpmSlider');
+  const pct = ((bpm - 20) / (300 - 20)) * 100;
+  slider.style.setProperty('--pct', pct + '%');
+}
+
+function setVolume(val) {
+  masterGain.gain.value = val / 100;
+  const slider = document.getElementById('volSlider');
+  slider.style.setProperty('--vol', val + '%');
+}
+
+// ══════════════════════════════════════════════════════
+//  TAP TEMPO
+// ══════════════════════════════════════════════════════
+function tapTempo() {
+  const now = performance.now();
+  tapTimes.push(now);
+  if (tapTimes.length > 8) tapTimes.shift();
+  if (tapTimes.length >= 2) {
+    const intervals = [];
+    for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i-1]);
+    const avg = intervals.reduce((a,b) => a+b) / intervals.length;
+    setBPM(Math.round(60000 / avg));
+  }
+  // Reset if last tap was > 2s ago
+  if (tapTimes.length >= 2 && now - tapTimes[tapTimes.length - 2] > 2000) tapTimes = [now];
+}
+
+// ══════════════════════════════════════════════════════
+//  SIGNATURE & SUBDIVISION
+// ══════════════════════════════════════════════════════
+function setSignature(btn) {
+  document.querySelectorAll('.sig-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  beatsPerMeasure = +btn.dataset.beats;
+  currentBeat = 0;
+  buildLEDs();
+}
+
+function setSubdivision(btn) {
+  document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  subdivision = +btn.dataset.sub;
+  currentSubBeat = 0;
+}
+
+function setSound(btn) {
+  document.querySelectorAll('.sound-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSound = btn.dataset.sound;
+}
+
+// ══════════════════════════════════════════════════════
+//  LEDs
+// ══════════════════════════════════════════════════════
+function buildLEDs() {
+  const container = document.getElementById('beatLeds');
+  container.innerHTML = '';
+  for (let i = 0; i < beatsPerMeasure; i++) {
+    const led = document.createElement('div');
+    led.className = 'beat-led';
+    led.id = 'led-' + i;
+    container.appendChild(led);
+  }
+}
+
+function flashLED(beat, beatType) {
+  if (beatType === 'sub') return; // subdivisões não acendem LED principal
+  document.querySelectorAll('.beat-led').forEach(l => l.classList.remove('beat1','beat2'));
+  const led = document.getElementById('led-' + beat);
+  if (led) {
+    led.classList.add(beatType === 'accent' ? 'beat1' : 'beat2');
+    setTimeout(() => led.classList.remove('beat1','beat2'), 160);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  PENDULUM
+// ══════════════════════════════════════════════════════
+let pendulumDir = 1;
+let pendulumPos = 50;
+
+function movePendulum(isAccent) {
+  pendulumDir *= -1;
+  pendulumPos = pendulumDir === 1 ? 92 : 8;
+  const ball = document.getElementById('pendulumBall');
+  ball.style.left = pendulumPos + '%';
+  if (isAccent) {
+    ball.classList.add('accent');
+    setTimeout(() => ball.classList.remove('accent'), 100);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  SCHEDULER (Web Audio Clock)
+// ══════════════════════════════════════════════════════
+function scheduleNote(time, beatType, beatSnap) {
+  const delta = time - audioCtx.currentTime;
+  setTimeout(() => {
+    if (!isPlaying) return;
+    playSound(beatType);
+    flashLED(beatSnap, beatType);
+    movePendulum(beatType === 'accent');
+    if (beatType !== 'sub') flashBPM();
+  }, delta * 1000);
+}
+
+function scheduler() {
+  const beatDuration = 60 / bpm;
+  const subDuration = beatDuration / subdivision;
+
+  while (nextBeatTime < audioCtx.currentTime + SCHEDULE_AHEAD) {
+    const isMainBeat = currentSubBeat === 0;
+    const beatType = isMainBeat
+      ? (currentBeat === 0 ? 'accent' : 'normal')
+      : 'sub';
+    const beatSnap = currentBeat; // capture before mutation
+    scheduleNote(nextBeatTime, beatType, beatSnap);
+    nextBeatTime += subDuration;
+    currentSubBeat = (currentSubBeat + 1) % subdivision;
+    if (currentSubBeat === 0) currentBeat = (currentBeat + 1) % beatsPerMeasure;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  PLAY / STOP
+// ══════════════════════════════════════════════════════
+function togglePlay() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  isPlaying = !isPlaying;
+
+  const btn = document.getElementById('btnPlay');
+  const icon = document.getElementById('playIcon');
+
+  if (isPlaying) {
+    currentBeat = 0;
+    currentSubBeat = 0;
+    nextBeatTime = audioCtx.currentTime + 0.05;
+    schedulerTimer = setInterval(scheduler, LOOK_AHEAD);
+    btn.classList.add('playing');
+    icon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    icon.style.marginLeft = '0';
+  } else {
+    clearInterval(schedulerTimer);
+    schedulerTimer = null;
+    btn.classList.remove('playing');
+    icon.innerHTML = '<polygon points="5,3 19,12 5,21"/>';
+    icon.style.marginLeft = '3px';
+    document.querySelectorAll('.beat-led').forEach(l => l.classList.remove('beat1','beat2'));
+    document.getElementById('pendulumBall').style.left = '50%';
+    pendulumPos = 50; pendulumDir = 1;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  BACKGROUND CANVAS — Particle grid
+// ══════════════════════════════════════════════════════
+(function() {
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function init() {
+    particles = [];
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3,
+        r: Math.random() * 1.5 + .5,
+        alpha: Math.random() * .4 + .05,
+        color: Math.random() > .7 ? '#ff3cac' : '#00b4ff',
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(0,180,255,${.06 * (1 - dist/120)})`;
+          ctx.lineWidth = .5;
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Dots
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color.replace(')', `,${p.alpha})`).replace('rgb(', 'rgba(').replace('#00b4ff', 'rgba(0,180,255,').replace('#ff3cac', 'rgba(255,60,172,') + ')';
+      // simpler approach
+      ctx.fillStyle = p.color + Math.round(p.alpha * 255).toString(16).padStart(2,'0');
+      ctx.fill();
+
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { resize(); init(); });
+  resize(); init(); draw();
+})();
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+buildLEDs();
+updateSliderBg();
+setBPM(120);
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  if (e.code === 'ArrowUp') adjustBPM(1);
+  if (e.code === 'ArrowDown') adjustBPM(-1);
+  if (e.key === 't' || e.key === 'T') tapTempo();
+});
+</script>
+</body>
+</html>

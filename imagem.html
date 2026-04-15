@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImageForge - Editor de Imagens Profissional</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --app-header-h: 80px;
+            --app-status-h: 36px;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0f0f;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3a3a3a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a4a4a;
+        }
+
+        /* Canvas wrapper */
+        /* Área única do “canvas”: fundo xadrez + upload ou imagem centralizados */
+        .canvas-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+            background: 
+                linear-gradient(45deg, #1a1a1a 25%, transparent 25%),
+                linear-gradient(-45deg, #1a1a1a 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #1a1a1a 75%),
+                linear-gradient(-45deg, transparent 75%, #1a1a1a 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            background-color: #141414;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .canvas-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1 1 0%;
+            min-width: 0;
+            min-height: 0;
+            width: 100%;
+            align-self: stretch;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .canvas-wrapper.paint-mode #mainCanvas {
+            cursor: crosshair;
+        }
+
+        #mainCanvas {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            cursor: crosshair;
+            image-rendering: auto;
+            transform-origin: center center;
+        }
+
+        /* Crop overlay */
+        .crop-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .crop-box {
+            position: absolute;
+            border: 2px dashed #fff;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6);
+            pointer-events: all;
+            cursor: move;
+        }
+
+        .crop-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(to right, rgba(255,255,255,0.3) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.3) 1px, transparent 1px);
+            background-size: 33.33% 33.33%;
+            pointer-events: none;
+        }
+
+        /* Crop helper text */
+        .crop-helper {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(99, 102, 241, 0.9);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        /* Crop dimension display */
+        .crop-dimensions {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-family: monospace;
+            pointer-events: none;
+        }
+
+        /* Crop handles */
+        .crop-handle {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #fff;
+            border: 2px solid #6366f1;
+            border-radius: 50%;
+            pointer-events: all;
+            z-index: 11;
+            transition: transform 0.1s ease;
+        }
+
+        .crop-handle:hover {
+            transform: scale(1.2);
+            background: #6366f1;
+        }
+
+        .crop-handle.nw { top: -7px; left: -7px; cursor: nw-resize; }
+        .crop-handle.n { top: -7px; left: 50%; margin-left: -7px; cursor: n-resize; }
+        .crop-handle.ne { top: -7px; right: -7px; cursor: ne-resize; }
+        .crop-handle.e { top: 50%; margin-top: -7px; right: -7px; cursor: e-resize; }
+        .crop-handle.se { bottom: -7px; right: -7px; cursor: se-resize; }
+        .crop-handle.s { bottom: -7px; left: 50%; margin-left: -7px; cursor: s-resize; }
+        .crop-handle.sw { bottom: -7px; left: -7px; cursor: sw-resize; }
+        .crop-handle.w { top: 50%; margin-top: -7px; left: -7px; cursor: w-resize; }
+
+        /* Toolbar — altura total da coluna (sem “buraco” em baixo) */
+        .toolbar {
+            background: #1a1a1a;
+            border-right: 1px solid #2a2a2a;
+            padding: 16px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            align-self: stretch;
+            min-height: 0;
+            width: auto;
+        }
+
+        .app-header {
+            min-height: var(--app-header-h);
+            flex-shrink: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .header-actions .btn {
+            padding: 9px 18px;
+            font-size: 13px;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+
+        .header-actions .btn svg {
+            flex-shrink: 0;
+        }
+
+        .paint-tool-btn {
+            padding: 6px 10px;
+            font-size: 11px;
+            border-radius: 8px;
+            border: 1px solid #3a3a3a;
+            background: #2a2a2a;
+            color: #e5e5e5;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .paint-tool-btn:hover {
+            border-color: #6366f1;
+            background: #333;
+        }
+
+        .paint-tool-btn.active {
+            border-color: #6366f1;
+            background: #6366f1;
+            color: #fff;
+        }
+
+        .paint-swatch {
+            width: 100%;
+            height: 36px;
+            border-radius: 8px;
+            border: 2px solid #3a3a3a;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .tool-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 8px;
+            border: none;
+            background: transparent;
+            color: #a0a0a0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 11px;
+            min-width: 70px;
+        }
+
+        .tool-btn:hover {
+            background: #2a2a2a;
+            color: #fff;
+        }
+
+        .tool-btn.active {
+            background: #6366f1;
+            color: #fff;
+        }
+
+        .tool-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .tool-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .tool-separator {
+            height: 1px;
+            background: #2a2a2a;
+            margin: 8px 0;
+        }
+
+        /* Painel de opções (sempre visível ao lado da toolbar quando há ferramenta ativa) */
+        .sliders-panel {
+            width: 288px;
+            flex-shrink: 0;
+            align-self: stretch;
+            background: #1a1a1a;
+            border-right: 1px solid #2a2a2a;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        .sliders-panel .tab-content.active {
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .sliders-panel #filtersContent.tab-content.active {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .sliders-panel .zoom-controls {
+            flex-wrap: wrap;
+        }
+
+        .sliders-panel #zoomSlider {
+            width: 100% !important;
+            max-width: 100%;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 160px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+
+        .slider-value {
+            background: #2a2a2a;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #fff;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #2a2a2a;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.4);
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        /* Upload zone */
+        .upload-zone {
+            border: 2px dashed #3a3a3a;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .upload-zone:hover {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .upload-zone.dragover {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        /* Card de upload no centro da área visível (abaixo do header, acima da status bar) */
+        .upload-shell-center {
+            position: fixed;
+            z-index: 40;
+            left: 0;
+            right: 0;
+            top: var(--app-header-h);
+            bottom: var(--app-status-h);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            pointer-events: none;
+        }
+
+        .upload-shell-center .upload-zone {
+            pointer-events: auto;
+            width: 100%;
+            max-width: 28rem;
+        }
+
+        .upload-shell-center.hidden {
+            display: none !important;
+        }
+
+        /* Filter buttons */
+        .filter-btn {
+            padding: 8px 16px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover {
+            background: #3a3a3a;
+        }
+
+        .filter-btn.active {
+            background: #6366f1;
+            border-color: #6366f1;
+        }
+
+        /* Aspect ratio buttons */
+        .ratio-btn {
+            padding: 6px 12px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .ratio-btn:hover {
+            background: #3a3a3a;
+        }
+
+        .ratio-btn.active {
+            background: #6366f1;
+            border-color: #6366f1;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 24px;
+            width: 90%;
+            max-width: 480px;
+            border: 1px solid #2a2a2a;
+            transform: scale(0.9);
+            transition: transform 0.2s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Preview thumbnail */
+        .preview-thumb {
+            background: #0f0f0f;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .preview-thumb img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 4px;
+        }
+
+        /* Form inputs */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #a0a0a0;
+            margin-bottom: 8px;
+        }
+
+        .form-group select,
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input[type="text"]:focus {
+            border-color: #6366f1;
+        }
+
+        .form-group select option {
+            background: #1a1a1a;
+        }
+
+        /* Quality slider in modal */
+        .quality-slider {
+            margin-top: 12px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: #6366f1;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #5558e3;
+        }
+
+        .btn-secondary {
+            background: #2a2a2a;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #3a3a3a;
+        }
+
+        .btn-success {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #1ea550;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Crop controls */
+        .crop-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #22c55e;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .notification.error {
+            background: #ef4444;
+        }
+
+        /* History indicators */
+        .history-indicator {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #a0a0a0;
+        }
+
+        /* Status bar */
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1a1a;
+            border-top: 1px solid #2a2a2a;
+            padding: 6px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #666;
+            z-index: 100;
+        }
+
+        .status-bar .dimensions {
+            font-family: monospace;
+            color: #888;
+        }
+
+        /* Keyboard shortcut hints */
+        .kbd {
+            display: inline-block;
+            background: #2a2a2a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-family: monospace;
+            border: 1px solid #3a3a3a;
+        }
+
+        /* Zoom controls */
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .zoom-value {
+            font-size: 12px;
+            color: #a0a0a0;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* Tab system for filters */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Reset all button */
+        .reset-btn {
+            padding: 6px 12px;
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            color: #ef4444;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .back-to-devlib {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #a0a0a0;
+            background: #141414;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            text-decoration: none;
+            flex-shrink: 0;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .back-to-devlib:hover {
+            color: #fff;
+            border-color: #6366f1;
+            background: #1f1f2e;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+    <!-- Header -->
+    <header class="app-header flex items-center justify-between px-5 sm:px-6 py-3 bg-[#1a1a1a] border-b border-[#2a2a2a] gap-3">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+            <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div class="min-w-0 leading-tight">
+                <h1 class="text-base sm:text-lg font-semibold truncate">ImageForge</h1>
+                <p class="text-[11px] sm:text-xs text-[#a0a0a0] truncate">Editor de Imagens Profissional</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button type="button" id="resetAllBtn" class="btn btn-secondary" disabled>
+                <span class="flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span class="hidden sm:inline">Resetar Tudo</span><span class="sm:hidden">Reset</span>
+                </span>
+            </button>
+            <button type="button" id="downloadBtn" class="btn btn-primary" disabled>
+                <span class="flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Baixar
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Carregar imagem: centro da área visível (fixo) -->
+    <div id="uploadShell" class="upload-shell-center">
+        <div id="uploadZone" class="upload-zone shadow-lg shadow-black/20">
+            <input type="file" id="fileInput" accept="image/*" class="hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mx-auto mb-4 text-[#6366f1]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <h3 class="text-lg font-semibold mb-2">Carregar Imagem</h3>
+            <p class="text-sm text-[#a0a0a0] mb-4">Arraste e solte uma imagem aqui ou clique para selecionar</p>
+            <p class="text-xs text-[#666]">Formatos: JPG, PNG, WebP, GIF, BMP, TIFF</p>
+        </div>
+    </div>
+
+    <!-- Main Content (pb reserva altura da status bar fixa) -->
+    <div class="flex flex-1 min-h-0 overflow-hidden pb-9 items-stretch">
+        <aside class="toolbar">
+            <button class="tool-btn" id="uploadBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                Upload
+            </button>
+
+            <div class="tool-separator"></div>
+
+            <button class="tool-btn" id="cropBtn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+                Crop
+            </button>
+
+            <button class="tool-btn" id="adjustBtn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                Ajustes
+            </button>
+
+            <button class="tool-btn" id="filtersBtn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                Filtros
+            </button>
+
+            <button class="tool-btn" id="rotateBtn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Girar
+            </button>
+
+            <button class="tool-btn" id="zoomToolBtn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                </svg>
+                Zoom
+            </button>
+
+            <button class="tool-btn" id="paintBtn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                Pintar
+            </button>
+
+            <div class="tool-separator"></div>
+
+            <button class="tool-btn" id="undoBtn" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+                Desfazer
+            </button>
+        </aside>
+
+        <div id="slidersPanel" class="sliders-panel hidden">
+                <!-- Adjustments Content -->
+                <div id="adjustContent" class="tab-content">
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Brilho</span>
+                            <span class="slider-value" id="brightnessValue">0</span>
+                        </div>
+                        <input type="range" id="brightnessSlider" min="-100" max="100" value="0">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Contraste</span>
+                            <span class="slider-value" id="contrastValue">0</span>
+                        </div>
+                        <input type="range" id="contrastSlider" min="-100" max="100" value="0">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Saturação</span>
+                            <span class="slider-value" id="saturationValue">0</span>
+                        </div>
+                        <input type="range" id="saturationSlider" min="-100" max="100" value="0">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Exposição</span>
+                            <span class="slider-value" id="exposureValue">0</span>
+                        </div>
+                        <input type="range" id="exposureSlider" min="-100" max="100" value="0">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Temperature</span>
+                            <span class="slider-value" id="temperatureValue">0</span>
+                        </div>
+                        <input type="range" id="temperatureSlider" min="-100" max="100" value="0">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Matiz</span>
+                            <span class="slider-value" id="hueValue">0</span>
+                        </div>
+                        <input type="range" id="hueSlider" min="0" max="360" value="0">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Desfoque</span>
+                            <span class="slider-value" id="blurValue">0</span>
+                        </div>
+                        <input type="range" id="blurSlider" min="0" max="10" value="0" step="0.5">
+                    </div>
+                    <div class="slider-group flex items-end">
+                        <button class="reset-btn" onclick="resetAdjustments()">Resetar Ajustes</button>
+                    </div>
+                </div>
+
+                <!-- Filters Content -->
+                <div id="filtersContent" class="tab-content">
+                    <button class="filter-btn active" data-filter="none">Normal</button>
+                    <button class="filter-btn" data-filter="grayscale(100%)">Preto e Branco</button>
+                    <button class="filter-btn" data-filter="sepia(100%)">Sépia</button>
+                    <button class="filter-btn" data-filter="saturate(200%)">Vibrante</button>
+                    <button class="filter-btn" data-filter="saturate(50%)">Desaturado</button>
+                    <button class="filter-btn" data-filter="hue-rotate(90deg)">Colorido</button>
+                    <button class="filter-btn" data-filter="hue-rotate(180deg)">Aurora</button>
+                    <button class="filter-btn" data-filter="hue-rotate(270deg)">Crepúsculo</button>
+                    <button class="filter-btn" data-filter="invert(100%)">Inverter</button>
+                    <button class="filter-btn" data-filter="contrast(150%) saturate(150%)">Dramático</button>
+                    <button class="filter-btn" data-filter="brightness(110%) contrast(110%) saturate(130%)">Fresco</button>
+                    <button class="filter-btn" data-filter="brightness(110%) saturate(90%) hue-rotate(-10deg)">Quente</button>
+                    <button class="filter-btn" data-filter="opacity(80%) brightness(110%) contrast(120%)">Neve</button>
+                    <button class="filter-btn" data-filter="brightness(80%) contrast(120%) saturate(80%)">Noir</button>
+                    <button class="filter-btn" data-filter="contrast(90%) brightness(90%) saturate(150%) hue-rotate(-20deg)">Vintage</button>
+                    <button class="filter-btn" data-filter="brightness(90%) contrast(110%) saturate(120%) hue-rotate(10deg)">Fade</button>
+                    <button class="filter-btn" data-filter="contrast(130%) brightness(90%)">Alto Contraste</button>
+                    <button class="filter-btn" data-filter="brightness(100%) contrast(100%) saturate(100%) hue-rotate(0deg) blur(0px)">Limpo</button>
+                </div>
+
+                <!-- Crop Content -->
+                <div id="cropContent" class="tab-content">
+                    <div class="flex items-center gap-4 flex-wrap">
+                        <div class="flex flex-col gap-2 w-full">
+                            <span class="text-xs text-[#a0a0a0]">Proporção:</span>
+                            <div class="flex flex-wrap gap-2">
+                            <button class="ratio-btn active" data-ratio="none">Livre</button>
+                            <button class="ratio-btn" data-ratio="1:1">1:1</button>
+                            <button class="ratio-btn" data-ratio="4:3">4:3</button>
+                            <button class="ratio-btn" data-ratio="3:2">3:2</button>
+                            <button class="ratio-btn" data-ratio="16:9">16:9</button>
+                            <button class="ratio-btn" data-ratio="2:3">2:3</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-success w-full flex items-center justify-center" id="applyCropBtn">
+                            <span class="flex items-center gap-2 text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                Aplicar Crop
+                            </span>
+                        </button>
+                        <button type="button" class="btn btn-danger w-full flex items-center justify-center" id="cancelCropBtn">
+                            <span class="flex items-center gap-2 text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                Cancelar
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rotate Content -->
+                <div id="rotateContent" class="tab-content">
+                    <div class="flex flex-col gap-2 w-full">
+                        <button type="button" class="btn btn-secondary w-full flex items-center justify-center" id="rotateL90Btn">
+                            <span class="flex items-center gap-2 text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                90° Esquerda
+                            </span>
+                        </button>
+                        <button type="button" class="btn btn-secondary w-full flex items-center justify-center" id="rotateR90Btn">
+                            <span class="flex items-center gap-2 text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" style="transform: scaleX(-1)" />
+                                </svg>
+                                90° Direita
+                            </span>
+                        </button>
+                        <button type="button" class="btn btn-secondary w-full flex items-center justify-center" id="flipHBtn">
+                            <span class="flex items-center gap-2 text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                </svg>
+                                Flip H
+                            </span>
+                        </button>
+                        <button type="button" class="btn btn-secondary w-full flex items-center justify-center" id="flipVBtn">
+                            <span class="flex items-center gap-2 text-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+                                </svg>
+                                Flip V
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Paint Content -->
+                <div id="paintContent" class="tab-content">
+                    <div class="flex flex-col gap-3 w-full">
+                        <div>
+                            <span class="text-xs text-[#a0a0a0] block mb-1">Cor</span>
+                            <input type="color" id="paintColorInput" class="paint-swatch" value="#6366f1" title="Cor">
+                        </div>
+                        <div>
+                            <div class="slider-label mb-1">
+                                <span class="text-xs text-[#a0a0a0]">Tamanho</span>
+                                <span class="slider-value" id="paintSizeValue">8</span>
+                            </div>
+                            <input type="range" id="paintSizeSlider" min="1" max="80" value="8">
+                        </div>
+                        <div>
+                            <span class="text-xs text-[#a0a0a0] block mb-2">Ferramenta</span>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" class="paint-tool-btn active" data-paint-tool="brush">Pincel</button>
+                                <button type="button" class="paint-tool-btn" data-paint-tool="soft">Suave</button>
+                                <button type="button" class="paint-tool-btn" data-paint-tool="pencil">Lápis</button>
+                                <button type="button" class="paint-tool-btn" data-paint-tool="spray">Spray</button>
+                                <button type="button" class="paint-tool-btn" data-paint-tool="fill">Balde</button>
+                                <button type="button" class="paint-tool-btn" data-paint-tool="eraser">Borracha</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zoom Content -->
+                <div id="zoomContent" class="tab-content">
+                    <div class="zoom-controls">
+                        <button class="btn btn-secondary" id="zoomOutBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7" />
+                            </svg>
+                        </button>
+                        <input type="range" id="zoomSlider" min="25" max="400" value="100" style="width: 200px;">
+                        <button class="btn btn-secondary" id="zoomInBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                            </svg>
+                        </button>
+                        <span class="zoom-value" id="zoomValue">100%</span>
+                        <button class="reset-btn" id="resetZoomBtn">Reset</button>
+                    </div>
+                </div>
+        </div>
+
+        <!-- Canvas Area -->
+        <main class="flex-1 flex flex-col overflow-hidden min-h-0 min-w-0">
+            <div id="canvasArea" class="flex-1 min-h-0 w-full p-6 overflow-hidden flex flex-col">
+                <!-- Fundo xadrez: canvas com imagem -->
+                <div id="canvasWorkspace" class="canvas-container flex-1 min-h-0 w-full">
+                    <div id="canvasContainer" class="canvas-inner hidden">
+                        <div class="canvas-wrapper" id="canvasWrapper">
+                            <canvas id="mainCanvas"></canvas>
+                            <div id="cropOverlay" class="crop-overlay hidden">
+                                <div id="cropBox" class="crop-box hidden">
+                                    <div id="cropDimensions" class="crop-dimensions"></div>
+                                    <div class="crop-handle nw" data-handle="nw"></div>
+                                    <div class="crop-handle n" data-handle="n"></div>
+                                    <div class="crop-handle ne" data-handle="ne"></div>
+                                    <div class="crop-handle e" data-handle="e"></div>
+                                    <div class="crop-handle se" data-handle="se"></div>
+                                    <div class="crop-handle s" data-handle="s"></div>
+                                    <div class="crop-handle sw" data-handle="sw"></div>
+                                    <div class="crop-handle w" data-handle="w"></div>
+                                    <div id="cropHelper" class="crop-helper">Arraste para mover • Enter para aplicar • ESC para cancelar</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Download Modal -->
+    <div id="downloadModal" class="modal-overlay">
+        <div class="modal">
+            <h3>Exportar Imagem</h3>
+            <div class="preview-thumb">
+                <img id="previewImage" src="" alt="Preview">
+            </div>
+            <div class="form-group">
+                <label>Nome do arquivo</label>
+                <input type="text" id="filenameInput" value="imagem-editada">
+            </div>
+            <div class="form-group">
+                <label>Formato</label>
+                <select id="formatSelect">
+                    <option value="png">PNG (.png)</option>
+                    <option value="jpeg">JPEG (.jpg)</option>
+                    <option value="webp">WebP (.webp)</option>
+                    <option value="gif">GIF (.gif)</option>
+                    <option value="bmp">BMP (.bmp)</option>
+                    <option value="tiff">TIFF (.tiff)</option>
+                </select>
+            </div>
+            <div class="form-group quality-slider" id="qualityGroup">
+                <label>Qualidade: <span id="qualityLabel">90</span>%</label>
+                <input type="range" id="qualitySlider" min="10" max="100" value="90">
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button class="btn btn-secondary flex-1" id="cancelDownload">Cancelar</button>
+                <button class="btn btn-primary flex-1" id="confirmDownload">Baixar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="flex items-center gap-4">
+            <span id="imageDimensions"></span>
+            <span id="imageFormat"></span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="kbd">Ctrl+Z</span> Desfazer
+            <span class="kbd">Enter</span> Aplicar Crop
+            <span class="kbd">ESC</span> Cancelar
+        </div>
+    </div>
+
+    <script>
+        // ========== State Management ==========
+        const state = {
+            image: null,
+            originalImage: null,
+            canvas: null,
+            ctx: null,
+            currentFilter: 'none',
+            adjustments: {
+                brightness: 0,
+                contrast: 0,
+                saturation: 0,
+                exposure: 0,
+                temperature: 0,
+                hue: 0,
+                blur: 0
+            },
+            zoom: 100,
+            rotation: 0,
+            flipH: false,
+            flipV: false,
+            crop: {
+                active: false,
+                x: 0,
+                y: 0,
+                width: 0,
+                height: 0,
+                ratio: 'none'
+            },
+            history: [],
+            historyIndex: -1,
+            originalFile: null,
+            isDragging: false,
+            dragType: null,
+            dragStartX: 0,
+            dragStartY: 0,
+            cropStartX: 0,
+            cropStartY: 0,
+            cropStartWidth: 0,
+            cropStartHeight: 0,
+            paintTool: 'brush',
+            paintColor: '#6366f1',
+            paintSize: 8,
+            paintActive: false,
+            paintBufferCanvas: null,
+            paintLast: null,
+            paintDrawing: false
+        };
+
+        // ========== DOM Elements ==========
+        const elements = {
+            fileInput: document.getElementById('fileInput'),
+            uploadZone: document.getElementById('uploadZone'),
+            uploadShell: document.getElementById('uploadShell'),
+            canvasContainer: document.getElementById('canvasContainer'),
+            canvasArea: document.getElementById('canvasArea'),
+            mainCanvas: document.getElementById('mainCanvas'),
+            cropOverlay: document.getElementById('cropOverlay'),
+            cropBox: document.getElementById('cropBox'),
+            slidersPanel: document.getElementById('slidersPanel'),
+            downloadBtn: document.getElementById('downloadBtn'),
+            resetAllBtn: document.getElementById('resetAllBtn'),
+            notification: document.getElementById('notification'),
+            downloadModal: document.getElementById('downloadModal'),
+            canvasWrapper: document.getElementById('canvasWrapper')
+        };
+
+        // ========== Tool Buttons ==========
+        const toolButtons = {
+            upload: document.getElementById('uploadBtn'),
+            crop: document.getElementById('cropBtn'),
+            adjust: document.getElementById('adjustBtn'),
+            filters: document.getElementById('filtersBtn'),
+            rotate: document.getElementById('rotateBtn'),
+            zoomTool: document.getElementById('zoomToolBtn'),
+            paint: document.getElementById('paintBtn'),
+            undo: document.getElementById('undoBtn')
+        };
+
+        // ========== Initialize ==========
+        function init() {
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            // Upload
+            elements.uploadZone.addEventListener('click', () => elements.fileInput.click());
+            elements.fileInput.addEventListener('change', handleFileSelect);
+            elements.uploadZone.addEventListener('dragover', handleDragOver);
+            elements.uploadZone.addEventListener('dragleave', handleDragLeave);
+            elements.uploadZone.addEventListener('drop', handleDrop);
+
+            // Tool buttons
+            toolButtons.upload.addEventListener('click', () => elements.fileInput.click());
+            toolButtons.crop.addEventListener('click', () => toggleTool('crop'));
+            toolButtons.adjust.addEventListener('click', () => toggleTool('adjust'));
+            toolButtons.filters.addEventListener('click', () => toggleTool('filters'));
+            toolButtons.rotate.addEventListener('click', () => toggleTool('rotate'));
+            toolButtons.zoomTool.addEventListener('click', () => toggleTool('zoomTool'));
+            toolButtons.paint.addEventListener('click', () => toggleTool('paint'));
+            toolButtons.undo.addEventListener('click', undo);
+
+            // Reset all
+            elements.resetAllBtn.addEventListener('click', resetAll);
+
+            // Download
+            elements.downloadBtn.addEventListener('click', openDownloadModal);
+            document.getElementById('cancelDownload').addEventListener('click', closeDownloadModal);
+            document.getElementById('confirmDownload').addEventListener('click', downloadImage);
+            
+            // Format select
+            document.getElementById('formatSelect').addEventListener('change', updateQualityVisibility);
+            document.getElementById('qualitySlider').addEventListener('input', updateQualityLabel);
+
+            // Sliders
+            setupAdjustmentSliders();
+            setupFilterButtons();
+            setupCropControls();
+            setupRotateControls();
+            setupZoomControls();
+            setupPaintTool();
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboard);
+        }
+
+        // ========== File Handling ==========
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) loadImage(file);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            elements.uploadZone.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            elements.uploadZone.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            elements.uploadZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        }
+
+        function loadImage(file) {
+            state.originalFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    state.image = img;
+                    state.originalImage = img;
+                    state.history = [];
+                    state.historyIndex = -1;
+                    initCanvas();
+                    enableTools();
+                    updateStatusBar();
+                    showNotification('Imagem carregada com sucesso!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function initCanvas() {
+            const canvas = elements.mainCanvas;
+            const ctx = canvas.getContext('2d');
+            
+            // Calculate canvas size to fit container
+            const containerWidth = elements.canvasArea.clientWidth - 48;
+            const containerHeight = elements.canvasArea.clientHeight - 48;
+            const imgRatio = state.image.width / state.image.height;
+            const containerRatio = containerWidth / containerHeight;
+
+            let canvasWidth, canvasHeight;
+            if (imgRatio > containerRatio) {
+                canvasWidth = Math.min(containerWidth, state.image.width);
+                canvasHeight = canvasWidth / imgRatio;
+            } else {
+                canvasHeight = Math.min(containerHeight, state.image.height);
+                canvasWidth = canvasHeight * imgRatio;
+            }
+
+            canvas.width = state.image.width;
+            canvas.height = state.image.height;
+            canvas.style.width = canvasWidth + 'px';
+            canvas.style.height = canvasHeight + 'px';
+
+            state.canvas = canvas;
+            state.ctx = ctx;
+
+            ensurePaintBuffer();
+            clearPaintBuffer();
+
+            elements.uploadShell.classList.add('hidden');
+            elements.canvasContainer.classList.remove('hidden');
+
+            renderCanvas();
+            saveToHistory();
+
+            if (state.zoom !== 100 && canvas) {
+                canvas.style.transform = `scale(${state.zoom / 100})`;
+            }
+        }
+
+        // ========== Rendering ==========
+        function renderCanvas() {
+            if (!state.canvas || !state.image) return;
+
+            const ctx = state.ctx;
+            const canvas = state.canvas;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Save context state
+            ctx.save();
+
+            // Apply transformations
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            ctx.translate(centerX, centerY);
+            ctx.rotate((state.rotation * Math.PI) / 180);
+            ctx.scale(state.flipH ? -1 : 1, state.flipV ? -1 : 1);
+            ctx.translate(-centerX, -centerY);
+
+            // Draw image
+            ctx.drawImage(state.image, 0, 0);
+
+            if (state.paintBufferCanvas) {
+                ctx.drawImage(state.paintBufferCanvas, 0, 0);
+            }
+
+            // Restore context
+            ctx.restore();
+
+            // Apply CSS filters
+            applyFilters();
+        }
+
+        function ensurePaintBuffer() {
+            if (!state.canvas) return;
+            const w = state.canvas.width;
+            const h = state.canvas.height;
+            if (!state.paintBufferCanvas || state.paintBufferCanvas.width !== w || state.paintBufferCanvas.height !== h) {
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                state.paintBufferCanvas = c;
+            }
+        }
+
+        function clearPaintBuffer() {
+            if (!state.paintBufferCanvas) return;
+            const c = state.paintBufferCanvas;
+            c.getContext('2d').clearRect(0, 0, c.width, c.height);
+        }
+
+        function applyFilters() {
+            if (!state.canvas) return;
+
+            const filterString = generateFilterString();
+            state.canvas.style.filter = filterString;
+        }
+
+        function generateFilterString() {
+            const adj = state.adjustments;
+            let filters = [];
+
+            if (adj.brightness !== 0) {
+                filters.push(`brightness(${100 + adj.brightness}%)`);
+            }
+            if (adj.contrast !== 0) {
+                filters.push(`contrast(${100 + adj.contrast}%)`);
+            }
+            if (adj.saturation !== 0) {
+                filters.push(`saturate(${100 + adj.saturation}%)`);
+            }
+            if (adj.exposure !== 0) {
+                filters.push(`brightness(${100 + adj.exposure * 0.5}%)`);
+            }
+            if (adj.temperature !== 0) {
+                const temp = adj.temperature > 0 ? adj.temperature : Math.abs(adj.temperature) * -1;
+                filters.push(`sepia(${Math.abs(temp) / 2}%)`);
+                if (temp > 0) {
+                    filters.push(`hue-rotate(-${temp / 4}deg)`);
+                } else {
+                    filters.push(`hue-rotate(${Math.abs(temp) / 4}deg)`);
+                }
+            }
+            if (adj.hue !== 0) {
+                filters.push(`hue-rotate(${adj.hue}deg)`);
+            }
+            if (adj.blur > 0) {
+                filters.push(`blur(${adj.blur}px)`);
+            }
+
+            if (state.currentFilter !== 'none') {
+                filters.push(state.currentFilter);
+            }
+
+            return filters.length > 0 ? filters.join(' ') : 'none';
+        }
+
+        // ========== Tools ==========
+        function enableTools() {
+            toolButtons.crop.disabled = false;
+            toolButtons.adjust.disabled = false;
+            toolButtons.filters.disabled = false;
+            toolButtons.rotate.disabled = false;
+            toolButtons.zoomTool.disabled = false;
+            toolButtons.paint.disabled = false;
+            toolButtons.undo.disabled = false;
+            elements.downloadBtn.disabled = false;
+            elements.resetAllBtn.disabled = false;
+        }
+
+        function toggleTool(tool) {
+            if (tool !== 'paint' && state.paintActive) exitPaintMode();
+
+            const toolBtnKey = { filters: 'filters', adjust: 'adjust', crop: 'crop', rotate: 'rotate', zoomTool: 'zoomTool', paint: 'paint' }[tool];
+            // Update active state
+            Object.values(toolButtons).forEach(btn => btn.classList.remove('active'));
+            if (toolBtnKey) toolButtons[toolBtnKey]?.classList.add('active');
+
+            // Hide all content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            elements.slidersPanel.classList.remove('hidden');
+
+            if (tool === 'filters') {
+                document.getElementById('filtersContent').classList.add('active');
+            } else if (tool === 'adjust') {
+                document.getElementById('adjustContent').classList.add('active');
+            } else if (tool === 'crop') {
+                document.getElementById('cropContent').classList.add('active');
+                startCropMode();
+            } else if (tool === 'rotate') {
+                document.getElementById('rotateContent').classList.add('active');
+            } else if (tool === 'zoomTool') {
+                document.getElementById('zoomContent').classList.add('active');
+            } else if (tool === 'paint') {
+                document.getElementById('paintContent').classList.add('active');
+                enterPaintMode();
+            } else {
+                elements.slidersPanel.classList.add('hidden');
+            }
+        }
+
+        function enterPaintMode() {
+            ensurePaintBuffer();
+            state.paintActive = true;
+            elements.canvasWrapper.classList.add('paint-mode');
+        }
+
+        function exitPaintMode() {
+            state.paintActive = false;
+            state.paintDrawing = false;
+            state.paintLast = null;
+            elements.canvasWrapper.classList.remove('paint-mode');
+        }
+
+        // ========== Adjustment Sliders ==========
+        function setupAdjustmentSliders() {
+            const sliders = [
+                { id: 'brightnessSlider', value: 'brightnessValue', key: 'brightness' },
+                { id: 'contrastSlider', value: 'contrastValue', key: 'contrast' },
+                { id: 'saturationSlider', value: 'saturationValue', key: 'saturation' },
+                { id: 'exposureSlider', value: 'exposureValue', key: 'exposure' },
+                { id: 'temperatureSlider', value: 'temperatureValue', key: 'temperature' },
+                { id: 'hueSlider', value: 'hueValue', key: 'hue' },
+                { id: 'blurSlider', value: 'blurValue', key: 'blur' }
+            ];
+
+            sliders.forEach(({ id, value, key }) => {
+                const slider = document.getElementById(id);
+                const valueDisplay = document.getElementById(value);
+                
+                slider.addEventListener('input', () => {
+                    const val = parseInt(slider.value);
+                    state.adjustments[key] = val;
+                    valueDisplay.textContent = val;
+                    applyFilters();
+                });
+            });
+        }
+
+        function resetAdjustments() {
+            state.adjustments = {
+                brightness: 0,
+                contrast: 0,
+                saturation: 0,
+                exposure: 0,
+                temperature: 0,
+                hue: 0,
+                blur: 0
+            };
+
+            const sliders = [
+                { id: 'brightnessSlider', value: 'brightnessValue' },
+                { id: 'contrastSlider', value: 'contrastValue' },
+                { id: 'saturationSlider', value: 'saturationValue' },
+                { id: 'exposureSlider', value: 'exposureValue' },
+                { id: 'temperatureSlider', value: 'temperatureValue' },
+                { id: 'hueSlider', value: 'hueValue' },
+                { id: 'blurSlider', value: 'blurValue' }
+            ];
+
+            sliders.forEach(({ id, value }) => {
+                document.getElementById(id).value = 0;
+                document.getElementById(value).textContent = '0';
+            });
+
+            renderCanvas();
+            showNotification('Ajustes resetados!');
+        }
+
+        // ========== Filter Buttons ==========
+        function setupFilterButtons() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.currentFilter = btn.dataset.filter;
+                    renderCanvas();
+                });
+            });
+        }
+
+        // ========== Crop Tool ==========
+        function applyCropAspectFromRatio() {
+            if (!state.canvas || state.crop.ratio === 'none') {
+                if (state.crop.active) updateCropBox();
+                return;
+            }
+            const parts = state.crop.ratio.split(':').map(Number);
+            const ratio = parts[0] / parts[1];
+            const cw = state.canvas.width;
+            const ch = state.canvas.height;
+            let boxW, boxH;
+            if (cw / ch > ratio) {
+                boxH = ch;
+                boxW = Math.floor(ch * ratio);
+            } else {
+                boxW = cw;
+                boxH = Math.floor(cw / ratio);
+            }
+            state.crop.x = Math.floor((cw - boxW) / 2);
+            state.crop.y = Math.floor((ch - boxH) / 2);
+            state.crop.width = boxW;
+            state.crop.height = boxH;
+            updateCropBox();
+        }
+
+        function setupCropControls() {
+            document.querySelectorAll('.ratio-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.crop.ratio = btn.dataset.ratio;
+                    if (state.crop.active) applyCropAspectFromRatio();
+                });
+            });
+
+            // Apply crop
+            document.getElementById('applyCropBtn').addEventListener('click', applyCrop);
+
+            // Cancel crop
+            document.getElementById('cancelCropBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                cancelCrop();
+            });
+        }
+
+        function startCropMode() {
+            if (!state.canvas || !state.image) return;
+            
+            // Desabilitar outras interações
+            state.crop.active = true;
+            elements.cropOverlay.classList.remove('hidden');
+            elements.cropBox.classList.remove('hidden');
+
+            // Set initial crop selection (full image)
+            const canvas = state.canvas;
+            
+            // Reset any CSS transforms for accurate crop
+            const originalTransform = canvas.style.transform;
+            canvas.style.transform = 'none';
+            
+            const rect = canvas.getBoundingClientRect();
+
+            state.crop.x = 0;
+            state.crop.y = 0;
+            state.crop.width = canvas.width;
+            state.crop.height = canvas.height;
+            state.crop.scaleX = rect.width / canvas.width;
+            state.crop.scaleY = rect.height / canvas.height;
+
+            updateCropBox();
+
+            // Restore transform after calculating positions
+            canvas.style.transform = originalTransform;
+
+            // Setup crop interactions
+            setupCropInteractions();
+        }
+
+        function updateCropBox() {
+            const canvas = state.canvas;
+            if (!canvas) return;
+            
+            // Temporarily remove transform to get accurate measurements
+            const originalTransform = canvas.style.transform;
+            canvas.style.transform = 'none';
+            
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = rect.width / canvas.width;
+            const scaleY = rect.height / canvas.height;
+
+            const box = elements.cropBox;
+            box.style.left = (state.crop.x * scaleX) + 'px';
+            box.style.top = (state.crop.y * scaleY) + 'px';
+            box.style.width = (state.crop.width * scaleX) + 'px';
+            box.style.height = (state.crop.height * scaleY) + 'px';
+
+            // Update dimensions display
+            const dimensionsEl = document.getElementById('cropDimensions');
+            dimensionsEl.textContent = `${Math.round(state.crop.width)} × ${Math.round(state.crop.height)}`;
+
+            // Restore transform
+            canvas.style.transform = originalTransform;
+        }
+
+        function setupCropInteractions() {
+            const box = elements.cropBox;
+            const handles = document.querySelectorAll('.crop-handle');
+
+            // Mouse events
+            box.addEventListener('mousedown', startMove);
+            handles.forEach(handle => {
+                handle.addEventListener('mousedown', startResize);
+            });
+
+            document.addEventListener('mousemove', handleCropMove);
+            document.addEventListener('mouseup', stopCropInteraction);
+        }
+
+        function startMove(e) {
+            if (e.target.classList.contains('crop-handle')) return;
+            
+            state.isDragging = true;
+            state.dragType = 'move';
+            state.dragStartX = e.clientX;
+            state.dragStartY = e.clientY;
+            state.cropStartX = state.crop.x;
+            state.cropStartY = state.crop.y;
+            
+            e.preventDefault();
+        }
+
+        function startResize(e) {
+            const handle = e.target.dataset.handle;
+            
+            state.isDragging = true;
+            state.dragType = 'resize-' + handle;
+            state.dragStartX = e.clientX;
+            state.dragStartY = e.clientY;
+            state.cropStartX = state.crop.x;
+            state.cropStartY = state.crop.y;
+            state.cropStartWidth = state.crop.width;
+            state.cropStartHeight = state.crop.height;
+            
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function handleCropMove(e) {
+            if (!state.isDragging || !state.canvas) return;
+
+            const canvas = state.canvas;
+            
+            // Get current scale accounting for zoom transform
+            const tempTransform = canvas.style.transform;
+            canvas.style.transform = 'none';
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            canvas.style.transform = tempTransform;
+
+            const deltaX = (e.clientX - state.dragStartX) * scaleX;
+            const deltaY = (e.clientY - state.dragStartY) * scaleY;
+
+            if (state.dragType === 'move') {
+                let newX = state.cropStartX + deltaX;
+                let newY = state.cropStartY + deltaY;
+
+                // Constrain to canvas bounds
+                newX = Math.max(0, Math.min(newX, canvas.width - state.crop.width));
+                newY = Math.max(0, Math.min(newY, canvas.height - state.crop.height));
+
+                state.crop.x = Math.round(newX);
+                state.crop.y = Math.round(newY);
+            } else if (state.dragType.startsWith('resize-')) {
+                const handle = state.dragType.replace('resize-', '');
+                let newX = state.cropStartX;
+                let newY = state.cropStartY;
+                let newWidth = state.cropStartWidth;
+                let newHeight = state.cropStartHeight;
+                const minSize = 10;
+                const isCorner = handle.length === 2;
+
+                if (!isCorner) {
+                    if (handle === 'e') {
+                        newWidth = Math.max(minSize, state.cropStartWidth + deltaX);
+                    }
+                    if (handle === 'w') {
+                        const widthChange = Math.min(deltaX, state.cropStartWidth - minSize);
+                        newWidth = state.cropStartWidth - widthChange;
+                        newX = state.cropStartX + widthChange;
+                    }
+                    if (handle === 's') {
+                        newHeight = Math.max(minSize, state.cropStartHeight + deltaY);
+                    }
+                    if (handle === 'n') {
+                        const heightChange = Math.min(deltaY, state.cropStartHeight - minSize);
+                        newHeight = state.cropStartHeight - heightChange;
+                        newY = state.cropStartY + heightChange;
+                    }
+                } else {
+                    if (handle === 'se') {
+                        newWidth = Math.max(minSize, state.cropStartWidth + deltaX);
+                        newHeight = Math.max(minSize, state.cropStartHeight + deltaY);
+                    } else if (handle === 'sw') {
+                        const dw = Math.min(deltaX, state.cropStartWidth - minSize);
+                        newWidth = state.cropStartWidth - dw;
+                        newX = state.cropStartX + dw;
+                        newHeight = Math.max(minSize, state.cropStartHeight + deltaY);
+                    } else if (handle === 'ne') {
+                        newWidth = Math.max(minSize, state.cropStartWidth + deltaX);
+                        const dh = Math.min(deltaY, state.cropStartHeight - minSize);
+                        newHeight = state.cropStartHeight - dh;
+                        newY = state.cropStartY + dh;
+                    } else if (handle === 'nw') {
+                        const dw = Math.min(deltaX, state.cropStartWidth - minSize);
+                        newWidth = state.cropStartWidth - dw;
+                        newX = state.cropStartX + dw;
+                        const dh = Math.min(deltaY, state.cropStartHeight - minSize);
+                        newHeight = state.cropStartHeight - dh;
+                        newY = state.cropStartY + dh;
+                    }
+                }
+
+                if (state.crop.ratio !== 'none') {
+                    const [ratioW, ratioH] = state.crop.ratio.split(':').map(Number);
+                    const ratio = ratioW / ratioH;
+
+                    if (isCorner) {
+                        const avgDelta = (Math.abs(deltaX) + Math.abs(deltaY)) / 2;
+                        if (handle === 'se') {
+                            newWidth = Math.max(minSize, state.cropStartWidth + avgDelta);
+                            newHeight = newWidth / ratio;
+                        } else if (handle === 'sw') {
+                            newWidth = Math.max(minSize, state.cropStartWidth - avgDelta);
+                            newHeight = newWidth / ratio;
+                            newX = state.cropStartX + (state.cropStartWidth - newWidth);
+                        } else if (handle === 'ne') {
+                            newWidth = Math.max(minSize, state.cropStartWidth + avgDelta);
+                            newHeight = newWidth / ratio;
+                            newY = state.cropStartY + (state.cropStartHeight - newHeight);
+                        } else if (handle === 'nw') {
+                            newWidth = Math.max(minSize, state.cropStartWidth - avgDelta);
+                            newHeight = newWidth / ratio;
+                            newX = state.cropStartX + (state.cropStartWidth - newWidth);
+                            newY = state.cropStartY + (state.cropStartHeight - newHeight);
+                            if (newWidth < minSize) {
+                                newWidth = minSize;
+                                newHeight = newWidth / ratio;
+                                newX = state.cropStartX;
+                                newY = state.cropStartY;
+                            }
+                        }
+                    } else {
+                        if (handle === 'e' || handle === 'w') {
+                            newHeight = newWidth / ratio;
+                        } else {
+                            newWidth = newHeight * ratio;
+                        }
+                    }
+                }
+
+                // Constrain to canvas bounds
+                if (newX + newWidth > canvas.width) {
+                    newWidth = canvas.width - newX;
+                    if (state.crop.ratio !== 'none') {
+                        const [ratioW, ratioH] = state.crop.ratio.split(':').map(Number);
+                        newHeight = newWidth / (ratioW / ratioH);
+                    }
+                }
+                if (newY + newHeight > canvas.height) {
+                    newHeight = canvas.height - newY;
+                    if (state.crop.ratio !== 'none') {
+                        const [ratioW, ratioH] = state.crop.ratio.split(':').map(Number);
+                        newWidth = newHeight * (ratioW / ratioH);
+                    }
+                }
+                if (newX < 0) {
+                    newX = 0;
+                }
+                if (newY < 0) {
+                    newY = 0;
+                }
+
+                // Ensure minimum size
+                newWidth = Math.max(minSize, newWidth);
+                newHeight = Math.max(minSize, newHeight);
+
+                state.crop.x = Math.round(Math.max(0, newX));
+                state.crop.y = Math.round(Math.max(0, newY));
+                state.crop.width = Math.round(newWidth);
+                state.crop.height = Math.round(newHeight);
+            }
+
+            updateCropBox();
+        }
+
+        function stopCropInteraction() {
+            state.isDragging = false;
+            state.dragType = null;
+        }
+
+        function applyCrop() {
+            if (!state.crop.active) return;
+
+            const canvas = state.canvas;
+            const ctx = state.ctx;
+            
+            // Create temp canvas with crop
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            tempCanvas.width = state.crop.width;
+            tempCanvas.height = state.crop.height;
+            
+            // Draw cropped portion
+            const filterBackup = state.canvas.style.filter;
+            state.canvas.style.filter = 'none';
+            
+            tempCtx.drawImage(
+                canvas,
+                state.crop.x, state.crop.y, state.crop.width, state.crop.height,
+                0, 0, state.crop.width, state.crop.height
+            );
+            
+            state.canvas.style.filter = filterBackup;
+
+            // Update state
+            const img = new Image();
+            img.onload = () => {
+                state.image = img;
+                
+                // Resize canvas
+                canvas.width = state.crop.width;
+                canvas.height = state.crop.height;
+                
+                // Calculate display size
+                const containerWidth = elements.canvasArea.clientWidth - 48;
+                const containerHeight = elements.canvasArea.clientHeight - 48;
+                const imgRatio = state.crop.width / state.crop.height;
+                const containerRatio = containerWidth / containerHeight;
+
+                if (imgRatio > containerRatio) {
+                    canvas.style.width = Math.min(containerWidth, state.crop.width) + 'px';
+                    canvas.style.height = (parseInt(canvas.style.width) / imgRatio) + 'px';
+                } else {
+                    canvas.style.height = Math.min(containerHeight, state.crop.height) + 'px';
+                    canvas.style.width = (parseInt(canvas.style.height) * imgRatio) + 'px';
+                }
+
+                // Clear crop state
+                state.crop.active = false;
+                elements.cropBox.classList.add('hidden');
+
+                ensurePaintBuffer();
+                clearPaintBuffer();
+                
+                renderCanvas();
+                saveToHistory();
+                showNotification('Crop aplicado com sucesso!');
+            };
+            img.src = tempCanvas.toDataURL();
+        }
+
+        function cancelCrop() {
+            state.crop.active = false;
+            state.isDragging = false;
+            state.dragType = null;
+            elements.cropOverlay.classList.add('hidden');
+            elements.cropBox.classList.add('hidden');
+            toolButtons.crop.classList.remove('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            elements.slidersPanel.classList.add('hidden');
+            renderCanvas();
+            showNotification('Crop cancelado');
+        }
+
+        // ========== Rotate Controls ==========
+        function setupRotateControls() {
+            document.getElementById('rotateL90Btn').addEventListener('click', () => rotateImage(-90));
+            document.getElementById('rotateR90Btn').addEventListener('click', () => rotateImage(90));
+            document.getElementById('flipHBtn').addEventListener('click', () => flipImage('horizontal'));
+            document.getElementById('flipVBtn').addEventListener('click', () => flipImage('vertical'));
+        }
+
+        function rotateImage(degrees) {
+            state.rotation = (state.rotation + degrees + 360) % 360;
+            renderCanvas();
+            saveToHistory();
+        }
+
+        function flipImage(direction) {
+            if (direction === 'horizontal') {
+                state.flipH = !state.flipH;
+            } else {
+                state.flipV = !state.flipV;
+            }
+            renderCanvas();
+            saveToHistory();
+        }
+
+        // ========== Zoom Controls ==========
+        function setupZoomControls() {
+            const zoomSlider = document.getElementById('zoomSlider');
+            const zoomInBtn = document.getElementById('zoomInBtn');
+            const zoomOutBtn = document.getElementById('zoomOutBtn');
+            const resetZoomBtn = document.getElementById('resetZoomBtn');
+            const zoomValue = document.getElementById('zoomValue');
+
+            const updateZoom = (value) => {
+                state.zoom = Math.max(25, Math.min(400, value));
+                zoomSlider.value = state.zoom;
+                zoomValue.textContent = state.zoom + '%';
+                
+                const canvas = state.canvas;
+                if (canvas) {
+                    const ratio = state.zoom / 100;
+                    canvas.style.transform = `scale(${ratio})`;
+                }
+            };
+
+            zoomSlider.addEventListener('input', () => updateZoom(parseInt(zoomSlider.value)));
+            zoomInBtn.addEventListener('click', () => updateZoom(state.zoom + 25));
+            zoomOutBtn.addEventListener('click', () => updateZoom(state.zoom - 25));
+            resetZoomBtn.addEventListener('click', () => {
+                state.zoom = 100;
+                zoomSlider.value = 100;
+                zoomValue.textContent = '100%';
+                if (state.canvas) state.canvas.style.transform = 'scale(1)';
+            });
+        }
+
+        function canvasClientToImageCoords(clientX, clientY) {
+            const canvas = state.canvas;
+            if (!canvas) return null;
+            const t = canvas.style.transform;
+            canvas.style.transform = 'none';
+            const rect = canvas.getBoundingClientRect();
+            canvas.style.transform = t;
+            const x = (clientX - rect.left) * (canvas.width / rect.width);
+            const y = (clientY - rect.top) * (canvas.height / rect.height);
+            return { x, y };
+        }
+
+        function paintDot(px, py) {
+            if (!state.paintBufferCanvas) return;
+            const pb = state.paintBufferCanvas.getContext('2d');
+            const tool = state.paintTool;
+            if (tool === 'eraser') {
+                pb.save();
+                pb.globalCompositeOperation = 'destination-out';
+                pb.fillStyle = '#000';
+                pb.beginPath();
+                pb.arc(px, py, state.paintSize / 2, 0, Math.PI * 2);
+                pb.fill();
+                pb.restore();
+                return;
+            }
+            pb.save();
+            pb.globalCompositeOperation = 'source-over';
+            if (tool === 'soft') {
+                pb.shadowBlur = 14;
+                pb.shadowColor = state.paintColor;
+            } else {
+                pb.shadowBlur = 0;
+            }
+            pb.fillStyle = state.paintColor;
+            pb.beginPath();
+            const r = tool === 'pencil' ? Math.max(0.5, state.paintSize * 0.35) : state.paintSize / 2;
+            pb.arc(px, py, r, 0, Math.PI * 2);
+            pb.fill();
+            pb.restore();
+        }
+
+        function paintStrokeSegment(x1, y1, x2, y2) {
+            if (!state.paintBufferCanvas) return;
+            const pb = state.paintBufferCanvas.getContext('2d');
+            if (state.paintTool === 'spray') {
+                const spread = state.paintSize * 2.2;
+                for (let i = 0; i < 14; i++) {
+                    const ax = x2 + (Math.random() - 0.5) * spread;
+                    const ay = y2 + (Math.random() - 0.5) * spread;
+                    paintDot(ax, ay);
+                }
+                return;
+            }
+            pb.save();
+            if (state.paintTool === 'eraser') {
+                pb.globalCompositeOperation = 'destination-out';
+                pb.strokeStyle = '#000';
+                pb.shadowBlur = 0;
+            } else {
+                pb.globalCompositeOperation = 'source-over';
+                pb.strokeStyle = state.paintColor;
+                pb.shadowBlur = state.paintTool === 'soft' ? 12 : 0;
+                pb.shadowColor = state.paintColor;
+            }
+            pb.lineWidth = state.paintTool === 'pencil' ? Math.max(1, state.paintSize * 0.45) : state.paintSize;
+            pb.lineCap = state.paintTool === 'pencil' ? 'square' : 'round';
+            pb.lineJoin = 'round';
+            pb.beginPath();
+            pb.moveTo(x1, y1);
+            pb.lineTo(x2, y2);
+            pb.stroke();
+            pb.restore();
+        }
+
+        function hexToRgb(hex) {
+            let h = (hex || '#000000').replace('#', '');
+            if (h.length === 3) h = h.split('').map(c => c + c).join('');
+            return {
+                r: parseInt(h.slice(0, 2), 16),
+                g: parseInt(h.slice(2, 4), 16),
+                b: parseInt(h.slice(4, 6), 16)
+            };
+        }
+
+        function floodFillPaint(sx, sy) {
+            const c = state.paintBufferCanvas;
+            if (!c) return;
+            const w = c.width;
+            const h = c.height;
+            if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+            const ctx = c.getContext('2d');
+            const { r: fr, g: fg, b: fb } = hexToRgb(state.paintColor);
+            const img = ctx.getImageData(0, 0, w, h);
+            const d = img.data;
+            const start = (Math.floor(sy) * w + Math.floor(sx)) * 4;
+            const tr = d[start], tg = d[start + 1], tb = d[start + 2], ta = d[start + 3];
+            const tol = 40;
+            function match(i) {
+                return Math.abs(d[i] - tr) <= tol && Math.abs(d[i + 1] - tg) <= tol &&
+                    Math.abs(d[i + 2] - tb) <= tol && Math.abs(d[i + 3] - ta) <= tol;
+            }
+            if (!match(start)) return;
+            const stack = [[Math.floor(sx), Math.floor(sy)]];
+            const vis = new Uint8Array(w * h);
+            while (stack.length) {
+                const [x, y] = stack.pop();
+                if (x < 0 || y < 0 || x >= w || y >= h) continue;
+                const idx = y * w + x;
+                if (vis[idx]) continue;
+                const i = idx * 4;
+                if (!match(i)) continue;
+                vis[idx] = 1;
+                d[i] = fr;
+                d[i + 1] = fg;
+                d[i + 2] = fb;
+                d[i + 3] = 255;
+                stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+            }
+            ctx.putImageData(img, 0, 0);
+        }
+
+        function paintPointerDown(e) {
+            if (!state.paintActive || state.crop.active || e.button !== 0) return;
+            if (e.target !== state.canvas) return;
+            const p = canvasClientToImageCoords(e.clientX, e.clientY);
+            if (!p) return;
+            if (p.x < 0 || p.y < 0 || p.x > state.canvas.width || p.y > state.canvas.height) return;
+            ensurePaintBuffer();
+            if (state.paintTool === 'fill') {
+                floodFillPaint(Math.floor(p.x), Math.floor(p.y));
+                renderCanvas();
+                saveToHistory();
+                return;
+            }
+            state.paintDrawing = true;
+            state.paintLast = p;
+            paintDot(p.x, p.y);
+            renderCanvas();
+            e.preventDefault();
+        }
+
+        function paintPointerMove(e) {
+            if (!state.paintDrawing || !state.paintActive || state.crop.active) return;
+            const p = canvasClientToImageCoords(e.clientX, e.clientY);
+            if (!p || !state.paintLast) return;
+            paintStrokeSegment(state.paintLast.x, state.paintLast.y, p.x, p.y);
+            state.paintLast = p;
+            renderCanvas();
+        }
+
+        function paintPointerUp() {
+            if (!state.paintDrawing) return;
+            state.paintDrawing = false;
+            state.paintLast = null;
+            saveToHistory();
+        }
+
+        function setupPaintTool() {
+            const colorInput = document.getElementById('paintColorInput');
+            const sizeSlider = document.getElementById('paintSizeSlider');
+            const sizeVal = document.getElementById('paintSizeValue');
+            colorInput.addEventListener('input', () => { state.paintColor = colorInput.value; });
+            sizeSlider.addEventListener('input', () => {
+                state.paintSize = parseInt(sizeSlider.value, 10);
+                sizeVal.textContent = state.paintSize;
+            });
+            document.querySelectorAll('[data-paint-tool]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-paint-tool]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.paintTool = btn.dataset.paintTool;
+                });
+            });
+            elements.mainCanvas.addEventListener('mousedown', paintPointerDown);
+            window.addEventListener('mousemove', paintPointerMove);
+            window.addEventListener('mouseup', paintPointerUp);
+        }
+
+        // ========== History ==========
+        function saveToHistory() {
+            if (state.canvas && state.image) renderCanvas();
+
+            // Remove any future states
+            state.history = state.history.slice(0, state.historyIndex + 1);
+            
+            // Save current state
+            const stateSnapshot = {
+                imageData: state.canvas.toDataURL(),
+                adjustments: { ...state.adjustments },
+                currentFilter: state.currentFilter,
+                rotation: state.rotation,
+                flipH: state.flipH,
+                flipV: state.flipV,
+                zoom: state.zoom
+            };
+            
+            state.history.push(stateSnapshot);
+            state.historyIndex++;
+            
+            // Limit history size
+            if (state.history.length > 20) {
+                state.history.shift();
+                state.historyIndex--;
+            }
+        }
+
+        function undo() {
+            if (state.historyIndex > 0) {
+                state.historyIndex--;
+                restoreFromHistory(state.history[state.historyIndex]);
+                showNotification('Desfeito!');
+            }
+        }
+
+        function restoreFromHistory(snapshot) {
+            const img = new Image();
+            img.onload = () => {
+                state.image = img;
+                state.adjustments = { ...snapshot.adjustments };
+                state.currentFilter = snapshot.currentFilter;
+                state.rotation = snapshot.rotation;
+                state.flipH = snapshot.flipH;
+                state.flipV = snapshot.flipV;
+                state.zoom = snapshot.zoom;
+
+                state.canvas.width = img.width;
+                state.canvas.height = img.height;
+                state.ctx.drawImage(img, 0, 0);
+
+                ensurePaintBuffer();
+                clearPaintBuffer();
+
+                // Update sliders
+                updateAdjustmentUI();
+                applyFilters();
+
+                // Update zoom
+                document.getElementById('zoomSlider').value = state.zoom;
+                document.getElementById('zoomValue').textContent = state.zoom + '%';
+                if (state.canvas) {
+                    state.canvas.style.transform = `scale(${state.zoom / 100})`;
+                }
+            };
+            img.src = snapshot.imageData;
+        }
+
+        function updateAdjustmentUI() {
+            const sliders = [
+                { id: 'brightnessSlider', value: 'brightnessValue', key: 'brightness' },
+                { id: 'contrastSlider', value: 'contrastValue', key: 'contrast' },
+                { id: 'saturationSlider', value: 'saturationValue', key: 'saturation' },
+                { id: 'exposureSlider', value: 'exposureValue', key: 'exposure' },
+                { id: 'temperatureSlider', value: 'temperatureValue', key: 'temperature' },
+                { id: 'hueSlider', value: 'hueValue', key: 'hue' },
+                { id: 'blurSlider', value: 'blurValue', key: 'blur' }
+            ];
+
+            sliders.forEach(({ id, value, key }) => {
+                document.getElementById(id).value = state.adjustments[key];
+                document.getElementById(value).textContent = state.adjustments[key];
+            });
+        }
+
+        // ========== Reset All ==========
+        function resetAll() {
+            if (!confirm('Tem certeza que deseja resetar todas as alterações?')) return;
+
+            // Reload original image
+            if (state.originalImage) {
+                state.image = state.originalImage;
+                state.adjustments = {
+                    brightness: 0,
+                    contrast: 0,
+                    saturation: 0,
+                    exposure: 0,
+                    temperature: 0,
+                    hue: 0,
+                    blur: 0
+                };
+                state.currentFilter = 'none';
+                state.rotation = 0;
+                state.flipH = false;
+                state.flipV = false;
+                state.zoom = 100;
+                state.crop = {
+                    active: false,
+                    x: 0,
+                    y: 0,
+                    width: 0,
+                    height: 0,
+                    ratio: 'none'
+                };
+
+                state.canvas.width = state.image.width;
+                state.canvas.height = state.image.height;
+                state.ctx.drawImage(state.image, 0, 0);
+
+                ensurePaintBuffer();
+                clearPaintBuffer();
+
+                updateAdjustmentUI();
+                applyFilters();
+
+                document.getElementById('zoomSlider').value = 100;
+                document.getElementById('zoomValue').textContent = '100%';
+                if (state.canvas) state.canvas.style.transform = 'scale(1)';
+
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector('.filter-btn[data-filter="none"]').classList.add('active');
+
+                state.history = [];
+                state.historyIndex = -1;
+                saveToHistory();
+
+                showNotification('Todas as alterações foram resetadas!');
+            }
+        }
+
+        // ========== Download Modal ==========
+        function openDownloadModal() {
+            elements.downloadModal.classList.add('active');
+            
+            // Generate preview
+            const previewCanvas = document.createElement('canvas');
+            const previewCtx = previewCanvas.getContext('2d');
+            
+            previewCanvas.width = state.canvas.width;
+            previewCanvas.height = state.canvas.height;
+            
+            // Apply current filter for preview
+            const tempFilter = state.canvas.style.filter;
+            previewCtx.filter = tempFilter;
+            previewCtx.drawImage(state.canvas, 0, 0);
+            previewCtx.filter = 'none';
+            
+            document.getElementById('previewImage').src = previewCanvas.toDataURL('image/png');
+            updateQualityVisibility();
+        }
+
+        function closeDownloadModal() {
+            elements.downloadModal.classList.remove('active');
+        }
+
+        function updateQualityVisibility() {
+            const format = document.getElementById('formatSelect').value;
+            const qualityGroup = document.getElementById('qualityGroup');
+            
+            if (['png', 'bmp', 'tiff'].includes(format)) {
+                qualityGroup.style.display = 'none';
+            } else {
+                qualityGroup.style.display = 'block';
+            }
+        }
+
+        function updateQualityLabel() {
+            document.getElementById('qualityLabel').textContent = document.getElementById('qualitySlider').value;
+        }
+
+        function downloadImage() {
+            const format = document.getElementById('formatSelect').value;
+            const quality = parseInt(document.getElementById('qualitySlider').value) / 100;
+            const filename = document.getElementById('filenameInput').value || 'imagem-editada';
+
+            // Create export canvas
+            const exportCanvas = document.createElement('canvas');
+            const exportCtx = exportCanvas.getContext('2d');
+            
+            exportCanvas.width = state.canvas.width;
+            exportCanvas.height = state.canvas.height;
+
+            // Get current filter
+            const currentFilter = state.canvas.style.filter || 'none';
+            exportCtx.filter = currentFilter;
+            exportCtx.drawImage(state.canvas, 0, 0);
+            exportCtx.filter = 'none';
+
+            // Determine MIME type
+            let mimeType = 'image/png';
+            if (format === 'jpeg') mimeType = 'image/jpeg';
+            else if (format === 'webp') mimeType = 'image/webp';
+            else if (format === 'gif') mimeType = 'image/gif';
+            else if (format === 'bmp') mimeType = 'image/bmp';
+            else if (format === 'tiff') mimeType = 'image/tiff';
+
+            // Generate filename
+            const extension = format === 'jpeg' ? 'jpg' : format;
+            const fullFilename = `${filename}.${extension}`;
+
+            // For BMP and TIFF, we need to handle separately
+            if (format === 'bmp') {
+                // Convert canvas to BMP
+                const dataURL = exportCanvas.toDataURL('image/bmp');
+                downloadFile(dataURL, fullFilename);
+            } else if (format === 'tiff') {
+                // For TIFF, fallback to PNG (browsers don't support TIFF natively)
+                const dataURL = exportCanvas.toDataURL('image/png');
+                downloadFile(dataURL, `${filename}.png`);
+                showNotification('TIFF não é suportado pelo navegador. Salvo como PNG.');
+            } else {
+                // Standard export for PNG, JPEG, WebP, GIF
+                exportCanvas.toBlob((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    downloadFile(url, fullFilename);
+                    URL.revokeObjectURL(url);
+                }, mimeType, quality);
+            }
+
+            closeDownloadModal();
+        }
+
+        function downloadFile(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showNotification(`Imagem baixada como ${filename}`);
+        }
+
+        // ========== Keyboard Shortcuts ==========
+        function handleKeyboard(e) {
+            // Ctrl+Z for undo
+            if (e.ctrlKey && e.key === 'z') {
+                e.preventDefault();
+                undo();
+            }
+            
+            // ESC to cancel crop
+            if (e.key === 'Escape' && state.crop.active) {
+                cancelCrop();
+            }
+            
+            // Enter to apply crop
+            if (e.key === 'Enter' && state.crop.active) {
+                applyCrop();
+            }
+        }
+
+        // ========== Notifications ==========
+        function showNotification(message, isError = false) {
+            const notification = elements.notification;
+            notification.textContent = message;
+            notification.classList.toggle('error', isError);
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // ========== Status Bar ==========
+        function updateStatusBar() {
+            const dimensionsEl = document.getElementById('imageDimensions');
+            const formatEl = document.getElementById('imageFormat');
+            
+            if (state.image) {
+                dimensionsEl.textContent = `${state.image.width} × ${state.image.height} px`;
+                
+                // Try to detect format from original file
+                if (state.originalFile) {
+                    const format = state.originalFile.type.split('/')[1].toUpperCase();
+                    formatEl.textContent = format;
+                } else {
+                    formatEl.textContent = 'IMG';
+                }
+            }
+        }
+
+        // ========== Initialize ==========
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preview HTML — DevLib</title>
+<link rel="shortcut icon" type="image/png" href="img/devlib.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1114;
+  --surface: #161a1f;
+  --surface-hover: #1c2128;
+  --border: #2d333b;
+  --border-subtle: #24292f;
+  --accent: #3b82f6;
+  --accent-muted: #1d4ed866;
+  --danger: #f85149;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --muted: #6e7681;
+  --editor-font: 'IBM Plex Mono', ui-monospace, monospace;
+  --ui-font: 'IBM Plex Sans', system-ui, sans-serif;
+  --radius: 4px;
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ui-font);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.header {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  z-index: 10;
+}
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--editor-font);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: color .15s, border-color .15s, background .15s;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.back-btn:hover { color: var(--text); border-color: var(--muted); background: var(--surface-hover); }
+.back-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.page-title {
+  font-family: var(--ui-font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.toolbar::-webkit-scrollbar { display: none; }
+
+.tb-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.tb-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background .12s, color .12s, border-color .12s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--editor-font);
+  font-weight: 600;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 1;
+}
+.tb-btn:hover { background: var(--surface-hover); color: var(--text); }
+.tb-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.tb-btn.danger:hover { color: var(--danger); background: #f8514914; border-color: #f8514940; }
+
+.view-toggle {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+.view-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: var(--editor-font);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  border-right: 1px solid var(--border);
+}
+.view-btn:last-child { border-right: none; }
+.view-btn:hover { color: var(--text); background: var(--surface-hover); }
+.view-btn.active { background: var(--surface); color: var(--text); font-weight: 600; }
+.view-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+
+.app { display: flex; flex-direction: column; height: 100vh; }
+.workspace { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+.pane { display: flex; flex-direction: column; flex: 1; overflow: hidden; min-width: 0; transition: flex .2s ease; }
+.pane.hidden { flex: 0 0 0; min-width: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+.pane + .pane { border-left: 1px solid var(--border-subtle); }
+
+.pane-header {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  gap: 8px;
+}
+.pane-label {
+  font-family: var(--editor-font);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.pane-stat {
+  font-family: var(--editor-font);
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+#htmlInput {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--editor-font);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 20px 24px;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  tab-size: 2;
+  caret-color: var(--accent);
+}
+#htmlInput::selection { background: #3b82f640; }
+#htmlInput::placeholder { color: var(--muted); }
+
+.preview-frame-wrap {
+  flex: 1;
+  min-height: max(35vh, 200px);
+  background: #fff;
+  position: relative;
+}
+#previewFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #fff;
+}
+
+.statusbar {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.sb-item { font-family: var(--editor-font); font-size: 10px; color: var(--muted); white-space: nowrap; }
+.sb-item span { color: var(--text-dim); }
+.sb-dot { color: var(--border); font-size: 8px; }
+
+.toast {
+  position: fixed;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--editor-font);
+  font-size: 11px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+  pointer-events: none;
+  z-index: 999;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+@media (max-width: 700px) {
+  .hide-sm { display: none !important; }
+  #htmlInput { padding: 14px 16px; font-size: 12px; }
+  .header { flex-wrap: wrap; height: auto; min-height: 48px; padding-bottom: 8px; }
+  .toolbar { margin-left: 0; width: 100%; padding-top: 4px; }
+  .workspace { flex-direction: column; }
+  .pane + .pane { border-left: none; border-top: 1px solid var(--border-subtle); }
+  .pane { min-height: 0; }
+  .workspace:not(.mode-editor):not(.mode-preview) .pane:not(.hidden) { flex: 1 1 42vh; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="header">
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+    <span class="page-title hide-sm">Preview HTML</span>
+
+    <div class="toolbar" role="toolbar" aria-label="Ações">
+      <button type="button" class="tb-btn" id="btnCopy" title="Copiar HTML">Copiar</button>
+      <button type="button" class="tb-btn danger" id="btnClear" title="Limpar e restaurar exemplo">Limpar</button>
+
+      <div class="tb-sep" role="separator" aria-hidden="true"></div>
+
+      <div class="view-toggle" role="group" aria-label="Modo de visualização">
+        <button type="button" class="view-btn"        id="vb-editor"  data-view="editor">Código</button>
+        <button type="button" class="view-btn active" id="vb-split"   data-view="split">Split</button>
+        <button type="button" class="view-btn"        id="vb-preview" data-view="preview">Preview</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace mode-split" id="workspace">
+    <div class="pane" id="editorPane">
+      <div class="pane-header">
+        <span class="pane-label">HTML</span>
+        <span class="pane-stat" id="codeStat">0 caracteres</span>
+      </div>
+      <textarea id="htmlInput" spellcheck="false" aria-label="Código HTML" placeholder="Cole seu HTML aqui…"></textarea>
+    </div>
+    <div class="pane" id="previewPane">
+      <div class="pane-header">
+        <span class="pane-label">Preview</span>
+        <span class="pane-stat" id="previewStat">iframe</span>
+      </div>
+      <div class="preview-frame-wrap">
+        <iframe id="previewFrame" title="Pré-visualização do HTML"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar" role="status" aria-live="polite">
+    <span class="sb-item">Modo: <span id="sbMode">split</span></span>
+    <span class="sb-dot">·</span>
+    <span class="sb-item">Atualização com debounce 150ms</span>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script charset="utf-8">
+(function () {
+  'use strict';
+  var STORAGE = 'devlib_preview_html_v1';
+  var VIEW_KEY = 'devlib_preview_html_view';
+  var DEBOUNCE_MS = 150;
+
+  var htmlInput;
+  var previewFrame;
+  var workspace;
+  var renderTimer = null;
+  var toastTimer = null;
+  var lastBlobUrl = null;
+  var toolbarBound = false;
+
+  function defaultHtml() {
+    return [
+      '<!DOCTYPE html>',
+      '<html lang="pt-BR">',
+      '<head>',
+      '<meta charset="UTF-8">',
+      '<title>Exemplo</title>',
+      '<style>',
+      '  body { font-family: system-ui, sans-serif; padding: 1.25rem; margin: 0; background: #f8fafc; color: #0f172a; }',
+      '  h1 { font-size: 1.35rem; margin: 0 0 0.5rem; }',
+      '  p { margin: 0; color: #475569; line-height: 1.5; }',
+      '<\/style>',
+      '<\/head>',
+      '<body>',
+      '  <h1>Preview HTML<\/h1>',
+      '  <p>Edite o c\u00f3digo \u00e0 esquerda e veja o resultado aqui.<\/p>',
+      '<\/body>',
+      '<\/html>'
+    ].join('\n');
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+  }
+
+  function updateCodeStat() {
+    if (!htmlInput) return;
+    var n = htmlInput.value.length;
+    var el = document.getElementById('codeStat');
+    if (el) el.textContent = n + ' ' + (n === 1 ? 'caractere' : 'caracteres');
+  }
+
+  function revokeBlob() {
+    if (lastBlobUrl) {
+      try { URL.revokeObjectURL(lastBlobUrl); } catch (e) { /* ignore */ }
+      lastBlobUrl = null;
+    }
+  }
+
+  function flushPreview() {
+    if (!htmlInput || !previewFrame) return;
+    var html = htmlInput.value;
+    if (!html.trim()) {
+      html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Vazio</title><\/head><body style="font-family:system-ui;padding:1rem;color:#64748b">(sem HTML - escreva no painel Codigo)<\/body><\/html>';
+    }
+
+    function applySrcdoc() {
+      revokeBlob();
+      previewFrame.removeAttribute('src');
+      previewFrame.srcdoc = html;
+    }
+
+    function applyBlob() {
+      previewFrame.removeAttribute('srcdoc');
+      revokeBlob();
+      var blob = new Blob([html], { type: 'text/html;charset=UTF-8' });
+      lastBlobUrl = URL.createObjectURL(blob);
+      previewFrame.src = lastBlobUrl;
+    }
+
+    try {
+      applySrcdoc();
+    } catch (e) {
+      try {
+        applyBlob();
+      } catch (e2) {
+        try {
+          revokeBlob();
+          previewFrame.removeAttribute('src');
+          previewFrame.srcdoc = '<pre style="font-family:monospace;padding:1rem;color:#b91c1c">Erro ao renderizar o preview.</pre>';
+        } catch (e3) { /* ignore */ }
+      }
+    }
+    updateCodeStat();
+  }
+
+  function schedulePreview() {
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(flushPreview, DEBOUNCE_MS);
+  }
+
+  function persist() {
+    if (!htmlInput) return;
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify({ content: htmlInput.value, ts: Date.now() }));
+    } catch (err) {
+      showToast('Armazenamento cheio ou indisponível');
+    }
+  }
+
+  function setView(mode) {
+    if (mode !== 'editor' && mode !== 'split' && mode !== 'preview') return;
+    document.getElementById('editorPane').classList.toggle('hidden', mode === 'preview');
+    document.getElementById('previewPane').classList.toggle('hidden', mode === 'editor');
+    document.querySelectorAll('.view-btn').forEach(function (b) { b.classList.remove('active'); });
+    var vb = document.getElementById(mode === 'editor' ? 'vb-editor' : mode === 'preview' ? 'vb-preview' : 'vb-split');
+    if (vb) vb.classList.add('active');
+    workspace.className = 'workspace mode-' + mode;
+    var sb = document.getElementById('sbMode');
+    if (sb) sb.textContent = mode === 'editor' ? 'código' : mode === 'preview' ? 'preview' : 'split';
+    try { localStorage.setItem(VIEW_KEY, mode); } catch (e) { /* ignore */ }
+
+    if (mode === 'preview' || mode === 'split') {
+      requestAnimationFrame(function () {
+        try { flushPreview(); } catch (err) { console.error(err); }
+      });
+    }
+  }
+
+  function copyHtml() {
+    if (!htmlInput) return;
+    var text = htmlInput.value;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast('HTML copiado'); },
+        function () { copyHtmlFallback(text); }
+      );
+    } else {
+      copyHtmlFallback(text);
+    }
+  }
+
+  function copyHtmlFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(ok ? 'HTML copiado' : 'Copiar falhou');
+    } catch (e) {
+      try { document.body.removeChild(ta); } catch (e2) { /* ignore */ }
+      showToast('Copiar falhou');
+    }
+  }
+
+  function clearAll() {
+    if (!htmlInput) return;
+    htmlInput.value = defaultHtml();
+    updateCodeStat();
+    flushPreview();
+    persist();
+    showToast('Restaurado para o exemplo');
+  }
+
+  function bindToolbarDelegation(appEl) {
+    if (toolbarBound || !appEl) return;
+    toolbarBound = true;
+    appEl.addEventListener('click', function (e) {
+      if (e.target.closest('#btnCopy')) {
+        e.preventDefault();
+        copyHtml();
+        return;
+      }
+      if (e.target.closest('#btnClear')) {
+        e.preventDefault();
+        clearAll();
+        return;
+      }
+      var vb = e.target.closest('.view-btn[data-view]');
+      if (vb) {
+        e.preventDefault();
+        var mode = vb.getAttribute('data-view');
+        if (mode) setView(mode);
+      }
+    });
+  }
+
+  function init() {
+    try {
+      var appEl = document.getElementById('app');
+      htmlInput = document.getElementById('htmlInput');
+      previewFrame = document.getElementById('previewFrame');
+      workspace = document.getElementById('workspace');
+      if (!htmlInput || !previewFrame || !workspace) {
+        console.error('previewhtml: elementos principais em falta');
+        return;
+      }
+
+      bindToolbarDelegation(appEl);
+
+      try {
+        var raw = localStorage.getItem(STORAGE);
+        if (raw) {
+          var d = JSON.parse(raw);
+          if (d && typeof d.content === 'string' && d.content.length > 0) {
+            htmlInput.value = d.content;
+          } else {
+            htmlInput.value = defaultHtml();
+          }
+        } else {
+          htmlInput.value = defaultHtml();
+        }
+      } catch (e) {
+        htmlInput.value = defaultHtml();
+      }
+      try {
+        var savedView = localStorage.getItem(VIEW_KEY);
+        if (savedView === 'editor' || savedView === 'split' || savedView === 'preview') setView(savedView);
+      } catch (e2) { /* ignore */ }
+
+      htmlInput.addEventListener('input', function () {
+        schedulePreview();
+        persist();
+      });
+
+      try {
+        flushPreview();
+        updateCodeStat();
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao iniciar o preview');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Erro ao carregar a ferramenta');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

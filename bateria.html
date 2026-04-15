@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máquina de Ritmo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+        
+        :root {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F9FAFB;
+            --bg-tertiary: #F3F4F6;
+            --text-primary: #101827;
+            --text-secondary: #6B7280;
+            --accent: #F97315;
+            --accent-hover: #EA580C;
+            --border: #E5E7EB;
+            --step-active: #F97315;
+            --step-playing: #F97315;
+            --step-inactive: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-size: 13px;
+            letter-spacing: -0.01em;
+        }
+
+        .drum-machine {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 840px;
+            padding: 32px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        .header {
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+        .back-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent);
+        }
+
+        .header-titles {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: all 0.2s;
+        }
+
+        .status-indicator.active {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .btn {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--bg-secondary);
+        }
+
+        .btn.primary {
+            background: var(--text-primary);
+            border-color: var(--text-primary);
+            color: white;
+        }
+
+        .btn.primary:hover {
+            background: #1F2937;
+            border-color: #1F2937;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .transport {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .transport-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tempo-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tempo-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            min-width: 40px;
+        }
+
+        .tempo-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 120px;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .tempo-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .tempo-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .tempo-value {
+            font-family: 'SF Mono', 'Roboto Mono', monospace;
+            font-size: 12px;
+            color: var(--text-primary);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .sequencer {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .track {
+            display: grid;
+            grid-template-columns: 80px repeat(16, 1fr);
+            gap: 4px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .track:last-child {
+            margin-bottom: 0;
+        }
+
+        .track-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            padding-right: 16px;
+        }
+
+        .step {
+            aspect-ratio: 1;
+            background: var(--step-inactive);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+        }
+
+        .step:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .step.active {
+            background: var(--step-active);
+            border-color: var(--step-active);
+            color: white;
+        }
+
+        .step.playing {
+            box-shadow: 0 0 0 3px rgba(249, 115, 21, 0.3);
+            transform: scale(1.1);
+        }
+
+        .step.active.playing {
+            background: var(--step-playing);
+            border-color: var(--step-playing);
+        }
+
+        .step:nth-child(4n+2) {
+            margin-left: 2px;
+        }
+
+        .presets-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .preset-group-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 8px 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-message {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: var(--text-primary);
+            display: none;
+            animation: slideUp 0.3s ease-out;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.error {
+            border-color: #EF4444;
+            color: #EF4444;
+        }
+
+        .status-message.success {
+            border-color: #10B981;
+            color: #10B981;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                align-items: flex-start;
+                padding: 12px 0;
+            }
+
+            .drum-machine {
+                padding: 16px 12px;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+                box-shadow: none;
+            }
+
+            /* Header compacto */
+            .header {
+                margin-bottom: 20px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .subtitle {
+                font-size: 10px;
+            }
+
+            .back-btn {
+                padding: 7px 10px;
+                font-size: 0.78rem;
+            }
+
+            /* Transport em coluna */
+            .transport {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                margin-bottom: 20px;
+            }
+
+            .transport-controls {
+                gap: 6px;
+            }
+
+            .transport-controls .btn {
+                flex: 1;
+                justify-content: center;
+                padding: 10px 8px;
+                font-size: 12px;
+            }
+
+            .tempo-control {
+                width: 100%;
+                gap: 8px;
+            }
+
+            .tempo-slider {
+                flex: 1;
+                width: auto;
+            }
+
+            .tempo-value {
+                min-width: 52px;
+                font-size: 11px;
+            }
+
+            /* Sequencer scroll horizontal */
+            .sequencer {
+                padding: 14px 10px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .track {
+                grid-template-columns: 60px repeat(16, 28px);
+                min-width: max-content;
+                margin-bottom: 4px;
+                gap: 3px;
+            }
+
+            .track-label {
+                font-size: 10px;
+                padding-right: 6px;
+                position: sticky;
+                left: 0;
+                background: var(--bg-secondary);
+                z-index: 1;
+            }
+
+            .step {
+                border-radius: 4px;
+                width: 28px;
+                height: 28px;
+            }
+
+            .step:nth-child(4n+2) {
+                margin-left: 1px;
+            }
+
+            /* Presets em chips menores */
+            .preset-group-label {
+                font-size: 10px;
+                margin-top: 6px;
+            }
+
+            .preset-btn {
+                padding: 7px 10px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="drum-machine">
+        <div class="header">
+            <div style="display:flex; align-items:center; gap:16px;">
+                <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+                <div class="header-titles">
+                    <div class="logo">MÁQUINA DE RITMO</div>
+                    <div class="subtitle">MODELO 002</div>
+                </div>
+            </div>
+            <div class="status-indicator" id="statusIndicator"></div>
+        </div>
+
+        <div class="transport">
+            <div class="transport-controls">
+                <button class="btn" id="playBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span>Tocar</span>
+                </button>
+                <button class="btn" id="stopBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    </svg>
+                    <span>Parar</span>
+                </button>
+                <button class="btn" id="clearBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                        <line x1="18" y1="9" x2="12" y2="15"></line>
+                        <line x1="12" y1="9" x2="18" y2="15"></line>
+                    </svg>
+                    <span>Limpar</span>
+                </button>
+            </div>
+            <div class="tempo-control">
+                <span class="tempo-label">Tempo</span>
+                <input type="range" class="tempo-slider" id="tempoSlider" min="60" max="180" value="120" />
+                <span class="tempo-value" id="tempoValue">120 BPM</span>
+            </div>
+        </div>
+
+        <div class="sequencer" id="sequencer">
+            <div class="track" data-instrument="kick">
+                <div class="track-label">Bumbo</div>
+            </div>
+            <div class="track" data-instrument="snare">
+                <div class="track-label">Caixa</div>
+            </div>
+            <div class="track" data-instrument="hihat">
+                <div class="track-label">Chimbal</div>
+            </div>
+            <div class="track" data-instrument="openhat">
+                <div class="track-label">Prato Aberto</div>
+            </div>
+            <div class="track" data-instrument="clap">
+                <div class="track-label">Palma</div>
+            </div>
+        </div>
+
+        <div class="presets-section">
+            <div class="preset-group-label">Eletrônico</div>
+            <div class="presets">
+                <button class="btn preset-btn" data-preset="techno">Techno</button>
+                <button class="btn preset-btn" data-preset="house">House</button>
+                <button class="btn preset-btn" data-preset="trap">Trap</button>
+                <button class="btn preset-btn" data-preset="breakbeat">Breakbeat</button>
+                <button class="btn preset-btn" data-preset="minimal">Minimal</button>
+                <button class="btn preset-btn" data-preset="lofi">Lo-Fi</button>
+            </div>
+            <div class="preset-group-label">Urbano & Soul</div>
+            <div class="presets">
+                <button class="btn preset-btn" data-preset="hiphop">Hip-Hop</button>
+                <button class="btn preset-btn" data-preset="funk">Funk</button>
+                <button class="btn preset-btn" data-preset="rock">Rock</button>
+            </div>
+            <div class="preset-group-label">Brasil & Mundo</div>
+            <div class="presets">
+                <button class="btn preset-btn" data-preset="samba">Samba</button>
+                <button class="btn preset-btn" data-preset="bossa">Bossa Nova</button>
+                <button class="btn preset-btn" data-preset="reggae">Reggae</button>
+                <button class="btn preset-btn" data-preset="afrobeat">Afrobeat</button>
+                <button class="btn preset-btn" data-preset="jazz">Jazz</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="status-message" id="statusMessage"></div>
+
+    <script>
+        const t = (key) => ({
+            "logoText": "MÁQUINA DE RITMO",
+            "subtitleText": "MODELO 002",
+            "playButton": "Tocar",
+            "pauseButton": "Pausar",
+            "stopButton": "Parar",
+            "clearButton": "Limpar",
+            "tempoLabel": "Tempo",
+            "kickLabel": "Bumbo",
+            "snareLabel": "Caixa",
+            "hihatLabel": "Chimbal",
+            "openhatLabel": "Prato Aberto",
+            "clapLabel": "Palma",
+            "presetTechno": "Techno",
+            "presetHouse": "House",
+            "presetTrap": "Trap",
+            "presetBreakbeat": "Breakbeat",
+            "presetMinimal": "Minimal",
+            "successLoadedPreset": "Preset {preset} carregado"
+        })[key] || key;
+
+        // Configuration
+        const STEPS = 16;
+        const instruments = ['kick', 'snare', 'hihat', 'openhat', 'clap'];
+        
+        // Preset patterns
+        const presets = {
+            techno: {
+                kick:    [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+                hihat:   [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+                clap:    [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0]
+            },
+            house: {
+                kick:    [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+                hihat:   [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],
+                openhat: [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+                clap:    [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0]
+            },
+            trap: {
+                kick:    [1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0],
+                snare:   [0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+                hihat:   [1,0,1,0,1,0,1,0,1,1,0,1,0,1,1,1],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],
+                clap:    [0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0]
+            },
+            breakbeat: {
+                kick:    [1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0],
+                hihat:   [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+                clap:    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            },
+            minimal: {
+                kick:    [1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],
+                snare:   [0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+                hihat:   [0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                clap:    [0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0]
+            },
+            funk: {
+                kick:    [1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1],
+                hihat:   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+                openhat: [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+                clap:    [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0]
+            },
+            samba: {
+                kick:    [1,0,0,0,1,0,0,1,0,0,1,0,0,0,0,0],
+                snare:   [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],
+                hihat:   [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                clap:    [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0]
+            },
+            bossa: {
+                kick:    [1,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+                hihat:   [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                clap:    [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0]
+            },
+            reggae: {
+                kick:    [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+                hihat:   [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],
+                openhat: [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+                clap:    [0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0]
+            },
+            hiphop: {
+                kick:    [1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+                hihat:   [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+                clap:    [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0]
+            },
+            lofi: {
+                kick:    [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1],
+                hihat:   [0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,0],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+                clap:    [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0]
+            },
+            rock: {
+                kick:    [1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
+                snare:   [0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],
+                hihat:   [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
+                openhat: [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+                clap:    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            },
+            afrobeat: {
+                kick:    [1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0],
+                snare:   [0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1],
+                hihat:   [1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0],
+                openhat: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],
+                clap:    [0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0]
+            },
+            jazz: {
+                kick:    [1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],
+                snare:   [0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0],
+                hihat:   [1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0],
+                openhat: [0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+                clap:    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            }
+        };
+
+        // Audio context and state
+        let audioContext;
+        let isPlaying = false;
+        let currentStep = 0;
+        let intervalId = null;
+        let pattern = {};
+
+        // Initialize UI text
+        function initializeUI() {
+            document.querySelector('.logo').textContent = t('logoText');
+            document.querySelector('.subtitle').textContent = t('subtitleText');
+            document.querySelector('#playBtn span').textContent = t('playButton');
+            document.querySelector('#stopBtn span').textContent = t('stopButton');
+            document.querySelector('#clearBtn span').textContent = t('clearButton');
+            document.querySelector('.tempo-label').textContent = t('tempoLabel');
+
+            const trackLabels = document.querySelectorAll('.track-label');
+            const trackKeys = ['kickLabel', 'snareLabel', 'hihatLabel', 'openhatLabel', 'clapLabel'];
+            trackLabels.forEach((label, i) => {
+                if (trackKeys[i]) label.textContent = t(trackKeys[i]);
+            });
+
+        }
+
+        // Initialize empty pattern
+        instruments.forEach(inst => {
+            pattern[inst] = new Array(STEPS).fill(0);
+        });
+
+        // Create sequencer grid
+        function createSequencer() {
+            const sequencer = document.getElementById('sequencer');
+            const tracks = sequencer.querySelectorAll('.track');
+            
+            instruments.forEach((inst, i) => {
+                for (let j = 0; j < STEPS; j++) {
+                    const step = document.createElement('div');
+                    step.className = 'step';
+                    step.dataset.instrument = inst;
+                    step.dataset.step = j;
+                    step.addEventListener('click', toggleStep);
+                    tracks[i].appendChild(step);
+                }
+            });
+        }
+
+        // Toggle step on/off
+        function toggleStep(e) {
+            const inst = e.target.dataset.instrument;
+            const step = parseInt(e.target.dataset.step);
+            pattern[inst][step] = pattern[inst][step] ? 0 : 1;
+            e.target.classList.toggle('active');
+        }
+
+        // Update pattern display
+        function updatePattern() {
+            instruments.forEach(inst => {
+                pattern[inst].forEach((value, step) => {
+                    const element = document.querySelector(`[data-instrument="${inst}"][data-step="${step}"]`);
+                    if (element) {
+                        if (value) {
+                            element.classList.add('active');
+                        } else {
+                            element.classList.remove('active');
+                        }
+                    }
+                });
+            });
+        }
+
+        // Audio synthesis
+        function playSound(inst) {
+            if (!audioContext) return;
+            
+            const now = audioContext.currentTime;
+            
+            switch(inst) {
+                case 'kick':
+                    const kickOsc = audioContext.createOscillator();
+                    const kickGain = audioContext.createGain();
+                    kickOsc.connect(kickGain);
+                    kickGain.connect(audioContext.destination);
+                    kickOsc.frequency.setValueAtTime(60, now);
+                    kickOsc.frequency.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    kickGain.gain.setValueAtTime(1, now);
+                    kickGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    kickOsc.start(now);
+                    kickOsc.stop(now + 0.5);
+                    break;
+                    
+                case 'snare':
+                    // White noise for snare
+                    const snareBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.2, audioContext.sampleRate);
+                    const snareData = snareBuffer.getChannelData(0);
+                    for (let i = 0; i < snareBuffer.length; i++) {
+                        snareData[i] = Math.random() * 2 - 1;
+                    }
+                    const snareSource = audioContext.createBufferSource();
+                    snareSource.buffer = snareBuffer;
+                    const snareGain = audioContext.createGain();
+                    snareSource.connect(snareGain);
+                    snareGain.connect(audioContext.destination);
+                    snareGain.gain.setValueAtTime(0.3, now);
+                    snareGain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    snareSource.start(now);
+                    break;
+                    
+                case 'hihat':
+                case 'openhat':
+                    const hihatBuffer = audioContext.createBuffer(1, audioContext.sampleRate * (inst === 'openhat' ? 0.3 : 0.05), audioContext.sampleRate);
+                    const hihatData = hihatBuffer.getChannelData(0);
+                    for (let i = 0; i < hihatBuffer.length; i++) {
+                        hihatData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioContext.sampleRate * 0.1));
+                    }
+                    const hihatSource = audioContext.createBufferSource();
+                    hihatSource.buffer = hihatBuffer;
+                    const hihatGain = audioContext.createGain();
+                    const hihatFilter = audioContext.createBiquadFilter();
+                    hihatFilter.type = 'highpass';
+                    hihatFilter.frequency.value = 8000;
+                    hihatSource.connect(hihatFilter);
+                    hihatFilter.connect(hihatGain);
+                    hihatGain.connect(audioContext.destination);
+                    hihatGain.gain.setValueAtTime(0.1, now);
+                    hihatGain.gain.exponentialRampToValueAtTime(0.01, now + (inst === 'openhat' ? 0.3 : 0.05));
+                    hihatSource.start(now);
+                    break;
+                    
+                case 'clap':
+                    const clapBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.1, audioContext.sampleRate);
+                    const clapData = clapBuffer.getChannelData(0);
+                    for (let i = 0; i < clapBuffer.length; i++) {
+                        clapData[i] = Math.random() * 2 - 1;
+                    }
+                    const clapSource = audioContext.createBufferSource();
+                    clapSource.buffer = clapBuffer;
+                    const clapGain = audioContext.createGain();
+                    clapSource.connect(clapGain);
+                    clapGain.connect(audioContext.destination);
+                    clapGain.gain.setValueAtTime(0.2, now);
+                    clapGain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    clapSource.start(now);
+                    break;
+            }
+        }
+
+        // Sequencer playback
+        function advanceSequencer() {
+            // Remove playing class from all steps
+            document.querySelectorAll('.step').forEach(el => {
+                el.classList.remove('playing');
+            });
+            
+            // Add playing class to current step and play sounds
+            instruments.forEach(inst => {
+                const el = document.querySelector(`[data-instrument="${inst}"][data-step="${currentStep}"]`);
+                if (el) {
+                    el.classList.add('playing');
+                    
+                    if (pattern[inst][currentStep]) {
+                        playSound(inst);
+                    }
+                }
+            });
+            
+            currentStep = (currentStep + 1) % STEPS;
+        }
+
+        // Transport controls
+        function play() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            if (!isPlaying) {
+                isPlaying = true;
+                const tempo = parseInt(document.getElementById('tempoSlider').value);
+                const interval = (60 / tempo / 4) * 1000; // 16th notes
+                
+                document.getElementById('statusIndicator').classList.add('active');
+                
+                const playBtn = document.getElementById('playBtn');
+                playBtn.innerHTML = `
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="6" y="4" width="4" height="16"></rect>
+                        <rect x="14" y="4" width="4" height="16"></rect>
+                    </svg>
+                    <span>${t('pauseButton')}</span>
+                `;
+                
+                advanceSequencer();
+                intervalId = setInterval(advanceSequencer, interval);
+            } else {
+                pause();
+            }
+        }
+
+        function pause() {
+            isPlaying = false;
+            clearInterval(intervalId);
+            document.getElementById('statusIndicator').classList.remove('active');
+            
+            const playBtn = document.getElementById('playBtn');
+            playBtn.innerHTML = `
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>${t('playButton')}</span>
+            `;
+        }
+
+        function stop() {
+            pause();
+            currentStep = 0;
+            document.querySelectorAll('.step').forEach(el => {
+                el.classList.remove('playing');
+            });
+        }
+
+        function clear() {
+            instruments.forEach(inst => {
+                pattern[inst].fill(0);
+            });
+            updatePattern();
+        }
+
+        // Utility functions
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message show ${type}`;
+            
+            setTimeout(() => {
+                statusEl.classList.remove('show');
+            }, 3000);
+        }
+
+        // Event listeners
+        document.getElementById('playBtn').addEventListener('click', play);
+        document.getElementById('stopBtn').addEventListener('click', stop);
+        document.getElementById('clearBtn').addEventListener('click', clear);
+
+        document.getElementById('tempoSlider').addEventListener('input', (e) => {
+            const tempo = e.target.value;
+            document.getElementById('tempoValue').textContent = `${tempo} BPM`;
+            
+            if (isPlaying) {
+                pause();
+                play();
+            }
+        });
+        
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const preset = btn.dataset.preset;
+                if (presets[preset]) {
+                    pattern = JSON.parse(JSON.stringify(presets[preset]));
+                    updatePattern();
+                    showStatus(t('successLoadedPreset').replace('{preset}', preset), 'success');
+                }
+            });
+        });
+
+        // Initialize
+        initializeUI();
+        createSequencer();
+    </script>
+</body>
+</html>

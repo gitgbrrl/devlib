@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Focus - DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fc;
+      --border: #dfe3ee;
+      --text: #1f2430;
+      --muted: #677089;
+      --accent: #5d6bff;
+      --accent-soft: #e9ecff;
+      --ok: #2ea66f;
+      --warn: #ef7f34;
+      --danger: #df4f5f;
+      --focus: #5d6bff;
+      --short: #2ea66f;
+      --long: #8a5cff;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 20px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .back-btn:hover { border-color: var(--accent); background: var(--surface-soft); }
+
+    .app {
+      max-width: 900px;
+      margin: 18px auto 0;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .title {
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .session-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 14px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--focus);
+    }
+    .session-tag.focus .dot { background: var(--focus); }
+    .session-tag.short .dot { background: var(--short); }
+    .session-tag.long .dot { background: var(--long); }
+
+    .timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(2.6rem, 8vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      line-height: 1;
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: var(--accent-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid #d7ddff;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s linear;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .meta-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .meta-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .meta-box strong {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+    button:hover {
+      border-color: #c6ccdc;
+      background: #f0f3fa;
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #4f5df4;
+      border-color: #4f5df4;
+    }
+
+    .settings h2, .cycles h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .field-list {
+      display: grid;
+      gap: 12px;
+    }
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+    .field label {
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .field input {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: 'Outfit', sans-serif;
+      padding: 10px 11px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .cycle-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .cycle-dot {
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 0;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: var(--surface-soft);
+      color: #8a92a8;
+    }
+    .cycle-dot.done {
+      color: #fff;
+      background: var(--ok);
+      border-color: var(--ok);
+    }
+    .cycle-dot.current {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .status {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      body { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+  <main class="app">
+    <section class="card">
+      <h1 class="title">Pomodoro Focus</h1>
+      <p class="subtitle">Timer de foco com ciclos automáticos: foco, pausas curtas e pausa longa no fim da sequência.</p>
+
+      <div class="session-tag focus" id="sessionTag"><span class="dot"></span><span id="sessionText">Foco</span></div>
+      <div class="timer" id="timerDisplay">25:00</div>
+
+      <div class="progress" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="meta">
+        <div class="meta-box">
+          <span>Ciclo atual</span>
+          <strong id="cycleInfo">1 / 4</strong>
+        </div>
+        <div class="meta-box">
+          <span>Próxima etapa</span>
+          <strong id="nextPhase">Pausa curta</strong>
+        </div>
+        <div class="meta-box">
+          <span>Estado</span>
+          <strong id="runState">Parado</strong>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="toggleBtn">Iniciar</button>
+        <button type="button" id="skipBtn">Pular etapa</button>
+        <button type="button" id="resetBtn">Resetar</button>
+      </div>
+      <p class="status" id="statusText">Pronto para iniciar sua sessão de foco.</p>
+    </section>
+
+    <aside class="card settings">
+      <h2>Configurações</h2>
+      <div class="field-list">
+        <div class="field">
+          <label for="focusMin">Foco (min)</label>
+          <input id="focusMin" type="number" min="1" max="120" step="1" value="25">
+        </div>
+        <div class="field">
+          <label for="shortMin">Pausa curta (min)</label>
+          <input id="shortMin" type="number" min="1" max="30" step="1" value="5">
+        </div>
+        <div class="field">
+          <label for="longMin">Pausa longa (min)</label>
+          <input id="longMin" type="number" min="5" max="60" step="1" value="15">
+        </div>
+        <div class="field">
+          <label for="longEvery">Pausa longa a cada X focos</label>
+          <input id="longEvery" type="number" min="2" max="8" step="1" value="4">
+        </div>
+      </div>
+      <p class="hint">As preferências são salvas automaticamente no navegador.</p>
+    </aside>
+
+    <aside class="card cycles">
+      <h2>Progresso dos ciclos</h2>
+      <div class="cycle-list" id="cycleList"></div>
+      <p class="hint">Quando completar o último foco da sequência, a próxima pausa será longa.</p>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'devlib_pomodoro_settings_v1';
+      var PHASE_FOCUS = 'focus';
+      var PHASE_SHORT = 'short';
+      var PHASE_LONG = 'long';
+
+      var state = {
+        settings: loadSettings(),
+        phase: PHASE_FOCUS,
+        cycleCount: 0,
+        timeLeft: 0,
+        total: 0,
+        running: false,
+        timerId: null
+      };
+
+      var timerDisplay = document.getElementById('timerDisplay');
+      var progressFill = document.getElementById('progressFill');
+      var sessionTag = document.getElementById('sessionTag');
+      var sessionText = document.getElementById('sessionText');
+      var cycleInfo = document.getElementById('cycleInfo');
+      var nextPhase = document.getElementById('nextPhase');
+      var runState = document.getElementById('runState');
+      var statusText = document.getElementById('statusText');
+      var cycleList = document.getElementById('cycleList');
+      var toggleBtn = document.getElementById('toggleBtn');
+      var skipBtn = document.getElementById('skipBtn');
+      var resetBtn = document.getElementById('resetBtn');
+
+      var focusInput = document.getElementById('focusMin');
+      var shortInput = document.getElementById('shortMin');
+      var longInput = document.getElementById('longMin');
+      var longEveryInput = document.getElementById('longEvery');
+
+      init();
+
+      function init() {
+        applySettingsToInputs();
+        setPhase(PHASE_FOCUS, false);
+        bindEvents();
+        render();
+      }
+
+      function bindEvents() {
+        toggleBtn.addEventListener('click', function () {
+          if (state.running) pauseTimer();
+          else startTimer();
+        });
+        skipBtn.addEventListener('click', function () {
+          advancePhase(true);
+        });
+        resetBtn.addEventListener('click', function () {
+          resetSession();
+        });
+
+        [focusInput, shortInput, longInput, longEveryInput].forEach(function (input) {
+          input.addEventListener('change', function () {
+            var previousEvery = state.settings.longEvery;
+            readSettingsFromInputs();
+            saveSettings();
+
+            // Ajusta ciclo caso o usuário diminua o total de focos por rodada.
+            if (state.cycleCount > state.settings.longEvery) {
+              state.cycleCount = state.settings.longEvery;
+            }
+
+            if (!state.running) {
+              if (state.phase === PHASE_FOCUS) setPhase(PHASE_FOCUS, false);
+              if (state.phase === PHASE_SHORT) setPhase(PHASE_SHORT, false);
+              if (state.phase === PHASE_LONG) setPhase(PHASE_LONG, false);
+            } else if (previousEvery !== state.settings.longEvery) {
+              statusText.textContent = 'Configuração atualizada. O ciclo em execução não foi interrompido.';
+            }
+            render();
+          });
+        });
+      }
+
+      function startTimer() {
+        if (state.running) return;
+        state.running = true;
+        state.timerId = window.setInterval(tick, 1000);
+        render();
+      }
+
+      function pauseTimer() {
+        state.running = false;
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        render();
+      }
+
+      function tick() {
+        if (!state.running) return;
+        state.timeLeft -= 1;
+        if (state.timeLeft <= 0) {
+          advancePhase(false);
+          return;
+        }
+        render();
+      }
+
+      function advancePhase(manualSkip) {
+        var shouldAutoStart = state.running;
+        pauseTimer();
+        var next = PHASE_FOCUS;
+
+        if (state.phase === PHASE_FOCUS) {
+          state.cycleCount += 1;
+          next = (state.cycleCount % state.settings.longEvery === 0) ? PHASE_LONG : PHASE_SHORT;
+        } else {
+          if (state.phase === PHASE_LONG) {
+            state.cycleCount = 0;
+          }
+          next = PHASE_FOCUS;
+        }
+
+        setPhase(next, true);
+        if (shouldAutoStart) {
+          startTimer();
+        }
+
+        if (manualSkip) {
+          statusText.textContent = 'Etapa pulada. Nova sessão pronta para iniciar.';
+        } else if (shouldAutoStart) {
+          statusText.textContent = 'Etapa finalizada. Próxima sessão iniciada automaticamente.';
+        } else {
+          statusText.textContent = 'Etapa finalizada. Sessão seguinte preparada automaticamente.';
+        }
+        render();
+      }
+
+      function resetSession() {
+        pauseTimer();
+        state.phase = PHASE_FOCUS;
+        state.cycleCount = 0;
+        setPhase(PHASE_FOCUS, false);
+        statusText.textContent = 'Sessão resetada. Tudo pronto para um novo ciclo.';
+        render();
+      }
+
+      function setPhase(phase, keepRunning) {
+        state.phase = phase;
+        state.total = phaseDurationSeconds(phase);
+        state.timeLeft = state.total;
+        if (!keepRunning) {
+          pauseTimer();
+        }
+      }
+
+      function phaseDurationSeconds(phase) {
+        if (phase === PHASE_SHORT) return state.settings.shortMin * 60;
+        if (phase === PHASE_LONG) return state.settings.longMin * 60;
+        return state.settings.focusMin * 60;
+      }
+
+      function render() {
+        timerDisplay.textContent = formatTime(state.timeLeft);
+        cycleInfo.textContent = (Math.min(state.cycleCount + (state.phase === PHASE_FOCUS ? 1 : 0), state.settings.longEvery)) + ' / ' + state.settings.longEvery;
+        nextPhase.textContent = getNextPhaseLabel();
+        runState.textContent = state.running ? 'Rodando' : 'Parado';
+        toggleBtn.textContent = state.running ? 'Pausar' : 'Iniciar';
+
+        var ratio = state.total > 0 ? ((state.total - state.timeLeft) / state.total) * 100 : 0;
+        progressFill.style.width = Math.max(0, Math.min(100, ratio)) + '%';
+
+        var phaseLabel = phaseName(state.phase);
+        sessionText.textContent = phaseLabel;
+        sessionTag.className = 'session-tag ' + state.phase;
+        progressFill.style.background = phaseColor(state.phase);
+
+        if (!state.running && state.timeLeft === state.total && !statusText.textContent) {
+          statusText.textContent = 'Pronto para iniciar sua sessão de foco.';
+        }
+
+        renderCycles();
+      }
+
+      function renderCycles() {
+        var html = '';
+        for (var i = 1; i <= state.settings.longEvery; i++) {
+          var cls = 'cycle-dot';
+          if (i <= state.cycleCount) cls += ' done';
+          else if (state.phase === PHASE_FOCUS && i === state.cycleCount + 1) cls += ' current';
+          html += '<div class="' + cls + '">' + i + '</div>';
+        }
+        cycleList.innerHTML = html;
+      }
+
+      function getNextPhaseLabel() {
+        if (state.phase === PHASE_FOCUS) {
+          var nextIndex = state.cycleCount + 1;
+          return (nextIndex % state.settings.longEvery === 0) ? 'Pausa longa' : 'Pausa curta';
+        }
+        return 'Foco';
+      }
+
+      function phaseName(phase) {
+        if (phase === PHASE_SHORT) return 'Pausa curta';
+        if (phase === PHASE_LONG) return 'Pausa longa';
+        return 'Foco';
+      }
+
+      function phaseColor(phase) {
+        if (phase === PHASE_SHORT) return 'var(--short)';
+        if (phase === PHASE_LONG) return 'var(--long)';
+        return 'var(--focus)';
+      }
+
+      function formatTime(totalSeconds) {
+        var sec = Math.max(0, totalSeconds);
+        var min = Math.floor(sec / 60);
+        var rem = sec % 60;
+        return String(min).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+      }
+
+      function readSettingsFromInputs() {
+        state.settings.focusMin = clampInt(focusInput.value, 1, 120, 25);
+        state.settings.shortMin = clampInt(shortInput.value, 1, 30, 5);
+        state.settings.longMin = clampInt(longInput.value, 5, 60, 15);
+        state.settings.longEvery = clampInt(longEveryInput.value, 2, 8, 4);
+        applySettingsToInputs();
+      }
+
+      function applySettingsToInputs() {
+        focusInput.value = String(state.settings.focusMin);
+        shortInput.value = String(state.settings.shortMin);
+        longInput.value = String(state.settings.longMin);
+        longEveryInput.value = String(state.settings.longEvery);
+      }
+
+      function clampInt(value, min, max, fallback) {
+        var n = parseInt(value, 10);
+        if (Number.isNaN(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function loadSettings() {
+        var base = { focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4 };
+        try {
+          var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          return {
+            focusMin: clampInt(raw.focusMin, 1, 120, base.focusMin),
+            shortMin: clampInt(raw.shortMin, 1, 30, base.shortMin),
+            longMin: clampInt(raw.longMin, 5, 60, base.longMin),
+            longEvery: clampInt(raw.longEvery, 2, 8, base.longEvery)
+          };
+        } catch (_err) {
+          return base;
+        }
+      }
+
+      function saveSettings() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
+      }
+    })();
+  </script>
+</body>
+</html>

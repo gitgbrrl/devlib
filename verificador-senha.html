@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificador de força de senha</title>
+  <style>
+    :root {
+      --bg: #0d0d0f;
+      --surface: #18181b;
+      --border: #2e2e33;
+      --text: #e4e4e7;
+      --text-muted: #a1a1aa;
+      --accent: #a4ffaf;
+      --accent-hover: #7aff88;
+      --strength-bar: #f8cb4b;
+      --strength-weak: #f64a4a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .back-wrap { margin-bottom: 20px; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--accent); }
+    .back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .password-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+    }
+
+    .password-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 1.125rem;
+      letter-spacing: 0.04em;
+      outline: none;
+    }
+    .password-input::placeholder { color: var(--text-muted); opacity: 0.7; }
+
+    .toggle-visibility {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .toggle-visibility:hover { color: var(--accent); background: rgba(164, 255, 175, 0.08); }
+    .toggle-visibility:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .pct-block {
+      text-align: center;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .pct-value {
+      font-size: 2.75rem;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .pct-value.weak { color: var(--strength-weak); }
+    .pct-value.medium { color: var(--strength-bar); }
+    .pct-value.strong { color: var(--accent); }
+
+    .pct-label {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .strength-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--surface);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .strength-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .strength-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .strength-value {
+      font-size: 0.9375rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .strength-value.weak { color: var(--strength-weak); }
+    .strength-value.medium { color: var(--strength-bar); }
+    .strength-value.strong { color: var(--accent); }
+
+    .strength-bars {
+      display: flex;
+      gap: 6px;
+    }
+
+    .strength-bar {
+      width: 10px;
+      height: 28px;
+      border: 2px solid var(--border);
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .strength-bar.filled {
+      background: var(--text-muted);
+      border-color: var(--text-muted);
+    }
+
+    .strength-bar.filled.strength-weak { background: var(--strength-weak); border-color: var(--strength-weak); }
+    .strength-bar.filled.strength-medium { background: var(--strength-bar); border-color: var(--strength-bar); }
+    .strength-bar.filled.strength-strong { background: var(--accent); border-color: var(--accent); }
+
+    .tips-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .tips-title {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tips-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tips-list li {
+      font-size: 0.875rem;
+      color: var(--text);
+      padding-left: 18px;
+      position: relative;
+      line-height: 1.45;
+    }
+
+    .tips-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--strength-bar);
+      font-size: 0.75rem;
+    }
+
+    .tips-list.ok li::before {
+      content: '✓';
+      color: var(--accent);
+    }
+
+    .success-msg {
+      font-size: 0.875rem;
+      color: var(--accent);
+      line-height: 1.5;
+      padding: 14px 18px;
+      background: rgba(164, 255, 175, 0.06);
+      border: 1px solid rgba(164, 255, 175, 0.25);
+      margin-bottom: 20px;
+    }
+
+    .switch-link-btn {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 0.875rem;
+      font-family: inherit;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .switch-link-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .switch-link-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(164, 255, 175, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="back-wrap">
+      <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+    </div>
+
+    <h1>Verificador de força</h1>
+    <p class="subtitle">A análise roda só no seu navegador — nada é enviado para servidores.</p>
+
+    <div class="password-wrap">
+      <input type="password" class="password-input" id="pwd-input" autocomplete="off" spellcheck="false" placeholder="Digite a senha" aria-label="Senha para verificar">
+      <button type="button" class="toggle-visibility" id="toggle-vis" aria-label="Mostrar ou ocultar senha" title="Mostrar / ocultar">
+        <svg id="icon-eye" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+        <svg id="icon-eye-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="pct-block">
+      <div class="pct-value weak" id="pct-value">0%</div>
+      <div class="pct-label">Força estimada</div>
+    </div>
+
+    <div class="strength-row">
+      <span class="strength-label">NÍVEL</span>
+      <div class="strength-right">
+        <span class="strength-value weak" id="strength-label">—</span>
+        <div class="strength-bars" id="strength-bars">
+          <span class="strength-bar" aria-hidden="true"></span>
+          <span class="strength-bar" aria-hidden="true"></span>
+          <span class="strength-bar" aria-hidden="true"></span>
+          <span class="strength-bar" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="success-msg" id="success-msg" style="display:none"></div>
+
+    <div class="tips-box" id="tips-box">
+      <div class="tips-title" id="tips-title">O que melhorar</div>
+      <ul class="tips-list" id="tips-list">
+        <li>Digite uma senha acima para ver sugestões.</li>
+      </ul>
+    </div>
+
+    <a href="geradorsenhas.html" class="switch-link-btn">← Gerador de senhas</a>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('pwd-input');
+      var pctEl = document.getElementById('pct-value');
+      var strengthLabel = document.getElementById('strength-label');
+      var strengthBars = document.getElementById('strength-bars');
+      var tipsList = document.getElementById('tips-list');
+      var tipsTitle = document.getElementById('tips-title');
+      var tipsBox = document.getElementById('tips-box');
+      var successMsg = document.getElementById('success-msg');
+      var toggleBtn = document.getElementById('toggle-vis');
+      var iconEye = document.getElementById('icon-eye');
+      var iconEyeOff = document.getElementById('icon-eye-off');
+
+      function analyze(pw) {
+        var tips = [];
+        if (!pw.length) {
+          return {
+            score: 0,
+            label: '—',
+            barLevel: 0,
+            pctClass: 'weak',
+            labelClass: 'weak',
+            tips: ['Digite uma senha para ver a análise.']
+          };
+        }
+
+        var score = 0;
+        if (pw.length >= 16) score += 40;
+        else if (pw.length >= 12) score += 32;
+        else if (pw.length >= 8) score += 22;
+        else if (pw.length >= 4) score += 12;
+        else score += Math.min(8, pw.length * 2);
+
+        if (pw.length < 8) {
+          tips.push('Use pelo menos 8 caracteres.');
+        } else if (pw.length < 12) {
+          tips.push('Para mais segurança, prefira 12 ou mais caracteres.');
+        } else if (pw.length < 16) {
+          tips.push('Contas importantes: considere 16 ou mais caracteres.');
+        }
+
+        var hasLower = /[a-z]/.test(pw);
+        var hasUpper = /[A-Z]/.test(pw);
+        var hasNum = /\d/.test(pw);
+        var hasSym = /[^a-zA-Z0-9]/.test(pw);
+
+        if (!hasLower) tips.push('Inclua letras minúsculas (a–z).');
+        else score += 15;
+        if (!hasUpper) tips.push('Inclua letras maiúsculas (A–Z).');
+        else score += 15;
+        if (!hasNum) tips.push('Inclua números.');
+        else score += 15;
+        if (!hasSym) tips.push('Inclua símbolos (ex.: ! @ # $ % & *).');
+        else score += 15;
+
+        if (/^(.)\1+$/.test(pw)) {
+          score = Math.min(score, 12);
+          tips.push('Evite senhas feitas só com um caractere repetido.');
+        }
+
+        score = Math.min(100, Math.round(score));
+
+        var label;
+        var barLevel;
+        var pctClass;
+        var labelClass;
+        if (score < 25) {
+          label = 'MUITO FRACA';
+          barLevel = 1;
+          pctClass = 'weak';
+          labelClass = 'weak';
+        } else if (score < 50) {
+          label = 'FRACA';
+          barLevel = 2;
+          pctClass = 'weak';
+          labelClass = 'weak';
+        } else if (score < 75) {
+          label = 'MÉDIA';
+          barLevel = 3;
+          pctClass = 'medium';
+          labelClass = 'medium';
+        } else if (score < 90) {
+          label = 'FORTE';
+          barLevel = 4;
+          pctClass = 'strong';
+          labelClass = 'strong';
+        } else {
+          label = 'MUITO FORTE';
+          barLevel = 4;
+          pctClass = 'strong';
+          labelClass = 'strong';
+        }
+
+        tips = tips.filter(function (t) {
+          if (t.indexOf('considere 16 ou mais') !== -1 && pw.length >= 16) return false;
+          return true;
+        });
+
+        return {
+          score: score,
+          label: label,
+          barLevel: barLevel,
+          pctClass: pctClass,
+          labelClass: labelClass,
+          tips: tips
+        };
+      }
+
+      function render() {
+        var pw = input.value;
+        var r = analyze(pw);
+
+        pctEl.textContent = r.score + '%';
+        pctEl.className = 'pct-value ' + r.pctClass;
+        strengthLabel.textContent = r.label;
+        strengthLabel.className = 'strength-value ' + r.labelClass;
+
+        var bars = strengthBars.querySelectorAll('.strength-bar');
+        var strengthClass = r.pctClass === 'weak' ? 'strength-weak' : r.pctClass === 'medium' ? 'strength-medium' : 'strength-strong';
+        bars.forEach(function (bar, i) {
+          bar.classList.remove('filled', 'strength-weak', 'strength-medium', 'strength-strong');
+          if (r.barLevel > 0 && i < r.barLevel) {
+            bar.classList.add('filled', strengthClass);
+          }
+        });
+
+        var showSuccess = pw.length > 0 && r.tips.length === 0;
+        if (showSuccess) {
+          successMsg.style.display = 'block';
+          successMsg.textContent = 'Sua senha cobre comprimento e tipos de caracteres recomendados. Para contas críticas, use um gerenciador de senhas e ative 2FA.';
+          tipsBox.style.display = 'none';
+        } else {
+          successMsg.style.display = 'none';
+          tipsBox.style.display = 'block';
+          tipsList.innerHTML = '';
+          if (!pw.length) {
+            tipsTitle.textContent = 'O que melhorar';
+            var li = document.createElement('li');
+            li.textContent = 'Digite uma senha acima para ver sugestões.';
+            tipsList.appendChild(li);
+            tipsList.classList.remove('ok');
+          } else {
+            tipsTitle.textContent = r.tips.length ? 'Para ficar mais segura, falta' : 'Checklist';
+            tipsList.classList.toggle('ok', r.tips.length === 0);
+            if (r.tips.length === 0) {
+              var okLi = document.createElement('li');
+              okLi.textContent = 'Nenhum requisito básico faltando. Avalie ainda senhas comuns, vazamentos e reuse em outros sites.';
+              tipsList.appendChild(okLi);
+            } else {
+              r.tips.forEach(function (t) {
+                var li = document.createElement('li');
+                li.textContent = t;
+                tipsList.appendChild(li);
+              });
+            }
+          }
+        }
+      }
+
+      input.addEventListener('input', render);
+      input.addEventListener('keyup', render);
+
+      toggleBtn.addEventListener('click', function () {
+        var isPwd = input.type === 'password';
+        input.type = isPwd ? 'text' : 'password';
+        iconEye.style.display = isPwd ? 'none' : 'block';
+        iconEyeOff.style.display = isPwd ? 'block' : 'none';
+        toggleBtn.setAttribute('aria-label', isPwd ? 'Ocultar senha' : 'Mostrar senha');
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

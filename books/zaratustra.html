@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assim Falava Zaratustra — Kindle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#1c1c1c; --toolbar:#161616; --border:#333; --text:#d8cfc4; --muted:#888; --accent:#c9a84c; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Cormorant Garamond', Georgia, serif; }
+    .toolbar {
+      background: var(--toolbar); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      height: 50px; padding: 0 1.25rem; gap: 1rem;
+    }
+    .toolbar a { color: #aaa; text-decoration: none; font-family: 'Source Sans 3', sans-serif; font-size: 0.88rem; transition: color .15s; }
+    .toolbar a:hover { color: #fff; }
+    .toolbar .titulo { font-family: 'Source Sans 3', sans-serif; font-size: 0.9rem; font-weight: 600; color: #ddd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: center; }
+    .centro { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100vh - 50px); padding: 3rem 1.5rem; text-align: center; }
+    h1 { font-size: 2rem; font-weight: 600; color: var(--accent); margin-bottom: 0.4rem; line-height: 1.25; }
+    .sub { font-style: italic; color: var(--muted); margin-bottom: 0.3rem; }
+    .desc { max-width: 520px; color: #aaa; font-size: 1rem; line-height: 1.7; margin: 1.5rem 0; }
+    .aviso { background: #252525; border: 1px solid #3a3a3a; border-radius: 10px; padding: 1.25rem 1.5rem; max-width: 480px; color: var(--muted); font-family: 'Source Sans 3', sans-serif; font-size: 0.88rem; line-height: 1.6; margin-bottom: 1.5rem; }
+    .aviso strong { color: #ccc; }
+    .btn { display: inline-block; padding: 0.65rem 1.5rem; border-radius: 8px; font-family: 'Source Sans 3', sans-serif; font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: opacity .15s; }
+    .btn-pdf { background: var(--accent); color: #1a1200; margin-right: 0.75rem; }
+    .btn-pdf:hover { opacity: 0.85; }
+    .btn-back { background: #2e2e2e; color: #ccc; border: 1px solid #444; }
+    .btn-back:hover { background: #3a3a3a; }
+    .divider { width: 60px; height: 1px; background: var(--accent); opacity: 0.4; margin: 1.2rem auto; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="../kindle.html#biblioteca">← Biblioteca</a>
+    <span class="titulo">Assim Falava Zaratustra</span>
+    <a href="../kindle.html#loja">Loja</a>
+  </div>
+  <div class="centro">
+    <h1>Assim Falava Zaratustra</h1>
+    <p class="sub">Friedrich Nietzsche &middot; 1883</p>
+    <div class="divider"></div>
+    <p class="desc">O profeta Zaratustra desce da montanha para compartilhar sua sabedoria. Obra fundacional do pensamento nietzscheano.</p>
+    <div class="aviso">
+      <strong>Texto não disponível</strong><br>
+      O PDF deste livro usa uma codificação de fonte proprietária que não permite
+      extração automática do texto. Você pode lê-lo normalmente no visualizador abaixo.
+    </div>
+    <div>
+      <a class="btn btn-pdf" href="../leitor.html?id=zaratustra">Abrir no leitor PDF</a>
+      <a class="btn btn-back" href="../kindle.html#biblioteca">← Biblioteca</a>
+    </div>
+  </div>
+</body>
+</html>

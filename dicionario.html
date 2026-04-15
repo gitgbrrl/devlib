@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light" data-font="serif">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dicionário</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #a855f7;
+      --accent-hover: #9333ea;
+    }
+
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-input: #f4f4f5;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --border: #e4e4e7;
+      --focus-ring: rgba(168, 85, 247, 0.25);
+    }
+
+    [data-theme="dark"] {
+      --bg: #18181b;
+      --bg-input: #27272a;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --border: #3f3f46;
+      --focus-ring: rgba(168, 85, 247, 0.35);
+    }
+
+    [data-font="serif"] { --font-body: 'Lora', Georgia, serif; }
+    [data-font="sans"] { --font-body: 'Inter', system-ui, sans-serif; }
+    [data-font="mono"] { --font-body: 'Fira Code', 'Consolas', monospace; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: min(100% - 32px, 920px);
+      margin: 0 auto;
+      padding: 0 24px 48px;
+    }
+
+    /* Header */
+    header {
+      padding: 24px 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+    .logo:hover { color: var(--accent); }
+    .logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.85rem;
+      min-height: 40px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .back-arrow:hover { background: var(--bg-input); color: var(--text); border-color: var(--border); }
+    .back-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .header-book-icon {
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .font-select-wrap {
+      position: relative;
+    }
+    .font-select {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 8px 32px 8px 12px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .font-select:hover { background: var(--bg-input); }
+    .font-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .font-select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--text-muted);
+      pointer-events: none;
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .theme-toggle:hover { background: var(--bg-input); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .theme-toggle svg { flex-shrink: 0; }
+
+    .theme-switch {
+      width: 48px;
+      height: 26px;
+      background: var(--border);
+      border-radius: 100px;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .theme-switch::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: var(--bg);
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+    [data-theme="dark"] .theme-switch::after { transform: translateX(22px); }
+    [data-theme="dark"] .theme-switch { background: var(--accent); }
+
+    /* Search form */
+    .search-form {
+      margin-bottom: 40px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 52px 14px 20px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:hover { border-color: var(--text-muted); }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .search-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-btn:hover { background: rgba(168, 85, 247, 0.12); color: var(--accent-hover); }
+    .search-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .validation-msg {
+      color: #dc2626;
+      font-size: 0.875rem;
+      margin-top: 8px;
+      display: none;
+    }
+    .validation-msg.visible { display: block; }
+
+    .error-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px 16px;
+      font-size: 1.125rem;
+    }
+
+    /* Result */
+    .result { display: none; }
+    .result.visible { display: block; }
+
+    .result-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: clamp(1.25rem, 3vw, 2rem);
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .result-body {
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+      }
+      .result-body__main { min-width: 0; }
+      .result-body__media {
+        position: sticky;
+        top: 1rem;
+        align-self: start;
+        max-height: calc(100vh - 2rem);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 4px;
+      }
+    }
+
+    .word-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: clamp(1rem, 2.5vw, 1.75rem);
+      padding-bottom: clamp(0.75rem, 2vw, 1.25rem);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .word-title-wrap { flex: 1; min-width: 0; }
+
+    .word-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .phonetic {
+      color: var(--accent);
+      font-size: 1.125rem;
+    }
+
+    .play-btn {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(168, 85, 247, 0.2);
+      color: var(--accent);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .play-btn:hover { background: rgba(168, 85, 247, 0.35); transform: scale(1.05); }
+    .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .play-btn.hidden { display: none; }
+
+    .meaning-block {
+      margin-bottom: 32px;
+    }
+
+    .part-of-speech {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .part-of-speech h3 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .part-of-speech hr {
+      flex: 1;
+      border: none;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .meaning-label {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 12px;
+    }
+
+    .def-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .def-list li {
+      position: relative;
+      padding-left: 24px;
+      margin-bottom: 12px;
+    }
+
+    .def-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.5em;
+      width: 5px;
+      height: 5px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .def-list .example {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      margin-top: 8px;
+      padding-left: 24px;
+    }
+
+    .def-list li.example::before { display: none; }
+
+    .synonyms-wrap {
+      margin-top: 16px;
+    }
+
+    .synonyms-label {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 8px;
+    }
+
+    .synonyms-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .synonym-link {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 500;
+    }
+    .synonym-link:hover { color: var(--accent-hover); }
+    .synonym-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .source-wrap {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .source-label {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 8px;
+    }
+
+    .source-link {
+      color: var(--text);
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .source-link:hover { color: var(--accent); }
+    .source-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .loading {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px;
+    }
+
+    /* Conteúdo do Wikcionário (API parse) */
+    .wiktionary-content {
+      font-family: var(--font-body);
+      line-height: 1.65;
+    }
+    .wiktionary-content .mw-parser-output {
+      color: var(--text);
+      max-width: 62ch;
+    }
+    .wiktionary-content h2 {
+      font-size: clamp(1.05rem, 2.5vw, 1.2rem);
+      font-weight: 700;
+      margin: 1.75rem 0 0.65rem;
+      padding: 0.35rem 0 0.35rem 0.85rem;
+      border-left: 3px solid var(--accent);
+      scroll-margin-top: 1rem;
+    }
+    .wiktionary-content h2:first-child { margin-top: 0; }
+    .wiktionary-content h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 1.15rem 0 0.45rem;
+      color: var(--text);
+    }
+    .wiktionary-content p { margin: 0.5rem 0 0.85rem; }
+    .wiktionary-content ul, .wiktionary-content ol {
+      margin: 0.35rem 0 1rem;
+      padding-left: 1.35rem;
+    }
+    .wiktionary-content li { margin-bottom: 0.4rem; }
+    .wiktionary-content li::marker { color: var(--text-muted); }
+    .wiktionary-content a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .wiktionary-content a:hover { color: var(--accent-hover); }
+    .wiktionary-content a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wiktionary-content .toc { display: none; }
+    .wiktionary-content table { border-collapse: collapse; margin: 12px 0; width: 100%; }
+    .wiktionary-content th, .wiktionary-content td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+
+    /* Miniaturas / mídia: no fluxo em telas estreitas; à direita em telas largas */
+    .wiktionary-content .mw-parser-output::after {
+      content: '';
+      display: table;
+      clear: both;
+    }
+    .wiktionary-content .mw-parser-output .thumb,
+    .wiktionary-content .mw-parser-output .thumbinner,
+    .wiktionary-content .mw-parser-output figure,
+    .wiktionary-content .mw-parser-output .noresize {
+      box-sizing: border-box;
+    }
+    .wiktionary-content .mw-parser-output .thumb .thumbinner {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+    .wiktionary-content .mw-parser-output .thumbcaption {
+      margin-top: 8px;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      text-align: left;
+    }
+    .wiktionary-content .mw-parser-output img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      vertical-align: middle;
+    }
+
+    @media (min-width: 720px) and (max-width: 899px) {
+      .wiktionary-content .mw-parser-output .thumb,
+      .wiktionary-content .mw-parser-output figure.mw-halign-right,
+      .wiktionary-content .mw-parser-output table.floatright,
+      .wiktionary-content .mw-parser-output .tright {
+        float: right;
+        clear: right;
+        margin: 0 0 1rem 1.25rem;
+        max-width: min(280px, 42vw);
+      }
+      .wiktionary-content .mw-parser-output .tleft,
+      .wiktionary-content .mw-parser-output table.floatleft,
+      .wiktionary-content .mw-parser-output figure.mw-halign-left {
+        float: right;
+        clear: right;
+        margin: 0 0 1rem 1.25rem;
+        max-width: min(280px, 42vw);
+      }
+    }
+
+    .wiktionary-content-wrap {
+      min-width: 0;
+    }
+
+    .wiktionary-media-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+    .wiktionary-media-rail:empty {
+      display: none;
+    }
+    .wiktionary-media-rail .thumbinner,
+    .wiktionary-media-rail figure {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--bg-input);
+    }
+    .wiktionary-media-rail .thumbcaption {
+      margin-top: 8px;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .wiktionary-media-rail img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      .word-header { flex-direction: column; align-items: flex-start; }
+      .play-btn { align-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+        <svg class="header-book-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <path d="M8 7h8"/>
+          <path d="M8 11h8"/>
+        </svg>
+        <h1 class="header-title">Dicionário</h1>
+      </div>
+      <div class="header-controls">
+        <div class="font-select-wrap">
+          <label for="font-select" class="sr-only">Fonte</label>
+          <select id="font-select" class="font-select" aria-label="Escolher fonte">
+            <option value="serif">Serif</option>
+            <option value="sans">Sans Serif</option>
+            <option value="mono">Monospace</option>
+          </select>
+        </div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Alternar tema claro/escuro">
+          <span class="theme-switch" aria-hidden="true"></span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <form class="search-form" id="search-form" novalidate>
+      <div class="search-wrap">
+        <label for="search-input" class="sr-only">Pesquisar palavra</label>
+        <input type="text" id="search-input" class="search-input" placeholder="Digite uma palavra..." autocomplete="off">
+        <button type="submit" class="search-btn" aria-label="Buscar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+        </button>
+      </div>
+      <p class="validation-msg" id="validation-msg" role="alert">Por favor, digite uma palavra.</p>
+    </form>
+
+    <div class="loading" id="loading" style="display: none;">Buscando definições...</div>
+    <p class="error-msg" id="error-msg" style="display: none;"></p>
+
+    <main class="result" id="result">
+      <div class="word-header">
+        <div class="word-title-wrap">
+          <h1 class="word-title" id="word-title"></h1>
+          <p class="phonetic" id="word-phonetic"></p>
+        </div>
+        <button type="button" class="play-btn hidden" id="play-btn" aria-label="Reproduzir pronúncia">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="result-body">
+        <div class="result-body__main">
+          <div id="meanings-container"></div>
+        </div>
+        <aside class="result-body__media wiktionary-media-rail" id="wiktionary-media-rail" aria-label="Imagens do verbete"></aside>
+      </div>
+      <div class="source-wrap">
+        <p class="source-label">Fonte</p>
+        <a href="#" class="source-link" id="source-link" target="_blank" rel="noopener noreferrer">
+          <span id="source-url"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      const WIKTIONARY_API = 'https://pt.wiktionary.org/w/api.php';
+      const WIKTIONARY_BASE = 'https://pt.wiktionary.org/wiki/';
+
+      const form = document.getElementById('search-form');
+      const searchInput = document.getElementById('search-input');
+      const validationMsg = document.getElementById('validation-msg');
+      const loading = document.getElementById('loading');
+      const errorMsg = document.getElementById('error-msg');
+      const result = document.getElementById('result');
+      const wordTitle = document.getElementById('word-title');
+      const wordPhonetic = document.getElementById('word-phonetic');
+      const playBtn = document.getElementById('play-btn');
+      const meaningsContainer = document.getElementById('meanings-container');
+      const wiktionaryMediaRail = document.getElementById('wiktionary-media-rail');
+      const sourceLink = document.getElementById('source-link');
+      const sourceUrl = document.getElementById('source-url');
+      const fontSelect = document.getElementById('font-select');
+      const themeToggle = document.getElementById('theme-toggle');
+
+      // Theme: sempre inicia claro; depois usa localStorage se o usuário já tiver alternado
+      function initTheme() {
+        const stored = localStorage.getItem('dicionario-theme');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.setAttribute('data-theme', stored);
+          return;
+        }
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('dicionario-theme', next);
+      }
+
+      function initFont() {
+        const stored = localStorage.getItem('dicionario-font');
+        if (stored && ['serif', 'sans', 'mono'].includes(stored)) {
+          document.documentElement.setAttribute('data-font', stored);
+          fontSelect.value = stored;
+        }
+      }
+
+      function applyFont() {
+        const value = fontSelect.value;
+        document.documentElement.setAttribute('data-font', value);
+        localStorage.setItem('dicionario-font', value);
+      }
+
+      initTheme();
+      initFont();
+
+      themeToggle.addEventListener('click', toggleTheme);
+      fontSelect.addEventListener('change', applyFont);
+
+      function hideMessages() {
+        validationMsg.classList.remove('visible');
+        errorMsg.style.display = 'none';
+        loading.style.display = 'none';
+      }
+
+      function showValidation() {
+        validationMsg.classList.add('visible');
+        errorMsg.style.display = 'none';
+        result.classList.remove('visible');
+      }
+
+      function showError(message) {
+        validationMsg.classList.remove('visible');
+        errorMsg.textContent = message;
+        errorMsg.style.display = 'block';
+        result.classList.remove('visible');
+      }
+
+      function relocateWiktionaryMedia() {
+        if (!wiktionaryMediaRail) return;
+        wiktionaryMediaRail.innerHTML = '';
+        const output = meaningsContainer.querySelector('.mw-parser-output');
+        if (!output) return;
+
+        const toMove = [];
+        for (let i = 0; i < output.children.length; i++) {
+          const child = output.children[i];
+          if (child.matches('.thumb')) {
+            toMove.push(child);
+            continue;
+          }
+          if (child.tagName === 'FIGURE' && child.querySelector('img')) {
+            toMove.push(child);
+          }
+        }
+        toMove.forEach(function(node) {
+          wiktionaryMediaRail.appendChild(node);
+        });
+      }
+
+      function showResultWiktionary(parseData) {
+        const word = parseData.title || '';
+        const html = parseData.text && parseData.text['*'] ? parseData.text['*'] : '';
+
+        wordTitle.textContent = word;
+        wordPhonetic.style.display = 'none';
+        playBtn.classList.add('hidden');
+
+        if (wiktionaryMediaRail) wiktionaryMediaRail.innerHTML = '';
+        meaningsContainer.innerHTML = '<div class="wiktionary-content">' + html + '</div>';
+        meaningsContainer.classList.add('wiktionary-content-wrap');
+        relocateWiktionaryMedia();
+
+        const wikiUrl = WIKTIONARY_BASE + encodeURIComponent(word).replace(/%20/g, '_');
+        sourceLink.href = wikiUrl;
+        sourceUrl.textContent = wikiUrl;
+
+        result.classList.add('visible');
+      }
+
+      // Um único listener delegado: links do Wikcionário para outros verbetes disparam nova busca (inclui coluna de imagens)
+      result.addEventListener('click', function(e) {
+        const a = e.target.closest('a[href*="wiktionary.org/wiki/"]');
+        if (!a || a.hasAttribute('data-external')) return;
+        const m = a.getAttribute('href').match(/wiki\/([^#?]+)/);
+        if (m) {
+          e.preventDefault();
+          const w = decodeURIComponent(m[1].replace(/_/g, ' ')).trim();
+          if (w) { searchInput.value = w; form.requestSubmit(); }
+        }
+      });
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        hideMessages();
+
+        const word = searchInput.value.trim();
+        if (!word) {
+          showValidation();
+          searchInput.focus();
+          return;
+        }
+
+        loading.style.display = 'block';
+        result.classList.remove('visible');
+        if (wiktionaryMediaRail) wiktionaryMediaRail.innerHTML = '';
+
+        const apiUrl = WIKTIONARY_API + '?' + new URLSearchParams({
+          action: 'parse',
+          page: word,
+          prop: 'text',
+          format: 'json',
+          origin: '*'
+        });
+
+        fetch(apiUrl)
+          .then(res => {
+            if (!res.ok) throw new Error('Erro ao buscar. Tente novamente.');
+            return res.json();
+          })
+          .then(data => {
+            loading.style.display = 'none';
+            if (data.error) {
+              if (data.error.code === 'missingtitle' || data.error.code === 'invalidtitle') {
+                showError('Nenhum resultado para "' + word + '".');
+              } else {
+                showError(data.error.info || 'Erro ao buscar. Tente novamente.');
+              }
+              return;
+            }
+            if (data.parse && data.parse.title && data.parse.text) {
+              showResultWiktionary(data.parse);
+            } else {
+              showError('Nenhum resultado para "' + word + '".');
+            }
+          })
+          .catch(err => {
+            loading.style.display = 'none';
+            showError(err.message || 'Erro ao buscar. Verifique sua conexão.');
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

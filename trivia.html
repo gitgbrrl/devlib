@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      min-height: 100vh;
+    }
+
+    /* ── Layout base ── */
+    .screen { display: none; min-height: 100vh; padding: 24px 16px; }
+    .screen.active { display: block; }
+
+    .container { max-width: 720px; margin: 0 auto; }
+    .container-sm { max-width: 560px; margin: 0 auto; }
+
+    /* ── Botão voltar ── */
+    .back-btn {
+      display: inline-block;
+      padding: 9px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #f9fafb;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      text-decoration: none;
+      margin-bottom: 20px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover { background: #374151; border-color: #4ade80; }
+
+    /* ── Cabeçalho setup ── */
+    .setup-title {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .setup-title h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: #4ade80;
+      margin-bottom: 8px;
+    }
+    .setup-title p { font-size: 1rem; color: #9ca3af; }
+
+    /* ── Card ── */
+    .card {
+      background: #1f2937;
+      border: 2px solid #374151;
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #4ade80;
+      margin-bottom: 16px;
+    }
+
+    /* ── Categorias ── */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .cat-btn {
+      padding: 12px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border: 2px solid #4b5563;
+      background: #374151;
+      color: #f9fafb;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-btn:hover { border-color: #4ade80; background: #4b5563; }
+    .cat-btn.selected {
+      background: #4ade80;
+      color: #000;
+      border-color: #4ade80;
+      box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+    }
+
+    /* ── Dificuldade / Nº de perguntas ── */
+    .option-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .option-btn {
+      padding: 10px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 2px solid #4b5563;
+      background: #374151;
+      color: #f9fafb;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: capitalize;
+    }
+    .option-btn:hover { border-color: #4ade80; background: #4b5563; }
+    .option-btn.selected {
+      background: #4ade80;
+      color: #000;
+      border-color: #4ade80;
+      box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+    }
+
+    /* ── Botão principal ── */
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      border: none;
+      background: #4ade80;
+      color: #000;
+      cursor: pointer;
+      transition: background 0.2s;
+      box-shadow: 0 4px 20px rgba(74, 222, 128, 0.3);
+    }
+    .btn-primary:hover { background: #22c55e; }
+
+    /* ── Loading ── */
+    #screenLoading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      gap: 16px;
+    }
+    #screenLoading.active { display: flex; }
+
+    .spinner {
+      width: 56px; height: 56px;
+      border: 4px solid #374151;
+      border-top-color: #4ade80;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #screenLoading h2 { font-size: 1.5rem; font-weight: 700; color: #4ade80; }
+    #screenLoading p  { color: #9ca3af; }
+
+    /* ── Jogo ── */
+    .game-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .game-bar span {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #4ade80;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #374151;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #4ade80;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      background: #4ade80;
+      color: #000;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-align: left;
+      border: 2px solid #4b5563;
+      background: #374151;
+      color: #f9fafb;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #4ade80; background: #4b5563; }
+    .opt-btn.selected { background: #4ade80; color: #000; border-color: #4ade80; }
+    .opt-btn.correct  { background: #16a34a; color: #fff; border-color: #4ade80; }
+    .opt-btn.wrong    { background: #dc2626; color: #fff; border-color: #f87171; }
+    .opt-btn.dimmed   { opacity: 0.4; }
+    .opt-btn:disabled { cursor: default; }
+
+    .opt-letter {
+      font-weight: 900;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .check-icon { font-size: 1.1rem; }
+
+    /* ── Resultados ── */
+    #screenResults .result-score {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    #screenResults .result-score h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: #4ade80;
+      margin-bottom: 4px;
+    }
+    #screenResults .result-score .pct {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    #screenResults .result-score .msg {
+      font-size: 1.1rem;
+    }
+
+    .answers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .answer-item {
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid;
+    }
+    .answer-item.correct { border-color: #4ade80; background: rgba(74,222,128,0.08); }
+    .answer-item.wrong   { border-color: #f87171; background: rgba(248,113,113,0.08); }
+    .answer-item .q-text { font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .answer-item .a-line { font-size: 0.85rem; }
+    .answer-item.correct .a-line { color: #4ade80; }
+    .answer-item.wrong   .a-line { color: #f87171; }
+    .answer-item .correct-line { font-size: 0.85rem; color: #4ade80; margin-top: 2px; }
+
+    /* ── Mobile ── */
+    @media (max-width: 500px) {
+      .categories-grid { grid-template-columns: repeat(2, 1fr); }
+      .card { padding: 20px 16px; }
+      .setup-title h1 { font-size: 2.5rem; }
+      .question-text { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Setup ── -->
+  <div id="screenSetup" class="screen active">
+    <div class="container-sm">
+      <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+      <div class="setup-title">
+        <h1>Trivia</h1>
+        <p>Teste seus conhecimentos com perguntas de múltipla escolha!</p>
+      </div>
+      <div class="card">
+
+        <div class="section-title">Categorias</div>
+        <div class="categories-grid" id="categoriesGrid"></div>
+
+        <div class="section-title">Dificuldade</div>
+        <div class="option-row" id="diffRow">
+          <button class="option-btn selected" data-diff="easy">Fácil</button>
+          <button class="option-btn" data-diff="medium">Médio</button>
+          <button class="option-btn" data-diff="hard">Difícil</button>
+        </div>
+
+        <div class="section-title">Número de perguntas</div>
+        <div class="option-row" id="numRow">
+          <button class="option-btn selected" data-num="5">5</button>
+          <button class="option-btn" data-num="10">10</button>
+          <button class="option-btn" data-num="15">15</button>
+          <button class="option-btn" data-num="20">20</button>
+        </div>
+
+        <button class="btn-primary" id="btnStart">Começar jogo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Loading ── -->
+  <div id="screenLoading" class="screen">
+    <div class="spinner"></div>
+    <h2>Carregando perguntas...</h2>
+    <p>Preparando seu desafio de trivia</p>
+  </div>
+
+  <!-- ── Jogo ── -->
+  <div id="screenPlaying" class="screen">
+    <div class="container">
+      <div class="game-bar">
+        <span id="gameProgress">Pergunta 1 de 5</span>
+        <span id="gameScore">Pontuação: 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="card">
+        <div class="cat-badge" id="questionCat"></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+        <button class="btn-primary" id="btnAction">Verificar resposta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Resultados ── -->
+  <div id="screenResults" class="screen">
+    <div class="container-sm">
+      <div class="card">
+        <div class="result-score">
+          <h1 id="resScore"></h1>
+          <div class="pct" id="resPct"></div>
+          <div class="msg" id="resMsg"></div>
+        </div>
+        <div class="answers-list" id="answersList"></div>
+        <button class="btn-primary" id="btnPlayAgain">Jogar novamente</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // ────────────────────────────────────────────────────────────
+  // BANCO DE PERGUNTAS
+  // ────────────────────────────────────────────────────────────
+  const QUESTIONS = {
+    Ciência: [
+      { q:"Qual é o símbolo químico do ouro?",          opts:["Au","Ag","Go","Gd"],      ans:0, diff:"easy" },
+      { q:"Quantos cromossomos tem uma célula humana normal?", opts:["23","46","48","44"], ans:1, diff:"easy" },
+      { q:"Qual planeta é conhecido como Planeta Vermelho?", opts:["Vênus","Marte","Júpiter","Saturno"], ans:1, diff:"easy" },
+      { q:"Qual gás as plantas absorvem durante a fotossíntese?", opts:["Oxigênio","Nitrogênio","Dióxido de carbono","Hidrogênio"], ans:2, diff:"easy" },
+      { q:"Qual é o elemento mais abundante no universo?", opts:["Oxigênio","Carbono","Hélio","Hidrogênio"], ans:3, diff:"medium" },
+      { q:"Em qual organela ocorre a respiração celular?", opts:["Núcleo","Mitocôndria","Ribossomo","Lisossomo"], ans:1, diff:"medium" },
+      { q:"Qual é a velocidade da luz no vácuo (aprox.)?", opts:["300.000 km/s","150.000 km/s","450.000 km/s","600.000 km/s"], ans:0, diff:"medium" },
+      { q:"O que é a equação E=mc²?", opts:["Lei de Newton","Equivalência massa-energia","Princípio da incerteza","Lei de Ohm"], ans:1, diff:"medium" },
+      { q:"Quantos ossos tem o corpo humano adulto?", opts:["196","206","216","226"], ans:1, diff:"hard" },
+      { q:"Qual partícula subatômica tem carga positiva?", opts:["Elétron","Nêutron","Próton","Quark"], ans:2, diff:"hard" },
+    ],
+    História: [
+      { q:"Em que ano o Brasil declarou independência de Portugal?", opts:["1808","1822","1889","1845"], ans:1, diff:"easy" },
+      { q:"Quem foi o primeiro presidente do Brasil?", opts:["Getúlio Vargas","Dom Pedro II","Deodoro da Fonseca","Floriano Peixoto"], ans:2, diff:"easy" },
+      { q:"Em que ano ocorreu a Segunda Guerra Mundial?", opts:["1914–1918","1939–1945","1941–1947","1936–1944"], ans:1, diff:"easy" },
+      { q:"Quem foi Napoleão Bonaparte?", opts:["Rei da Prússia","Imperador dos franceses","Czar russo","Rei da Inglaterra"], ans:1, diff:"easy" },
+      { q:"Qual foi a primeira civilização da Mesopotâmia?", opts:["Assíria","Babilônia","Suméria","Pérsia"], ans:2, diff:"medium" },
+      { q:"Em que ano foi assinada a Magna Carta?", opts:["1215","1315","1415","1115"], ans:0, diff:"medium" },
+      { q:"Quem liderou a Revolução Cubana?", opts:["Che Guevara","Fidel Castro","Raúl Castro","Camilo Cienfuegos"], ans:1, diff:"medium" },
+      { q:"Em que cidade foi assinada a declaração de independência dos EUA?", opts:["Nova York","Boston","Washington","Filadélfia"], ans:3, diff:"medium" },
+      { q:"Qual foi o tratado que encerrou a Primeira Guerra Mundial?", opts:["Tratado de Paris","Tratado de Versalhes","Tratado de Berlim","Tratado de Roma"], ans:1, diff:"hard" },
+      { q:"Em que ano terminou o Império Romano do Ocidente?", opts:["476 d.C.","395 d.C.","410 d.C.","527 d.C."], ans:0, diff:"hard" },
+    ],
+    Geografia: [
+      { q:"Qual é a capital do Brasil?", opts:["São Paulo","Rio de Janeiro","Brasília","Salvador"], ans:2, diff:"easy" },
+      { q:"Qual é o maior país do mundo em área?", opts:["EUA","China","Canadá","Rússia"], ans:3, diff:"easy" },
+      { q:"Qual é o rio mais extenso do mundo?", opts:["Amazonas","Nilo","Mississipi","Yang-Tsé"], ans:1, diff:"easy" },
+      { q:"Em qual continente fica o Egito?", opts:["Ásia","África","Oriente Médio","Europa"], ans:1, diff:"easy" },
+      { q:"Qual é a montanha mais alta do mundo?", opts:["K2","Monte Elbruz","Monte Everest","Aconcágua"], ans:2, diff:"easy" },
+      { q:"Qual país tem maior população do mundo?", opts:["Índia","China","EUA","Indonésia"], ans:0, diff:"medium" },
+      { q:"Qual é o menor país do mundo?", opts:["Mônaco","San Marino","Liechtenstein","Vaticano"], ans:3, diff:"medium" },
+      { q:"Quantos países fazem fronteira com o Brasil?", opts:["8","9","10","11"], ans:2, diff:"medium" },
+      { q:"Qual é o oceano mais profundo?", opts:["Atlântico","Índico","Ártico","Pacífico"], ans:3, diff:"medium" },
+      { q:"Qual é o deserto mais frio do mundo?", opts:["Gobi","Saara","Antártico","Namíbia"], ans:2, diff:"hard" },
+    ],
+    Esportes: [
+      { q:"Quantos jogadores tem um time de futebol em campo?", opts:["10","11","9","12"], ans:1, diff:"easy" },
+      { q:"Qual país ganhou mais Copas do Mundo de futebol?", opts:["Argentina","Alemanha","Brasil","Itália"], ans:2, diff:"easy" },
+      { q:"Qual esporte é disputado no Wimbledon?", opts:["Golfe","Críquete","Tênis","Badminton"], ans:2, diff:"easy" },
+      { q:"Quantos anéis há na bandeira olímpica?", opts:["4","5","6","7"], ans:1, diff:"easy" },
+      { q:"Em que ano o Brasil venceu sua primeira Copa do Mundo?", opts:["1950","1954","1958","1962"], ans:2, diff:"medium" },
+      { q:"Qual atleta tem mais medalhas olímpicas da história?", opts:["Usain Bolt","Carl Lewis","Michael Phelps","Larisa Latynina"], ans:2, diff:"medium" },
+      { q:"Qual é o esporte nacional do Japão?", opts:["Karatê","Judô","Sumô","Aikidô"], ans:2, diff:"medium" },
+      { q:"Quantos sets são necessários para vencer no tênis (melhor de 5)?", opts:["2","3","4","5"], ans:1, diff:"medium" },
+      { q:"Qual país sediou as Olimpíadas de Verão de 2016?", opts:["Argentina","México","Chile","Brasil"], ans:3, diff:"easy" },
+      { q:"Quantos pontos vale uma cesta de três pontos no basquete?", opts:["2","3","4","1"], ans:1, diff:"easy" },
+    ],
+    Filmes: [
+      { q:"Qual filme ganhou o Oscar de Melhor Filme em 1994?", opts:["Pulp Fiction","Forrest Gump","O Rei Leão","Shawshank"], ans:1, diff:"medium" },
+      { q:"Quem dirigiu 'O Poderoso Chefão'?", opts:["Martin Scorsese","Francis Ford Coppola","Steven Spielberg","Stanley Kubrick"], ans:1, diff:"medium" },
+      { q:"Qual ator interpretou Tony Stark / Homem de Ferro?", opts:["Chris Evans","Robert Downey Jr.","Chris Hemsworth","Mark Ruffalo"], ans:1, diff:"easy" },
+      { q:"Em qual filme aparece a frase 'Que a Força esteja com você'?", opts:["Star Trek","Duna","Star Wars","Avatar"], ans:2, diff:"easy" },
+      { q:"Qual filme de animação da Disney tem a música 'Let It Go'?", opts:["Enrolados","Valente","Frozen","Moana"], ans:2, diff:"easy" },
+      { q:"Quem dirigiu 'Jurassic Park'?", opts:["James Cameron","Steven Spielberg","Ron Howard","Christopher Nolan"], ans:1, diff:"easy" },
+      { q:"Qual ator interpretou Jack em 'Titanic' (1997)?", opts:["Brad Pitt","Johnny Depp","Leonardo DiCaprio","Matt Damon"], ans:2, diff:"easy" },
+      { q:"Qual filme tem o maior bilheteria da história (2024)?", opts:["Avatar","Avengers: Endgame","Titanic","Star Wars: O Despertar da Força"], ans:0, diff:"hard" },
+      { q:"Qual filme de Nolan se passa em camadas de sonhos?", opts:["Memento","Interestelar","A Origem","O Cavaleiro das Trevas"], ans:2, diff:"easy" },
+      { q:"Qual país produziu 'Parasita', ganhador do Oscar 2020?", opts:["China","Japão","Coreia do Sul","Tailândia"], ans:2, diff:"medium" },
+    ],
+    Música: [
+      { q:"Qual banda gravou 'Bohemian Rhapsody'?", opts:["The Beatles","Led Zeppelin","Queen","Rolling Stones"], ans:2, diff:"easy" },
+      { q:"Quem é o 'Rei do Pop'?", opts:["Elvis Presley","Prince","Michael Jackson","David Bowie"], ans:2, diff:"easy" },
+      { q:"Quantas cordas tem um violão padrão?", opts:["4","5","6","7"], ans:2, diff:"easy" },
+      { q:"Qual instrumento Beethoven tocava?", opts:["Violino","Piano","Flauta","Cello"], ans:1, diff:"easy" },
+      { q:"Qual artista brasileira lançou 'Não Deixa a Saudade Me Matar'?", opts:["Ivete Sangalo","Anitta","Marilia Mendonça","Claudia Leitte"], ans:2, diff:"medium" },
+      { q:"Em que décade surgiu o movimento hippie ligado ao rock psicodélico?", opts:["1950s","1960s","1970s","1980s"], ans:1, diff:"medium" },
+      { q:"Qual é o nome do álbum mais vendido de todos os tempos?", opts:["Abbey Road","Thriller","Back in Black","Dark Side of the Moon"], ans:1, diff:"medium" },
+      { q:"Quantas notas há na escala diatônica?", opts:["5","6","7","8"], ans:2, diff:"hard" },
+      { q:"Qual cantor brasileiro é conhecido como 'O Rei'?", opts:["Caetano Veloso","Roberto Carlos","Milton Nascimento","Gilberto Gil"], ans:1, diff:"easy" },
+      { q:"Qual cantora lançou o álbum 'Renaissance' em 2022?", opts:["Rihanna","Beyoncé","Adele","Taylor Swift"], ans:1, diff:"medium" },
+    ],
+    Literatura: [
+      { q:"Quem escreveu 'Dom Casmurro'?", opts:["José de Alencar","Machado de Assis","Eça de Queirós","Lima Barreto"], ans:1, diff:"easy" },
+      { q:"Quem escreveu '1984'?", opts:["Aldous Huxley","Ray Bradbury","George Orwell","H.G. Wells"], ans:2, diff:"easy" },
+      { q:"Qual é o primeiro livro da Bíblia?", opts:["Êxodo","Levítico","Gênesis","Números"], ans:2, diff:"easy" },
+      { q:"Quem escreveu 'O Senhor dos Anéis'?", opts:["C.S. Lewis","J.K. Rowling","J.R.R. Tolkien","George R.R. Martin"], ans:2, diff:"easy" },
+      { q:"Em que cidade se passa 'Romeu e Julieta'?", opts:["Florença","Veneza","Verona","Roma"], ans:2, diff:"medium" },
+      { q:"Qual personagem diz 'Ser ou não ser, eis a questão'?", opts:["Macbeth","Otelo","Lear","Hamlet"], ans:3, diff:"easy" },
+      { q:"Quem escreveu 'Cem Anos de Solidão'?", opts:["Mario Vargas Llosa","Jorge Luis Borges","Gabriel García Márquez","Pablo Neruda"], ans:2, diff:"medium" },
+      { q:"Qual escritor brasileiro ganhou o Camões em 2016?", opts:["João Ubaldo Ribeiro","Raduan Nassar","Chico Buarque","Milton Hatoum"], ans:2, diff:"hard" },
+      { q:"Quem escreveu 'O Pequeno Príncipe'?", opts:["Jules Verne","Victor Hugo","Antoine de Saint-Exupéry","Gustave Flaubert"], ans:2, diff:"easy" },
+      { q:"Qual romance de Dostoiévski trata de um assassinato e culpa?", opts:["Os Irmãos Karamazov","O Idiota","Crime e Castigo","O Jogador"], ans:2, diff:"medium" },
+    ],
+    Tecnologia: [
+      { q:"O que significa a sigla 'HTTP'?", opts:["HyperText Transfer Protocol","High Tech Transfer Process","HyperText Transport Program","High Transfer Text Protocol"], ans:0, diff:"easy" },
+      { q:"Quem fundou a Microsoft?", opts:["Steve Jobs","Mark Zuckerberg","Bill Gates","Jeff Bezos"], ans:2, diff:"easy" },
+      { q:"O que é 'open source'?", opts:["Software pago","Software com código aberto","Hardware gratuito","Sistema operacional"], ans:1, diff:"easy" },
+      { q:"Qual linguagem de programação usa 'print()' como saída padrão?", opts:["Java","C++","Python","JavaScript"], ans:2, diff:"easy" },
+      { q:"Em que ano foi lançado o primeiro iPhone?", opts:["2005","2006","2007","2008"], ans:2, diff:"medium" },
+      { q:"O que significa 'CPU'?", opts:["Central Power Unit","Computer Processing Unit","Central Processing Unit","Core Processor Unit"], ans:2, diff:"easy" },
+      { q:"Qual empresa criou o sistema Android?", opts:["Apple","Microsoft","Google","Samsung"], ans:2, diff:"easy" },
+      { q:"O que é machine learning?", opts:["Robôs físicos","Aprendizado de máquina com dados","Hardware específico","Linguagem de programação"], ans:1, diff:"medium" },
+      { q:"Qual protocolo é usado para envio de e-mails?", opts:["FTP","HTTP","SMTP","SSH"], ans:2, diff:"medium" },
+      { q:"Quantos bits tem 1 byte?", opts:["4","6","8","16"], ans:2, diff:"easy" },
+    ],
+    Comida: [
+      { q:"De onde é originária a pizza?", opts:["Grécia","Espanha","França","Itália"], ans:3, diff:"easy" },
+      { q:"Qual é o ingrediente principal do guacamole?", opts:["Tomate","Abacate","Pimenta","Cebola"], ans:1, diff:"easy" },
+      { q:"Qual país tem o sushi como prato típico?", opts:["China","Coreia","Japão","Tailândia"], ans:2, diff:"easy" },
+      { q:"De qual fruta é feito o vinho?", opts:["Maçã","Uva","Ameixa","Pêssego"], ans:1, diff:"easy" },
+      { q:"Qual é a principal proteína do leite?", opts:["Albumina","Caseína","Glutenina","Colágeno"], ans:1, diff:"hard" },
+      { q:"O chocolate é originalmente feito de qual ingrediente?", opts:["Café","Cacau","Carambola","Castanha"], ans:1, diff:"easy" },
+      { q:"Qual especiaria é mais cara do mundo (por peso)?", opts:["Baunilha","Açafrão","Cardamomo","Trufa"], ans:1, diff:"hard" },
+      { q:"Qual é o prato nacional do Brasil?", opts:["Churrasco","Moqueca","Feijoada","Coxinha"], ans:2, diff:"easy" },
+      { q:"O kimchi é um prato típico de qual país?", opts:["China","Japão","Coreia do Sul","Vietnã"], ans:2, diff:"medium" },
+      { q:"Qual vitamina é sintetizada pela exposição ao sol?", opts:["Vitamina A","Vitamina B12","Vitamina C","Vitamina D"], ans:3, diff:"medium" },
+    ],
+    Animais: [
+      { q:"Qual é o animal terrestre mais rápido?", opts:["Leão","Leopardo","Guepardo","Antílope"], ans:2, diff:"easy" },
+      { q:"Quantas patas tem uma aranha?", opts:["6","8","10","12"], ans:1, diff:"easy" },
+      { q:"Qual é o maior animal do mundo?", opts:["Elefante africano","Baleia-azul","Tubarão-baleia","Girafa"], ans:1, diff:"easy" },
+      { q:"O que os morcegos usam para se orientar no escuro?", opts:["Visão infravermelha","Ecolocalização","Olfato","Eletrorrecepção"], ans:1, diff:"medium" },
+      { q:"Qual animal tem o maior período de gestação?", opts:["Elefante africano","Baleia","Girafa","Hipopótamo"], ans:0, diff:"medium" },
+      { q:"Quantos corações tem um polvo?", opts:["1","2","3","4"], ans:2, diff:"hard" },
+      { q:"Qual ave não consegue voar e é símbolo da Nova Zelândia?", opts:["Pinguin","Avestruz","Kiwi","Emú"], ans:2, diff:"medium" },
+      { q:"O que é um animal ovíparo?", opts:["Que amamenta","Que põe ovos","Que vive na água","Que hiberna"], ans:1, diff:"easy" },
+      { q:"Qual mamífero pode voar?", opts:["Esquilo-voador","Morcego","Lemure-voador","Peixe-voador"], ans:1, diff:"easy" },
+      { q:"Qual é o único mamífero que põe ovos?", opts:["Ornitorrinco","Tatu","Pangolim","Marsupial"], ans:0, diff:"medium" },
+    ],
+    Espaço: [
+      { q:"Qual é o planeta mais próximo do Sol?", opts:["Vênus","Terra","Mercúrio","Marte"], ans:2, diff:"easy" },
+      { q:"Quantos planetas há no sistema solar?", opts:["7","8","9","10"], ans:1, diff:"easy" },
+      { q:"O que é um ano-luz?", opts:["Tempo","Temperatura","Distância","Velocidade"], ans:2, diff:"easy" },
+      { q:"Qual foi o primeiro ser humano a ir ao espaço?", opts:["Neil Armstrong","Yuri Gagarin","Buzz Aldrin","Alan Shepard"], ans:1, diff:"easy" },
+      { q:"Em que ano o homem pisou na Lua pela primeira vez?", opts:["1965","1967","1969","1971"], ans:2, diff:"easy" },
+      { q:"Qual planeta tem o maior número de luas?", opts:["Júpiter","Saturno","Urano","Netuno"], ans:1, diff:"hard" },
+      { q:"O que é uma estrela de nêutrons?", opts:["Estrela jovem","Núcleo colapsado de uma supernova","Planeta gigante","Buraco negro pequeno"], ans:1, diff:"hard" },
+      { q:"Qual galáxia é a mais próxima da Via Láctea?", opts:["Triângulo","Andrômeda","Grande Nuvem de Magalhães","Sombrero"], ans:1, diff:"medium" },
+      { q:"Qual planeta tem os anéis mais famosos?", opts:["Júpiter","Urano","Netuno","Saturno"], ans:3, diff:"easy" },
+      { q:"O que é a ISS?", opts:["Sonda espacial","Estação Espacial Internacional","Telescópio orbital","Satélite meteorológico"], ans:1, diff:"easy" },
+    ],
+    Arte: [
+      { q:"Quem pintou a Mona Lisa?", opts:["Michelangelo","Rafael","Leonardo da Vinci","Caravaggio"], ans:2, diff:"easy" },
+      { q:"Em qual museu está exposta a Mona Lisa?", opts:["British Museum","Louvre","Uffizi","Hermitage"], ans:1, diff:"easy" },
+      { q:"Quem pintou 'A Noite Estrelada'?", opts:["Paul Gauguin","Claude Monet","Vincent van Gogh","Édouard Manet"], ans:2, diff:"easy" },
+      { q:"Quem criou a escultura 'O Pensador'?", opts:["Michelangelo","Auguste Rodin","Bernini","Donatello"], ans:1, diff:"medium" },
+      { q:"Qual artista brasileiro é conhecido por suas telas com cores vibrantes e temas populares?", opts:["Cândido Portinari","Tarsila do Amaral","Di Cavalcanti","Lasar Segall"], ans:1, diff:"medium" },
+      { q:"O que é impressionismo?", opts:["Arte abstrata","Estilo que capta luz e momento","Arte geométrica","Arte medieval"], ans:1, diff:"medium" },
+      { q:"Quem pintou o teto da Capela Sistina?", opts:["Rafael","Leonardo da Vinci","Michelangelo","Botticelli"], ans:2, diff:"easy" },
+      { q:"Qual artista é conhecido pelo movimento Dadaísta?", opts:["Salvador Dalí","Marcel Duchamp","Pablo Picasso","Andy Warhol"], ans:1, diff:"hard" },
+      { q:"Quem pintou 'Guernica'?", opts:["Henri Matisse","Pablo Picasso","Joan Miró","Georges Braque"], ans:1, diff:"medium" },
+      { q:"O que é a arte do origami?", opts:["Pintura em tecido","Dobradura de papel","Escultura em madeira","Bordado"], ans:1, diff:"easy" },
+    ],
+  };
+
+  const CAT_LABELS = {
+    Ciência:"Ciência", História:"História", Geografia:"Geografia",
+    Esportes:"Esportes", Filmes:"Filmes", Música:"Música",
+    Literatura:"Literatura", Tecnologia:"Tecnologia", Comida:"Comida",
+    Animais:"Animais", Espaço:"Espaço", Arte:"Arte",
+  };
+
+  // ────────────────────────────────────────────────────────────
+  // Estado
+  // ────────────────────────────────────────────────────────────
+  let selectedCats = new Set();
+  let difficulty    = 'easy';
+  let numQuestions  = 5;
+  let questions     = [];
+  let currentIdx    = 0;
+  let score         = 0;
+  let answers       = [];
+  let selectedOpt   = null;
+  let answerRevealed = false;
+
+  // ────────────────────────────────────────────────────────────
+  // Setup UI
+  // ────────────────────────────────────────────────────────────
+  const catsGrid = document.getElementById('categoriesGrid');
+  Object.keys(CAT_LABELS).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.textContent = CAT_LABELS[cat];
+    btn.dataset.cat = cat;
+    btn.addEventListener('click', () => {
+      if (selectedCats.has(cat)) { selectedCats.delete(cat); btn.classList.remove('selected'); }
+      else { selectedCats.add(cat); btn.classList.add('selected'); }
+    });
+    catsGrid.appendChild(btn);
+  });
+
+  document.getElementById('diffRow').addEventListener('click', e => {
+    if (!e.target.dataset.diff) return;
+    difficulty = e.target.dataset.diff;
+    document.querySelectorAll('#diffRow .option-btn').forEach(b => b.classList.toggle('selected', b.dataset.diff === difficulty));
+  });
+
+  document.getElementById('numRow').addEventListener('click', e => {
+    if (!e.target.dataset.num) return;
+    numQuestions = +e.target.dataset.num;
+    document.querySelectorAll('#numRow .option-btn').forEach(b => b.classList.toggle('selected', +b.dataset.num === numQuestions));
+  });
+
+  // ────────────────────────────────────────────────────────────
+  // Helpers de tela
+  // ────────────────────────────────────────────────────────────
+  function showScreen(id) {
+    ['screenSetup','screenLoading','screenPlaying','screenResults'].forEach(s => {
+      const el = document.getElementById(s);
+      el.classList.remove('active');
+      el.style.display = '';
+    });
+    const target = document.getElementById(id);
+    if (id === 'screenLoading') { target.style.display = 'flex'; target.classList.add('active'); }
+    else { target.classList.add('active'); }
+  }
+
+  // ────────────────────────────────────────────────────────────
+  // Gerar perguntas
+  // ────────────────────────────────────────────────────────────
+  function buildQuestions() {
+    const pool = [];
+    selectedCats.forEach(cat => {
+      const all = QUESTIONS[cat] || [];
+      const filtered = all.filter(q => q.diff === difficulty);
+      const src = filtered.length >= 2 ? filtered : all;
+      src.forEach(q => pool.push({ ...q, category: CAT_LABELS[cat] }));
+    });
+    // Embaralhar
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, numQuestions);
+  }
+
+  // ────────────────────────────────────────────────────────────
+  // Renderizar pergunta
+  // ────────────────────────────────────────────────────────────
+  function renderQuestion() {
+    const q = questions[currentIdx];
+    answerRevealed = false;
+    selectedOpt    = null;
+
+    document.getElementById('gameProgress').textContent = `Pergunta ${currentIdx + 1} de ${questions.length}`;
+    document.getElementById('gameScore').textContent    = `Pontuação: ${score}`;
+    document.getElementById('progressFill').style.width = ((currentIdx) / questions.length * 100) + '%';
+    document.getElementById('questionCat').textContent  = q.category;
+    document.getElementById('questionText').textContent = q.q;
+
+    const list = document.getElementById('optionsList');
+    list.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.innerHTML = `<span><span class="opt-letter">${String.fromCharCode(65+i)}.</span>${opt}</span><span class="check-icon"></span>`;
+      btn.addEventListener('click', () => selectOption(i));
+      list.appendChild(btn);
+    });
+
+    const btnAction = document.getElementById('btnAction');
+    btnAction.textContent = 'Verificar resposta';
+  }
+
+  function selectOption(i) {
+    if (answerRevealed) return;
+    selectedOpt = i;
+    document.querySelectorAll('.opt-btn').forEach((b, idx) => {
+      b.classList.toggle('selected', idx === i);
+    });
+  }
+
+  function revealAnswer() {
+    if (selectedOpt === null) { alert('Por favor selecione uma resposta!'); return; }
+    const q = questions[currentIdx];
+    answerRevealed = true;
+    document.querySelectorAll('.opt-btn').forEach((b, i) => {
+      b.disabled = true;
+      b.classList.remove('selected');
+      if (i === q.ans) {
+        b.classList.add('correct');
+        if (i === selectedOpt) b.querySelector('.check-icon').textContent = '✓';
+      } else if (i === selectedOpt) {
+        b.classList.add('wrong');
+      } else {
+        b.classList.add('dimmed');
+      }
+    });
+    const isCorrect = selectedOpt === q.ans;
+    answers.push({ q, selectedOpt, isCorrect });
+    if (isCorrect) score++;
+    document.getElementById('gameScore').textContent = `Pontuação: ${score}`;
+
+    const btnAction = document.getElementById('btnAction');
+    btnAction.textContent = (currentIdx + 1 === questions.length) ? 'Ver resultados' : 'Próxima pergunta →';
+  }
+
+  function nextQuestion() {
+    currentIdx++;
+    if (currentIdx >= questions.length) { showResults(); return; }
+    renderQuestion();
+  }
+
+  document.getElementById('btnAction').addEventListener('click', () => {
+    if (!answerRevealed) revealAnswer();
+    else nextQuestion();
+  });
+
+  // ────────────────────────────────────────────────────────────
+  // Resultados
+  // ────────────────────────────────────────────────────────────
+  function showResults() {
+    showScreen('screenResults');
+    const pct = Math.round((score / questions.length) * 100);
+    document.getElementById('resScore').textContent = `${score}/${questions.length}`;
+    document.getElementById('resPct').textContent   = `${pct}% correto`;
+    document.getElementById('resMsg').textContent   =
+      pct >= 80 ? '🏆 Excelente!' :
+      pct >= 60 ? '👍 Bom trabalho!' :
+      pct >= 40 ? '👌 Não foi mal!' : '📚 Continue estudando!';
+
+    const list = document.getElementById('answersList');
+    list.innerHTML = '';
+    answers.forEach(({ q, selectedOpt, isCorrect }) => {
+      const div = document.createElement('div');
+      div.className = 'answer-item ' + (isCorrect ? 'correct' : 'wrong');
+      div.innerHTML = `
+        <div class="q-text">${q.q}</div>
+        <div class="a-line">Sua resposta: ${q.opts[selectedOpt]}</div>
+        ${!isCorrect ? `<div class="correct-line">Resposta correta: ${q.opts[q.ans]}</div>` : ''}
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  // ────────────────────────────────────────────────────────────
+  // Iniciar jogo
+  // ────────────────────────────────────────────────────────────
+  document.getElementById('btnStart').addEventListener('click', () => {
+    if (selectedCats.size === 0) { alert('Por favor selecione ao menos uma categoria!'); return; }
+    showScreen('screenLoading');
+    setTimeout(() => {
+      questions  = buildQuestions();
+      if (questions.length === 0) {
+        alert('Nenhuma pergunta disponível para essa combinação. Tente outras categorias ou dificuldade.');
+        showScreen('screenSetup'); return;
+      }
+      currentIdx = 0; score = 0; answers = [];
+      showScreen('screenPlaying');
+      renderQuestion();
+    }, 800);
+  });
+
+  document.getElementById('btnPlayAgain').addEventListener('click', () => {
+    showScreen('screenSetup');
+  });
+  </script>
+</body>
+</html>

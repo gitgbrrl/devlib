@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <title>Social Media Dashboard</title>
+  <style>
+    :root {
+      /* Light theme (default) */
+      --bg: hsl(0, 100%, 100%);
+      --bg-pattern: hsl(225, 100%, 98%);
+      --card-bg: hsl(227, 47%, 96%);
+      --text: hsl(230, 17%, 14%);
+      --text-muted: hsl(228, 12%, 44%);
+      --toggle: hsl(230, 22%, 74%);
+      --up: hsl(163, 72%, 41%);
+      --down: hsl(356, 69%, 56%);
+    }
+
+    [data-theme="dark"] {
+      --bg: hsl(230, 17%, 14%);
+      --bg-pattern: hsl(232, 19%, 15%);
+      --card-bg: hsl(228, 28%, 20%);
+      --text: hsl(0, 100%, 100%);
+      --text-muted: hsl(230, 22%, 74%);
+      --toggle: linear-gradient(90deg, hsl(210, 79%, 56%), hsl(146, 68%, 55%));
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 2rem;
+    }
+
+    .top-bg {
+      background: var(--bg-pattern);
+      height: 244px;
+      border-radius: 0 0 20px 20px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1110px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      padding: 2rem 0 2.25rem;
+      border-bottom: 1px solid rgba(0,0,0,.06);
+    }
+
+    [data-theme="dark"] .header { border-bottom-color: rgba(255,255,255,.06); }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header .total {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+
+    .account-panel {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,.06);
+    }
+
+    [data-theme="dark"] .account-panel { border-color: rgba(255,255,255,.08); }
+
+    .account-panel-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .account-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (min-width: 500px) {
+      .account-inputs { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .account-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .account-field label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .account-field input {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      padding: 0.5rem 0.5rem 0.5rem 1.75rem;
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    [data-theme="dark"] .account-field input {
+      border-color: rgba(255,255,255,.15);
+    }
+
+    .account-field input::placeholder { color: var(--text-muted); opacity: 0.8; }
+    .account-field input:focus { outline: none; border-color: hsl(208, 92%, 53%); }
+
+    .account-field.fb input { background-image: url('img/icon-facebook.svg'); background-repeat: no-repeat; background-size: 14px; background-position: 6px center; }
+    .account-field.tw input { background-image: url('img/icon-twitter.svg'); background-repeat: no-repeat; background-size: 14px; background-position: 6px center; }
+    .account-field.ig input { background-image: url('img/icon-instagram.svg'); background-repeat: no-repeat; background-size: 14px; background-position: 6px center; }
+    .account-field.yt input { background-image: url('img/icon-youtube.svg'); background-repeat: no-repeat; background-size: 14px; background-position: 6px center; }
+
+    .account-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn-analisar {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: hsl(208, 92%, 53%);
+      color: #fff;
+      transition: opacity 0.2s, transform 0.05s;
+    }
+
+    .btn-analisar:hover { opacity: 0.9; }
+    .btn-analisar:active { transform: scale(0.98); }
+
+    .account-disclaimer {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      line-height: 1.4;
+    }
+
+    .api-keys-toggle {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: hsl(208, 92%, 53%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.25rem 0;
+      margin-top: 0.5rem;
+      text-decoration: underline;
+    }
+    .api-keys-toggle:hover { opacity: 0.85; }
+
+    .api-keys-panel {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      background: var(--bg);
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,.08);
+      display: none;
+    }
+    [data-theme="dark"] .api-keys-panel { border-color: rgba(255,255,255,.1); }
+    .api-keys-panel.open { display: block; }
+
+    .api-keys-panel p {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      line-height: 1.35;
+    }
+
+    .api-key-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    @media (min-width: 400px) { .api-key-row { grid-template-columns: 120px 1fr; align-items: center; } }
+    .api-key-row label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+    .api-key-row input {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      padding: 0.4rem 0.5rem;
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 4px;
+      background: var(--card-bg);
+      color: var(--text);
+    }
+    [data-theme="dark"] .api-key-row input { border-color: rgba(255,255,255,.15); }
+    .api-key-row input:focus { outline: none; border-color: hsl(208, 92%, 53%); }
+
+    .btn-save-keys {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.4rem 0.75rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: var(--text-muted);
+      color: var(--bg);
+      margin-top: 0.25rem;
+    }
+    .btn-save-keys:hover { opacity: 0.9; }
+
+    .api-links { font-size: 0.65rem; margin-top: 0.5rem; }
+    .api-links a { color: hsl(208, 92%, 53%); }
+
+    .btn-analisar.loading { opacity: 0.7; pointer-events: none; }
+
+    .theme-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .theme-label {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .toggle {
+      width: 48px;
+      height: 24px;
+      border-radius: 12px;
+      background: var(--toggle);
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .toggle {
+      background: var(--toggle);
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      top: 50%;
+      left: 3px;
+      transform: translateY(-50%);
+      transition: transform 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,.2);
+    }
+
+    [data-theme="dark"] .toggle::after {
+      transform: translateY(-50%) translateX(24px);
+    }
+
+    .toggle:hover { opacity: 0.9; }
+
+    .back-devlib {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    [data-theme="dark"] .back-devlib { border-color: rgba(255,255,255,.1); }
+    .back-devlib:hover { opacity: 0.9; color: var(--text); }
+    .back-devlib::before { content: '←'; }
+
+    /* Cards grid */
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 600px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .cards { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 1.75rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .card.fb::before { background: hsl(208, 92%, 53%); }
+    .card.tw::before { background: hsl(203, 89%, 53%); }
+    .card.ig::before { background: linear-gradient(90deg, hsl(37, 97%, 70%), hsl(5, 77%, 71%), hsl(329, 70%, 58%)); }
+    .card.yt::before { background: hsl(348, 97%, 39%); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header img { height: 20px; width: auto; }
+
+    .card-user {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .card-num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .card-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .card-change.up { color: var(--up); }
+    .card-change.down { color: var(--down); }
+
+    .card-change img { width: 8px; height: 4px; }
+
+    /* Overview */
+    .overview-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 2.5rem 0 1.5rem;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 600px) {
+      .overview-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .overview-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .overview-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      transition: background 0.2s;
+    }
+
+    .overview-card:hover {
+      filter: brightness(0.97);
+    }
+
+    [data-theme="dark"] .overview-card:hover {
+      filter: brightness(1.1);
+    }
+
+    .overview-card .label {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    .overview-card .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      width: 100%;
+      order: 3;
+    }
+
+    .overview-card .change {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .overview-card .change.up { color: var(--up); }
+    .overview-card .change.down { color: var(--down); }
+
+    .overview-card .change img { width: 8px; height: 4px; }
+
+    .overview-card .icon { height: 20px; width: auto; }
+  </style>
+</head>
+<body>
+  <div class="top-bg"></div>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Social Media Dashboard</h1>
+        <p class="total">Total Followers: <span id="totalFollowers">23,004</span></p>
+        <div class="account-panel">
+          <p class="account-panel-title">Digite o @ ou nome da conta de cada rede</p>
+          <div class="account-inputs">
+            <div class="account-field fb">
+              <label for="inputFb">Facebook</label>
+              <input type="text" id="inputFb" placeholder="@ ou nome da página" autocomplete="off">
+            </div>
+            <div class="account-field tw">
+              <label for="inputTw">Twitter / X</label>
+              <input type="text" id="inputTw" placeholder="@usuario" autocomplete="off">
+            </div>
+            <div class="account-field ig">
+              <label for="inputIg">Instagram</label>
+              <input type="text" id="inputIg" placeholder="@usuario" autocomplete="off">
+            </div>
+            <div class="account-field yt">
+              <label for="inputYt">YouTube</label>
+              <input type="text" id="inputYt" placeholder="@canal ou nome" autocomplete="off">
+            </div>
+          </div>
+          <div class="account-actions">
+            <button type="button" class="btn-analisar" id="btnAnalisar">Analisar</button>
+          </div>
+          <button type="button" class="api-keys-toggle" id="apiKeysToggle" aria-expanded="false">Configurar chaves de API (dados reais)</button>
+          <div class="api-keys-panel" id="apiKeysPanel">
+            <p>Preencha as chaves que você tiver. Dados das redes sem chave continuarão simulados. As chaves ficam salvas só no seu navegador (localStorage).</p>
+            <div class="api-key-row">
+              <label for="apiYoutube">YouTube API Key</label>
+              <input type="password" id="apiYoutube" placeholder="Chave do Google Cloud Console" autocomplete="off">
+            </div>
+            <div class="api-key-row">
+              <label for="apiTwitter">Twitter Bearer Token</label>
+              <input type="password" id="apiTwitter" placeholder="Bearer token (X Developer)" autocomplete="off">
+            </div>
+            <div class="api-key-row">
+              <label for="apiFbId">Facebook App ID</label>
+              <input type="text" id="apiFbId" placeholder="App ID" autocomplete="off">
+            </div>
+            <div class="api-key-row">
+              <label for="apiFbSecret">Facebook App Secret</label>
+              <input type="password" id="apiFbSecret" placeholder="App Secret" autocomplete="off">
+            </div>
+            <button type="button" class="btn-save-keys" id="btnSaveKeys">Salvar chaves</button>
+            <p class="api-links">
+              YouTube: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> (ative YouTube Data API v3) —
+              Twitter: <a href="https://developer.x.com/en/portal/dashboard" target="_blank" rel="noopener">X Developer Portal</a> —
+              Facebook: <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">Meta for Developers</a>. Instagram não expõe dados públicos por API.
+            </p>
+            <p class="account-disclaimer" style="margin-top:0.5rem;">
+              YouTube costuma funcionar direto no navegador. Twitter e Facebook podem bloquear por CORS; nesse caso use um backend (ex.: Node ou serverless) para fazer as requisições.
+            </p>
+          </div>
+          <p class="account-disclaimer" id="accountDisclaimer">
+            Com chaves configuradas, YouTube, Twitter e Facebook podem exibir dados reais. Instagram permanece simulado (API não disponível para contas públicas).
+          </p>
+        </div>
+      </div>
+      <div class="theme-row">
+        <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+        <span class="theme-label">Dark Mode</span>
+        <button type="button" class="toggle" id="themeToggle" aria-label="Alternar tema"></button>
+      </div>
+    </header>
+
+    <section class="cards" id="mainCards">
+      <article class="card fb" data-card="0">
+        <div class="card-header">
+          <img src="img/icon-facebook.svg" alt="">
+          <span class="card-user">@nathanf</span>
+        </div>
+        <div class="card-num">1987</div>
+        <div class="card-label">Followers</div>
+        <div class="card-change up">
+          <img src="img/icon-up.svg" alt="">
+          <span class="card-change-text">12 Today</span>
+        </div>
+      </article>
+      <article class="card tw" data-card="1">
+        <div class="card-header">
+          <img src="img/icon-twitter.svg" alt="">
+          <span class="card-user">@nathanf</span>
+        </div>
+        <div class="card-num">1044</div>
+        <div class="card-label">Followers</div>
+        <div class="card-change up">
+          <img src="img/icon-up.svg" alt="">
+          <span class="card-change-text">99 Today</span>
+        </div>
+      </article>
+      <article class="card ig" data-card="2">
+        <div class="card-header">
+          <img src="img/icon-instagram.svg" alt="">
+          <span class="card-user">@realnathanf</span>
+        </div>
+        <div class="card-num">11k</div>
+        <div class="card-label">Followers</div>
+        <div class="card-change up">
+          <img src="img/icon-up.svg" alt="">
+          <span class="card-change-text">1099 Today</span>
+        </div>
+      </article>
+      <article class="card yt" data-card="3">
+        <div class="card-header">
+          <img src="img/icon-youtube.svg" alt="">
+          <span class="card-user">Nathan F.</span>
+        </div>
+        <div class="card-num">8239</div>
+        <div class="card-label">Subscribers</div>
+        <div class="card-change down">
+          <img src="img/icon-down.svg" alt="">
+          <span class="card-change-text">144 Today</span>
+        </div>
+      </article>
+    </section>
+
+    <h2 class="overview-title">Overview - Today</h2>
+    <div class="overview-grid" id="overviewGrid">
+      <div class="overview-card" data-overview="0">
+        <span class="label">Page Views</span>
+        <img src="img/icon-facebook.svg" alt="" class="icon">
+        <span class="value">87</span>
+        <span class="change down"><img src="img/icon-down.svg" alt=""><span class="change-text"> 3%</span></span>
+      </div>
+      <div class="overview-card" data-overview="1">
+        <span class="label">Likes</span>
+        <img src="img/icon-facebook.svg" alt="" class="icon">
+        <span class="value">52</span>
+        <span class="change down"><img src="img/icon-down.svg" alt=""><span class="change-text"> 2%</span></span>
+      </div>
+      <div class="overview-card" data-overview="2">
+        <span class="label">Likes</span>
+        <img src="img/icon-instagram.svg" alt="" class="icon">
+        <span class="value">5462</span>
+        <span class="change up"><img src="img/icon-up.svg" alt=""><span class="change-text"> 2257%</span></span>
+      </div>
+      <div class="overview-card" data-overview="3">
+        <span class="label">Profile Views</span>
+        <img src="img/icon-instagram.svg" alt="" class="icon">
+        <span class="value">52k</span>
+        <span class="change up"><img src="img/icon-up.svg" alt=""><span class="change-text"> 1375%</span></span>
+      </div>
+      <div class="overview-card" data-overview="4">
+        <span class="label">Retweets</span>
+        <img src="img/icon-twitter.svg" alt="" class="icon">
+        <span class="value">117</span>
+        <span class="change up"><img src="img/icon-up.svg" alt=""><span class="change-text"> 303%</span></span>
+      </div>
+      <div class="overview-card" data-overview="5">
+        <span class="label">Likes</span>
+        <img src="img/icon-twitter.svg" alt="" class="icon">
+        <span class="value">507</span>
+        <span class="change up"><img src="img/icon-up.svg" alt=""><span class="change-text"> 553%</span></span>
+      </div>
+      <div class="overview-card" data-overview="6">
+        <span class="label">Likes</span>
+        <img src="img/icon-youtube.svg" alt="" class="icon">
+        <span class="value">107</span>
+        <span class="change down"><img src="img/icon-down.svg" alt=""><span class="change-text"> 19%</span></span>
+      </div>
+      <div class="overview-card" data-overview="7">
+        <span class="label">Total Views</span>
+        <img src="img/icon-youtube.svg" alt="" class="icon">
+        <span class="value">1407</span>
+        <span class="change down"><img src="img/icon-down.svg" alt=""><span class="change-text"> 12%</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var toggle = document.getElementById('themeToggle');
+      var root = document.documentElement;
+      var key = 'social-dashboard-theme';
+
+      function applyTheme(isDark) {
+        root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        toggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      }
+
+      var saved = localStorage.getItem(key);
+      if (saved === 'dark' || (saved === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        applyTheme(true);
+      } else {
+        applyTheme(false);
+      }
+
+      toggle.addEventListener('click', function() {
+        var isDark = root.getAttribute('data-theme') === 'dark';
+        var next = !isDark;
+        applyTheme(next);
+        localStorage.setItem(key, next ? 'dark' : 'light');
+      });
+    })();
+
+    (function() {
+      var API_KEYS = 'social-dashboard-apikeys';
+      var apiKeysPanel = document.getElementById('apiKeysPanel');
+      var apiKeysToggle = document.getElementById('apiKeysToggle');
+      var apiYoutube = document.getElementById('apiYoutube');
+      var apiTwitter = document.getElementById('apiTwitter');
+      var apiFbId = document.getElementById('apiFbId');
+      var apiFbSecret = document.getElementById('apiFbSecret');
+      var btnSaveKeys = document.getElementById('btnSaveKeys');
+
+      function loadKeys() {
+        try {
+          var j = localStorage.getItem(API_KEYS);
+          if (j) {
+            var o = JSON.parse(j);
+            if (o.yt) apiYoutube.value = o.yt;
+            if (o.tw) apiTwitter.value = o.tw;
+            if (o.fbId) apiFbId.value = o.fbId;
+            if (o.fbSecret) apiFbSecret.value = o.fbSecret;
+          }
+        } catch (e) {}
+      }
+      function saveKeys() {
+        var o = {
+          yt: (apiYoutube.value || '').trim(),
+          tw: (apiTwitter.value || '').trim(),
+          fbId: (apiFbId.value || '').trim(),
+          fbSecret: (apiFbSecret.value || '').trim()
+        };
+        localStorage.setItem(API_KEYS, JSON.stringify(o));
+      }
+      loadKeys();
+      apiKeysToggle.addEventListener('click', function() {
+        var open = apiKeysPanel.classList.toggle('open');
+        apiKeysToggle.setAttribute('aria-expanded', open);
+      });
+      btnSaveKeys.addEventListener('click', function() {
+        saveKeys();
+        btnSaveKeys.textContent = 'Salvo!';
+        setTimeout(function() { btnSaveKeys.textContent = 'Salvar chaves'; }, 1500);
+      });
+    })();
+
+    (function() {
+      var inputFb = document.getElementById('inputFb');
+      var inputTw = document.getElementById('inputTw');
+      var inputIg = document.getElementById('inputIg');
+      var inputYt = document.getElementById('inputYt');
+      var btnAnalisar = document.getElementById('btnAnalisar');
+      var totalEl = document.getElementById('totalFollowers');
+      var cards = document.querySelectorAll('.card');
+      var overviewCards = document.querySelectorAll('.overview-card');
+      var API_KEYS = 'social-dashboard-apikeys';
+
+      function getKeys() {
+        try {
+          var j = localStorage.getItem(API_KEYS);
+          return j ? JSON.parse(j) : {};
+        } catch (e) { return {}; }
+      }
+
+      function normUser(val, forceAt) {
+        if (!val || !String(val).trim()) return null;
+        var s = String(val).trim();
+        if (forceAt && s.indexOf('@') !== 0) s = '@' + s;
+        return s;
+      }
+      function stripAt(s) { return (s || '').replace(/^@/, ''); }
+
+      function hash(str) {
+        var h = 0, s = (str || '').toString();
+        for (var i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i) | 0;
+        return Math.abs(h);
+      }
+      function simNum(seed, min, max) {
+        var x = (seed % (max - min + 1)) + min;
+        return Math.max(min, Math.min(max, x));
+      }
+      function formatNum(n) {
+        if (typeof n !== 'number') n = parseInt(n, 10) || 0;
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+        if (n >= 1000) return (n / 1000).toFixed(0) + 'k';
+        return String(n);
+      }
+
+      var defaultOverview = [
+        { label: 'Page Views' }, { label: 'Likes' }, { label: 'Likes' }, { label: 'Profile Views' },
+        { label: 'Retweets' }, { label: 'Likes' }, { label: 'Likes' }, { label: 'Total Views' }
+      ];
+
+      function fetchYouTube(username, apiKey) {
+        var u = 'https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&key=' + encodeURIComponent(apiKey);
+        if (username) u += '&forUsername=' + encodeURIComponent(stripAt(username));
+        return fetch(u).then(function(r) { return r.json(); }).then(function(data) {
+          if (data.error) return null;
+          var items = data.items || [];
+          if (items.length === 0 && username) {
+            u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&q=' + encodeURIComponent(stripAt(username)) + '&key=' + encodeURIComponent(apiKey);
+            return fetch(u).then(function(r2) { return r2.json(); }).then(function(searchData) {
+              var ch = (searchData.items || [])[0];
+              if (!ch || !ch.snippet || !ch.snippet.channelId) return null;
+              return fetch('https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=' + ch.snippet.channelId + '&key=' + encodeURIComponent(apiKey))
+                .then(function(r3) { return r3.json(); }).then(function(chData) {
+                  var c = (chData.items || [])[0];
+                  if (!c || !c.statistics) return null;
+                  return { name: c.snippet.title, subscribers: parseInt(c.statistics.subscriberCount, 10) || 0, views: parseInt(c.statistics.viewCount, 10) || 0 };
+                });
+            });
+          }
+          var c = items[0];
+          if (!c || !c.statistics) return null;
+          return { name: (c.snippet && c.snippet.title) || username, subscribers: parseInt(c.statistics.subscriberCount, 10) || 0, views: parseInt(c.statistics.viewCount, 10) || 0 };
+        }).catch(function() { return null; });
+      }
+
+      function fetchTwitter(username, bearer) {
+        var u = stripAt(username);
+        if (!u) return Promise.resolve(null);
+        return fetch('https://api.twitter.com/2/users/by/username/' + encodeURIComponent(u) + '?user.fields=public_metrics', {
+          headers: { 'Authorization': 'Bearer ' + bearer }
+        }).then(function(r) { return r.json(); }).then(function(data) {
+          if (data.errors || !data.data) return null;
+          var m = data.data.public_metrics || {};
+          return { name: '@' + data.data.username, followers: parseInt(m.followers_count, 10) || 0 };
+        }).catch(function() { return null; });
+      }
+
+      function fetchFacebook(pageName, appId, appSecret) {
+        var u = stripAt(pageName);
+        if (!u || !appId || !appSecret) return Promise.resolve(null);
+        var token = encodeURIComponent(appId + '|' + appSecret);
+        return fetch('https://graph.facebook.com/v18.0/' + encodeURIComponent(u) + '?fields=fan_count,name&access_token=' + token)
+          .then(function(r) { return r.json(); }).then(function(data) {
+            if (data.error) return null;
+            return { name: data.name || pageName, fans: parseInt(data.fan_count, 10) || 0 };
+          }).catch(function() { return null; });
+      }
+
+      function parseNum(s) {
+        if (typeof s === 'number' && !isNaN(s)) return s;
+        s = String(s || '').trim();
+        var mult = 1;
+        if (s.endsWith('k') || s.endsWith('K')) { mult = 1000; s = s.slice(0, -1); }
+        else if (s.endsWith('M') || s.endsWith('m')) { mult = 1000000; s = s.slice(0, -1); }
+        var n = parseFloat(s.replace(',', '.'), 10);
+        return isNaN(n) ? 0 : Math.round(n * mult);
+      }
+
+      function applyCardData(cardData) {
+        var total = 0;
+        cardData.forEach(function(d) { total += parseNum(d.num); });
+        totalEl.textContent = total.toLocaleString('pt-BR');
+        cards.forEach(function(card, i) {
+          var d = cardData[i];
+          card.querySelector('.card-user').textContent = d.user;
+          card.querySelector('.card-num').textContent = d.num;
+          card.querySelector('.card-label').textContent = d.label;
+          var changeEl = card.querySelector('.card-change');
+          var changeText = card.querySelector('.card-change-text');
+          changeText.textContent = (d.changeToday != null ? d.changeToday + ' Today' : '—');
+          changeEl.classList.toggle('up', d.up);
+          changeEl.classList.toggle('down', !d.up);
+          changeEl.querySelector('img').src = d.up ? 'img/icon-up.svg' : 'img/icon-down.svg';
+        });
+      }
+
+      function applyOverview(seed) {
+        var ovSeed = seed + 20;
+        var ovNums = [ simNum(ovSeed, 50, 400), simNum(ovSeed+1, 20, 150), simNum(ovSeed+2, 500, 6000), simNum(ovSeed+3, 10000, 60000), simNum(ovSeed+4, 80, 400), simNum(ovSeed+5, 200, 700), simNum(ovSeed+6, 50, 250), simNum(ovSeed+7, 800, 2500) ];
+        var ovPct = [ simNum(ovSeed+10, 1, 15), simNum(ovSeed+11, 1, 10), simNum(ovSeed+12, 100, 2000), simNum(ovSeed+13, 500, 1500), simNum(ovSeed+14, 50, 400), simNum(ovSeed+15, 200, 600), simNum(ovSeed+16, 5, 25), simNum(ovSeed+17, 5, 18) ];
+        var ovDirs = [(ovSeed % 4) === 0, (ovSeed % 3) !== 0, true, true, (ovSeed % 2) === 0, true, (ovSeed % 5) === 0, (ovSeed % 6) === 0];
+        overviewCards.forEach(function(ov, i) {
+          ov.querySelector('.label').textContent = defaultOverview[i].label;
+          ov.querySelector('.value').textContent = i === 3 ? formatNum(ovNums[i]) : String(ovNums[i]);
+          var ch = ov.querySelector('.change');
+          ch.querySelector('.change-text').textContent = ' ' + (ovDirs[i] ? '+' : '-') + ovPct[i] + '%';
+          ch.classList.toggle('up', ovDirs[i]);
+          ch.classList.toggle('down', !ovDirs[i]);
+          ch.querySelector('img').src = ovDirs[i] ? 'img/icon-up.svg' : 'img/icon-down.svg';
+        });
+      }
+
+      function analisar() {
+        var fb = normUser(inputFb.value, false);
+        var tw = normUser(inputTw.value, true);
+        var ig = normUser(inputIg.value, true);
+        var yt = normUser(inputYt.value, false);
+        var users = [fb || 'Página', tw || '@user', ig || '@user', yt || 'Canal'];
+        var seed = hash([fb, tw, ig, yt].join('')) || 1;
+        var keys = getKeys();
+
+        var cardData = [
+          { user: users[0], num: String(simNum(seed + 1, 500, 3500)), label: 'Followers', changeToday: simNum(seed + 10, 1, 200), up: (seed % 3) !== 0 },
+          { user: users[1], num: String(simNum(seed + 2, 300, 2000)), label: 'Followers', changeToday: simNum(seed + 11, 5, 150), up: (seed % 5) !== 0 },
+          { user: users[2], num: formatNum(simNum(seed + 3, 2000, 15000)), label: 'Followers', changeToday: simNum(seed + 12, 50, 1500), up: (seed % 2) === 0 },
+          { user: users[3], num: String(simNum(seed + 4, 3000, 12000)), label: 'Subscribers', changeToday: simNum(seed + 13, 20, 200), up: (seed % 4) !== 0 }
+        ];
+
+        btnAnalisar.classList.add('loading');
+        btnAnalisar.textContent = 'Analisando...';
+
+        var py = (keys.yt && yt) ? fetchYouTube(yt, keys.yt) : Promise.resolve(null);
+        var pt = (keys.tw && tw) ? fetchTwitter(tw, keys.tw) : Promise.resolve(null);
+        var pf = (keys.fbId && keys.fbSecret && fb) ? fetchFacebook(fb, keys.fbId, keys.fbSecret) : Promise.resolve(null);
+
+        Promise.all([pf, pt, py]).then(function(results) {
+          if (results[0]) {
+            cardData[0].user = results[0].name;
+            cardData[0].num = String(results[0].fans);
+            cardData[0].changeToday = null;
+          }
+          if (results[1]) {
+            cardData[1].user = results[1].name;
+            cardData[1].num = String(results[1].followers);
+            cardData[1].changeToday = null;
+          }
+          if (results[2]) {
+            cardData[3].user = results[2].name;
+            cardData[3].num = formatNum(results[2].subscribers);
+            cardData[3].label = 'Subscribers';
+            cardData[3].changeToday = null;
+          }
+          applyCardData(cardData);
+          applyOverview(seed);
+        }).catch(function() {
+          applyCardData(cardData);
+          applyOverview(seed);
+        }).then(function() {
+          btnAnalisar.classList.remove('loading');
+          btnAnalisar.textContent = 'Analisar';
+        });
+      }
+
+      btnAnalisar.addEventListener('click', analisar);
+      inputFb.addEventListener('keydown', function(e) { if (e.key === 'Enter') analisar(); });
+      inputTw.addEventListener('keydown', function(e) { if (e.key === 'Enter') analisar(); });
+      inputIg.addEventListener('keydown', function(e) { if (e.key === 'Enter') analisar(); });
+      inputYt.addEventListener('keydown', function(e) { if (e.key === 'Enter') analisar(); });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tradutor de código Morse – DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #fff;
+      --surface2: #eef1f7;
+      --border: #dde2eb;
+      --text: #141826;
+      --muted: #5c6478;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --focus: rgba(37, 99, 235, 0.35);
+    }
+    [data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #181c26;
+      --surface2: #222836;
+      --border: #2e3548;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --focus: rgba(96, 165, 250, 0.35);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 20px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .back-btn:hover { border-color: var(--accent); background: var(--surface2); }
+    .back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .top-actions {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+    }
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .lead {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface2);
+      color: var(--text);
+      resize: vertical;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    textarea::placeholder { color: var(--muted); opacity: 0.65; }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    textarea.mono {
+      font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.9375rem;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      margin-bottom: 20px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .mode-tab {
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .mode-tab:hover { color: var(--text); }
+    .mode-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    [data-theme="dark"] .mode-tab[aria-selected="true"] {
+      box-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+    .mode-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .panel[hidden] {
+      display: none !important;
+    }
+
+    .decode-section-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 18px;
+      margin-bottom: 8px;
+    }
+
+    .out-block {
+      font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      word-break: break-word;
+      min-height: 3.5rem;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .out-block.empty { color: var(--muted); font-style: italic; font-family: inherit; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--accent); }
+
+    .speed {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .speed label { margin: 0; font-size: 0.8125rem; white-space: nowrap; }
+    .speed input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      padding: 10px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="top-actions">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Alternar tema claro ou escuro">
+      <span id="themeIcon">🌙</span>
+    </button>
+  </div>
+
+  <div class="wrap">
+    <h1>Tradutor de código Morse</h1>
+    <p class="lead">Use <strong>Codificar</strong> para texto → Morse e som ITU, ou <strong>Decodificar</strong> para colar pontos e traços e ver o texto.</p>
+
+    <div class="mode-tabs" role="tablist" aria-label="Modo do tradutor">
+      <button type="button" class="mode-tab" role="tab" id="tabEncode" aria-selected="true" aria-controls="panelEncode">Codificar</button>
+      <button type="button" class="mode-tab" role="tab" id="tabDecode" aria-selected="false" aria-controls="panelDecode">Decodificar</button>
+    </div>
+
+    <div id="panelEncode" class="panel" role="tabpanel" aria-labelledby="tabEncode">
+      <div class="card">
+        <label for="plain">Texto</label>
+        <textarea id="plain" spellcheck="true" placeholder="Ex.: SOS ou Olá mundo" aria-describedby="plainHelp"></textarea>
+        <p class="hint" id="plainHelp">Letras com acento (Á, ã, ç, etc.) viram a letra sem acento para o Morse. Aceitos: A–Z, 0–9, espaço e . , ? / =</p>
+      </div>
+
+      <div class="card">
+        <label>Código Morse</label>
+        <div id="morseOut" class="out-block empty" role="status" aria-live="polite">Digite acima para ver o Morse aqui.</div>
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" id="btnPlay" disabled>Reproduzir som</button>
+          <button type="button" class="btn btn-ghost" id="btnStop" disabled>Parar</button>
+          <button type="button" class="btn btn-ghost" id="btnCopy" disabled>Copiar Morse</button>
+          <div class="speed">
+            <label for="speedRange">Velocidade</label>
+            <input type="range" id="speedRange" min="40" max="120" value="90" aria-valuetext="ritmo médio, unidade 70 milissegundos">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="panelDecode" class="panel" role="tabpanel" aria-labelledby="tabDecode" hidden>
+      <div class="card">
+        <label for="morseIn">Código Morse</label>
+        <textarea id="morseIn" class="mono" spellcheck="false" placeholder="Ex.: ... --- ... ou .- / -.." aria-describedby="morseInHelp"></textarea>
+        <p class="hint" id="morseInHelp">Use ponto (.) e traço (-). Um espaço entre letras; barra (/) entre palavras. Também aceita · ou − colados de outros sites.</p>
+        <div class="toolbar" style="margin-top:16px">
+          <button type="button" class="btn btn-primary" id="btnDecode">Decodificar</button>
+          <button type="button" class="btn btn-ghost" id="btnCopyPlain" disabled>Copiar texto</button>
+        </div>
+        <p class="decode-section-label" id="decodeOutLabel">Texto decodificado</p>
+        <div id="plainDecoded" class="out-block empty" role="status" aria-live="polite" aria-labelledby="decodeOutLabel">Clique em Decodificar para traduzir o Morse acima.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function() {
+      var MORSE = {
+        A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....',
+        I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.',
+        Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-',
+        Y: '-.--', Z: '--..',
+        '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....',
+        '6': '-....', '7': '--...', '8': '---..', '9': '----.',
+        '.': '.-.-.-', ',': '--..--', '?': '..--..', '/': '-..-.', '=': '-...-'
+      };
+
+      var REVERSE = {};
+      for (var mk in MORSE) {
+        if (Object.prototype.hasOwnProperty.call(MORSE, mk)) {
+          REVERSE[MORSE[mk]] = mk;
+        }
+      }
+
+      var STORAGE_THEME = 'devlib_morse_theme';
+      var tabEncode = document.getElementById('tabEncode');
+      var tabDecode = document.getElementById('tabDecode');
+      var panelEncode = document.getElementById('panelEncode');
+      var panelDecode = document.getElementById('panelDecode');
+      var plainEl = document.getElementById('plain');
+      var morseInEl = document.getElementById('morseIn');
+      var plainDecodedEl = document.getElementById('plainDecoded');
+      var btnDecode = document.getElementById('btnDecode');
+      var btnCopyPlain = document.getElementById('btnCopyPlain');
+      var morseOutEl = document.getElementById('morseOut');
+      var lastDecodedPlain = '';
+      var btnPlay = document.getElementById('btnPlay');
+      var btnStop = document.getElementById('btnStop');
+      var btnCopy = document.getElementById('btnCopy');
+      var speedRange = document.getElementById('speedRange');
+      var themeBtn = document.getElementById('themeBtn');
+      var themeIcon = document.getElementById('themeIcon');
+      var toastEl = document.getElementById('toast');
+
+      var audioCtx = null;
+      var playGeneration = 0;
+      var stopTimer = null;
+
+      function stripAccents(s) {
+        var base = s.normalize('NFKC').normalize('NFD');
+        try {
+          return base.replace(/\p{M}+/gu, '');
+        } catch (err) {
+          return base.replace(/[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g, '');
+        }
+      }
+
+      function normalizeChar(ch) {
+        if (ch === '\n' || ch === '\r' || ch === '\t') return ' ';
+        var u = stripAccents(ch).toUpperCase();
+        if (u.length === 0) return '';
+        return u.charAt(0);
+      }
+
+      function textToMorse(text) {
+        var words = text.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return { morse: '', skipped: false };
+
+        var parts = [];
+        var skipped = false;
+        for (var w = 0; w < words.length; w++) {
+          var letters = [];
+          var raw = words[w];
+          for (var ci = 0; ci < raw.length; ci++) {
+            var ch = raw[ci];
+            if (ch >= '\uD800' && ch <= '\uDBFF' && ci + 1 < raw.length) {
+              ch = raw.slice(ci, ci + 2);
+              ci++;
+            }
+            var c = normalizeChar(ch);
+            if (c === ' ' || c === '') continue;
+            var code = MORSE[c];
+            if (code) letters.push(code);
+            else skipped = true;
+          }
+          if (letters.length) parts.push(letters.join(' '));
+        }
+        return { morse: parts.join(' / '), skipped: skipped };
+      }
+
+      function normalizeMorseSymbols(s) {
+        return s.replace(/[·•‧∙]/g, '.').replace(/[−–—‐]/g, '-');
+      }
+
+      function morseToText(raw) {
+        var s = normalizeMorseSymbols(raw).replace(/\r\n/g, '\n').trim();
+        if (!s) return { text: '', empty: true, invalid: false };
+
+        var wordsPart = s.split(/\s*\/\s*/);
+        var outWords = [];
+        var invalid = false;
+
+        for (var wi = 0; wi < wordsPart.length; wi++) {
+          var w = wordsPart[wi].replace(/\n/g, ' ').trim();
+          if (!w) continue;
+          var letterToks = w.split(/\s+/).filter(Boolean);
+          var letters = [];
+          for (var li = 0; li < letterToks.length; li++) {
+            var pat = letterToks[li].trim();
+            if (!pat) continue;
+            if (!/^[\.\-]+$/.test(pat)) {
+              invalid = true;
+              continue;
+            }
+            var ch = REVERSE[pat];
+            if (ch) letters.push(ch);
+            else invalid = true;
+          }
+          if (letters.length) outWords.push(letters.join(''));
+        }
+
+        var text = outWords.join(' ');
+        return {
+          text: text,
+          empty: !text,
+          invalid: invalid
+        };
+      }
+
+      function speedUnitMs() {
+        var minMs = 40;
+        var maxMs = 120;
+        var v = Number(speedRange.value);
+        return minMs + maxMs - v;
+      }
+
+      function getUnitSec() {
+        return speedUnitMs() / 1000;
+      }
+
+      function ensureContext() {
+        if (!audioCtx || audioCtx.state === 'closed') {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        return audioCtx;
+      }
+
+      function stopPlayback() {
+        playGeneration++;
+        if (stopTimer) {
+          clearTimeout(stopTimer);
+          stopTimer = null;
+        }
+        if (audioCtx && audioCtx.state !== 'closed') {
+          try { audioCtx.close(); } catch (e) {}
+          audioCtx = null;
+        }
+        btnStop.disabled = true;
+      }
+
+      function scheduleTone(ctx, tStart, durationSec, freq) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        var vol = 0.12;
+        gain.gain.setValueAtTime(0, tStart);
+        gain.gain.linearRampToValueAtTime(vol, tStart + 0.005);
+        gain.gain.setValueAtTime(vol, tStart + durationSec - 0.005);
+        gain.gain.linearRampToValueAtTime(0, tStart + durationSec);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(tStart);
+        osc.stop(tStart + durationSec + 0.02);
+      }
+
+      function playFromPlain(text) {
+        stopPlayback();
+        var gen = ++playGeneration;
+        var words = text.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return;
+
+        var ctx = ensureContext();
+        ctx.resume().then(function() {
+          if (gen !== playGeneration) return;
+
+          var unit = getUnitSec();
+          var freq = 750;
+          var t = ctx.currentTime + 0.05;
+          var wordGap = 7 * unit;
+          var letterGap = 3 * unit;
+          var symGap = 1 * unit;
+
+          for (var w = 0; w < words.length; w++) {
+            var raw = words[w];
+            var letterBuf = [];
+            for (var pi = 0; pi < raw.length; pi++) {
+              var pch = raw[pi];
+              if (pch >= '\uD800' && pch <= '\uDBFF' && pi + 1 < raw.length) {
+                pch = raw.slice(pi, pi + 2);
+                pi++;
+              }
+              var c = normalizeChar(pch);
+              if (c === ' ' || c === '') continue;
+              var pat = MORSE[c];
+              if (pat) letterBuf.push(pat);
+            }
+            for (var L = 0; L < letterBuf.length; L++) {
+              var pat = letterBuf[L];
+              for (var s = 0; s < pat.length; s++) {
+                var sym = pat[s];
+                var dur = sym === '-' ? 3 * unit : unit;
+                scheduleTone(ctx, t, dur, freq);
+                t += dur;
+                if (s < pat.length - 1) t += symGap;
+              }
+              if (L < letterBuf.length - 1) t += letterGap;
+            }
+            if (w < words.length - 1) t += wordGap;
+          }
+
+          var totalMs = Math.max(0, (t - ctx.currentTime) * 1000 + 200);
+          stopTimer = setTimeout(function() {
+            stopTimer = null;
+            if (gen === playGeneration) {
+              btnStop.disabled = true;
+            }
+          }, totalMs);
+          btnStop.disabled = false;
+        }).catch(function() {});
+      }
+
+      function updateOutput() {
+        var result = textToMorse(plainEl.value);
+        var m = result.morse;
+        if (!m) {
+          morseOutEl.textContent = 'Digite acima para ver o Morse aqui.';
+          morseOutEl.classList.add('empty');
+          btnPlay.disabled = true;
+          btnCopy.disabled = true;
+          return;
+        }
+        morseOutEl.textContent = m;
+        morseOutEl.classList.remove('empty');
+        btnPlay.disabled = false;
+        btnCopy.disabled = false;
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function() { toastEl.classList.remove('show'); }, 2200);
+      }
+
+      function resetDecodeOutput() {
+        lastDecodedPlain = '';
+        plainDecodedEl.textContent = 'Clique em Decodificar para traduzir o Morse acima.';
+        plainDecodedEl.classList.add('empty');
+        btnCopyPlain.disabled = true;
+      }
+
+      function runDecode() {
+        var trimmed = morseInEl.value.trim();
+        var r = morseToText(morseInEl.value);
+        lastDecodedPlain = '';
+        if (!trimmed) {
+          plainDecodedEl.textContent = 'Digite ou cole o código Morse antes de decodificar.';
+          plainDecodedEl.classList.add('empty');
+          btnCopyPlain.disabled = true;
+          return;
+        }
+        if (r.empty) {
+          plainDecodedEl.textContent = 'Nenhuma letra reconhecida. Use . e - ; espaço entre letras e / entre palavras.';
+          plainDecodedEl.classList.remove('empty');
+          btnCopyPlain.disabled = true;
+          return;
+        }
+        lastDecodedPlain = r.text;
+        plainDecodedEl.classList.remove('empty');
+        plainDecodedEl.textContent = r.text + (r.invalid ? ' — há trechos não reconhecidos ou inválidos.' : '');
+        btnCopyPlain.disabled = false;
+      }
+
+      function setMode(decode) {
+        if (decode) {
+          tabEncode.setAttribute('aria-selected', 'false');
+          tabDecode.setAttribute('aria-selected', 'true');
+          panelEncode.hidden = true;
+          panelDecode.hidden = false;
+        } else {
+          tabEncode.setAttribute('aria-selected', 'true');
+          tabDecode.setAttribute('aria-selected', 'false');
+          panelEncode.hidden = false;
+          panelDecode.hidden = true;
+        }
+      }
+
+      tabEncode.addEventListener('click', function() { setMode(false); });
+      tabDecode.addEventListener('click', function() { setMode(true); });
+
+      plainEl.addEventListener('input', updateOutput);
+      morseInEl.addEventListener('input', resetDecodeOutput);
+      speedRange.addEventListener('input', function() {
+        var u = speedUnitMs();
+        speedRange.setAttribute('aria-valuetext',
+          'à direita mais rápido; unidade de tempo ' + u + ' milissegundos');
+      });
+
+      btnPlay.addEventListener('click', function() {
+        var result = textToMorse(plainEl.value);
+        if (!result.morse) return;
+        playFromPlain(plainEl.value);
+      });
+
+      btnStop.addEventListener('click', function() {
+        stopPlayback();
+      });
+
+      btnCopy.addEventListener('click', function() {
+        var t = morseOutEl.textContent;
+        if (!t || morseOutEl.classList.contains('empty')) return;
+        navigator.clipboard.writeText(t).then(function() {
+          showToast('Morse copiado.');
+        }).catch(function() {
+          showToast('Não foi possível copiar.');
+        });
+      });
+
+      btnDecode.addEventListener('click', runDecode);
+
+      btnCopyPlain.addEventListener('click', function() {
+        if (!lastDecodedPlain) return;
+        navigator.clipboard.writeText(lastDecodedPlain).then(function() {
+          showToast('Texto copiado.');
+        }).catch(function() {
+          showToast('Não foi possível copiar.');
+        });
+      });
+
+      function initTheme() {
+        var saved = localStorage.getItem(STORAGE_THEME) || 'light';
+        document.documentElement.setAttribute('data-theme', saved);
+        themeIcon.textContent = saved === 'dark' ? '☀' : '🌙';
+      }
+
+      themeBtn.addEventListener('click', function() {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem(STORAGE_THEME, next);
+        themeIcon.textContent = next === 'dark' ? '☀' : '🌙';
+      });
+
+      initTheme();
+      updateOutput();
+      resetDecodeOutput();
+    })();
+  </script>
+</body>
+</html>

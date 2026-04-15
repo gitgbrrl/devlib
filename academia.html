@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>GymTimer - Cronômetro de Academia</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { overscroll-behavior: none; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+        .timer-ring { transition: stroke-dashoffset 0.5s linear; }
+        .pulse-anim { animation: pulse-ring 1s ease-out infinite; }
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .slide-up { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .glow-green { box-shadow: 0 0 30px rgba(34, 197, 94, 0.4); }
+        .glow-red { box-shadow: 0 0 30px rgba(239, 68, 68, 0.4); }
+        .glow-yellow { box-shadow: 0 0 30px rgba(234, 179, 8, 0.4); }
+        .exercise-card { transition: all 0.2s ease; }
+        .exercise-card:active { transform: scale(0.98); }
+        .nav-item.active .nav-icon { color: #22c55e; }
+        .nav-item.active .nav-label { color: #22c55e; }
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 3px;
+            background: #22c55e;
+            border-radius: 0 0 4px 4px;
+        }
+        .progress-bar { transition: width 0.3s ease; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen max-w-lg mx-auto relative overflow-hidden">
+
+    <!-- ===== TELA: LISTA DE EXERCÍCIOS ===== -->
+    <div id="screen-list" class="h-screen flex flex-col">
+        <!-- Header -->
+        <div class="px-5 pt-12 pb-4 bg-gradient-to-b from-gray-900 to-gray-950">
+            <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+            <div class="flex items-center justify-between mb-1">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Gym<span class="text-green-500">Timer</span></h1>
+                    <p class="text-xs text-gray-500 mt-0.5">Monte seu treino</p>
+                </div>
+                <div class="flex items-center gap-2 bg-gray-800/60 rounded-full px-3 py-1.5">
+                    <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                    <span id="exercise-count" class="text-xs font-semibold text-green-400">0 exercícios</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="px-5 pb-3">
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+                <div>
+                    <label class="text-xs text-gray-400 font-medium mb-1.5 block">Nome do Exercício</label>
+                    <input id="input-name" type="text" placeholder="Ex: Supino Reto" 
+                        class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition">
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="text-xs text-gray-400 font-medium mb-1.5 block">Séries</label>
+                        <input id="input-sets" type="number" value="4" min="1" max="20"
+                            class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-sm text-white text-center focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 font-medium mb-1.5 block">Repetições</label>
+                        <input id="input-reps" type="number" value="12" min="1" max="100"
+                            class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-sm text-white text-center focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 font-medium mb-1.5 block">Descanso (s)</label>
+                        <input id="input-rest" type="number" value="60" min="5" max="600"
+                            class="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-sm text-white text-center focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition">
+                    </div>
+                </div>
+                <button onclick="addExercise()" 
+                    class="w-full bg-green-600 hover:bg-green-500 active:bg-green-700 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                    Adicionar Exercício
+                </button>
+                <button type="button" onclick="clearExerciseList()"
+                    class="w-full bg-gray-800 hover:bg-red-500/20 border border-gray-700 text-gray-300 hover:text-red-300 font-semibold py-3 rounded-xl text-sm transition">
+                    Limpar lista de exercícios
+                </button>
+            </div>
+        </div>
+
+        <!-- Treino por dia da semana -->
+        <div class="px-5 pb-3">
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+                <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">Treino por dia da semana</p>
+                <p class="text-[11px] text-gray-600">Salve a lista atual em um dia e carregue depois quando for treinar.</p>
+                <label class="text-xs text-gray-400 font-medium block">Dia</label>
+                <select id="day-preset-select"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500">
+                </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="saveDayPreset()"
+                        class="bg-green-600/90 hover:bg-green-500 text-white font-semibold py-3 rounded-xl text-xs transition">
+                        Salvar neste dia
+                    </button>
+                    <button type="button" onclick="loadDayPreset()"
+                        class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white font-semibold py-3 rounded-xl text-xs transition">
+                        Carregar dia
+                    </button>
+                </div>
+                <p id="day-preset-hint" class="text-[10px] text-gray-600 min-h-[1rem]"></p>
+            </div>
+        </div>
+
+        <!-- Lista de Exercícios -->
+        <div id="exercise-list" class="flex-1 overflow-y-auto px-5 pb-4 space-y-2">
+            <!-- Exercícios serão inseridos aqui -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="flex-1 flex flex-col items-center justify-center px-5 pb-4">
+            <div class="w-20 h-20 bg-gray-800/50 rounded-full flex items-center justify-center mb-4">
+                <svg class="w-10 h-10 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7h18M3 12h18M3 17h18"/></svg>
+            </div>
+            <p class="text-gray-500 text-sm text-center">Nenhum exercício adicionado</p>
+            <p class="text-gray-600 text-xs text-center mt-1">Adicione exercícios para começar seu treino</p>
+        </div>
+
+        <!-- Botão Iniciar -->
+        <div id="start-section" class="px-5 pb-28 hidden">
+            <button onclick="startWorkout()" 
+                class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold py-4 rounded-2xl text-base transition flex items-center justify-center gap-2 shadow-lg shadow-green-900/30">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Iniciar Treino
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== TELA: EXECUÇÃO DO TREINO ===== -->
+    <div id="screen-workout" class="h-screen flex flex-col hidden">
+        <!-- Status Bar -->
+        <div class="px-5 pt-12 pb-3 bg-gradient-to-b from-gray-900 to-gray-950">
+            <div class="flex items-center justify-between mb-3">
+                <button onclick="confirmExit()" class="p-2 -ml-2 rounded-xl hover:bg-gray-800 transition">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <span class="text-xs font-semibold text-green-400 bg-green-400/10 px-3 py-1 rounded-full" id="workout-status-badge">TREINO EM ANDAMENTO</span>
+                <button onclick="toggleSound()" id="sound-btn" class="p-2 -mr-2 rounded-xl hover:bg-gray-800 transition">
+                    <svg id="sound-icon-on" class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/></svg>
+                    <svg id="sound-icon-off" class="w-5 h-5 text-gray-600 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                </button>
+            </div>
+
+            <!-- Progresso Geral -->
+            <div class="mb-1">
+                <p id="workout-status-line" class="text-[11px] text-gray-500 text-center mb-2 leading-relaxed px-1">Monte a lista e inicie o treino.</p>
+                <div class="flex items-center justify-between text-[10px] text-gray-500 mb-1.5 px-0.5">
+                    <span id="session-time-line">Sessão: 00:00</span>
+                    <span id="series-count-line">0/0 séries</span>
+                </div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-gray-400" id="progress-text">—</span>
+                    <span class="text-gray-500" id="progress-percent">0%</span>
+                </div>
+                <div class="w-full bg-gray-800 rounded-full h-1.5">
+                    <div id="progress-bar" class="progress-bar bg-gradient-to-r from-green-500 to-emerald-400 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timer Area -->
+        <div class="flex-1 flex flex-col items-center justify-center px-5 -mt-4">
+            <!-- Exercício Atual -->
+            <div class="text-center mb-6">
+                <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold mb-1">Exercício Atual</p>
+                <h2 id="current-exercise-name" class="text-xl font-bold text-white">—</h2>
+                <p class="text-sm text-gray-400 mt-1" id="current-exercise-detail">—</p>
+            </div>
+
+            <!-- Timer Circle -->
+            <div class="relative mb-6">
+                <svg class="w-56 h-56" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="90" fill="none" stroke="#1f2937" stroke-width="8"/>
+                    <circle id="timer-circle" class="timer-ring" cx="100" cy="100" r="90" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round"
+                        stroke-dasharray="565.48" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="timer-display" class="text-5xl font-black text-white tabular-nums">0:00</span>
+                    <span id="timer-label" class="text-xs text-gray-500 uppercase tracking-widest mt-1 font-semibold">PREPARAR</span>
+                </div>
+                <!-- Pulse ring -->
+                <div id="pulse-ring" class="absolute inset-0 rounded-full border-2 border-green-500/30 hidden"></div>
+            </div>
+
+            <!-- Info Cards -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-xs mb-6">
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
+                    <p class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Série</p>
+                    <p id="info-set" class="text-lg font-bold text-white mt-0.5">1/4</p>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
+                    <p class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Reps</p>
+                    <p id="info-reps" class="text-lg font-bold text-white mt-0.5">12</p>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
+                    <p class="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">Descanso</p>
+                    <p id="info-rest" class="text-lg font-bold text-white mt-0.5">60s</p>
+                </div>
+            </div>
+
+            <!-- Controles -->
+            <div class="flex items-center gap-4">
+                <button onclick="skipBack()" class="w-12 h-12 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center transition active:scale-95">
+                    <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+                <button onclick="toggleTimer()" id="play-btn" class="w-16 h-16 bg-green-600 hover:bg-green-500 rounded-full flex items-center justify-center transition active:scale-95 shadow-lg shadow-green-900/40">
+                    <svg id="play-icon" class="w-7 h-7 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="pause-icon" class="w-7 h-7 text-white hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button onclick="skipForward()" class="w-12 h-12 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center transition active:scale-95">
+                    <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 w-full max-w-sm mt-5 px-1">
+                <button type="button" id="btn-conclude-set" onclick="concludeSet()" disabled
+                    class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-xs font-semibold py-3 rounded-xl transition disabled:opacity-40 disabled:pointer-events-none">
+                    Concluir série
+                </button>
+                <button type="button" id="btn-skip-rest" onclick="skipRestPhase()" disabled
+                    class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-xs font-semibold py-3 rounded-xl transition disabled:opacity-40 disabled:pointer-events-none">
+                    Pular descanso
+                </button>
+                <button type="button" id="btn-skip-set" onclick="skipSetPhase()" disabled
+                    class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-xs font-semibold py-3 rounded-xl transition disabled:opacity-40 disabled:pointer-events-none">
+                    Pular série
+                </button>
+                <button type="button" id="btn-reset-session" onclick="resetWorkoutSession()" disabled
+                    class="bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-semibold py-3 rounded-xl transition disabled:opacity-40 disabled:pointer-events-none">
+                    Resetar treino
+                </button>
+            </div>
+        </div>
+
+        <!-- Próximos Exercícios -->
+        <div class="px-5 pb-28">
+            <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold mb-2">Próximos</p>
+            <div id="upcoming-list" class="space-y-1.5 max-h-32 overflow-y-auto">
+                <p class="text-xs text-gray-600">—</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TELA: RESUMO DO TREINO ===== -->
+    <div id="screen-summary" class="h-screen flex flex-col hidden">
+        <div class="px-5 pt-12 pb-4">
+            <h1 class="text-2xl font-bold text-white text-center">Treino <span class="text-green-500">Concluído!</span></h1>
+        </div>
+        <div class="flex-1 flex flex-col items-center justify-center px-5">
+            <div class="w-24 h-24 bg-green-500/10 rounded-full flex items-center justify-center mb-6">
+                <svg class="w-12 h-12 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 w-full space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-400 text-sm">Tempo Total</span>
+                    <span id="summary-time" class="text-white font-bold text-lg">00:00</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-400 text-sm">Exercícios</span>
+                    <span id="summary-exercises" class="text-white font-bold text-lg">0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-400 text-sm">Séries Totais</span>
+                    <span id="summary-sets" class="text-white font-bold text-lg">0</span>
+                </div>
+            </div>
+            <button onclick="finishWorkout()" class="w-full mt-6 bg-green-600 hover:bg-green-500 text-white font-bold py-4 rounded-2xl transition">
+                Voltar ao Início
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== MODAL CONFIRMAR SAÍDA ===== -->
+    <div id="modal-exit" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center px-5">
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 w-full max-w-sm slide-up">
+            <h3 class="text-lg font-bold text-white mb-2">Sair do Treino?</h3>
+            <p class="text-sm text-gray-400 mb-6">Seu progresso será perdido.</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-white font-semibold py-3 rounded-xl transition">Cancelar</button>
+                <button onclick="exitWorkout()" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-semibold py-3 rounded-xl transition">Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur-lg border-t border-gray-800/50 z-40 max-w-lg mx-auto">
+        <div class="flex items-center justify-around h-16 pb-1">
+            <button onclick="switchTab('list')" id="nav-list" class="nav-item active relative flex flex-col items-center justify-center w-16 h-full transition">
+                <svg class="nav-icon w-6 h-6 text-green-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span class="nav-label text-[10px] font-semibold mt-0.5 text-green-500 transition">Exercícios</span>
+            </button>
+            <button onclick="switchTab('workout')" id="nav-workout" class="nav-item relative flex flex-col items-center justify-center w-16 h-full transition">
+                <svg class="nav-icon w-6 h-6 text-gray-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="nav-label text-[10px] font-semibold mt-0.5 text-gray-500 transition">Treino</span>
+            </button>
+            <button onclick="switchTab('history')" id="nav-history" class="nav-item relative flex flex-col items-center justify-center w-16 h-full transition">
+                <svg class="nav-icon w-6 h-6 text-gray-500 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                <span class="nav-label text-[10px] font-semibold mt-0.5 text-gray-500 transition">Histórico</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== TELA: HISTÓRICO ===== -->
+    <div id="screen-history" class="h-screen flex flex-col hidden">
+        <div class="px-5 pt-12 pb-4">
+            <h1 class="text-2xl font-bold text-white">Histórico</h1>
+            <p class="text-xs text-gray-500 mt-0.5">Seus treinos realizados</p>
+        </div>
+        <div id="history-list" class="flex-1 overflow-y-auto px-5 pb-28 space-y-2">
+            <div class="flex flex-col items-center justify-center h-full">
+                <div class="w-16 h-16 bg-gray-800/50 rounded-full flex items-center justify-center mb-3">
+                    <svg class="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <p class="text-gray-500 text-sm">Nenhum treino realizado ainda</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_EXERCISES = 'gymtimer-exercises';
+        const STORAGE_WEEKLY = 'gymtimer-weekly-presets';
+        const HISTORY_KEY = 'gymtimer-history';
+        const PREPARE_SECONDS = 5;
+        const CIRCUMFERENCE = 565.48;
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        const WEEK_DAYS = [
+            { key: 'segunda', label: 'Segunda-feira' },
+            { key: 'terca', label: 'Terça-feira' },
+            { key: 'quarta', label: 'Quarta-feira' },
+            { key: 'quinta', label: 'Quinta-feira' },
+            { key: 'sexta', label: 'Sexta-feira' },
+            { key: 'sabado', label: 'Sábado' },
+            { key: 'domingo', label: 'Domingo' }
+        ];
+
+        let exercises = [];
+        let weeklyPresets = {};
+        let plan = [];
+        let soundEnabled = true;
+        let history = [];
+
+        let wo = {
+            stage: 'idle',
+            currentIndex: 0,
+            prepareRemaining: 0,
+            prepareTotal: PREPARE_SECONDS,
+            restRemaining: 0,
+            restTotal: 0,
+            workElapsed: 0,
+            completedSets: 0,
+            totalSets: 0,
+            skippedSets: 0,
+            sessionSeconds: 0,
+            isRunning: false,
+            isPaused: false,
+            tickInterval: null
+        };
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playBeep(freq = 800, duration = 0.15, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {}
+        }
+
+        function playAlarm() {
+            if (!soundEnabled) return;
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => playBeep(1000, 0.12, 'square'), i * 150);
+            }
+        }
+
+        function speak(text) {
+            if (!soundEnabled) return;
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'pt-BR';
+            utter.rate = 1;
+            const voices = window.speechSynthesis.getVoices();
+            const pt = voices.find((v) => v.lang.startsWith('pt'));
+            if (pt) utter.voice = pt;
+            window.speechSynthesis.speak(utter);
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        function loadStorage() {
+            try {
+                const ex = JSON.parse(localStorage.getItem(STORAGE_EXERCISES) || '[]');
+                if (Array.isArray(ex)) exercises = ex;
+            } catch (_) {}
+            try {
+                const w = JSON.parse(localStorage.getItem(STORAGE_WEEKLY) || '{}');
+                if (w && typeof w === 'object') weeklyPresets = w;
+            } catch (_) {}
+            try {
+                const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                history = Array.isArray(h) ? h : [];
+            } catch (_) {}
+        }
+
+        function saveExercises() {
+            localStorage.setItem(STORAGE_EXERCISES, JSON.stringify(exercises));
+        }
+
+        function saveWeekly() {
+            localStorage.setItem(STORAGE_WEEKLY, JSON.stringify(weeklyPresets));
+        }
+
+        function saveHistory() {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 50)));
+        }
+
+        function fillDaySelect() {
+            const sel = document.getElementById('day-preset-select');
+            if (!sel || sel.options.length) return;
+            WEEK_DAYS.forEach((d) => {
+                const o = document.createElement('option');
+                o.value = d.key;
+                o.textContent = d.label;
+                sel.appendChild(o);
+            });
+        }
+
+        function updateDayPresetHint() {
+            const el = document.getElementById('day-preset-hint');
+            const key = document.getElementById('day-preset-select')?.value;
+            if (!el || !key) return;
+            const list = weeklyPresets[key];
+            el.textContent = list && list.length
+                ? `Salvo: ${list.length} exercício(s) neste dia.`
+                : 'Nenhum treino salvo neste dia ainda.';
+        }
+
+        function saveDayPreset() {
+            const key = document.getElementById('day-preset-select')?.value;
+            if (!key) return;
+            if (exercises.length === 0) {
+                alert('Adicione exercícios na lista antes de salvar.');
+                return;
+            }
+            weeklyPresets[key] = exercises.map((e, i) => ({
+                name: e.name,
+                sets: e.sets,
+                reps: e.reps,
+                rest: e.rest,
+                id: Date.now() + i
+            }));
+            saveWeekly();
+            playBeep(720, 0.08);
+            updateDayPresetHint();
+        }
+
+        function loadDayPreset() {
+            const key = document.getElementById('day-preset-select')?.value;
+            if (!key) return;
+            const list = weeklyPresets[key];
+            if (!list || !list.length) {
+                alert('Não há treino salvo para este dia.');
+                return;
+            }
+            if (exercises.length > 0 && !confirm('Substituir a lista atual pelo treino deste dia?')) return;
+            exercises = list.map((e, i) => ({
+                name: e.name,
+                sets: e.sets,
+                reps: e.reps,
+                rest: e.rest,
+                id: e.id || Date.now() + i
+            }));
+            saveExercises();
+            renderExerciseList();
+            resetWorkoutSession(false);
+            playBeep(600, 0.1);
+            updateDayPresetHint();
+        }
+
+        function clearExerciseList() {
+            if (exercises.length === 0) return;
+            if (!confirm('Limpar todos os exercícios da lista?')) return;
+            exercises = [];
+            saveExercises();
+            renderExerciseList();
+            resetWorkoutSession(false);
+            playBeep(400, 0.1);
+        }
+
+        function addExercise() {
+            const name = document.getElementById('input-name').value.trim();
+            const sets = parseInt(document.getElementById('input-sets').value, 10) || 4;
+            const reps = parseInt(document.getElementById('input-reps').value, 10) || 12;
+            const rest = parseInt(document.getElementById('input-rest').value, 10) || 60;
+
+            if (!name) {
+                const inp = document.getElementById('input-name');
+                inp.classList.add('shake');
+                setTimeout(() => inp.classList.remove('shake'), 500);
+                return;
+            }
+            if (sets < 1 || reps < 1 || rest < 5) {
+                alert('Séries e repetições devem ser ≥ 1. Descanso ≥ 5 segundos.');
+                return;
+            }
+
+            exercises.push({ name, sets, reps, rest, id: Date.now() });
+            document.getElementById('input-name').value = '';
+            saveExercises();
+            playBeep(600, 0.1);
+            renderExerciseList();
+        }
+
+        function removeExercise(id) {
+            exercises = exercises.filter((e) => e.id !== id);
+            saveExercises();
+            playBeep(400, 0.1);
+            renderExerciseList();
+            if (wo.stage !== 'idle' && wo.stage !== 'done') resetWorkoutSession(false);
+        }
+
+        function renderExerciseList() {
+            const list = document.getElementById('exercise-list');
+            const empty = document.getElementById('empty-state');
+            const startSection = document.getElementById('start-section');
+            const count = document.getElementById('exercise-count');
+
+            count.textContent = `${exercises.length} exercício${exercises.length !== 1 ? 's' : ''}`;
+
+            if (exercises.length === 0) {
+                list.innerHTML = '';
+                empty.classList.remove('hidden');
+                startSection.classList.add('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            startSection.classList.remove('hidden');
+
+            list.innerHTML = exercises.map((ex, i) => `
+                <div class="exercise-card bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-center gap-3 slide-up" style="animation-delay: ${i * 50}ms">
+                    <div class="w-10 h-10 bg-green-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span class="text-green-500 font-bold text-sm">${i + 1}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-white truncate">${escapeHtml(ex.name)}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">${ex.sets} séries × ${ex.reps} reps · ${ex.rest}s descanso</p>
+                    </div>
+                    <button type="button" onclick="removeExercise(${ex.id})" class="p-2 rounded-lg hover:bg-red-500/10 transition flex-shrink-0">
+                        <svg class="w-4 h-4 text-gray-600 hover:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function buildPlan() {
+            plan = [];
+            exercises.forEach((exercise) => {
+                for (let s = 1; s <= exercise.sets; s += 1) {
+                    plan.push({
+                        name: exercise.name,
+                        reps: exercise.reps,
+                        rest: exercise.rest,
+                        setNumber: s,
+                        setTotal: exercise.sets
+                    });
+                }
+            });
+            wo.totalSets = plan.length;
+        }
+
+        function clearTick() {
+            if (wo.tickInterval) {
+                clearInterval(wo.tickInterval);
+                wo.tickInterval = null;
+            }
+        }
+
+        function startTick() {
+            clearTick();
+            wo.tickInterval = setInterval(tick, 1000);
+        }
+
+        function tick() {
+            if (!wo.isRunning || wo.isPaused) return;
+
+            wo.sessionSeconds += 1;
+
+            if (wo.stage === 'prepare') {
+                wo.prepareRemaining -= 1;
+                if (wo.prepareRemaining <= 3 && wo.prepareRemaining > 0) playBeep(600, 0.08);
+                if (wo.prepareRemaining <= 0) {
+                    enterWorkFromPrepare();
+                }
+            } else if (wo.stage === 'work') {
+                wo.workElapsed += 1;
+            } else if (wo.stage === 'rest') {
+                wo.restRemaining -= 1;
+                if (wo.restRemaining <= 3 && wo.restRemaining > 0) playBeep(600, 0.08);
+                if (wo.restRemaining <= 0) {
+                    finishRestCountdown();
+                }
+            }
+
+            syncWorkoutUI();
+        }
+
+        function currentStep() {
+            return plan[wo.currentIndex];
+        }
+
+        function enterWorkFromPrepare() {
+            wo.stage = 'work';
+            wo.workElapsed = 0;
+            const cur = currentStep();
+            playAlarm();
+            if (cur) speak(`Iniciar ${cur.name}. Série ${cur.setNumber} de ${cur.setTotal}.`);
+            syncWorkoutUI();
+        }
+
+        function finishRestCountdown() {
+            wo.restRemaining = 0;
+            playAlarm();
+            if (wo.currentIndex >= plan.length) {
+                completeWorkout();
+                return;
+            }
+            wo.stage = 'work';
+            wo.workElapsed = 0;
+            const cur = currentStep();
+            speak(cur ? `Descanso finalizado. ${cur.name}, série ${cur.setNumber} de ${cur.setTotal}.` : 'Próxima série.');
+            syncWorkoutUI();
+        }
+
+        function startWorkout() {
+            if (exercises.length === 0) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            buildPlan();
+            if (plan.length === 0) return;
+
+            clearTick();
+            wo.stage = 'prepare';
+            wo.prepareTotal = PREPARE_SECONDS;
+            wo.prepareRemaining = PREPARE_SECONDS;
+            wo.currentIndex = 0;
+            wo.restRemaining = 0;
+            wo.restTotal = 0;
+            wo.workElapsed = 0;
+            wo.completedSets = 0;
+            wo.skippedSets = 0;
+            wo.sessionSeconds = 0;
+            wo.isRunning = true;
+            wo.isPaused = false;
+
+            switchTab('workout');
+            speak('Preparar.');
+            startTick();
+            syncWorkoutUI();
+        }
+
+        function toggleTimer() {
+            if (wo.stage === 'idle' || wo.stage === 'done') return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            wo.isPaused = !wo.isPaused;
+            speak(wo.isPaused ? 'Treino pausado.' : 'Treino retomado.');
+            updatePlayButton();
+            syncWorkoutUI();
+        }
+
+        function concludeSet() {
+            if (!wo.isRunning || wo.isPaused || wo.stage !== 'work') return;
+            const cur = currentStep();
+            if (!cur) return;
+
+            wo.completedSets += 1;
+            const hasNext = wo.currentIndex + 1 < plan.length;
+            if (!hasNext) {
+                completeWorkout();
+                return;
+            }
+
+            wo.currentIndex += 1;
+            wo.stage = 'rest';
+            wo.restTotal = cur.rest;
+            wo.restRemaining = cur.rest;
+            playBeep(760, 0.12);
+            speak(`Série concluída. Descanso de ${cur.rest} segundos.`);
+            syncWorkoutUI();
+        }
+
+        function skipRestPhase() {
+            if (!wo.isRunning || wo.stage !== 'rest') return;
+            wo.restRemaining = 0;
+            playBeep(900, 0.1);
+            speak('Descanso pulado.');
+            finishRestCountdown();
+        }
+
+        function skipSetPhase() {
+            if (!wo.isRunning || wo.isPaused || wo.stage !== 'work') return;
+            const cur = currentStep();
+            if (!cur) return;
+
+            wo.skippedSets += 1;
+            const hasNext = wo.currentIndex + 1 < plan.length;
+            if (!hasNext) {
+                completeWorkout();
+                return;
+            }
+
+            wo.currentIndex += 1;
+            wo.stage = 'rest';
+            wo.restTotal = cur.rest;
+            wo.restRemaining = cur.rest;
+            playBeep(720, 0.1);
+            speak('Série pulada. Descanso.');
+            syncWorkoutUI();
+        }
+
+        function skipPrepare() {
+            if (!wo.isRunning || wo.stage !== 'prepare') return;
+            wo.prepareRemaining = 0;
+            playBeep(880, 0.08);
+            enterWorkFromPrepare();
+        }
+
+        function skipForward() {
+            playBeep(500, 0.08);
+            if (wo.stage === 'prepare') skipPrepare();
+            else if (wo.stage === 'work') concludeSet();
+            else if (wo.stage === 'rest') skipRestPhase();
+        }
+
+        function skipBack() {
+            playBeep(400, 0.08);
+            if (wo.stage === 'idle' || wo.stage === 'done') return;
+            if (wo.currentIndex <= 0 && wo.stage === 'work') return;
+
+            if (wo.stage === 'rest') {
+                wo.stage = 'work';
+                wo.restRemaining = 0;
+                wo.workElapsed = 0;
+            } else if (wo.stage === 'work') {
+                wo.currentIndex = Math.max(0, wo.currentIndex - 1);
+                wo.stage = 'work';
+                wo.workElapsed = 0;
+            } else if (wo.stage === 'prepare') {
+                if (wo.currentIndex === 0) return;
+                wo.currentIndex -= 1;
+                wo.stage = 'work';
+                wo.prepareRemaining = 0;
+                wo.workElapsed = 0;
+            }
+            syncWorkoutUI();
+        }
+
+        function resetWorkoutSession(showAlert = true) {
+            clearTick();
+            window.speechSynthesis.cancel();
+            wo = {
+                stage: 'idle',
+                currentIndex: 0,
+                prepareRemaining: 0,
+                prepareTotal: PREPARE_SECONDS,
+                restRemaining: 0,
+                restTotal: 0,
+                workElapsed: 0,
+                completedSets: 0,
+                totalSets: 0,
+                skippedSets: 0,
+                sessionSeconds: 0,
+                isRunning: false,
+                isPaused: false,
+                tickInterval: null
+            };
+            plan = [];
+            updatePlayButton();
+            syncWorkoutUI();
+            if (showAlert) playBeep(400, 0.08);
+        }
+
+        function completeWorkout() {
+            clearTick();
+            wo.isRunning = false;
+            wo.isPaused = false;
+            wo.stage = 'done';
+
+            const totalPlanSets = exercises.reduce((s, e) => s + e.sets, 0);
+            const mm = String(Math.floor(wo.sessionSeconds / 60)).padStart(2, '0');
+            const ss = String(wo.sessionSeconds % 60).padStart(2, '0');
+
+            history.unshift({
+                date: new Date().toISOString(),
+                exercises: exercises.length,
+                sets: totalPlanSets,
+                completedSets: wo.completedSets,
+                skippedSets: wo.skippedSets,
+                durationSec: wo.sessionSeconds,
+                duration: wo.sessionSeconds * 1000,
+                exerciseNames: exercises.map((e) => e.name)
+            });
+            saveHistory();
+
+            document.getElementById('summary-time').textContent = `${mm}:${ss}`;
+            document.getElementById('summary-exercises').textContent = String(exercises.length);
+            document.getElementById('summary-sets').textContent = String(totalPlanSets);
+
+            document.getElementById('screen-workout').classList.add('hidden');
+            document.getElementById('screen-summary').classList.remove('hidden');
+
+            speak('Treino concluído! Parabéns!');
+            playAlarm();
+            updatePlayButton();
+        }
+
+        function finishWorkout() {
+            document.getElementById('screen-summary').classList.add('hidden');
+            document.getElementById('screen-list').classList.remove('hidden');
+            resetWorkoutSession(false);
+            switchTab('list');
+        }
+
+        function syncWorkoutUI() {
+            const line = document.getElementById('workout-status-line');
+            const sessionEl = document.getElementById('session-time-line');
+            const seriesEl = document.getElementById('series-count-line');
+            const btnConclude = document.getElementById('btn-conclude-set');
+            const btnSkipRest = document.getElementById('btn-skip-rest');
+            const btnSkipSet = document.getElementById('btn-skip-set');
+            const btnReset = document.getElementById('btn-reset-session');
+
+            const fmt = (sec) => {
+                const t = Math.max(0, sec);
+                const m = Math.floor(t / 60);
+                const s = t % 60;
+                return `${m}:${String(s).padStart(2, '0')}`;
+            };
+
+            sessionEl.textContent = `Sessão: ${fmt(wo.sessionSeconds)}`;
+            seriesEl.textContent = `${wo.completedSets}/${wo.totalSets || 0} séries`;
+
+            const pct = wo.totalSets > 0 ? Math.round((wo.completedSets / wo.totalSets) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-percent').textContent = `${pct}%`;
+
+            if (wo.stage === 'idle') {
+                line.textContent = 'Monte a lista e inicie o treino.';
+                document.getElementById('progress-text').textContent = '—';
+                document.getElementById('current-exercise-name').textContent = '—';
+                document.getElementById('current-exercise-detail').textContent = 'Adicione exercícios na aba Exercícios.';
+                setTimerVisual('prepare', 0, 1);
+                document.getElementById('timer-display').textContent = '0:00';
+                document.getElementById('info-set').textContent = '—';
+                document.getElementById('info-reps').textContent = '—';
+                document.getElementById('info-rest').textContent = '—';
+                document.getElementById('upcoming-list').innerHTML = '<p class="text-xs text-gray-600">—</p>';
+                setBadge('idle');
+                if (btnConclude) { btnConclude.disabled = true; btnSkipRest.disabled = true; btnSkipSet.disabled = true; btnReset.disabled = true; }
+                return;
+            }
+
+            if (wo.stage === 'done') {
+                line.textContent = 'Treino finalizado.';
+                setBadge('done');
+                if (btnConclude) { btnConclude.disabled = true; btnSkipRest.disabled = true; btnSkipSet.disabled = true; btnReset.disabled = true; }
+                return;
+            }
+
+            const cur = currentStep();
+            const exIndex = planIndexToExerciseIndex(wo.currentIndex);
+
+            if (cur) {
+                document.getElementById('current-exercise-name').textContent = cur.name;
+                document.getElementById('current-exercise-detail').textContent = `Faça ${cur.reps} repetições nesta série.`;
+                document.getElementById('info-set').textContent = `${cur.setNumber}/${cur.setTotal}`;
+                document.getElementById('info-reps').textContent = String(cur.reps);
+                document.getElementById('info-rest').textContent = `${cur.rest}s`;
+            }
+
+            const exNum = exercises.length && exIndex >= 0 ? exIndex + 1 : '—';
+            document.getElementById('progress-text').textContent =
+                cur ? `Exercício ${exNum} de ${exercises.length} · Série ${cur.setNumber}/${cur.setTotal}` : '—';
+
+            if (wo.stage === 'prepare') {
+                line.textContent = (wo.isPaused ? '(Pausado) ' : '') + `Preparar para ${cur ? cur.name : ''}.`;
+                document.getElementById('timer-display').textContent = fmt(wo.prepareRemaining);
+                setTimerVisual('prepare', wo.prepareRemaining, wo.prepareTotal);
+                setBadge('prepare');
+            } else if (wo.stage === 'work') {
+                line.textContent = (wo.isPaused ? '(Pausado) ' : '') + `Executando: ${cur ? cur.name : ''}.`;
+                document.getElementById('timer-display').textContent = fmt(wo.workElapsed);
+                setTimerVisual('work', wo.workElapsed, 0);
+                setBadge('work');
+            } else {
+                line.textContent = (wo.isPaused ? '(Pausado) ' : '') + 'Descanso entre séries.';
+                document.getElementById('timer-display').textContent = fmt(wo.restRemaining);
+                setTimerVisual('rest', wo.restRemaining, wo.restTotal);
+                setBadge('rest');
+            }
+
+            const upcoming = document.getElementById('upcoming-list');
+            let html = '';
+            const startEx = exIndex >= 0 ? exIndex : 0;
+            for (let i = startEx + 1; i < exercises.length; i++) {
+                const e = exercises[i];
+                html += `
+                    <div class="flex items-center gap-2 bg-gray-900/50 rounded-lg px-3 py-2">
+                        <span class="text-xs text-gray-600 w-5">${i + 1}</span>
+                        <span class="text-xs text-gray-400 flex-1 truncate">${escapeHtml(e.name)}</span>
+                        <span class="text-[10px] text-gray-600">${e.sets}×${e.reps}</span>
+                    </div>`;
+            }
+            upcoming.innerHTML = html || '<p class="text-xs text-gray-600">Último exercício!</p>';
+
+            const active = wo.isRunning && !wo.isPaused;
+            if (btnConclude) btnConclude.disabled = !(active && wo.stage === 'work');
+            if (btnSkipRest) btnSkipRest.disabled = !(active && wo.stage === 'rest');
+            if (btnSkipSet) btnSkipSet.disabled = !(active && wo.stage === 'work');
+            if (btnReset) {
+                btnReset.disabled = !(wo.isRunning && (wo.stage === 'prepare' || wo.stage === 'work' || wo.stage === 'rest'));
+            }
+        }
+
+        function planIndexToExerciseIndex(planIdx) {
+            let p = 0;
+            for (let i = 0; i < exercises.length; i++) {
+                const end = p + exercises[i].sets;
+                if (planIdx < end) return i;
+                p = end;
+            }
+            return exercises.length ? exercises.length - 1 : -1;
+        }
+
+        function setBadge(mode) {
+            const badge = document.getElementById('workout-status-badge');
+            if (mode === 'prepare') {
+                badge.textContent = 'PREPARAR';
+                badge.className = 'text-xs font-semibold text-yellow-400 bg-yellow-400/10 px-3 py-1 rounded-full';
+            } else if (mode === 'work') {
+                badge.textContent = 'EXECUTANDO';
+                badge.className = 'text-xs font-semibold text-green-400 bg-green-400/10 px-3 py-1 rounded-full';
+            } else if (mode === 'rest') {
+                badge.textContent = 'DESCANSO';
+                badge.className = 'text-xs font-semibold text-blue-400 bg-blue-400/10 px-3 py-1 rounded-full';
+            } else if (mode === 'done') {
+                badge.textContent = 'CONCLUÍDO';
+                badge.className = 'text-xs font-semibold text-gray-400 bg-gray-400/10 px-3 py-1 rounded-full';
+            } else {
+                badge.textContent = 'AGUARDANDO';
+                badge.className = 'text-xs font-semibold text-gray-400 bg-gray-400/10 px-3 py-1 rounded-full';
+            }
+        }
+
+        function setTimerVisual(phase, remaining, total) {
+            const display = document.getElementById('timer-display');
+            const label = document.getElementById('timer-label');
+            const circle = document.getElementById('timer-circle');
+            const pulse = document.getElementById('pulse-ring');
+
+            if (phase === 'prepare') {
+                label.textContent = 'PREPARAR';
+                label.className = 'text-xs text-yellow-500 uppercase tracking-widest mt-1 font-semibold';
+                circle.setAttribute('stroke', '#eab308');
+                pulse.className = 'absolute inset-0 rounded-full border-2 border-yellow-500/30 hidden';
+                display.className = 'text-5xl font-black text-yellow-400 tabular-nums';
+            } else if (phase === 'work') {
+                label.textContent = 'FAZENDO';
+                label.className = 'text-xs text-green-500 uppercase tracking-widest mt-1 font-semibold';
+                circle.setAttribute('stroke', '#22c55e');
+                pulse.className = 'absolute inset-0 rounded-full border-2 border-green-500/30 hidden';
+                display.className = 'text-5xl font-black text-green-400 tabular-nums';
+            } else {
+                label.textContent = 'DESCANSO';
+                label.className = 'text-xs text-blue-500 uppercase tracking-widest mt-1 font-semibold';
+                circle.setAttribute('stroke', '#3b82f6');
+                pulse.className = remaining <= 3 && remaining > 0
+                    ? 'absolute inset-0 rounded-full border-2 border-blue-500/30 pulse-anim'
+                    : 'absolute inset-0 rounded-full border-2 border-blue-500/30 hidden';
+                display.className = 'text-5xl font-black text-blue-400 tabular-nums';
+            }
+
+            if (total > 0) {
+                const progress = remaining / total;
+                const offset = CIRCUMFERENCE * (1 - progress);
+                circle.setAttribute('stroke-dashoffset', String(offset));
+            } else {
+                circle.setAttribute('stroke-dashoffset', '0');
+            }
+        }
+
+        function updatePlayButton() {
+            const playIcon = document.getElementById('play-icon');
+            const pauseIcon = document.getElementById('pause-icon');
+            const running = wo.isRunning && !wo.isPaused && wo.stage !== 'idle' && wo.stage !== 'done';
+            if (running) {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+            } else {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+            }
+        }
+
+        let lastTab = 'list';
+
+        function switchTab(tab) {
+            if (lastTab === 'workout' && tab !== 'workout' && wo.isRunning && !wo.isPaused && wo.stage !== 'idle' && wo.stage !== 'done') {
+                wo.isPaused = true;
+                speak('Treino pausado.');
+                updatePlayButton();
+                syncWorkoutUI();
+            }
+
+            document.getElementById('screen-list').classList.add('hidden');
+            document.getElementById('screen-workout').classList.add('hidden');
+            document.getElementById('screen-summary').classList.add('hidden');
+            document.getElementById('screen-history').classList.add('hidden');
+
+            document.querySelectorAll('.nav-item').forEach((n) => {
+                n.classList.remove('active');
+                n.querySelector('.nav-icon').classList.remove('text-green-500');
+                n.querySelector('.nav-icon').classList.add('text-gray-500');
+                n.querySelector('.nav-label').classList.remove('text-green-500');
+                n.querySelector('.nav-label').classList.add('text-gray-500');
+            });
+
+            const activate = (id) => {
+                const el = document.getElementById(id);
+                el.classList.add('active');
+                el.querySelector('.nav-icon').classList.add('text-green-500');
+                el.querySelector('.nav-icon').classList.remove('text-gray-500');
+                el.querySelector('.nav-label').classList.add('text-green-500');
+                el.querySelector('.nav-label').classList.remove('text-gray-500');
+            };
+
+            if (tab === 'list') {
+                document.getElementById('screen-list').classList.remove('hidden');
+                activate('nav-list');
+            } else if (tab === 'workout') {
+                document.getElementById('screen-workout').classList.remove('hidden');
+                activate('nav-workout');
+                syncWorkoutUI();
+            } else if (tab === 'history') {
+                document.getElementById('screen-history').classList.remove('hidden');
+                activate('nav-history');
+                renderHistory();
+            }
+
+            lastTab = tab;
+        }
+
+        function confirmExit() {
+            document.getElementById('modal-exit').classList.remove('hidden');
+            document.getElementById('modal-exit').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-exit').classList.add('hidden');
+            document.getElementById('modal-exit').classList.remove('flex');
+        }
+
+        function exitWorkout() {
+            closeModal();
+            window.speechSynthesis.cancel();
+            resetWorkoutSession(false);
+            switchTab('list');
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon-on').classList.toggle('hidden');
+            document.getElementById('sound-icon-off').classList.toggle('hidden');
+            if (soundEnabled) playBeep(600, 0.1);
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            if (history.length === 0) {
+                list.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full py-12">
+                        <div class="w-16 h-16 bg-gray-800/50 rounded-full flex items-center justify-center mb-3">
+                            <svg class="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <p class="text-gray-500 text-sm">Nenhum treino realizado ainda</p>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = history.map((h, i) => {
+                const date = new Date(h.date);
+                const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+                const timeStr = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const sec = typeof h.durationSec === 'number' ? h.durationSec : Math.floor((h.duration || 0) / 1000);
+                const mins = Math.floor(sec / 60);
+                const secs = sec % 60;
+                const skipped = typeof h.skippedSets === 'number' ? h.skippedSets : 0;
+                const done = typeof h.completedSets === 'number' ? h.completedSets : h.sets;
+                return `
+                    <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 slide-up" style="animation-delay: ${i * 50}ms">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-gray-500">${dateStr} às ${timeStr}</span>
+                            <span class="text-xs text-green-400 font-semibold">${mins}min ${String(secs).padStart(2, '0')}s</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm flex-wrap">
+                            <span class="text-white font-semibold">${h.exercises} exercícios</span>
+                            <span class="text-gray-600">·</span>
+                            <span class="text-gray-400">${done}/${h.sets} séries</span>
+                            ${skipped ? `<span class="text-gray-600">·</span><span class="text-amber-400/90 text-xs">${skipped} pulada(s)</span>` : ''}
+                        </div>
+                        <p class="text-xs text-gray-600 mt-1 truncate">${escapeHtml((h.exerciseNames || []).join(', '))}</p>
+                    </div>`;
+            }).join('');
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && wo.isRunning && !wo.isPaused && wo.stage !== 'idle' && wo.stage !== 'done') {
+                wo.isPaused = true;
+                updatePlayButton();
+                syncWorkoutUI();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !document.getElementById('screen-list').classList.contains('hidden')) {
+                const active = document.activeElement;
+                if (active && active.tagName === 'INPUT') addExercise();
+            }
+            if (e.key === ' ' && !document.getElementById('screen-workout').classList.contains('hidden')) {
+                e.preventDefault();
+                toggleTimer();
+            }
+        });
+
+        function init() {
+            loadStorage();
+            fillDaySelect();
+            document.getElementById('day-preset-select')?.addEventListener('change', updateDayPresetHint);
+            renderExerciseList();
+            updateDayPresetHint();
+            renderHistory();
+            resetWorkoutSession(false);
+            syncWorkoutUI();
+        }
+
+        init();
+    </script>
+</body>
+</html>

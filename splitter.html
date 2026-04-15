@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splitter - Calculadora de Gorjetas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-page: #c5e4e7;
+      --bg-panel: #ffffff;
+      --bg-results: #00494d;
+      --bg-results-hover: #0d6b71;
+      --text-label: #5e7a7d;
+      --text-input: #00494d;
+      --text-results: #7fafb4;
+      --accent: #26c0ab;
+      --accent-hover: #2dd2bb;
+      --btn-tip: #00494d;
+      --btn-tip-text: #ffffff;
+      --btn-tip-selected: #26c0ab;
+      --btn-tip-selected-text: #00494d;
+      --btn-custom-bg: #f4fafa;
+      --input-bg: #f4fafa;
+      --radius: 1rem;
+      --font: 'Space Mono', monospace;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-page);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem 3rem;
+      color: var(--text-input);
+    }
+
+    .btn-voltar {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-input);
+      background: var(--bg-panel);
+      border: 2px solid rgba(0, 73, 77, 0.2);
+      border-radius: 0.5rem;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(0, 73, 77, 0.1);
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      z-index: 10;
+    }
+
+    .btn-voltar:hover {
+      background: #e8f6f6;
+      border-color: var(--accent);
+    }
+
+    .btn-voltar:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.4em;
+      color: var(--text-input);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .container {
+      background: var(--bg-panel);
+      border-radius: var(--radius);
+      padding: 2rem;
+      max-width: 56rem;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      box-shadow: 0 1rem 2rem rgba(0, 73, 77, 0.1);
+    }
+
+    .inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--text-label);
+      margin-bottom: 0.5rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--input-bg);
+      border-radius: 0.5rem;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .input-wrap:hover {
+      background: #e8f6f6;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .input-wrap .prefix {
+      position: absolute;
+      left: 1rem;
+      font-size: 1.25rem;
+      color: var(--text-label);
+      pointer-events: none;
+    }
+
+    .input-wrap .prefix.icon {
+      font-size: 1.25rem;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.5rem;
+      font-family: var(--font);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-input);
+      background: transparent;
+      border: none;
+      text-align: right;
+      border-radius: 0.5rem;
+    }
+
+    .input-wrap input::placeholder {
+      color: var(--text-label);
+    }
+
+    .input-wrap input:focus {
+      outline: none;
+    }
+
+    .input-wrap input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .input-wrap input::-webkit-outer-spin-button,
+    .input-wrap input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .tip-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .tip-btn {
+      font-family: var(--font);
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: var(--btn-tip);
+      color: var(--btn-tip-text);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tip-btn:hover {
+      background: var(--accent);
+      color: var(--btn-tip-selected-text);
+    }
+
+    .tip-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tip-btn.selected {
+      background: var(--btn-tip-selected);
+      color: var(--btn-tip-selected-text);
+    }
+
+    .tip-btn[data-custom] {
+      background: var(--btn-custom-bg);
+      color: var(--text-label);
+      text-align: center;
+    }
+
+    .tip-btn[data-custom]:hover {
+      background: #e0efef;
+      color: var(--text-input);
+    }
+
+    .tip-custom-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--font);
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid transparent;
+      border-radius: 0.5rem;
+      background: var(--input-bg);
+      color: var(--text-input);
+    }
+
+    .tip-custom-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .tip-custom-input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tip-custom-input::placeholder {
+      color: var(--text-label);
+    }
+
+    .results {
+      background: var(--bg-results);
+      border-radius: var(--radius);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .result-label {
+      color: var(--text-results);
+      font-size: 0.875rem;
+    }
+
+    .result-label span {
+      display: block;
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
+    .result-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .btn-reset {
+      font-family: var(--font);
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      width: 100%;
+      padding: 0.75rem 1.5rem;
+      margin-top: auto;
+      border: none;
+      border-radius: 0.5rem;
+      background: var(--accent);
+      color: var(--bg-results);
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn-reset:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-reset:focus-visible {
+      outline: 2px solid var(--text-results);
+      outline-offset: 2px;
+    }
+
+    .btn-reset:disabled {
+      background: var(--bg-results-hover);
+      color: var(--text-results);
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    footer {
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: var(--text-label);
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 3.5rem 0.75rem 2rem;
+      }
+
+      .btn-voltar {
+        top: 0.75rem;
+        left: 0.75rem;
+        padding: 0.4rem 0.75rem;
+        font-size: 0.85rem;
+      }
+
+      h1 {
+        font-size: 1.2rem;
+        letter-spacing: 0.25em;
+        margin-bottom: 1.5rem;
+      }
+
+      .container {
+        grid-template-columns: 1fr;
+        padding: 1.25rem;
+        width: 100%;
+        max-width: 22rem;
+      }
+
+      .inputs {
+        gap: 1.5rem;
+      }
+
+      .input-wrap input {
+        font-size: 1rem;
+        padding: 0.6rem 0.75rem 0.6rem 2.25rem;
+      }
+
+      .input-wrap .prefix {
+        left: 0.75rem;
+        font-size: 1rem;
+      }
+
+      .tip-buttons {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+      }
+
+      .tip-btn {
+        font-size: 1rem;
+        padding: 0.45rem 0.5rem;
+      }
+
+      .tip-custom-input {
+        font-size: 1rem;
+        padding: 0.45rem 0.5rem;
+      }
+
+      .results {
+        padding: 1.25rem;
+      }
+
+      .result-value {
+        font-size: 1.5rem;
+      }
+
+      .result-label {
+        font-size: 0.8rem;
+      }
+
+      .btn-reset {
+        font-size: 1rem;
+        padding: 0.6rem 1rem;
+      }
+
+      footer {
+        font-size: 0.7rem;
+        margin-top: 1.5rem;
+        padding: 0 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <h1>Splitter</h1>
+
+  <div class="container">
+    <div class="inputs">
+      <div class="field">
+        <label for="bill">Conta</label>
+        <div class="input-wrap">
+          <span class="prefix">R$</span>
+          <input type="number" id="bill" placeholder="0" min="0" step="0.01" value="" inputmode="decimal" aria-label="Valor da conta">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Selecione a gorjeta %</label>
+        <div class="tip-buttons">
+          <button type="button" class="tip-btn" data-tip="5" aria-pressed="false">5%</button>
+          <button type="button" class="tip-btn" data-tip="10" aria-pressed="false">10%</button>
+          <button type="button" class="tip-btn" data-tip="15" aria-pressed="false">15%</button>
+          <button type="button" class="tip-btn" data-tip="25" aria-pressed="false">25%</button>
+          <button type="button" class="tip-btn" data-tip="50" aria-pressed="false">50%</button>
+          <button type="button" class="tip-btn" data-custom id="btn-custom" aria-pressed="false">Personalizado</button>
+        </div>
+        <div class="field" id="custom-wrap" style="display: none; margin-top: 0.5rem;">
+          <label for="custom-tip">Percentual personalizado</label>
+          <input type="number" id="custom-tip" class="tip-custom-input" placeholder="0" min="0" max="100" step="0.1" inputmode="decimal" aria-label="Gorjeta personalizada em percentual">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="people">Número de pessoas</label>
+        <div class="input-wrap">
+          <span class="prefix icon" aria-hidden="true">👤</span>
+          <input type="number" id="people" placeholder="0" min="0" step="1" value="" inputmode="numeric" aria-label="Número de pessoas para dividir">
+        </div>
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="result-row">
+        <div class="result-label">
+          Gorjeta
+          <span>/ pessoa</span>
+        </div>
+        <div class="result-value" id="tip-per-person">R$ 0,00</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">
+          Total
+          <span>/ pessoa</span>
+        </div>
+        <div class="result-value" id="total-per-person">R$ 0,00</div>
+      </div>
+      <button type="button" class="btn-reset" id="btn-reset" disabled>Reiniciar</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const billInput = document.getElementById('bill');
+      const peopleInput = document.getElementById('people');
+      const customWrap = document.getElementById('custom-wrap');
+      const customTipInput = document.getElementById('custom-tip');
+      const btnCustom = document.getElementById('btn-custom');
+      const tipBtns = document.querySelectorAll('.tip-btn[data-tip]');
+      const tipPerPersonEl = document.getElementById('tip-per-person');
+      const totalPerPersonEl = document.getElementById('total-per-person');
+      const btnReset = document.getElementById('btn-reset');
+
+      let selectedTipPercent = null;
+      let useCustomTip = false;
+
+      function formatMoney(value) {
+        return 'R$ ' + value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function getBill() {
+        const v = parseFloat(billInput.value) || 0;
+        return Math.max(0, v);
+      }
+
+      function getPeople() {
+        const v = parseInt(peopleInput.value, 10) || 0;
+        return Math.max(0, v);
+      }
+
+      function getTipPercent() {
+        if (useCustomTip) {
+          const v = parseFloat(customTipInput.value) || 0;
+          return Math.max(0, Math.min(100, v));
+        }
+        return selectedTipPercent != null ? selectedTipPercent : 0;
+      }
+
+      function updateResults() {
+        const bill = getBill();
+        const people = getPeople();
+        const tipPercent = getTipPercent();
+
+        let tipPerPerson = 0;
+        let totalPerPerson = 0;
+
+        if (people > 0) {
+          const totalTip = bill * (tipPercent / 100);
+          tipPerPerson = totalTip / people;
+          totalPerPerson = (bill + totalTip) / people;
+        }
+
+        tipPerPersonEl.textContent = formatMoney(tipPerPerson);
+        totalPerPersonEl.textContent = formatMoney(totalPerPerson);
+
+        const hasInput = bill > 0 || people > 0 || tipPercent > 0;
+        btnReset.disabled = !hasInput;
+      }
+
+      function selectTipButton(btn) {
+        tipBtns.forEach(function (b) {
+          b.classList.remove('selected');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        if (btn) {
+          btn.classList.add('selected');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+      }
+
+      function setTipFromButtons(percent) {
+        useCustomTip = false;
+        customWrap.style.display = 'none';
+        customTipInput.value = '';
+        btnCustom.classList.remove('selected');
+        btnCustom.setAttribute('aria-pressed', 'false');
+
+        const btn = Array.from(tipBtns).find(function (b) { return parseInt(b.getAttribute('data-tip'), 10) === percent; });
+        selectTipButton(btn || null);
+        selectedTipPercent = percent;
+        updateResults();
+      }
+
+      tipBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const percent = parseInt(btn.getAttribute('data-tip'), 10);
+          setTipFromButtons(percent);
+        });
+      });
+
+      btnCustom.addEventListener('click', function () {
+        useCustomTip = true;
+        customWrap.style.display = 'block';
+        selectTipButton(null);
+        btnCustom.classList.add('selected');
+        btnCustom.setAttribute('aria-pressed', 'true');
+        selectedTipPercent = null;
+        customTipInput.focus();
+        updateResults();
+      });
+
+      customTipInput.addEventListener('input', function () {
+        if (useCustomTip) updateResults();
+      });
+
+      customTipInput.addEventListener('focus', function () {
+        useCustomTip = true;
+        tipBtns.forEach(function (b) {
+          b.classList.remove('selected');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btnCustom.classList.remove('selected');
+        selectedTipPercent = null;
+      });
+
+      billInput.addEventListener('input', updateResults);
+      peopleInput.addEventListener('input', updateResults);
+
+      btnReset.addEventListener('click', function () {
+        if (btnReset.disabled) return;
+        billInput.value = '';
+        peopleInput.value = '';
+        customTipInput.value = '';
+        useCustomTip = false;
+        customWrap.style.display = 'none';
+        selectedTipPercent = null;
+        selectTipButton(null);
+        btnCustom.classList.remove('selected');
+        btnCustom.setAttribute('aria-pressed', 'false');
+        updateResults();
+      });
+
+      updateResults();
+    })();
+  </script>
+</body>
+</html>

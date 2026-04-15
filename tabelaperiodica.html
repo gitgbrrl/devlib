@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabela periódica – DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #fff;
+      --surface2: #eef1f7;
+      --border: #dde2eb;
+      --text: #141826;
+      --muted: #5c6478;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --focus: rgba(37, 99, 235, 0.35);
+    }
+    [data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #181c26;
+      --surface2: #222836;
+      --border: #2e3548;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --focus: rgba(96, 165, 250, 0.35);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 16px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .back-btn:hover { border-color: var(--accent); background: var(--surface2); }
+    .back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .top-actions {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+    }
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .lead {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .card label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .search-input:focus {
+      outline: 2px solid var(--focus);
+      border-color: var(--accent);
+    }
+
+    .periodic-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+    .periodic {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(36px, 1fr));
+      grid-template-rows: repeat(9, minmax(50px, auto));
+      gap: 4px;
+      min-width: min(100%, 720px);
+      margin: 0 auto;
+    }
+
+    .periodic-label {
+      grid-column: 1 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.25;
+      padding: 4px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--surface2);
+    }
+    .periodic-label .small { font-weight: 500; font-size: 0.65rem; }
+
+    .el {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 2px;
+      cursor: pointer;
+      font: inherit;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      min-height: 50px;
+      transition: box-shadow 0.15s, transform 0.1s, outline 0.15s;
+      color: var(--text);
+    }
+    .el:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .el:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .el-z { font-size: 0.55rem; opacity: 0.85; font-weight: 600; }
+    .el-s { font-size: 0.95rem; font-weight: 700; line-height: 1.1; }
+    .el-m { font-size: 0.5rem; opacity: 0.75; font-weight: 500; }
+
+    .el-highlight {
+      outline: 3px solid var(--accent) !important;
+      outline-offset: 1px;
+      z-index: 2;
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+
+    /* Categorias (tons suaves) */
+    .cat-n { background: #c7e8ff; }
+    .cat-g { background: #e9d5ff; }
+    .cat-a { background: #ffc9c9; }
+    .cat-b { background: #ffe8a3; }
+    .cat-t { background: #c5e4f5; }
+    .cat-p { background: #b8e6d5; }
+    .cat-m { background: #a8e6cf; }
+    .cat-h { background: #fff59d; }
+    .cat-l { background: #f5c6e8; }
+    .cat-u { background: #f0b8c8; }
+
+    [data-theme="dark"] .cat-n { background: #1a3d5c; color: #e8f4ff; }
+    [data-theme="dark"] .cat-g { background: #3d2a5c; color: #f0e8ff; }
+    [data-theme="dark"] .cat-a { background: #5c2a2a; color: #ffe8e8; }
+    [data-theme="dark"] .cat-b { background: #5c4a1a; color: #fff8e0; }
+    [data-theme="dark"] .cat-t { background: #1e4a5c; color: #e0f4ff; }
+    [data-theme="dark"] .cat-p { background: #1e5c4a; color: #e8fff5; }
+    [data-theme="dark"] .cat-m { background: #1e5c45; color: #e8fff0; }
+    [data-theme="dark"] .cat-h { background: #5c551a; color: #fffde0; }
+    [data-theme="dark"] .cat-l { background: #4a2a4a; color: #ffe8fb; }
+    [data-theme="dark"] .cat-u { background: #5c2a3a; color: #ffe8f0; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 12px;
+      justify-content: center;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend i {
+      display: inline-block;
+      font-style: normal;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+    .modal-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .modal-head h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .modal-symbol {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .modal-dl {
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .modal-dl dt {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      margin-top: 10px;
+    }
+    .modal-dl dt:first-child { margin-top: 0; }
+    .modal-dl dd { margin-top: 2px; }
+    .modal-info {
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .modal-actions { margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="top-actions">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Alternar tema claro ou escuro">
+      <span id="themeIcon">🌙</span>
+    </button>
+  </div>
+
+  <div class="wrap">
+    <h1>Tabela periódica</h1>
+    <p class="lead">118 elementos (IUPAC). Clique numa célula para ver massa, categoria e um resumo de usos e curiosidades. Busque por nome em português, símbolo ou Z.</p>
+
+    <div class="card">
+      <label for="searchEl">Buscar elemento</label>
+      <input type="search" id="searchEl" class="search-input" placeholder="Ex.: ferro, Fe, 26" autocomplete="off" enterkeyhint="search">
+    </div>
+
+    <div class="periodic-wrap">
+      <div class="periodic" id="periodicGrid" role="region" aria-label="Tabela periódica dos elementos">
+        <div class="periodic-label" style="grid-row:8">57–71<br><span class="small">Lantanídeos</span></div>
+        <div class="periodic-label" style="grid-row:9">89–103<br><span class="small">Actinídeos</span></div>
+      </div>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span><i class="cat-n"></i> Não metal</span>
+      <span><i class="cat-g"></i> Gás nobre</span>
+      <span><i class="cat-a"></i> Alcalino</span>
+      <span><i class="cat-b"></i> Alcalino-terroso</span>
+      <span><i class="cat-t"></i> Transição</span>
+      <span><i class="cat-p"></i> Pós-transição</span>
+      <span><i class="cat-m"></i> Metalóide</span>
+      <span><i class="cat-h"></i> Halogênio</span>
+      <span><i class="cat-l"></i> Lantanídeo</span>
+      <span><i class="cat-u"></i> Actinídeo</span>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay" role="presentation">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalBox">
+      <div class="modal-head">
+        <h2 id="modalTitle">—</h2>
+        <span class="modal-symbol" id="modalSymbol"></span>
+      </div>
+      <dl class="modal-dl">
+        <dt>Número atômico (Z)</dt>
+        <dd id="modalZ">—</dd>
+        <dt>Massa atômica (u)</dt>
+        <dd id="modalMass">—</dd>
+        <dt>Categoria</dt>
+        <dd id="modalCat">—</dd>
+        <dt>Usos e curiosidades</dt>
+        <dd id="modalInfo" class="modal-info">—</dd>
+      </dl>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="modalClose">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function() {
+  var STORAGE_THEME = 'devlib_periodic_theme';
+  var CAT_LABELS = {
+    n: 'Não metal',
+    g: 'Gás nobre',
+    a: 'Metal alcalino',
+    b: 'Metal alcalino-terroso',
+    t: 'Metal de transição',
+    p: 'Metal de pós-transição',
+    m: 'Metalóide',
+    h: 'Halogênio',
+    l: 'Lantanídeo',
+    u: 'Actinídeo'
+  };
+
+  var ELEMENTS = [
+    {z:1,s:'H',n:'Hidrogênio',m:'1,008',c:'n',row:1,col:1},
+    {z:2,s:'He',n:'Hélio',m:'4,003',c:'g',row:1,col:18},
+    {z:3,s:'Li',n:'Lítio',m:'6,940',c:'a',row:2,col:1},
+    {z:4,s:'Be',n:'Berílio',m:'9,012',c:'b',row:2,col:2},
+    {z:5,s:'B',n:'Boro',m:'10,810',c:'m',row:2,col:13},
+    {z:6,s:'C',n:'Carbono',m:'12,010',c:'n',row:2,col:14},
+    {z:7,s:'N',n:'Nitrogênio',m:'14,010',c:'n',row:2,col:15},
+    {z:8,s:'O',n:'Oxigênio',m:'16',c:'n',row:2,col:16},
+    {z:9,s:'F',n:'Flúor',m:'19',c:'h',row:2,col:17},
+    {z:10,s:'Ne',n:'Neônio',m:'20,180',c:'g',row:2,col:18},
+    {z:11,s:'Na',n:'Sódio',m:'22,990',c:'a',row:3,col:1},
+    {z:12,s:'Mg',n:'Magnésio',m:'24,310',c:'b',row:3,col:2},
+    {z:13,s:'Al',n:'Alumínio',m:'26,980',c:'p',row:3,col:13},
+    {z:14,s:'Si',n:'Silício',m:'28,090',c:'m',row:3,col:14},
+    {z:15,s:'P',n:'Fósforo',m:'30,970',c:'n',row:3,col:15},
+    {z:16,s:'S',n:'Enxofre',m:'32,060',c:'n',row:3,col:16},
+    {z:17,s:'Cl',n:'Cloro',m:'35,450',c:'h',row:3,col:17},
+    {z:18,s:'Ar',n:'Argônio',m:'39,950',c:'g',row:3,col:18},
+    {z:19,s:'K',n:'Potássio',m:'39,100',c:'a',row:4,col:1},
+    {z:20,s:'Ca',n:'Cálcio',m:'40,080',c:'b',row:4,col:2},
+    {z:21,s:'Sc',n:'Escândio',m:'44,960',c:'t',row:4,col:3},
+    {z:22,s:'Ti',n:'Titânio',m:'47,870',c:'t',row:4,col:4},
+    {z:23,s:'V',n:'Vanádio',m:'50,940',c:'t',row:4,col:5},
+    {z:24,s:'Cr',n:'Cromo',m:'52',c:'t',row:4,col:6},
+    {z:25,s:'Mn',n:'Manganês',m:'54,940',c:'t',row:4,col:7},
+    {z:26,s:'Fe',n:'Ferro',m:'55,850',c:'t',row:4,col:8},
+    {z:27,s:'Co',n:'Cobalto',m:'58,930',c:'t',row:4,col:9},
+    {z:28,s:'Ni',n:'Níquel',m:'58,690',c:'t',row:4,col:10},
+    {z:29,s:'Cu',n:'Cobre',m:'63,550',c:'t',row:4,col:11},
+    {z:30,s:'Zn',n:'Zinco',m:'65,380',c:'t',row:4,col:12},
+    {z:31,s:'Ga',n:'Gálio',m:'69,720',c:'p',row:4,col:13},
+    {z:32,s:'Ge',n:'Germânio',m:'72,630',c:'m',row:4,col:14},
+    {z:33,s:'As',n:'Arsênio',m:'74,920',c:'m',row:4,col:15},
+    {z:34,s:'Se',n:'Selênio',m:'78,970',c:'m',row:4,col:16},
+    {z:35,s:'Br',n:'Bromo',m:'79,900',c:'n',row:4,col:17},
+    {z:36,s:'Kr',n:'Criptônio',m:'83,800',c:'h',row:4,col:18},
+    {z:37,s:'Rb',n:'Rubídio',m:'85,470',c:'g',row:5,col:1},
+    {z:38,s:'Sr',n:'Estrôncio',m:'87,620',c:'a',row:5,col:2},
+    {z:39,s:'Y',n:'Ítrio',m:'88,910',c:'b',row:5,col:3},
+    {z:40,s:'Zr',n:'Zircônio',m:'91,220',c:'t',row:5,col:4},
+    {z:41,s:'Nb',n:'Nióbio',m:'92,910',c:'t',row:5,col:5},
+    {z:42,s:'Mo',n:'Molibdênio',m:'95,950',c:'t',row:5,col:6},
+    {z:43,s:'Tc',n:'Tecnécio',m:'98',c:'t',row:5,col:7},
+    {z:44,s:'Ru',n:'Rutênio',m:'101,070',c:'t',row:5,col:8},
+    {z:45,s:'Rh',n:'Ródio',m:'102,910',c:'t',row:5,col:9},
+    {z:46,s:'Pd',n:'Paládio',m:'106,420',c:'t',row:5,col:10},
+    {z:47,s:'Ag',n:'Prata',m:'107,870',c:'t',row:5,col:11},
+    {z:48,s:'Cd',n:'Cádmio',m:'112,410',c:'t',row:5,col:12},
+    {z:49,s:'In',n:'Índio',m:'114,820',c:'t',row:5,col:13},
+    {z:50,s:'Sn',n:'Estanho',m:'118,710',c:'p',row:5,col:14},
+    {z:51,s:'Sb',n:'Antimônio',m:'121,760',c:'m',row:5,col:15},
+    {z:52,s:'Te',n:'Telúrio',m:'127,600',c:'m',row:5,col:16},
+    {z:53,s:'I',n:'Iodo',m:'126,900',c:'m',row:5,col:17},
+    {z:54,s:'Xe',n:'Xenônio',m:'131,290',c:'h',row:5,col:18},
+    {z:55,s:'Cs',n:'Césio',m:'132,910',c:'g',row:6,col:1},
+    {z:56,s:'Ba',n:'Bário',m:'137,330',c:'a',row:6,col:2},
+    {z:57,s:'La',n:'Lantânio',m:'138,910',c:'b',row:6,col:3},
+    {z:58,s:'Ce',n:'Cério',m:'140,120',c:'l',row:8,col:4},
+    {z:59,s:'Pr',n:'Praseodímio',m:'140,910',c:'l',row:8,col:5},
+    {z:60,s:'Nd',n:'Neodímio',m:'144,240',c:'l',row:8,col:6},
+    {z:61,s:'Pm',n:'Promécio',m:'145',c:'l',row:8,col:7},
+    {z:62,s:'Sm',n:'Samário',m:'150,360',c:'l',row:8,col:8},
+    {z:63,s:'Eu',n:'Európio',m:'151,960',c:'l',row:8,col:9},
+    {z:64,s:'Gd',n:'Gadolínio',m:'157,250',c:'l',row:8,col:10},
+    {z:65,s:'Tb',n:'Térbio',m:'158,930',c:'l',row:8,col:11},
+    {z:66,s:'Dy',n:'Disprósio',m:'162,500',c:'l',row:8,col:12},
+    {z:67,s:'Ho',n:'Hólmio',m:'164,930',c:'l',row:8,col:13},
+    {z:68,s:'Er',n:'Érbio',m:'167,260',c:'l',row:8,col:14},
+    {z:69,s:'Tm',n:'Túlio',m:'168,930',c:'l',row:8,col:15},
+    {z:70,s:'Yb',n:'Itérbio',m:'173,050',c:'l',row:8,col:16},
+    {z:71,s:'Lu',n:'Lutécio',m:'174,970',c:'l',row:8,col:17},
+    {z:72,s:'Hf',n:'Háfnio',m:'178,490',c:'t',row:6,col:4},
+    {z:73,s:'Ta',n:'Tântalo',m:'180,950',c:'t',row:6,col:5},
+    {z:74,s:'W',n:'Tungstênio',m:'183,840',c:'t',row:6,col:6},
+    {z:75,s:'Re',n:'Rênio',m:'186,210',c:'t',row:6,col:7},
+    {z:76,s:'Os',n:'Ósmio',m:'190,230',c:'t',row:6,col:8},
+    {z:77,s:'Ir',n:'Irídio',m:'192,220',c:'t',row:6,col:9},
+    {z:78,s:'Pt',n:'Platina',m:'195,080',c:'t',row:6,col:10},
+    {z:79,s:'Au',n:'Ouro',m:'196,970',c:'t',row:6,col:11},
+    {z:80,s:'Hg',n:'Mercúrio',m:'200,590',c:'t',row:6,col:12},
+    {z:81,s:'Tl',n:'Tálio',m:'204,380',c:'t',row:6,col:13},
+    {z:82,s:'Pb',n:'Chumbo',m:'207,200',c:'p',row:6,col:14},
+    {z:83,s:'Bi',n:'Bismuto',m:'208,980',c:'m',row:6,col:15},
+    {z:84,s:'Po',n:'Polônio',m:'209',c:'m',row:6,col:16},
+    {z:85,s:'At',n:'Astato',m:'210',c:'m',row:6,col:17},
+    {z:86,s:'Rn',n:'Radônio',m:'222',c:'h',row:6,col:18},
+    {z:87,s:'Fr',n:'Frâncio',m:'223',c:'g',row:7,col:1},
+    {z:88,s:'Ra',n:'Rádio',m:'226',c:'a',row:7,col:2},
+    {z:89,s:'Ac',n:'Actínio',m:'227',c:'b',row:7,col:3},
+    {z:90,s:'Th',n:'Tório',m:'232,040',c:'u',row:9,col:4},
+    {z:91,s:'Pa',n:'Protactínio',m:'231,040',c:'u',row:9,col:5},
+    {z:92,s:'U',n:'Urânio',m:'238,030',c:'u',row:9,col:6},
+    {z:93,s:'Np',n:'Neptúnio',m:'237',c:'u',row:9,col:7},
+    {z:94,s:'Pu',n:'Plutônio',m:'244',c:'u',row:9,col:8},
+    {z:95,s:'Am',n:'Amerício',m:'243',c:'u',row:9,col:9},
+    {z:96,s:'Cm',n:'Cúrio',m:'247',c:'u',row:9,col:10},
+    {z:97,s:'Bk',n:'Berquélio',m:'247',c:'u',row:9,col:11},
+    {z:98,s:'Cf',n:'Califórnio',m:'251',c:'u',row:9,col:12},
+    {z:99,s:'Es',n:'Einstênio',m:'252',c:'u',row:9,col:13},
+    {z:100,s:'Fm',n:'Fermio',m:'257',c:'u',row:9,col:14},
+    {z:101,s:'Md',n:'Mendelévio',m:'258',c:'u',row:9,col:15},
+    {z:102,s:'No',n:'Nobélio',m:'259',c:'u',row:9,col:16},
+    {z:103,s:'Lr',n:'Laurêncio',m:'266',c:'u',row:9,col:17},
+    {z:104,s:'Rf',n:'Rutherfórdio',m:'267',c:'t',row:7,col:4},
+    {z:105,s:'Db',n:'Dúbnio',m:'268',c:'t',row:7,col:5},
+    {z:106,s:'Sg',n:'Seabórgio',m:'269',c:'t',row:7,col:6},
+    {z:107,s:'Bh',n:'Bóhrio',m:'270',c:'t',row:7,col:7},
+    {z:108,s:'Hs',n:'Hássio',m:'269',c:'t',row:7,col:8},
+    {z:109,s:'Mt',n:'Meitnério',m:'270',c:'t',row:7,col:9},
+    {z:110,s:'Ds',n:'Darmstádtio',m:'277',c:'t',row:7,col:10},
+    {z:111,s:'Rg',n:'Roentgênio',m:'281',c:'t',row:7,col:11},
+    {z:112,s:'Cn',n:'Copernício',m:'285',c:'t',row:7,col:12},
+    {z:113,s:'Nh',n:'Nihônio',m:'286',c:'t',row:7,col:13},
+    {z:114,s:'Fl',n:'Fleróvio',m:'289',c:'p',row:7,col:14},
+    {z:115,s:'Mc',n:'Moscóvio',m:'289',c:'m',row:7,col:15},
+    {z:116,s:'Lv',n:'Livermório',m:'293',c:'m',row:7,col:16},
+    {z:117,s:'Ts',n:'Tennesso',m:'294',c:'m',row:7,col:17},
+    {z:118,s:'Og',n:'Oganesson',m:'294',c:'h',row:7,col:18}
+  ];
+
+  var CAT_FIX = {
+    35: 'h', 36: 'g', 37: 'a', 38: 'b', 39: 't',
+    49: 'p', 53: 'h', 54: 'g', 55: 'a', 56: 'b', 57: 'l',
+    85: 'h', 86: 'g', 87: 'a', 88: 'b', 89: 'u',
+    118: 'g'
+  };
+  ELEMENTS.forEach(function(e) {
+    if (CAT_FIX[e.z]) e.c = CAT_FIX[e.z];
+  });
+
+  /** Usos e contexto em linguagem acessível (resumo educativo). */
+  var ELEMENT_INFO = {
+    1: 'Industrial: amônia para fertilizantes, refino de petróleo e hidrogenação de óleos. Na vida e na ciência: forma a água, é base da química orgânica; foguetes e células a combustível usam hidrogênio.',
+    2: 'Balões (menos hoje por custo), criogenia, mergulho profundo e resfriamento em equipamentos de RM. Gás nobre leve e inerte; tubos de néon na verdade costumam ser néon, mas hélio aparece em lasers e detectores.',
+    3: 'Baterias de íon-lítio (veículos e celulares), ligas leves de aviação, lubrificantes de alta temperatura. Sal de lítio também entra em medicamentos para transtorno bipolar (sob prescrição).',
+    4: 'Ligas rígidas e leves (aeroespacial), janelas de raios X (Berílio filtra parte do feixe), componentes nucleares em alguns reatores. Tóxico se inalado em pó — manuseio industrial controlado.',
+    5: 'Fibras de vidro e borossilicato (Pyrex), detergentes com perborato, semicondutores dopados e blindagem em alguns reatores. Boro é essencial a plantas em traços.',
+    6: 'Aço e ferro fundido (como carbono), grafite em lápis e eletrodos, fibras e compósitos; diamante em corte e abrasivos. Base de toda a vida orgânica (biomoléculas).',
+    7: 'Fertilizantes (nitrato, ureia), explosivos e plásticos (caprolactama, etc.). Ar seco é ~78% N₂; nitrogênio líquido resfriamento em laboratório e alimentos.',
+    8: 'Respiração e combustão; oxigênio medicinal em hospitais, corte de metais com maçarico, tratamento de esgoto. Ozônio na estratosfera protege contra UV.',
+    9: 'Fluoreto na pasta de dente e saúde bucal, Teflon e refrigerantes (indústria química), enriquecimento de urânio (UF₆). Muito reativo na forma elementar; em compostos comuns costuma ser seguro quando usado corretamente.',
+    10: 'Letreiros luminosos e tubos de descarga, lasers, criogenia leve. Inerte — não reage sob condições comuns; encheu balões em desfiles antes do hélio.',
+    11: 'Sal de cozinha (NaCl), soda cáustica e cloro na indústria, metálico em algumas lâmpadas de alta pressão. Íon sódio impulsiona nervos e equilíbrio de água no corpo.',
+    12: 'Ligas leves (automóvel, aviação), fogos de artifício (branco forte), suplementos e antiácidos (hidróxido de magnésio). Essencial na clorofila das plantas.',
+    13: 'Latas de bebida, fiação aérea, estruturas de aviões e janelas; óxido em papel fotográfico e pigmentos. Reciclável quase indefinidamente.',
+    14: 'Chips e semicondutores (silício ultrapuro), vidro, cimento, painéis solares. Areia é principalmente sílica; silicone em vedantes e cosméticos vem de compostos de silício.',
+    15: 'Fertilizantes (fosfatos), fosforitos em alimentos e energia (ATP), fosfatos em detergentes (em transição por eutrofização). Fósforo vermelho em fósforos de segurança.',
+    16: 'Ácido sulfúrico (indústria química número um), vulcanização da borracha, papel e pigmentos. Enxofre orgânico dá cheiro a ovos cozidos; diesel “limpo” reduz SO₂.',
+    17: 'Água sanitária e desinfetantes, PVC e plásticos clorados, cloreto em sal e piscinas. Primeira guerra química histórica — hoje uso industrial e tratamento de água rigorosamente controlado.',
+    18: 'Atmosfera inerte em solda TIG, enchimento de janelas duplas (isolamento), lâmpadas. Mais barato que outros gases nobres para proteger metais fundidos do oxigênio.',
+    19: 'Fertilizantes (KCl, K₂SO₄), sabões moleculares, hidróxido em indústria. No organismo, potássio com sódio regula impulsos nervosos e pressão osmótica.',
+    20: 'Cimento e concreto, gesso médico, papel; cálcio metálico em ligas. Ossos e dentes são hidroxiapatita com cálcio; antiácidos com carbonato de cálcio.',
+    21: 'Ligas de aviação de alta performance, lâmpadas de vapor de sódio (halogeneto), fósforos em televisores antigos. Raro na crosta; escândio fortalece alumínio.',
+    22: 'Implantes ortopédicos e dentários (biocompatível), pigmento branco (dióxido), estruturas aeroespaciais e submarinos (resistência à corrosão).',
+    23: 'Aços de alta resistência e ferramentas, catalisadores de enxofre em petróleo, baterias de vanádio em armazenamento em grande escala.',
+    24: 'Aço inoxidável (cromo), galvanoplastia decorativa e anticorrosiva, pigmentos verdes (óxidos). “Cromo” de carro é camada fina sobre outros metais.',
+    25: 'Aço (remove oxigênio e enxofre), pilhas alcalinas (dióxido de manganês), pigmento marrom-escuro em cerâmica e vidro.',
+    26: 'Construção civil, máquinas, ferrovias; hemoglobina transporta oxigênio com ferro. Fundição e siderurgia movem economias inteiras.',
+    27: 'Ímãs permanentes (com neodímio), ligas resistentes a calor, baterias de íon-lítio (cátodo com cobalto em muitas químicas), pigmentos azuis.',
+    28: 'Aço inoxidável (principal uso), chapas e tubos; baterias Ni-MH e Ni-Cd; moedas e galvanoplastia. Alérgeno de contato em algumas joias.',
+    29: 'Fiação elétrica, tubulação de água (cobre), moedas, bronze e latão. Condutividade excelente; antibacteriano em superfícies hospitalares (discutido).',
+    30: 'Galvanização de aço (zinco sacrifica-se pela corrosão), latão com cobre, pilhas e óxidos em cerâmica. Enzimas com zinco no metabolismo humano.',
+    31: 'Telas sensíveis ao toque (óxido de índio-estanho, ITO), LEDs azuis (com nitreto), soldas especiais de baixo ponto de fusão.',
+    32: 'Fibras ópticas (cloreto de germânio no núcleo), lentes infravermelho, legado de transistores antes do silício dominante.',
+    33: 'Semicondutor dopado (uso histórico e de nicho), conservação da madeira (arsenato de cobre-cromo — em declínio por toxicidade). Compostos tóxicos; elemento usado com extremo cuidado.',
+    34: 'Painéis solares (telureto de cádmio foi comum), fotocondução, suplemento de selênio em traços. Xerografia e vidros tintos.',
+    35: 'Retardantes de chama bromados (em revisão ambiental), fotografia antiga (brometo de prata), solventos e medicamentos organobromados.',
+    36: 'Iluminação de alta eficiência, isolamento entre janelas, lasers médicos. Química de “compostos raros” de criptônio é quase só laboratório.',
+    37: 'Relógios atômicos e pesquisa; vapor de rubídio em alguns padrões de tempo. Ligas leves e células fotoelétricas em nicho.',
+    38: 'Fogos de artifício vermelhos (estroncio), tubos de CRT antigos, cimento absorvente de radiação em algumas formulações.',
+    39: 'LEDs e fósforos (ítrio-europio), lasers, supercondutores cerâmicos (YBCO), ligas de alta temperatura.',
+    40: 'Reatores nucleares (revestimentos resistentes à corrosão), cerâmicas dentárias, resistência a altas temperaturas em indústria química.',
+    41: 'Aços de alta liga, supercondutores, tubos e foguetes — nióbio-titânio em ímãs de laboratório e MRI.',
+    42: 'Aços temperados e ferramentas, catalisadores de petroquímica (hidrotratamento), pigmentos de molibdato em tintas anticorrosivas.',
+    43: 'Medicina nuclear (marcadores com tecnécio-99m — meia-vida curta ideal para diagnóstico). Quase não existe na natureza; primeiro elemento “artificial” estável o bastante para uso.',
+    44: 'Catalisadores finos (indústria química e petróleo), ligas com platina, chapas elétricas. Aumenta dureza de titânio e tungstênio.',
+    45: 'Catalisadores em automóveis (conversão de poluentes), ligas com platina e paládio, fibra de vidro (reforço).',
+    46: 'Catalisadores (reações orgânicas e escapamentos), joias “prata branca”, odontologia, sensores de hidrogênio.',
+    47: 'Joias, talheres e objetos de prata, filmes e pastas condutoras, eletrônica de alta confiabilidade, soldas especiais.',
+    48: 'Pigmentos amarelos e laranja (com enxofre), baterias Ni-Cd (em desuso), revestimentos anticorrosivos — tóxico; substituição por outras químicas.',
+    49: 'Telas touch (ITO com índio), soldas “sem chumbo” com baixo ponto de fusão, semicondutores de camada fina.',
+    50: 'Latas de conserva (folha de flandres), solda com chumbo (antiga — hoje ligas sem chumbo), bronze, peltre (utensílios).',
+    51: 'Retardantes de chama, ligas com chumbo (baterias chumbo-ácido antigas), semicondutores (antimônio em ligas III-V).',
+    52: 'Ligas com cobre e aço (maquinabilidade), painéis solares de telureto de cádmio, ceramica e vidros.',
+    53: 'Contraste em tomografia e ressonância (derivados de iodo), antisépticos tópicos, fotografia (iodeto de prata). Deficiência causa bócio.',
+    54: 'Lâmpadas de alta intensidade, anestesia (histórica), propulsão iônica em satélites (xenônio ionizado). Flash de câmeras profissionais.',
+    55: 'Relógios atômicos ultra-precisos, pesquisa em física atômica, extração de petróleo (fluidos de perfuração em nicho). Muito reativo — armazenamento especial.',
+    56: 'Contraste radiológico (sulfato de bário “à prova de raios X” no trato digestivo), fogos verdes, tintas e vidros.',
+    57: 'Catalisadores de cracking no refino de petróleo, baterias Ni-MH (hidrido de lantânio), lentes de vidro e carboneto em ferramentas.',
+    58: 'Catalisadores automotivos (lavagem de gases), polimento de vidro e pedras, pigmentos e vidros amarelos — maior uso industrial dos lantanídeos.',
+    59: 'Ímãs potentes (com neodímio), pigmentos e vidros, fósforos em iluminação. Cor verde característica em alguns compostos.',
+    60: 'Ímãs de neodímio-ferro-boro (elétricos, ventoinhas, MRI), lasers, catalisadores de petróleo. Essencial à transição energética e eletrônicos.',
+    61: 'Baterias nucleares em missões espaciais, luminofóros finos, pesquisa — sem isótopo estável na natureza; todos radioativos.',
+    62: 'Ímãs permanentes, ligas em aeronáutica, captadores de nêutrons; tratamentos com samário-153 em medicina nuclear.',
+    63: 'Fósforos vermelhos e azuis em TVs e monitores, segurança (marcadores anti-falsificação), reatores como absorvedor de nêutrons.',
+    64: 'Contraste em ressonância magnética (Gd), refrigeração magnética em pesquisa, ímãs e ligas. Maior momento magnético entre lantanídeos comuns.',
+    65: 'Fósforos verdes em displays, sonar, ligas metálicas; nome vem de Ytterby (Suécia), como vários lantanídeos.',
+    66: 'Ímãs de alta temperatura (turbinas e veículos elétricos), lasers, controladores nucleares. Crítico para eólica offshore e motores compactos.',
+    67: 'Lasers médicos e industriais, ímãs potentes, cor magenta em vidros — um dos elementos mais magneticamente densos.',
+    68: 'Amplificadores de fibra óptica (dopagem de fibra com érbio), lasers, vidros cor-de-rosa. Internet de longa distância depende de amplificadores a érbio.',
+    69: 'Lasers cirúrgicos portáteis, luminofóros, pesquisa em metrologia óptica.',
+    70: 'Lasers de estado sólido, memória e dados em pesquisa, contraste em algumas aplicações médicas.',
+    71: 'Detectores em PET (lutécio ortossilicato), catalisadores de petróleo, último lantanídeo natural — nome homenageia Lutécia (Paris).',
+    72: 'Barras de controle em reatores (absorve nêutrons), superligas em turbinas a gás, revestimentos extremos — quase sempre junto de zircônio.',
+    73: 'Capacitores eletrolíticos de tântalo (eletrônicos compactos), implantes (inerte), equipamentos químicos à prova de ácido.',
+    74: 'Ferramentas de corte, filamentos de lâmpadas antigas, ligas pesadas (blindagem, pesos). Maior ponto de fusão dos metais — símbolo de “dureza industrial”.',
+    75: 'Superligas em turbinas de jato, catalisadores de chumbo livre na gasolina (histórico), contatos elétricos de alta durabilidade.',
+    76: 'Pontas de caneta esferográfica duríssimas (ligada com rútênio), catalisadores, instrumentos de precisão — metal mais denso comum em uso especializado.',
+    77: 'Eletrodos e cadinhos de alta temperatura, ligas com platina, velas de ignição e contatos — irídio resiste a corrosão extrema.',
+    78: 'Catalisadores automotivos e industrial, joias, laboratório (eletrodos), alguns implantes — “platina” é sinônimo de luxo e inércia química.',
+    79: 'Joias, reserva de valor, eletrônica (contatos finos), odontologia e medicina em nanopartículas — excelente condutor e não oxida.',
+    80: 'Amalgama dental (em declínio), lâmpadas fluorescentes (em fase-out), termômetros (substituídos digitais) — vapor tóxico; manuseio industrial controlado.',
+    81: 'Eletrônica de alta temperatura em nicho, vidros especiais; histórico como veneno e em assassinatos — extremamente tóxico.',
+    82: 'Baterias chumbo-ácido (veículos e no-breaks), blindagem contra radiação, solda e munição — envenenamento por chumbo ainda é problema de saúde pública.',
+    83: 'Ligas com baixo ponto de fusão (sprinklers, fusíveis), medicamentos antiácidos (subsalicilato), cosmética — pouco tóxico comparado ao chumbo.',
+    84: 'Fonte alfa em instrumentação antiga; hoje quase só pesquisa — altamente radioativo; foi descoberto por Marie Curie na pechblenda.',
+    85: 'Pesquisa em medicina nuclear e química; isótopos de meia-vida curta — nenhum uso doméstico; o elemento mais raro naturalmente na crosta.',
+    86: 'Gás radioativo em solos com urânio/rádio; teste residencial de radônio em porões — segundo maior fator de câncer de pulmão após tabaco em algumas regiões.',
+    87: 'Apenas pesquisa nuclear; isótopos muito instáveis — curiosidade de laboratório sem aplicação prática estável.',
+    88: 'Radioterapia e luminosidade histórica em pinturas; substituído por fontes mais seguras — extremamente radioativo.',
+    89: 'Pesquisa e precursor em terapias com actinídeos; em si, poucas toneladas já foram isoladas — brilho azul característico pela ionização do ar ao redor.',
+    90: 'Combustível nuclear em reatores (tório-232, ciclo em estudo), ligas de magnésio-tório em aeroespacial antigo, solda de titânio — fertile material para U-233 em pesquisa.',
+    91: 'Pesquisa em combustível nuclear e química dos actinídeos; natural em minérios de urânio em traços.',
+    92: 'Energia nuclear (U-235 físsil), munição perfurante de urânio empobrecido, datação geológica — central na geopolítica energética.',
+    93: 'Baterias espaciais (Voyager, etc.), pesquisa de reprocessamento — neptúnio é intermediário em ciclos de combustível.',
+    94: 'Combustível nuclear e armas; geradores termoelétricos (missões espaciais); isótopo Pu-238 sem uso em armas alimenta sondas — dualidade civil/militar histórica.',
+    95: 'Detectores de fumaça (pequena fonte de amerício-241 ioniza ar), espessímetros industriais e ensino — quantidade minúscula selada.',
+    96: 'Pesquisa nuclear, geradores termoelétricos espaciais em algumas missões; nome em homenagem a Marie e Pierre Curie.',
+    97: 'Somente pesquisa; produzido em reatores — química dos transurânicos ajuda a entender reprocessamento de lixo nuclear.',
+    98: 'Fontes de nêutrons portáteis (hospitais e metalografia), pesquisa — Califórnia, berquélio e outros no “século dos transplutônicos”.',
+    99: 'Pesquisa exclusiva; isótopos de meia-vida muito curta — estudos de estrutura atômica e nuclear.',
+    100: 'Laboratório apenas; homenagem a Enrico Fermi — química no estado sólido difícil de estudar por radioatividade.',
+    101: 'Pesquisa; nome em homenagem a Mendeleev — poucos átomos já sintetizados de cada vez.',
+    102: 'Pesquisa; homenagem a Alfred Nobel — síntese em aceleradores.',
+    103: 'Pesquisa; último actinídeo da linha principal — homenagem a Ernest Lawrence (ciclotron).',
+    104: 'Superpesado sintético; estudos de estabilidade nuclear e posição na tabela — sem uso além da física fundamental.',
+    105: 'Idem; homenagem a Dúbna (Rússia) — colisões de íons pesados.',
+    106: 'Idem; homenagem a Glenn Seaborg — química de transactinídeos.',
+    107: 'Idem; poucos eventos de fusão registrados — meia-vida da ordem de milissegundos ou menos.',
+    108: 'Idem; laboratórios de GSI e colaborações internacionais.',
+    109: 'Idem; primeiro elemento nomeado em homenagem a uma pessoa viva (Meitner) no contexto histórico da IUPAC.',
+    110: 'Idem; Darmstadt — síntese por fusão de núcleos.',
+    111: 'Idem; Roentgen — raio X; estudo de propriedades químicas em átomos únicos.',
+    112: 'Idem; Copérnico — um dos últimos com química medida em colaboração internacional.',
+    113: 'Idem; Nihon (Japão); pesquisa de elementos em extensão da tabela.',
+    114: 'Idem; Flerov; colisões de cálcio com plutônio/cúrio.',
+    115: 'Idem; regiões da Rússia e colaborações; química gasosa em alguns experimentos.',
+    116: 'Idem; Livermore (EUA); núcleos superpesados.',
+    117: 'Idem; Tennessee/ORNL; halogênio sintético em nome apenas — estado químico ainda em debate.',
+    118: 'Idem; Oganesson — homenagem a Yuri Oganessian; gás nobre previsto (relatividade forte); apenas física nuclear, átomos isolados.'
+  };
+
+  function norm(s) {
+    return String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  }
+
+  var grid = document.getElementById('periodicGrid');
+  var searchEl = document.getElementById('searchEl');
+  var modalOverlay = document.getElementById('modalOverlay');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalSymbol = document.getElementById('modalSymbol');
+  var modalZ = document.getElementById('modalZ');
+  var modalMass = document.getElementById('modalMass');
+  var modalCat = document.getElementById('modalCat');
+  var modalInfo = document.getElementById('modalInfo');
+  var modalClose = document.getElementById('modalClose');
+  var themeBtn = document.getElementById('themeBtn');
+  var themeIcon = document.getElementById('themeIcon');
+
+  ELEMENTS.forEach(function(el) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'el cat-' + el.c;
+    b.style.gridRow = String(el.row);
+    b.style.gridColumn = String(el.col);
+    b.dataset.z = String(el.z);
+    b.setAttribute('aria-label', el.n + ', símbolo ' + el.s + ', Z ' + el.z);
+    b.innerHTML = '<span class="el-z">' + el.z + '</span><span class="el-s">' + el.s + '</span><span class="el-m">' + el.m + '</span>';
+    b.addEventListener('click', function() { openModal(el); });
+    grid.appendChild(b);
+  });
+
+  function openModal(el) {
+    modalTitle.textContent = el.n;
+    modalSymbol.textContent = el.s;
+    modalZ.textContent = String(el.z);
+    modalMass.textContent = el.m.replace(/\./g, ',');
+    modalCat.textContent = CAT_LABELS[el.c] || el.c;
+    modalInfo.textContent = ELEMENT_INFO[el.z] || 'Resumo não disponível para este elemento.';
+    modalOverlay.classList.add('open');
+    modalClose.focus();
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('open');
+  }
+
+  modalClose.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', function(e) {
+    if (e.target === modalOverlay) closeModal();
+  });
+  document.getElementById('modalBox').addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modalOverlay.classList.contains('open')) closeModal();
+  });
+
+  function clearHighlight() {
+    grid.querySelectorAll('.el-highlight').forEach(function(x) { x.classList.remove('el-highlight'); });
+  }
+
+  function runSearch() {
+    var q = searchEl.value.trim();
+    clearHighlight();
+    if (!q) return;
+    var match = null;
+    if (/^\d+$/.test(q)) {
+      var zi = parseInt(q, 10);
+      if (zi >= 1 && zi <= 118) match = ELEMENTS[zi - 1];
+    }
+    if (!match) {
+      var nq = norm(q);
+      for (var i = 0; i < ELEMENTS.length; i++) {
+        var e = ELEMENTS[i];
+        if (norm(e.s) === nq || norm(e.n).indexOf(nq) !== -1) {
+          match = e;
+          break;
+        }
+      }
+    }
+    if (match) {
+      var btn = grid.querySelector('.el[data-z="' + match.z + '"]');
+      if (btn) {
+        btn.classList.add('el-highlight');
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      }
+    }
+  }
+
+  var searchTimer;
+  searchEl.addEventListener('input', function() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 160);
+  });
+  searchEl.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      runSearch();
+    }
+  });
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    themeIcon.textContent = t === 'dark' ? '☀' : '🌙';
+    try { localStorage.setItem(STORAGE_THEME, t); } catch (err) {}
+  }
+
+  try {
+    applyTheme(localStorage.getItem(STORAGE_THEME) || 'light');
+  } catch (e) {
+    applyTheme('light');
+  }
+
+  themeBtn.addEventListener('click', function() {
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlideCraft • Criador de Slides</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --slide-scale: 1;
+        }
+        
+        .slide-container {
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+        }
+        
+        .slide-content {
+            width: 100%;
+            height: 100%;
+            background: white;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .thumbnail-slide {
+            width: 100%;
+            height: 78px;
+            background: white;
+            border: 1px solid #e5e5e5;
+            overflow: hidden;
+            position: relative;
+            border-radius: 4px;
+        }
+        
+        .presentation-slide {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+        }
+        
+        .editable {
+            outline: none;
+        }
+        
+        .editable:focus {
+            outline: 2px solid rgb(167 139 250);
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+        
+        .slide-list-item {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .prose :where(h1):not(:where([class~="not-prose"] *)) {
+            font-size: 2.25rem;
+            line-height: 2.5rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+    <div class="flex h-screen flex-col">
+        <!-- HEADER -->
+        <header class="h-14 border-b border-zinc-800 bg-zinc-950 px-6 flex items-center justify-between">
+            <div class="flex items-center gap-x-3">
+                <div class="w-7 h-7 bg-violet-600 rounded-2xl flex items-center justify-center text-white text-xs font-bold">SC</div>
+                <div>
+                    <span class="font-semibold tracking-tighter text-3xl text-white">slidecraft</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-x-8 text-sm">
+                <div onclick="addNewSlide()" 
+                     class="flex items-center gap-x-2 bg-white text-zinc-900 hover:bg-amber-200 transition-colors px-5 h-9 rounded-3xl font-semibold text-sm cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    NOVO SLIDE
+                </div>
+                
+                <div onclick="startPresentation()" 
+                     class="flex items-center gap-x-2 bg-violet-600 hover:bg-violet-500 transition-colors px-6 h-9 rounded-3xl font-semibold text-sm cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 4.01V8" />
+                    </svg>
+                    APRESENTAR
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-x-6">
+                <div class="flex items-center gap-x-2 text-xs uppercase tracking-widest font-mono text-zinc-500">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span id="header-slide-total">1 SLIDE</span>
+                </div>
+                
+                <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+                
+                <div onclick="exportDeck()" 
+                     class="px-4 py-1.5 text-xs font-medium border border-zinc-700 hover:border-zinc-400 rounded-3xl cursor-pointer flex items-center gap-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 16v-4m0 0l4 4m-4-4l4-4m12 0v4m0 0l-4-4m4 4l-4 4" />
+                    </svg>
+                    EXPORTAR
+                </div>
+                
+                <div class="w-8 h-8 bg-zinc-800 rounded-2xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer">
+                    👤
+                </div>
+            </div>
+        </header>
+        
+        <div class="flex flex-1 overflow-hidden">
+            
+            <!-- SIDEBAR LEFT: SLIDE LIST -->
+            <div class="w-72 bg-zinc-900 border-r border-zinc-800 flex flex-col">
+                <div class="px-6 py-4 border-b border-zinc-800 text-xs font-medium tracking-widest text-zinc-400 flex items-center justify-between">
+                    <div>SLIDES</div>
+                    <div id="slide-count" class="bg-zinc-800 text-zinc-400 px-2 py-px rounded-lg text-[10px]">1 / 1</div>
+                </div>
+                
+                <div id="slides-list" class="flex-1 overflow-auto p-4 space-y-4">
+                    <!-- populated by JS -->
+                </div>
+                
+                <div class="p-4 border-t border-zinc-800">
+                    <button onclick="addNewSlide()" 
+                            class="w-full h-10 bg-zinc-800 hover:bg-zinc-700 transition-colors rounded-3xl text-sm font-medium flex items-center justify-center gap-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Adicionar slide</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- EDITOR AREA -->
+            <div class="flex-1 flex items-center justify-center bg-zinc-950 p-8 relative" id="editor-area">
+                
+                <!-- SLIDE CONTAINER -->
+                <div class="slide-container bg-white w-full max-w-[820px] aspect-video rounded-3xl overflow-hidden border border-zinc-700" 
+                     id="slide-wrapper"
+                     style="background: linear-gradient(145deg, #18181b, #27272a);">
+                    
+                    <div id="slide-content" 
+                         class="slide-content w-full h-full flex flex-col p-12 text-zinc-900"
+                         style="background: #f8fafc;">
+                        
+                        <!-- title -->
+                        <div id="slide-title" 
+                             contenteditable="true"
+                             oninput="updateCurrentSlide()"
+                             class="editable text-5xl font-semibold tracking-tighter leading-none mb-8 focus:outline-none"
+                             style="font-family: 'Space Grotesk', sans-serif;">
+                            Título do slide
+                        </div>
+                        
+                        <!-- image container -->
+                        <div id="slide-image-container" class="hidden mb-8 w-2/3 mx-auto rounded-2xl overflow-hidden border border-zinc-200 shadow-inner">
+                            <img id="slide-image" src="" class="w-full h-auto object-cover" />
+                        </div>
+                        
+                        <!-- body -->
+                        <div id="slide-body" 
+                             contenteditable="true"
+                             oninput="updateCurrentSlide()"
+                             class="editable prose prose-zinc flex-1 text-xl leading-relaxed focus:outline-none max-w-none"
+                             style="font-family: 'Inter', system_ui;">
+                            Clique aqui para editar o conteúdo do slide.<br>
+                            <br>
+                            Você pode usar negrito, itálico e listas.
+                        </div>
+                        
+                        <!-- footer hint -->
+                        <div class="absolute bottom-6 right-8 text-[10px] font-mono text-zinc-400 flex items-center gap-x-2">
+                            <div class="w-px h-3 bg-zinc-300"></div>
+                            <span id="current-slide-number">1</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- floating toolbar -->
+                <div class="absolute top-8 left-1/2 -translate-x-1/2 bg-white shadow-xl border border-zinc-100 rounded-3xl px-4 py-2 flex items-center gap-x-1 text-zinc-400 z-30">
+                    <button onclick="formatText('bold')" 
+                            class="w-8 h-8 hover:bg-zinc-100 flex items-center justify-center rounded-2xl text-lg leading-none">𝐁</button>
+                    <button onclick="formatText('italic')" 
+                            class="w-8 h-8 hover:bg-zinc-100 flex items-center justify-center rounded-2xl text-lg leading-none">𝑖</button>
+                    <button onclick="formatText('underline')" 
+                            class="w-8 h-8 hover:bg-zinc-100 flex items-center justify-center rounded-2xl text-lg leading-none">𝐔</button>
+                    
+                    <div class="w-px h-6 bg-zinc-200 mx-2"></div>
+                    
+                    <button onclick="formatText('insertUnorderedList')" 
+                            class="w-8 h-8 hover:bg-zinc-100 flex items-center justify-center rounded-2xl text-xl leading-none">•</button>
+                    <button onclick="formatText('insertOrderedList')" 
+                            class="w-8 h-8 hover:bg-zinc-100 flex items-center justify-center rounded-2xl text-xl leading-none">1.</button>
+                    
+                    <div class="w-px h-6 bg-zinc-200 mx-2"></div>
+                    
+                    <select onchange="changeFontSize(this.value)" 
+                            class="bg-transparent text-xs font-medium focus:outline-none px-3 py-1 rounded-3xl border border-transparent hover:border-zinc-200">
+                        <option value="1.5">Pequeno</option>
+                        <option value="2" selected>Médio</option>
+                        <option value="3">Grande</option>
+                    </select>
+                </div>
+                
+                <!-- slide controls -->
+                <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-x-3 bg-zinc-900 border border-zinc-700 rounded-3xl px-2 py-2 shadow-2xl">
+                    <button onclick="prevSlide()" 
+                            class="w-9 h-9 flex items-center justify-center text-zinc-400 hover:text-white transition-colors">
+                        ←
+                    </button>
+                    <div class="px-6 text-xs font-mono text-zinc-400">
+                        <span id="current-index">01</span>
+                        <span class="text-zinc-500">/</span>
+                        <span id="total-slides">04</span>
+                    </div>
+                    <button onclick="nextSlide()" 
+                            class="w-9 h-9 flex items-center justify-center text-zinc-400 hover:text-white transition-colors">
+                        →
+                    </button>
+                </div>
+            </div>
+            
+            <!-- RIGHT PANEL -->
+            <div class="w-72 bg-zinc-900 border-l border-zinc-800 p-6 flex flex-col">
+                <div class="uppercase text-xs tracking-widest font-medium mb-6 text-zinc-400">Personalizar</div>
+                
+                <!-- slide info -->
+                <div class="mb-8">
+                    <div class="text-xs text-zinc-500 mb-2">SLIDE ATUAL</div>
+                    <input id="title-input" 
+                           onkeyup="syncTitleFromPanel()"
+                           type="text" 
+                           class="w-full bg-transparent border-b border-zinc-700 pb-3 text-2xl font-semibold focus:outline-none"
+                           value="Título do slide">
+                </div>
+                
+                <!-- background -->
+                <div class="mb-8">
+                    <div class="flex justify-between items-baseline mb-3">
+                        <div class="text-xs text-zinc-500">FUNDO</div>
+                    </div>
+                    
+                    <div class="grid grid-cols-6 gap-3">
+                        <div onclick="setBackground('#f8fafc')" class="h-8 rounded-2xl bg-[#f8fafc] border border-zinc-300 cursor-pointer"></div>
+                        <div onclick="setBackground('#0f172a')" class="h-8 rounded-2xl bg-[#0f172a] border border-zinc-700 cursor-pointer"></div>
+                        <div onclick="setBackground('#1e2937')" class="h-8 rounded-2xl bg-[#1e2937] border border-zinc-700 cursor-pointer"></div>
+                        <div onclick="setBackground('#312e81')" class="h-8 rounded-2xl bg-[#312e81] border border-zinc-700 cursor-pointer"></div>
+                        <div onclick="setBackground('#4f46e5')" class="h-8 rounded-2xl bg-[#4f46e5] border border-zinc-700 cursor-pointer"></div>
+                        <div onclick="setBackground('#854d0e')" class="h-8 rounded-2xl bg-[#854d0e] border border-zinc-700 cursor-pointer"></div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <label class="text-xs text-zinc-500 block mb-1">Cor personalizada</label>
+                        <input type="color" id="bg-color-picker" value="#f8fafc" 
+                               onchange="setBackground(this.value)"
+                               class="w-full h-9 bg-transparent border border-zinc-700 rounded-2xl overflow-hidden">
+                    </div>
+                </div>
+                
+                <!-- accent -->
+                <div class="mb-8">
+                    <div class="text-xs text-zinc-500 mb-2">COR DO TEXTO</div>
+                    <div class="flex gap-3">
+                        <button onclick="setTextColor('#18181b')" 
+                                class="flex-1 h-9 bg-zinc-900 border border-zinc-700 rounded-3xl text-xs">ESCURO</button>
+                        <button onclick="setTextColor('#f8fafc')" 
+                                class="flex-1 h-9 bg-white text-zinc-900 border border-white rounded-3xl text-xs">CLARO</button>
+                    </div>
+                </div>
+                
+                <!-- image -->
+                <div>
+                    <div class="text-xs text-zinc-500 mb-3">IMAGEM</div>
+                    <label onclick="document.getElementById('image-upload').click()" 
+                           class="block border border-dashed border-zinc-700 hover:border-violet-400 transition-colors rounded-3xl h-28 flex flex-col items-center justify-center cursor-pointer">
+                        <div class="text-violet-400 text-3xl mb-1">+</div>
+                        <div class="text-xs">Adicionar imagem</div>
+                    </label>
+                    <input type="file" id="image-upload" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+                    
+                    <div id="current-image-info" class="hidden mt-4 text-xs">
+                        <div class="flex justify-between items-center">
+                            <div class="text-emerald-400">Imagem carregada ✓</div>
+                            <button onclick="removeImage()" 
+                                    class="text-red-400 hover:text-red-300">remover</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex-1"></div>
+                
+                <!-- actions -->
+                <div class="space-y-2">
+                    <button onclick="deleteCurrentSlide()" 
+                            class="w-full text-red-400 hover:bg-red-950/30 transition-colors h-10 text-sm font-medium rounded-3xl border border-red-900/50">
+                        EXCLUIR SLIDE
+                    </button>
+                    
+                    <button onclick="duplicateSlide()" 
+                            class="w-full text-zinc-400 hover:bg-zinc-800 transition-colors h-10 text-sm font-medium rounded-3xl border border-zinc-700">
+                        DUPLICAR SLIDE
+                    </button>
+                </div>
+                
+                <div class="text-[10px] text-center text-zinc-500 mt-8">
+                    slidecraft • v24
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- PRESENTATION MODAL -->
+    <div onclick="if(event.target.id === 'presentation-overlay') endPresentation()" 
+         id="presentation-overlay"
+         class="hidden fixed inset-0 bg-black z-[9999] flex items-center justify-center">
+        
+        <div id="presentation-slide" 
+             class="w-[96%] max-w-6xl aspect-video bg-white rounded-3xl shadow-2xl overflow-hidden relative">
+            
+            <!-- content injected by JS -->
+            
+            <div onclick="endPresentation()" 
+                 class="absolute top-8 right-8 bg-black/60 hover:bg-black/80 text-white text-xs tracking-widest px-5 h-7 flex items-center justify-center rounded-3xl cursor-pointer z-20">
+                ESC
+            </div>
+            
+            <!-- nav -->
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-x-8 text-white z-20">
+                <button onclick="prevPresentationSlide()" 
+                        class="bg-white/10 hover:bg-white/20 transition-colors w-12 h-12 rounded-2xl flex items-center justify-center text-4xl">‹</button>
+                
+                <div id="presentation-counter" 
+                     class="tabular-nums font-mono text-sm w-20 text-center">01 / 08</div>
+                
+                <button onclick="nextPresentationSlide()" 
+                        class="bg-white/10 hover:bg-white/20 transition-colors w-12 h-12 rounded-2xl flex items-center justify-center text-4xl">›</button>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-12 text-zinc-500 text-xs flex items-center gap-x-5">
+            <div>← &nbsp; ANTERIOR</div>
+            <div class="w-px h-3 bg-zinc-700"></div>
+            <div>PRÓXIMO &nbsp; →</div>
+            <div class="w-px h-3 bg-zinc-700"></div>
+            <div onclick="endPresentation()" class="cursor-pointer">SAIR (ESC)</div>
+        </div>
+    </div>
+    
+    <script>
+        // Tailwind script run
+        function initializeTailwind() {
+            // Already included via CDN
+        }
+        
+        let slides = []
+        let currentIndex = 0
+        let presentationIndex = 0
+        let isPresenting = false
+        
+        // Sample data
+        function createSampleSlides() {
+            return [
+                {
+                    id: 1,
+                    title: "Bem-vindo ao SlideCraft",
+                    body: "<p>Crie apresentações bonitas e rápidas.</p><p class='mt-6'>Totalmente no navegador.</p>",
+                    bg: "#f8fafc",
+                    textColor: "#18181b",
+                    image: null
+                },
+                {
+                    id: 2,
+                    title: "Simples e poderoso",
+                    body: "<ul><li>Edição em tempo real</li><li>Imagens personalizadas</li><li>Modo apresentação</li><li>Salvo automaticamente</li></ul>",
+                    bg: "#18181b",
+                    textColor: "#f8fafc",
+                    image: null
+                },
+                {
+                    id: 3,
+                    title: "Escolha seu estilo",
+                    body: "Mude cores, adicione imagens e crie slides incríveis em minutos.",
+                    bg: "#4f46e5",
+                    textColor: "#f8fafc",
+                    image: "https://picsum.photos/id/1015/800/600"
+                },
+                {
+                    id: 4,
+                    title: "Obrigado!",
+                    body: "<p class='text-6xl mt-12'>👏</p><p class='mt-8'>Feito com ❤️ em um único arquivo HTML</p>",
+                    bg: "#111827",
+                    textColor: "#f3e8ff",
+                    image: null
+                }
+            ]
+        }
+        
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem("slidecraft_slides")
+            if (saved) {
+                slides = JSON.parse(saved)
+            } else {
+                slides = createSampleSlides()
+            }
+            currentIndex = 0
+        }
+        
+        function saveToLocalStorage() {
+            localStorage.setItem("slidecraft_slides", JSON.stringify(slides))
+        }
+        
+        function renderSlidesList() {
+            const container = document.getElementById("slides-list")
+            container.innerHTML = ""
+            
+            slides.forEach((slide, i) => {
+                const isActive = i === currentIndex
+                
+                const div = document.createElement("div")
+                div.className = `slide-list-item flex gap-4 cursor-pointer ${isActive ? 'bg-zinc-800' : 'hover:bg-zinc-800'} p-3 rounded-3xl`
+                div.innerHTML = `
+                    <div class="w-5 h-5 flex-shrink-0 mt-0.5 text-xs font-mono flex items-center justify-center border ${isActive ? 'border-violet-400 text-violet-400' : 'border-zinc-600 text-zinc-400'} rounded-lg">
+                        ${i + 1}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="thumbnail-slide" style="background: ${slide.bg}">
+                            <div style="transform: scale(0.18); transform-origin: 0 0; width: 560px; height: 315px; padding: 42px 42px 42px 42px; color: ${slide.textColor}; font-size: 13px; line-height: 1;" class="overflow-hidden">
+                                <div style="font-size: 32px; font-weight: 700; margin-bottom: 18px; line-height: 1;">${slide.title}</div>
+                                <div style="font-size: 13px;">${slide.body.substring(0, 120)}...</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+                div.onclick = () => {
+                    currentIndex = i
+                    renderAll()
+                }
+                container.appendChild(div)
+            })
+            
+            document.getElementById("slide-count").textContent = `${currentIndex + 1} / ${slides.length}`
+            
+            const n = slides.length
+            const headerTotal = document.getElementById("header-slide-total")
+            if (headerTotal) {
+                headerTotal.textContent = n === 1 ? "1 SLIDE" : `${n} SLIDES`
+            }
+        }
+        
+        function renderCurrentSlide() {
+            if (!slides.length) return
+            
+            const slide = slides[currentIndex]
+            
+            // update wrapper background
+            const wrapper = document.getElementById("slide-wrapper")
+            wrapper.style.background = slide.bg
+            
+            const content = document.getElementById("slide-content")
+            content.style.background = slide.bg
+            content.style.color = slide.textColor || "#18181b"
+            
+            // title
+            const titleEl = document.getElementById("slide-title")
+            titleEl.textContent = slide.title || "Sem título"
+            titleEl.style.color = slide.textColor || "#18181b"
+            
+            // body
+            const bodyEl = document.getElementById("slide-body")
+            bodyEl.innerHTML = slide.body || "<p>Adicione seu conteúdo aqui...</p>"
+            bodyEl.style.color = slide.textColor || "#18181b"
+            
+            // image
+            const imageContainer = document.getElementById("slide-image-container")
+            const imageEl = document.getElementById("slide-image")
+            
+            if (slide.image) {
+                imageEl.src = slide.image
+                imageContainer.classList.remove("hidden")
+            } else {
+                imageContainer.classList.add("hidden")
+            }
+            
+            // update panel
+            document.getElementById("title-input").value = slide.title || ""
+            
+            // update counters
+            document.getElementById("current-index").textContent = String(currentIndex + 1).padStart(2, "0")
+            document.getElementById("total-slides").textContent = String(slides.length).padStart(2, "0")
+            document.getElementById("current-slide-number").textContent = String(currentIndex + 1).padStart(2, "0")
+        }
+        
+        function updateCurrentSlide() {
+            if (!slides.length) return
+            const slide = slides[currentIndex]
+            
+            slide.title = document.getElementById("slide-title").textContent.trim()
+            slide.body = document.getElementById("slide-body").innerHTML
+            
+            // save and update list
+            saveToLocalStorage()
+            renderSlidesList()
+        }
+        
+        function syncTitleFromPanel() {
+            if (!slides.length) return
+            const slide = slides[currentIndex]
+            slide.title = document.getElementById("title-input").value
+            renderCurrentSlide()
+            renderSlidesList()
+            saveToLocalStorage()
+        }
+        
+        function setBackground(color) {
+            if (!slides.length) return
+            slides[currentIndex].bg = color
+            renderCurrentSlide()
+            renderSlidesList()
+            saveToLocalStorage()
+        }
+        
+        function setTextColor(color) {
+            if (!slides.length) return
+            slides[currentIndex].textColor = color
+            renderCurrentSlide()
+            renderSlidesList()
+            saveToLocalStorage()
+        }
+        
+        function handleImageUpload(e) {
+            const file = e.target.files[0]
+            if (!file) return
+            
+            const reader = new FileReader()
+            reader.onload = function(ev) {
+                if (!slides.length) return
+                slides[currentIndex].image = ev.target.result
+                renderCurrentSlide()
+                renderSlidesList()
+                saveToLocalStorage()
+                
+                // show info
+                document.getElementById("current-image-info").classList.remove("hidden")
+            }
+            reader.readAsDataURL(file)
+        }
+        
+        function removeImage() {
+            if (!slides.length) return
+            slides[currentIndex].image = null
+            document.getElementById("current-image-info").classList.add("hidden")
+            renderCurrentSlide()
+            saveToLocalStorage()
+        }
+        
+        function formatText(command) {
+            if (!slides.length) return
+            const body = document.getElementById("slide-body")
+            body.focus()
+            document.execCommand(command, false, null)
+            updateCurrentSlide()
+        }
+        
+        function changeFontSize(size) {
+            const body = document.getElementById("slide-body")
+            body.style.fontSize = `${size}rem`
+            updateCurrentSlide()
+        }
+        
+        function addNewSlide() {
+            const newSlide = {
+                id: Date.now(),
+                title: "Novo slide",
+                body: "<p>Edite o conteúdo aqui.</p>",
+                bg: "#f8fafc",
+                textColor: "#18181b",
+                image: null
+            }
+            slides.push(newSlide)
+            currentIndex = slides.length - 1
+            renderAll()
+            saveToLocalStorage()
+            
+            // focus title
+            setTimeout(() => {
+                document.getElementById("slide-title").focus()
+            }, 120)
+        }
+        
+        function deleteCurrentSlide() {
+            if (slides.length <= 1) {
+                alert("Você precisa de pelo menos um slide!")
+                return
+            }
+            
+            if (confirm("Excluir este slide?")) {
+                slides.splice(currentIndex, 1)
+                if (currentIndex >= slides.length) currentIndex = slides.length - 1
+                renderAll()
+                saveToLocalStorage()
+            }
+        }
+        
+        function duplicateSlide() {
+            if (!slides.length) return
+            const clone = JSON.parse(JSON.stringify(slides[currentIndex]))
+            clone.id = Date.now()
+            slides.splice(currentIndex + 1, 0, clone)
+            currentIndex++
+            renderAll()
+            saveToLocalStorage()
+        }
+        
+        function nextSlide() {
+            if (currentIndex < slides.length - 1) {
+                currentIndex++
+                renderAll()
+            }
+        }
+        
+        function prevSlide() {
+            if (currentIndex > 0) {
+                currentIndex--
+                renderAll()
+            }
+        }
+        
+        function renderAll() {
+            renderSlidesList()
+            renderCurrentSlide()
+        }
+        
+        // PRESENTATION MODE
+        function startPresentation() {
+            if (!slides.length) return
+            isPresenting = true
+            presentationIndex = currentIndex
+            document.getElementById("presentation-overlay").classList.remove("hidden")
+            document.getElementById("presentation-overlay").classList.add("flex")
+            renderPresentationSlide()
+            
+            // focus for keyboard
+            setTimeout(() => {
+                document.getElementById("presentation-overlay").focus()
+            }, 100)
+        }
+        
+        function endPresentation() {
+            isPresenting = false
+            const overlay = document.getElementById("presentation-overlay")
+            overlay.classList.add("hidden")
+            overlay.classList.remove("flex")
+        }
+        
+        function renderPresentationSlide() {
+            const container = document.getElementById("presentation-slide")
+            const slide = slides[presentationIndex]
+            
+            container.style.background = slide.bg
+            container.innerHTML = `
+                <div class="w-full h-full p-16 flex flex-col justify-center text-[${slide.textColor}]" style="color: ${slide.textColor}">
+                    <div class="max-w-3xl mx-auto">
+                        <h1 class="text-7xl font-semibold tracking-tighter leading-none mb-12" style="font-family: 'Space Grotesk', sans-serif;">
+                            ${slide.title}
+                        </h1>
+                        
+                        ${slide.image ? `
+                        <div class="my-10 rounded-3xl overflow-hidden">
+                            <img src="${slide.image}" class="w-full max-h-[380px] object-cover">
+                        </div>` : ''}
+                        
+                        <div class="prose prose-invert text-3xl leading-tight max-w-none" style="color: ${slide.textColor}">
+                            ${slide.body}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- top right esc -->
+                <div onclick="endPresentation()" 
+                     class="absolute top-8 right-8 bg-black/60 hover:bg-black/80 text-white text-xs tracking-widest px-5 h-7 flex items-center justify-center rounded-3xl cursor-pointer z-20">
+                    ESC
+                </div>
+                
+                <!-- navigation -->
+                <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-x-8 text-white z-20">
+                    <button onclick="prevPresentationSlide();event.stopImmediatePropagation()" 
+                            class="bg-white/10 hover:bg-white/20 transition-colors w-12 h-12 rounded-2xl flex items-center justify-center text-5xl leading-none">‹</button>
+                    
+                    <div class="font-mono text-sm w-28 text-center bg-black/40 px-6 py-3 rounded-3xl">
+                        ${String(presentationIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}
+                    </div>
+                    
+                    <button onclick="nextPresentationSlide();event.stopImmediatePropagation()" 
+                            class="bg-white/10 hover:bg-white/20 transition-colors w-12 h-12 rounded-2xl flex items-center justify-center text-5xl leading-none">›</button>
+                </div>
+            `
+        }
+        
+        function nextPresentationSlide() {
+            if (presentationIndex < slides.length - 1) {
+                presentationIndex++
+                renderPresentationSlide()
+            } else {
+                endPresentation()
+            }
+        }
+        
+        function prevPresentationSlide() {
+            if (presentationIndex > 0) {
+                presentationIndex--
+                renderPresentationSlide()
+            }
+        }
+        
+        function exportDeck() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(slides, null, 2))
+            const downloadAnchor = document.createElement("a")
+            downloadAnchor.setAttribute("href", dataStr)
+            downloadAnchor.setAttribute("download", "minha-apresentacao.json")
+            document.body.appendChild(downloadAnchor)
+            downloadAnchor.click()
+            downloadAnchor.remove()
+            
+            const toast = document.createElement("div")
+            toast.style.cssText = "position:fixed; bottom:40px; left:50%; transform:translateX(-50%); background:rgb(23 23 23); color:white; padding:16px 24px; border-radius:9999px; font-size:13px; box-shadow: 0 10px 15px -3px rgb(0 0 0);"
+            toast.textContent = "✅ Apresentação exportada como JSON"
+            document.body.appendChild(toast)
+            setTimeout(() => toast.remove(), 2800)
+        }
+        
+        // Keyboard shortcuts
+        function handleKeyboard(e) {
+            if (isPresenting) {
+                if (e.key === "ArrowRight" || e.key === " ") {
+                    e.preventDefault()
+                    nextPresentationSlide()
+                }
+                if (e.key === "ArrowLeft") {
+                    e.preventDefault()
+                    prevPresentationSlide()
+                }
+                if (e.key === "Escape") {
+                    endPresentation()
+                }
+                return
+            }
+            
+            // editor mode
+            if (e.metaKey && e.key === "Enter") {
+                addNewSlide()
+            }
+            
+            if (e.key === "ArrowRight") {
+                nextSlide()
+            }
+            
+            if (e.key === "ArrowLeft") {
+                prevSlide()
+            }
+            
+            if (e.key === "Delete" && document.activeElement.contentEditable !== "true") {
+                deleteCurrentSlide()
+            }
+        }
+        
+        function init() {
+            // Run tailwind
+            initializeTailwind()
+            
+            // Load data
+            loadFromLocalStorage()
+            
+            // Render
+            renderAll()
+            
+            // Keyboard
+            document.addEventListener("keydown", handleKeyboard)
+            
+            // Click anywhere on slide area focuses body
+            const slideContent = document.getElementById("slide-content")
+            slideContent.addEventListener("click", function(e) {
+                if (e.target.id === "slide-content" || e.target.id === "slide-wrapper") {
+                    document.getElementById("slide-body").focus()
+                }
+            })
+            
+            // Make body a bit more friendly
+            const bodyEditor = document.getElementById("slide-body")
+            bodyEditor.addEventListener("blur", () => {
+                updateCurrentSlide()
+            })
+            
+            // Demo toast
+            setTimeout(() => {
+                const toast = document.createElement("div")
+                toast.style.cssText = "position:fixed; bottom:30px; right:30px; background:#4f46e5; color:white; font-size:13px; padding:10px 20px; border-radius:9999px; box-shadow: 25px 30px 40px -15px rgb(79 70 229); display:flex; align-items:center; gap:12px;"
+                toast.innerHTML = `
+                    <span>Pressione ← → para navegar</span>
+                `
+                document.body.append(toast)
+                
+                setTimeout(() => {
+                    toast.style.transitionDuration = "300ms"
+                    toast.style.opacity = 0
+                    setTimeout(() => toast.remove(), 300)
+                }, 3500)
+            }, 2100)
+            
+            console.log('%cSlideCraft pronto! 👋', 'font-family:monospace;color:#a5b4fc;font-size:10px')
+        }
+        
+        window.onload = init
+    </script>
+</body>
+</html>

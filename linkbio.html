@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link na bio — DevLib</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@400;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f7f5;
+    --surface: #ffffff;
+    --surface2: #fff7ed;
+    --border: #e8e4df;
+    --border2: #eee8e0;
+    --accent: #ea580c;
+    --accent-hi: #f97316;
+    --text: #1c1917;
+    --muted: #78716c;
+    --radius: 14px;
+    --radius-sm: 10px;
+    accent-color: var(--accent);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .back-btn:hover { color: var(--text); border-color: var(--accent-hi); background: var(--surface2); }
+  .header-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+  .header-title span { color: var(--accent); }
+  .devlib-logo {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: auto;
+    font-family: ui-monospace, monospace;
+  }
+  .devlib-logo em { color: var(--accent); font-style: normal; }
+
+  .layout {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 18px 48px;
+    display: grid;
+    gap: 22px;
+    width: 100%;
+    min-width: 0;
+  }
+  @media (max-width: 899px) {
+    .layout { display: flex; flex-direction: column; padding: 14px 12px 36px; gap: 16px; }
+    .preview-col { order: -1; }
+  }
+  @media (min-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); align-items: start; }
+  }
+
+  /* Acordeão: seções fechadas por defeito para poupar espaço */
+  details.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    max-width: 100%;
+  }
+  details.card:last-child { margin-bottom: 0; }
+  details.card > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    user-select: none;
+  }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::marker { content: ''; }
+  details.card > summary h2 {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+  .card-chev {
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+    transition: transform .2s ease;
+    margin-top: -3px;
+  }
+  details.card[open] > summary .card-chev {
+    transform: rotate(225deg);
+    margin-top: 3px;
+  }
+  details.card > summary:hover h2 { color: var(--text); }
+  details.card .card-panel {
+    padding: 2px 18px 16px;
+    border-top: 1px solid transparent;
+  }
+  details.card[open] .card-panel {
+    border-top-color: var(--border);
+  }
+
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input[type="text"],
+  .field input[type="url"],
+  .field input[type="number"],
+  .field input[type="color"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .field textarea { min-height: 64px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--accent-hi);
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, .12);
+  }
+  .field-hint { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .btn:hover { border-color: var(--accent-hi); background: var(--surface2); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { filter: brightness(1.05); color: #fff; }
+  .btn-danger { border-color: #fecaca; color: #b91c1c; background: #fef2f2; }
+  .btn-danger:hover { background: #fee2e2; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .actions.tight { margin-top: 0; }
+
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .preset-bar select { min-width: 160px; flex: 1; max-width: 280px; padding: 9px 11px; }
+
+  .link-row {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #fafaf9;
+  }
+  .link-row-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .link-row-head span { font-size: 11px; font-weight: 700; color: var(--muted); flex: 1; }
+  .icon-btns { display: flex; gap: 4px; flex-shrink: 0; }
+  .icon-btns .btn { padding: 4px 8px; min-width: 32px; }
+
+  .preview-sticky {
+    position: sticky;
+    top: 16px;
+  }
+  .preview-frame {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    min-height: 520px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.06);
+  }
+  .preview-frame .inner {
+    width: 100%;
+    min-height: 520px;
+    overflow: auto;
+    max-height: min(78vh, 720px);
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Isola o preview; flex para a superfície do tema preencher toda a área (sem faixa de outra cor) */
+  #previewRoot {
+    contain: layout;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+  }
+  .preview-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .file-mini {
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  input[type="file"] { display: none; }
+
+  @media (max-width: 520px) {
+    .header-title { flex: 1 0 100%; order: 3; margin-top: 4px; }
+    .back-btn { order: 1; }
+    .devlib-logo { order: 2; margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+    <h1 class="header-title">Link na <span>bio</span></h1>
+    <span class="devlib-logo"><em>◈</em> criador</span>
+  </header>
+
+  <div class="layout">
+    <div class="main-col">
+      <details class="card">
+        <summary class="card-sum"><h2>Predefinições</h2><span class="card-chev" aria-hidden="true"></span></summary>
+        <div class="card-panel">
+        <div class="preset-bar">
+          <div class="field" style="margin:0;flex:1;min-width:140px;max-width:280px">
+            <label for="presetSelect">Carregar</label>
+            <select id="presetSelect"><option value="">— Nenhuma —</option></select>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnNewPreset">Nova predefinição</button>
+          <button type="button" class="btn" id="btnSavePreset">Salvar na selecionada</button>
+          <button type="button" class="btn btn-danger" id="btnDelPreset">Excluir</button>
+        </div>
+        <p class="field-hint">Predefinições ficam no navegador (localStorage). Imagens grandes podem ocupar muito espaço.</p>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary class="card-sum"><h2>Perfil</h2><span class="card-chev" aria-hidden="true"></span></summary>
+        <div class="card-panel">
+        <div class="field">
+          <label for="fPageTitle">Título da página (aba do navegador)</label>
+          <input type="text" id="fPageTitle" placeholder="Meus links">
+        </div>
+        <div class="field">
+          <label for="fName">Nome exibido</label>
+          <input type="text" id="fName" placeholder="Seu nome ou marca">
+        </div>
+        <div class="field">
+          <label for="fBio">Bio / subtítulo</label>
+          <textarea id="fBio" placeholder="Uma linha sobre você"></textarea>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Logo (topo)</label>
+            <label class="file-mini"><input type="file" id="fLogo" accept="image/*"> Escolher imagem</label>
+            <button type="button" class="btn" id="btnClearLogo" style="margin-top:6px">Remover logo</button>
+          </div>
+          <div class="field">
+            <label>Foto de perfil</label>
+            <label class="file-mini"><input type="file" id="fAvatar" accept="image/*"> Escolher imagem</label>
+            <button type="button" class="btn" id="btnClearAvatar" style="margin-top:6px">Remover foto</button>
+          </div>
+        </div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary class="card-sum"><h2>Links</h2><span class="card-chev" aria-hidden="true"></span></summary>
+        <div class="card-panel">
+        <div id="linksContainer"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btnAddLink">+ Adicionar link</button>
+        </div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary class="card-sum"><h2>Cores e fundo</h2><span class="card-chev" aria-hidden="true"></span></summary>
+        <div class="card-panel">
+        <div class="field">
+          <label for="fBgType">Fundo da página</label>
+          <select id="fBgType">
+            <option value="solid">Cor sólida</option>
+            <option value="gradient">Gradiente</option>
+          </select>
+        </div>
+        <div id="bgSolidRow" class="row2">
+          <div class="field">
+            <label for="fBgColor">Cor de fundo</label>
+            <input type="color" id="fBgColor" value="#f5f5f4">
+          </div>
+        </div>
+        <div id="bgGradRows" style="display:none">
+          <div class="row2">
+            <div class="field">
+              <label for="fBgG1">Gradiente — cor 1</label>
+              <input type="color" id="fBgG1" value="#fafaf9">
+            </div>
+            <div class="field">
+              <label for="fBgG2">Gradiente — cor 2</label>
+              <input type="color" id="fBgG2" value="#e7e5e4">
+            </div>
+          </div>
+          <div class="field">
+            <label for="fBgAngle">Ângulo (graus)</label>
+            <input type="number" id="fBgAngle" min="0" max="360" value="135">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="fTextColor">Cor do texto</label>
+            <input type="color" id="fTextColor" value="#1c1917">
+          </div>
+          <div class="field">
+            <label for="fAccent">Cor de destaque (hover)</label>
+            <input type="color" id="fAccent" value="#ea580c">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="fBtnBg">Fundo do botão</label>
+            <input type="color" id="fBtnBg" value="#ffffff">
+          </div>
+          <div class="field">
+            <label for="fBtnText">Texto no botão</label>
+            <input type="color" id="fBtnText" value="#1c1917">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fBtnBorder">Borda do botão</label>
+          <input type="color" id="fBtnBorder" value="#e7e5e4">
+        </div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary class="card-sum"><h2>Tipografia e layout</h2><span class="card-chev" aria-hidden="true"></span></summary>
+        <div class="card-panel">
+        <div class="field">
+          <label for="fFont">Fonte</label>
+          <select id="fFont">
+            <option value="system">Sistema</option>
+            <option value="dm">DM Sans</option>
+            <option value="outfit">Outfit</option>
+            <option value="fraunces">Fraunces</option>
+            <option value="grotesk">Space Grotesk</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="fTitleSize">Tamanho do nome (rem)</label>
+            <input type="number" id="fTitleSize" min="1" max="3" step="0.05" value="1.45">
+          </div>
+          <div class="field">
+            <label for="fLinkSize">Tamanho dos links (rem)</label>
+            <input type="number" id="fLinkSize" min="0.75" max="1.35" step="0.05" value="0.95">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="fMaxW">Largura máx. (px)</label>
+            <input type="number" id="fMaxW" min="280" max="560" step="10" value="400">
+          </div>
+          <div class="field">
+            <label for="fPad">Padding da área (px)</label>
+            <input type="number" id="fPad" min="12" max="48" step="2" value="24">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fAvatarShape">Formato do avatar</label>
+          <select id="fAvatarShape">
+            <option value="circle">Círculo</option>
+            <option value="rounded">Arredondado</option>
+          </select>
+        </div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary class="card-sum"><h2>Botões, efeitos e animação</h2><span class="card-chev" aria-hidden="true"></span></summary>
+        <div class="card-panel">
+        <div class="row2">
+          <div class="field">
+            <label for="fBtnStyle">Estilo do botão</label>
+            <select id="fBtnStyle">
+              <option value="filled">Preenchido</option>
+              <option value="outline">Contorno</option>
+              <option value="ghost">Ghost</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fBtnRadius">Raio da borda (px)</label>
+            <input type="number" id="fBtnRadius" min="0" max="28" value="12">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="fBorderW">Espessura da borda (px)</label>
+            <input type="number" id="fBorderW" min="0" max="4" value="1">
+          </div>
+          <div class="field">
+            <label for="fBtnShadow">Sombra</label>
+            <select id="fBtnShadow">
+              <option value="none">Nenhuma</option>
+              <option value="soft">Suave</option>
+              <option value="strong">Forte</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>
+            <input type="checkbox" id="fGlass"> Efeito vidro (glassmorphism) nos botões
+          </label>
+        </div>
+        <div class="field">
+          <label for="fHover">Hover</label>
+          <select id="fHover">
+            <option value="none">Nenhum</option>
+            <option value="scale">Leve escala</option>
+            <option value="lift">Elevar (sombra)</option>
+            <option value="glow">Brilho na borda</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fTrans">Transição (ms)</label>
+          <input type="number" id="fTrans" min="0" max="600" step="10" value="200">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="fPageAnim">Entrada da página</label>
+            <select id="fPageAnim">
+              <option value="none">Nenhuma</option>
+              <option value="fade">Fade</option>
+              <option value="slide">Slide up</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>
+              <input type="checkbox" id="fStagger"> Links em cascata
+            </label>
+            <input type="number" id="fStaggerMs" min="20" max="200" step="10" value="70" style="margin-top:6px" title="Atraso entre cada link (ms)">
+          </div>
+        </div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary class="card-sum"><h2>Exportar</h2><span class="card-chev" aria-hidden="true"></span></summary>
+        <div class="card-panel">
+        <p class="field-hint">Gera um HTML único com estilos e imagens embutidos (data URL), pronto para hospedar ou abrir localmente.</p>
+        <div class="actions tight">
+          <button type="button" class="btn btn-primary" id="btnExport">Baixar link-na-bio.html</button>
+        </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="preview-col">
+      <div class="preview-sticky">
+        <div class="preview-label">Pré-visualização</div>
+        <div class="preview-frame">
+          <div class="inner" id="previewRoot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="linkbio-app.js" defer></script>
+</body>
+</html>

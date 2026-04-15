@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testador de Regex — DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fc;
+      --border: #dfe3ee;
+      --text: #1f2430;
+      --muted: #677089;
+      --accent: #5d6bff;
+      --accent-soft: #e9ecff;
+      --mark: #dbe2ff;
+      --ok: #2ea66f;
+      --danger: #df4f5f;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 20px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .back-btn:hover { border-color: var(--accent); background: var(--surface-soft); }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 18px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .head {
+      margin-bottom: 2px;
+    }
+    .title {
+      font-size: clamp(1.45rem, 3.2vw, 1.85rem);
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      width: 100%;
+      min-height: 100px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+    }
+    .mono:focus { border-color: var(--accent); }
+    input.mono { min-height: auto; min-height: 44px; }
+
+    .pattern-box { min-height: 72px; }
+
+    .flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+    }
+    .flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .flag input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+    .flag code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      background: var(--accent-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .stat-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+    .stat-line strong { font-weight: 700; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .pill.ok { background: #e8f8ef; border-color: #b8e6cc; color: #1a7a4a; }
+    .pill.err { background: #fdecef; border-color: #f5c4cb; color: #b02a3a; }
+
+    .preview-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .highlight-box {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      min-height: 120px;
+      max-height: 280px;
+      overflow: auto;
+      padding: 11px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .highlight-box mark {
+      background: var(--mark);
+      color: inherit;
+      padding: 0 1px;
+      border-radius: 2px;
+    }
+
+    .replace-preview {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      min-height: 64px;
+      max-height: 200px;
+      overflow: auto;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafbff;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    button:hover {
+      border-color: #c6ccdc;
+      background: #f0f3fa;
+    }
+    button:active { transform: translateY(0); }
+
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .match-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+    }
+    .match-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+    }
+    .match-item-top span { color: var(--muted); font-weight: 600; }
+    .match-str {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .groups {
+      margin-top: 8px;
+      font-size: 0.78rem;
+    }
+    .groups-title {
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .group-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 10px;
+      align-items: start;
+      padding: 3px 0;
+      border-bottom: 1px solid #e8ebf2;
+    }
+    .group-row:last-child { border-bottom: none; }
+    .group-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .group-val {
+      font-family: 'JetBrains Mono', monospace;
+      word-break: break-all;
+      color: var(--text);
+    }
+
+    .empty-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+      body { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+  <div class="wrap">
+    <header class="head">
+      <h1 class="title">Testador de Regex</h1>
+      <p class="subtitle">Experimente padrões JavaScript em tempo real: flags, grupos, substituição e destaque no texto.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="cfg-title">
+        <h2 id="cfg-title">Padrão e flags</h2>
+
+        <div class="field">
+          <label for="pattern">Expressão regular</label>
+          <textarea id="pattern" class="mono pattern-box" spellcheck="false" placeholder="ex.: \b(\w+)@\w+\.\w+"></textarea>
+        </div>
+
+        <div class="field">
+          <span class="field-label-like" style="font-size:0.82rem;font-weight:600;color:var(--muted);margin-bottom:2px;display:block">Flags</span>
+          <div class="flags" role="group" aria-label="Flags da regex">
+            <label class="flag"><input type="checkbox" id="fg" value="g" checked><code>g</code> global</label>
+            <label class="flag"><input type="checkbox" id="fi" value="i"><code>i</code> ignorar maiúsculas</label>
+            <label class="flag"><input type="checkbox" id="fm" value="m"><code>m</code> multilinha</label>
+            <label class="flag"><input type="checkbox" id="fs" value="s"><code>s</code> dotall</label>
+            <label class="flag"><input type="checkbox" id="fu" value="u"><code>u</code> unicode</label>
+            <label class="flag"><input type="checkbox" id="fy" value="y"><code>y</code> sticky</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="replacement">Substituição (opcional)</label>
+          <input type="text" id="replacement" class="mono" spellcheck="false" placeholder="$1 — grupos; $&amp; match; $` antes; $' depois">
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="copyPattern">Copiar padrão</button>
+          <button type="button" id="copySample">Copiar texto de teste</button>
+          <button type="button" id="copyResult">Copiar resultado</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="text-title">
+        <h2 id="text-title">Texto de teste</h2>
+        <div class="field">
+          <label for="sample">Cole ou digite o texto</label>
+          <textarea id="sample" class="mono" spellcheck="false" placeholder="Ex.: contacte-nos: joao@email.com ou maria@site.org"></textarea>
+        </div>
+        <p class="preview-label">Visualização com destaques</p>
+        <div id="highlight" class="highlight-box" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="res-title">
+      <h2 id="res-title">Resultados</h2>
+      <div class="stat-line" id="statLine">
+        <span class="pill" id="statPill">—</span>
+      </div>
+      <div id="replaceBlock" style="margin-bottom:14px;display:none">
+        <p class="preview-label">Texto após substituição</p>
+        <div id="replaceOut" class="replace-preview"></div>
+      </div>
+      <div id="matchContainer"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+(function () {
+  var patternEl = document.getElementById('pattern');
+  var sampleEl = document.getElementById('sample');
+  var replacementEl = document.getElementById('replacement');
+  var highlightEl = document.getElementById('highlight');
+  var statPill = document.getElementById('statPill');
+  var matchContainer = document.getElementById('matchContainer');
+  var replaceBlock = document.getElementById('replaceBlock');
+  var replaceOut = document.getElementById('replaceOut');
+  var toastEl = document.getElementById('toast');
+
+  var flagIds = { g: 'fg', i: 'fi', m: 'fm', s: 'fs', u: 'fu', y: 'fy' };
+
+  function getFlagString() {
+    var s = '';
+    for (var k in flagIds) {
+      var el = document.getElementById(flagIds[k]);
+      if (el && el.checked) s += k;
+    }
+    return s;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+  }
+
+  function copyText(text, okMsg) {
+    if (!text) {
+      showToast('Nada para copiar');
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast(okMsg || 'Copiado'); }).catch(fallback);
+    } else fallback();
+
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg || 'Copiado');
+      } catch (e) {
+        showToast('Não foi possível copiar');
+      }
+    }
+  }
+
+  function buildRegex() {
+    var src = patternEl.value;
+    var flags = getFlagString();
+    if (!src.trim()) return { error: null, re: null, empty: true };
+    try {
+      return { error: null, re: new RegExp(src, flags), empty: false };
+    } catch (e) {
+      return { error: e, re: null, empty: false };
+    }
+  }
+
+  function collectMatches(re, text) {
+    var out = [];
+    if (!text) return out;
+    if (re.global) {
+      try {
+        return Array.from(text.matchAll(re));
+      } catch (e) {
+        return out;
+      }
+    } else {
+      re.lastIndex = 0;
+      var m = re.exec(text);
+      if (m) out.push(m);
+    }
+    return out;
+  }
+
+  function rangesFromMatches(matches) {
+    var ranges = [];
+    for (var i = 0; i < matches.length; i++) {
+      var m = matches[i];
+      var start = m.index;
+      var end = start + m[0].length;
+      ranges.push({ start: start, end: end });
+    }
+    ranges.sort(function (a, b) { return a.start - b.start; });
+    var merged = [];
+    for (var j = 0; j < ranges.length; j++) {
+      var r = ranges[j];
+      if (!merged.length || r.start > merged[merged.length - 1].end) {
+        merged.push({ start: r.start, end: r.end });
+      } else {
+        merged[merged.length - 1].end = Math.max(merged[merged.length - 1].end, r.end);
+      }
+    }
+    return merged;
+  }
+
+  function buildHighlightedHtml(text, ranges) {
+    if (!text) return '<span style="color:var(--muted)">(vazio)</span>';
+    var last = 0;
+    var html = '';
+    for (var i = 0; i < ranges.length; i++) {
+      var r = ranges[i];
+      html += escapeHtml(text.slice(last, r.start));
+      html += '<mark>' + escapeHtml(text.slice(r.start, r.end)) + '</mark>';
+      last = r.end;
+    }
+    html += escapeHtml(text.slice(last));
+    return html || escapeHtml(text);
+  }
+
+  function formatGroups(m) {
+    var rows = [];
+    var named = m.groups;
+
+    for (var i = 1; i < m.length; i++) {
+      if (m[i] === undefined) continue;
+      rows.push({ key: String(i), val: m[i] });
+    }
+
+    if (named && typeof named === 'object') {
+      for (var nk in named) {
+        if (Object.prototype.hasOwnProperty.call(named, nk)) {
+          rows.push({ key: '<' + nk + '>', val: named[nk] });
+        }
+      }
+    }
+
+    return rows;
+  }
+
+  function renderMatchItem(idx, m) {
+    var start = m.index;
+    var end = start + m[0].length;
+    var groups = formatGroups(m);
+
+    var parts = [
+      '<div class="match-item">',
+      '<div class="match-item-top"><span>#' + (idx + 1) + '</span><span>índices ' + start + '–' + end + '</span></div>',
+      '<div class="match-str">' + escapeHtml(m[0]) + '</div>'
+    ];
+
+    if (groups.length) {
+      parts.push('<div class="groups"><div class="groups-title">Grupos</div>');
+      for (var g = 0; g < groups.length; g++) {
+        var row = groups[g];
+        parts.push(
+          '<div class="group-row">',
+          '<span class="group-key">' + escapeHtml(row.key) + '</span>',
+          '<span class="group-val">' + escapeHtml(String(row.val)) + '</span>',
+          '</div>'
+        );
+      }
+      parts.push('</div>');
+    }
+
+    parts.push('</div>');
+    return parts.join('');
+  }
+
+  function run() {
+    var built = buildRegex();
+    var text = sampleEl.value;
+
+    if (built.empty) {
+      statPill.className = 'pill';
+      statPill.textContent = 'Digite um padrão';
+      highlightEl.innerHTML = buildHighlightedHtml(text, []);
+      matchContainer.innerHTML = '<p class="empty-hint">Informe uma expressão regular para ver correspondências.</p>';
+      replaceBlock.style.display = 'none';
+      return;
+    }
+
+    if (built.error) {
+      statPill.className = 'pill err';
+      statPill.textContent = 'Regex inválida';
+      highlightEl.innerHTML = escapeHtml(text);
+      matchContainer.innerHTML = '<p class="empty-hint" style="color:var(--danger)">' + escapeHtml(built.error.message) + '</p>';
+      replaceBlock.style.display = 'none';
+      return;
+    }
+
+    var re = built.re;
+    re.lastIndex = 0;
+    var matches = collectMatches(re, text);
+
+    var ranges = rangesFromMatches(matches);
+    highlightEl.innerHTML = buildHighlightedHtml(text, ranges);
+
+    if (!matches.length) {
+      statPill.className = 'pill';
+      statPill.textContent = '0 correspondências';
+      matchContainer.innerHTML = '<p class="empty-hint">Nenhuma correspondência no texto.</p>';
+    } else {
+      statPill.className = 'pill ok';
+      statPill.textContent = matches.length + (matches.length === 1 ? ' correspondência' : ' correspondências');
+      matchContainer.innerHTML = '<div class="match-list">' + matches.map(function (m, i) { return renderMatchItem(i, m); }).join('') + '</div>';
+    }
+
+    var rep = replacementEl.value;
+    try {
+      var replRe = new RegExp(patternEl.value, getFlagString());
+      var result = text.replace(replRe, rep);
+      replaceOut.textContent = result;
+      replaceBlock.style.display = 'block';
+    } catch (e) {
+      replaceOut.textContent = '';
+      replaceBlock.style.display = 'none';
+    }
+  }
+
+  ['input', 'change'].forEach(function (ev) {
+    patternEl.addEventListener(ev, run);
+    sampleEl.addEventListener(ev, run);
+    replacementEl.addEventListener(ev, run);
+  });
+  for (var fid in flagIds) {
+    document.getElementById(flagIds[fid]).addEventListener('change', run);
+  }
+
+  document.getElementById('copyPattern').addEventListener('click', function () {
+    copyText(patternEl.value, 'Padrão copiado');
+  });
+  document.getElementById('copySample').addEventListener('click', function () {
+    copyText(sampleEl.value, 'Texto copiado');
+  });
+  document.getElementById('copyResult').addEventListener('click', function () {
+    var t = replaceOut.textContent || '';
+    copyText(t, 'Resultado copiado');
+  });
+
+  run();
+})();
+  </script>
+</body>
+</html>

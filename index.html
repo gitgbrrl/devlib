@@ -1,0 +1,737 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevLib - Portfolio</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            slate: { 850: '#151f32', 950: '#060B14' }, // Uma base ainda mais profunda que realça as cores
+          },
+          animation: {
+            'gradient-x': 'gradient-x 15s ease infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            'gradient-x': {
+              '0%, 100%': {
+                'background-size': '200% 200%',
+                'background-position': 'left center'
+              },
+              '50%': {
+                'background-size': '200% 200%',
+                'background-position': 'right center'
+              },
+            },
+            'float': {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-5px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Base leve para customização de scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.3);
+      border-radius: 10px;
+      border: 2px solid #060B14;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(139, 92, 246, 0.6);
+    }
+
+    /* Otimização de performance */
+    .transform-gpu-fast {
+      transform: translateZ(0);
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .hide-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hide-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<!-- FUNDO COM GRADIENTE VIBRANTE (mas pesado apenas na primeira renderização, leve depois) -->
+
+<body
+  class="bg-[#040811] text-slate-100 font-sans h-screen w-screen overflow-hidden antialiased selection:bg-fuchsia-500 selection:text-white">
+
+  <!-- LUZEIROS VIBRANTES DE FUNDO -->
+  <div
+    class="fixed top-0 left-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none transform-gpu-fast">
+  </div>
+  <div
+    class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-fuchsia-600/10 rounded-full blur-[120px] pointer-events-none transform-gpu-fast">
+  </div>
+
+  <div class="flex h-screen w-full relative z-10">
+
+    <!-- OVERLAY MOBILE -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-950/80 z-40 hidden md:hidden transition-opacity"
+      onclick="closeSidebar()"></div>
+
+    <!-- SIDEBAR COM DETALHE DE BORDA COLORIDA EM CIMA -->
+    <aside id="sidebar"
+      class="fixed md:static inset-y-0 left-0 w-64 bg-slate-900/95 border-r border-slate-800/60 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out z-50">
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-purple-500 to-fuchsia-500"></div>
+      <!-- LOGO -->
+      <div class="h-[70px] flex items-center px-6 border-b border-slate-800/60 shrink-0">
+        <div
+          class="font-extrabold text-2xl tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 flex items-center gap-2 drop-shadow-md">
+          <i class="ri-braces-fill text-fuchsia-400"></i> DevLib
+        </div>
+      </div>
+
+      <!-- NAV -->
+      <nav class="flex-1 py-6 px-4 overflow-y-auto w-full hide-scroll">
+        <div
+          class="text-[0.65rem] text-slate-500 font-bold uppercase tracking-widest px-2 pb-3 flex items-center gap-2">
+          <i class="ri-apps-line text-blue-400/50"></i> Menu Principal
+        </div>
+
+        <button id="nav-home" onclick="showView('home')"
+          class="w-full text-left flex items-center gap-3 px-3 py-2.5 mb-1.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all duration-200 group active-nav">
+          <div
+            class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-blue-500/20 flex items-center justify-center transition-colors">
+            <i class="ri-home-5-line text-[1.1rem] text-slate-400 group-hover:text-blue-400 transition-colors"></i>
+          </div>
+          Início
+        </button>
+
+        <button id="nav-all" onclick="showView('all')"
+          class="w-full text-left flex items-center gap-3 px-3 py-2.5 mb-1.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all duration-200 group">
+          <div
+            class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-purple-500/20 flex items-center justify-center transition-colors">
+            <i class="ri-function-line text-[1.1rem] text-slate-400 group-hover:text-purple-400 transition-colors"></i>
+          </div>
+          Biblioteca
+          <span id="totalBadge"
+            class="ml-auto bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white text-[0.65rem] font-bold px-2 py-0.5 rounded-full shadow-lg shadow-purple-500/30">0</span>
+        </button>
+
+        <button id="nav-favs" onclick="showView('favs')"
+          class="w-full text-left flex items-center gap-3 px-3 py-2.5 mb-1.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-slate-800 transition-all duration-200 group">
+          <div
+            class="w-8 h-8 rounded-lg bg-slate-800 group-hover:bg-pink-500/20 flex items-center justify-center transition-colors">
+            <i class="ri-heart-3-line text-[1.1rem] text-slate-400 group-hover:text-pink-400 transition-colors"></i>
+          </div>
+          Favoritos
+          <span id="favBadge"
+            class="ml-auto bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[0.65rem] font-bold px-2 py-0.5 rounded-full shadow-lg shadow-pink-500/30 hidden">0</span>
+        </button>
+
+        <div class="w-full h-px bg-gradient-to-r from-transparent via-slate-800 to-transparent my-6"></div>
+
+        <div
+          class="text-[0.65rem] text-slate-500 font-bold uppercase tracking-widest px-2 pb-3 flex items-center gap-2">
+          <i class="ri-price-tag-3-line text-cyan-400/50"></i> Filtros
+        </div>
+        <div id="catNav" class="w-full"></div>
+      </nav>
+
+      <!-- FOOTER SIDEBAR -->
+      <div class="p-4 border-t border-slate-800/60 text-center">
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/50 border border-slate-700/50 text-[0.65rem] font-medium text-slate-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistema Online
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 flex flex-col min-w-0 relative bg-transparent">
+
+      <!-- TOPBAR -->
+      <header
+        class="h-[70px] shrink-0 border-b border-white/5 flex items-center px-4 md:px-8 z-30 justify-between bg-slate-900/50">
+        <div class="flex items-center gap-3">
+          <button
+            class="md:hidden w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center hover:bg-slate-700 transition-colors"
+            onclick="toggleSidebar()">
+            <i class="ri-menu-4-line text-xl"></i>
+          </button>
+        </div>
+
+        <div class="relative w-full max-w-lg mx-auto">
+          <i class="ri-search-line absolute left-4 top-1/2 -translate-y-1/2 text-cyan-500"></i>
+          <input type="text" id="searchInput" placeholder="O que você está procurando?" autocomplete="off"
+            oninput="handleSearch(this.value)"
+            class="w-full bg-slate-950/50 border border-slate-800 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/50 rounded-full text-slate-100 text-sm py-2.5 pl-11 pr-4 outline-none transition-all duration-300 placeholder:text-slate-600">
+          <!-- DROPDOWN -->
+          <div id="searchDrop"
+            class="absolute top-full left-0 right-0 mt-3 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden hidden z-50">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="showToast('Tudo em dia! Nenhuma novidade no momento.')" class="relative w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors flex items-center justify-center group shadow-sm" title="Notificações e Novidades">
+            <i class="ri-notification-3-line text-lg group-hover:rotate-12 transition-transform"></i>
+            <span class="absolute top-2 right-2.5 w-2 h-2 bg-fuchsia-500 rounded-full border border-slate-800 animate-pulse shadow-[0_0_8px_rgba(217,70,239,0.8)]"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT -->
+      <div id="contentArea" class="flex-1 overflow-y-auto p-5 md:p-10 pb-32 md:pb-12 scroll-smooth"></div>
+    </main>
+  </div>
+
+  <!-- BOTTOM NAV MOBILE -->
+  <div
+    class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 border-t border-slate-800/80 h-[72px] z-[60] flex items-center px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-15px_30px_rgba(0,0,0,0.5)]">
+    <button id="bn-home" onclick="showView('home')"
+      class="flex-1 flex flex-col items-center justify-center gap-1.5 text-slate-500 transition-colors group">
+      <div class="relative">
+        <i
+          class="ri-home-5-line text-[1.4rem] group-[.active]:text-blue-400 group-[.active]:drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"></i>
+      </div>
+      <span class="text-[0.65rem] font-bold group-[.active]:text-blue-400">Início</span>
+    </button>
+    <button id="bn-all" onclick="showView('all')"
+      class="flex-1 flex flex-col items-center justify-center gap-1.5 text-slate-500 transition-colors group">
+      <div class="relative">
+        <i
+          class="ri-function-line text-[1.4rem] group-[.active]:text-purple-400 group-[.active]:drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]"></i>
+      </div>
+      <span class="text-[0.65rem] font-bold group-[.active]:text-purple-400">Biblioteca</span>
+    </button>
+    <button id="bn-favs" onclick="showView('favs')"
+      class="flex-1 flex flex-col items-center justify-center gap-1.5 text-slate-500 transition-colors group">
+      <div class="relative">
+        <i
+          class="ri-heart-3-line text-[1.4rem] group-[.active]:text-pink-400 group-[.active]:drop-shadow-[0_0_8px_rgba(236,72,153,0.6)]"></i>
+      </div>
+      <span class="text-[0.65rem] font-bold group-[.active]:text-pink-400">Favoritos</span>
+    </button>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modalOverlay"
+    class="fixed inset-0 bg-[#060B14]/90 z-[1000] hidden items-end md:items-center justify-center p-0 md:p-6 transition-opacity">
+    <div id="modal"
+      class="bg-slate-900 border md:border-slate-700/50 border-b-0 w-full max-w-2xl md:rounded-3xl rounded-t-[2rem] overflow-hidden transform transition-transform shadow-[0_30px_60px_rgba(0,0,0,0.6)] max-h-[90vh] flex flex-col relative transform-gpu-fast">
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"
+    class="fixed bottom-[90px] md:bottom-12 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-slate-800 border border-slate-700 text-slate-100 px-6 py-3 rounded-full shadow-[0_10px_25px_rgba(0,0,0,0.5)] font-bold text-sm transition-all duration-300 opacity-0 pointer-events-none z-[2000] translate-y-6">
+    <i class="ri-checkbox-circle-fill text-emerald-400 text-xl"></i> <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    /* ─── DADOS ─── */
+    const PROJECTS = [
+      { id: 1, name: "WarmOS", desc: "Sistema operacional simulado no navegador, com área de trabalho, apps, menu iniciar e muito mais.", cat: "Simulação", tags: ["Simulação", "Desktop"], date: "2026-03-02", emoji: "💻", color: "tool", url: "sistema.html" },
+      { id: 2, name: "Máquina de Ritmo", desc: "Crie batidas e ritmos com uma drum machine interativa.", cat: "Música", tags: ["Música", "Ritmo"], date: "2026-03-02", emoji: "🥁", color: "utilidade", url: "bateria.html" },
+      { id: 3, name: "Círculo Perfeito", desc: "Desenhe o círculo mais perfeito que conseguir e veja sua pontuação.", cat: "Jogos", tags: ["Jogo", "Desenho"], date: "2026-03-02", emoji: "⭕", color: "jogo", url: "circle.html" },
+      { id: 4, name: "Trivia", desc: "Teste seus conhecimentos com perguntas de múltipla escolha em 12 categorias.", cat: "Jogos", tags: ["Quiz", "Conhecimento"], date: "2026-03-02", emoji: "🧠", color: "jogo", url: "trivia.html" },
+      { id: 5, name: "Charadas de Emoji", desc: "Descubra ditados e expressões brasileiras a partir de emojis.", cat: "Jogos", tags: ["Charada", "Emoji"], date: "2026-03-02", emoji: "🤔", color: "jogo", url: "charada.html" },
+      { id: 6, name: "Duolingo", desc: "Aprenda inglês ou Python no estilo Duolingo.", cat: "Educação", tags: ["Idiomas", "Python"], date: "2026-03-02", emoji: "🦉", color: "tool", url: "duolingo.html" },
+      { id: 7, name: "Organização Escolar", desc: "Matérias e conteúdos para organização de estudos.", cat: "Educação", tags: ["Estudos", "Organização"], date: "2026-03-02", emoji: "📚", color: "tool", url: "material.html" },
+      { id: 8, name: "A vida em semanas", desc: "Visualize sua vida em semanas e reflita sobre a passagem do tempo.", cat: "Reflexão", tags: ["Reflexão", "Tempo"], date: "2026-03-02", emoji: "🗓️", color: "utilidade", url: "year.html" },
+      { id: 9, name: "Calculadora", desc: "Calculadora com vários estilos: skeumorphism, neumorphism, iPhone, Google, Doodle.", cat: "Ferramentas", tags: ["Calculadora", "UI"], date: "2026-03-02", emoji: "🧮", color: "tool", url: "calculadora.html" },
+      { id: 10, name: "Kindle", desc: "Loja e biblioteca de livros em PDF. Adicione à estante e leia no navegador.", cat: "Ferramentas", tags: ["Livros", "PDF"], date: "2026-03-02", emoji: "📖", color: "tool", url: "kindle.html" },
+      { id: 11, name: "NotesHub", desc: "Aplicativo de notas com suporte a Markdown, cores, exportação e modo escuro.", cat: "Produtividade", tags: ["Notas", "Markdown"], date: "2026-03-02", emoji: "✎", color: "tool", url: "notes.html" },
+      { id: 12, name: "QuizShow", desc: "Quiz interativo estilo Kahoot com timer, pontuação, ranking local e feedback visual.", cat: "Jogos", tags: ["Quiz", "Kahoot", "Interativo"], date: "2026-03-02", emoji: "🎯", color: "jogo", url: "kahoot.html" },
+      { id: 13, name: "Metrônomo", desc: "Metronomo futurista com LEDs neon, tap tempo, compassos, subdivisão e 6 tipos de som.", cat: "Música", tags: ["Metrônomo", "Ritmo", "Audio"], date: "2026-03-02", emoji: "⌛", color: "utilidade", url: "metronome.html" },
+      { id: 14, name: "Loja AURA", desc: "Loja moderna com carrinho, favoritos, filtros por categoria e busca.", cat: "Ferramentas", tags: ["Loja", "E-commerce", "Carrinho"], date: "2026-03-02", emoji: "🛒", color: "tool", url: "loja.html" },
+      { id: 15, name: "Finance", desc: "Finanças pessoais: visão geral, transações, orçamentos, potes e contas recorrentes.", cat: "Ferramentas", tags: ["Finanças", "Orçamento", "Potes"], date: "2026-03-12", emoji: "💰", color: "financas", url: "finance.html" },
+      { id: 16, name: "Adivinhe o Número", desc: "Escolha um número de 1 a 10 e descubra o número secreto.", cat: "Jogos", tags: ["Jogo", "Números", "Estatísticas"], date: "2026-03-12", emoji: "🎯", color: "jogo", url: "adivinhar.html" },
+      { id: 17, name: "Contador de Caracteres", desc: "Analise caracteres, palavras e frases em tempo real.", cat: "Ferramentas", tags: ["Texto", "Caracteres", "Palavras"], date: "2026-03-14", emoji: "📝", color: "tool", url: "contador.html" },
+      { id: 18, name: "Splitter", desc: "Calculadora de gorjetas: divida a conta, escolha a porcentagem e o número de pessoas.", cat: "Ferramentas", tags: ["Gorjeta", "Calculadora", "UI"], date: "2026-03-14", emoji: "💵", color: "tool", url: "splitter.html" },
+      { id: 19, name: "Dicionário", desc: "Pesquise definições em inglês com a Free Dictionary API.", cat: "Ferramentas", tags: ["Dicionário", "API", "Idiomas"], date: "2026-03-14", emoji: "📖", color: "tool", url: "dicionario.html" },
+      { id: 20, name: "Gerador de Senhas", desc: "Gere senhas com tamanho e opções configuráveis.", cat: "Ferramentas", tags: ["Senha", "Segurança", "Gerador"], date: "2026-03-14", emoji: "🔐", color: "tool", url: "geradorsenhas.html" },
+      { id: 21, name: "Social Media Dashboard", desc: "Dashboard de redes sociais com tema claro/escuro.", cat: "Ferramentas", tags: ["Dashboard", "API", "Redes sociais"], date: "2026-03-15", emoji: "📊", color: "tool", url: "social-dashboard.html" },
+      { id: 73, name: "Leitura Rápida (RSVP)", desc: "Leitor de texto de alta velocidade usando a técnica RSVP para foco e agilidade.", cat: "Ferramentas", tags: ["Leitura", "RSVP", "Foco"], date: "2026-03-16", emoji: "⚡", img: "img/leitura.png", color: "tool", url: "leiturarsvp.html" },
+      { id: 74, name: "Leitura em Voz (TTS)", desc: "Transforme textos e PDFs em áudio com vozes naturais e controle total de velocidade.", cat: "Ferramentas", tags: ["TTS", "Áudio", "PDF", "Acessibilidade"], date: "2026-03-16", emoji: "🔊", img: "img/leitura.png", color: "tool", url: "audiorsvp.html" },
+      { id: 75, name: "BetMax Casino", desc: "Simulação de cassino no navegador: slots, roleta, crash, dice, mines e mais — diversão sem dinheiro real.", cat: "Jogos", tags: ["Cassino", "Simulação", "Apostas"], date: "2026-03-16", emoji: "🎰", color: "jogo", url: "cassinobet.html" },
+      { id: 22, name: "Simulador de ordenação", desc: "Bubble, selection, insertion, merge e quick sort com barras no canvas.", cat: "Educação", tags: ["Algoritmos", "Visualização", "Ordenação"], date: "2026-03-19", emoji: "📶", color: "educacao", url: "sort.html" },
+      { id: 23, name: "Frases motivacionais", desc: "Gere frases inspiradoras, copie ou partilhe.", cat: "Reflexão", tags: ["Motivação", "Frases", "Bem-estar"], date: "2026-03-20", emoji: "✨", color: "utilidade", url: "frases.html" },
+      { id: 24, name: "Gerador de usernames", desc: "Crie nicks e usernames com estilos, separadores e opções.", cat: "Ferramentas", tags: ["Username", "Nick", "Redes sociais"], date: "2026-03-20", emoji: "👤", color: "tool", url: "username.html" },
+      { id: 25, name: "Simulador de chuva", desc: "Simulação visual de chuva no navegador. Ambiente relaxante.", cat: "Reflexão", tags: ["Chuva", "Ambiente", "Visual"], date: "2026-03-21", emoji: "🌧️", color: "utilidade", url: "chuva.html" },
+      { id: 26, name: "Organizador semanal", desc: "Planeie a sua semana: vista por dias, tarefas e rotina.", cat: "Produtividade", tags: ["Semana", "Agenda", "Organização"], date: "2026-03-21", emoji: "📅", color: "tool", url: "organizador.html" },
+      { id: 27, name: "Jogo de digitação", desc: "Quanto mais rápido você digita, mais acelera o ritmo.", cat: "Jogos", tags: ["Digitação", "Velocidade", "Teclado"], date: "2026-03-24", emoji: "⌨️", color: "jogo", url: "digitar.html" },
+      { id: 28, name: "Conversor de unidades", desc: "Converta tempo, distância, massa, temperatura e mais.", cat: "Ferramentas", tags: ["Unidades", "Conversão", "Medidas"], date: "2026-03-24", emoji: "📐", color: "tool", url: "conversor.html" },
+      { id: 29, name: "Cronômetro e timer", desc: "Cronômetro com centésimos, timer regressivo, presets e alarme.", cat: "Ferramentas", tags: ["Cronômetro", "Timer", "Alarme"], date: "2026-03-24", emoji: "⏱️", color: "tool", url: "cronometro.html" },
+      { id: 30, name: "Visualizador de áudio", desc: "Espectro no canvas: barras, onda, circular, temas ajustáveis.", cat: "Música", tags: ["Áudio", "Visualização", "Web Audio"], date: "2026-03-24", emoji: "🎵", color: "utilidade", url: "audio.html" },
+      { id: 31, name: "Editor Markdown", desc: "Editor com preview em tempo real, toolbar, busca e exportação.", cat: "Ferramentas", tags: ["Markdown", "Editor", "Preview"], date: "2026-03-24", emoji: "📝", color: "tool", url: "markdown.html" },
+      { id: 32, name: "Gerador de pessoas", desc: "Nome, documentos fictícios, contato e endereço para testes.", cat: "Ferramentas", tags: ["Dados fictícios", "Testes", "Gerador"], date: "2026-03-24", emoji: "🧑‍💼", color: "tool", url: "gerador.html" },
+      { id: 33, name: "Verificador de senha", desc: "Veja a porcentagem, nível e o que falta para ficar mais segura.", cat: "Ferramentas", tags: ["Senha", "Segurança", "Análise"], date: "2026-03-24", emoji: "🔍", color: "tool", url: "verificador-senha.html" },
+      { id: 34, name: "Pixel Art", desc: "Editor de pixel art: camadas, paletas, lápis, borracha, formas e exportação PNG.", cat: "Design", tags: ["Pixel art", "Desenho", "Canvas"], date: "2026-03-25", emoji: "🎨", color: "tool", url: "pixelart.html" },
+      { id: 35, name: "Gerador de componentes", desc: "Monte botões e cards com cores, links e estilo; exporte HTML, incorpore no seu site ou salve em JSON.", cat: "Design", tags: ["UI", "Botão", "Card", "Exportar"], date: "2026-03-25", emoji: "🧩", color: "tool", url: "componentes.html" },
+      { id: 36, name: "Simulador de peso ideal (IMC)", desc: "Calcule o IMC, veja a classificação OMS e a faixa de peso saudável para sua altura.", cat: "Saúde", tags: ["IMC", "Saúde", "Calculadora"], date: "2026-03-26", emoji: "⚖️", color: "tool", url: "imc.html" },
+      { id: 37, name: "Simulador de consumo de água", desc: "Meta em ml, garrafa animada, porcentagem, atalhos e parabéns ao bater a meta.", cat: "Saúde", tags: ["Água", "Hidratação", "Saúde"], date: "2026-03-26", emoji: "💧", color: "tool", url: "agua.html" },
+      { id: 38, name: "Calculadora de notas escolares", desc: "Boletim por trimestre ou provas (P1, P2, somativa); nota mínima ajustável e o que falta para passar.", cat: "Educação", tags: ["Notas", "Média", "Escola"], date: "2026-03-26", emoji: "📊", color: "educacao", url: "notas.html" },
+      { id: 39, name: "Simulador de gasto mensal", desc: "Renda, gastos por categoria, saldo em tempo real, gráfico de barras e dados salvos no navegador.", cat: "Ferramentas", tags: ["Finanças", "Orçamento", "Gastos"], date: "2026-03-26", emoji: "💳", color: "financas", url: "gastos.html" },
+      { id: 40, name: "Gerador de QR Code", desc: "QR estilizado offline: site, Wi‑Fi, vCard, geo, cores, cantos, logo e exportação PNG/SVG.", cat: "Ferramentas", tags: ["QR", "Offline", "Design"], date: "2026-03-29", emoji: "▣", color: "tool", url: "qrcode.html" },
+      { id: 41, name: "Link na bio", desc: "Página estilo Linktree: links com ícone, cores, animações, logo e perfil; exporte HTML e guarde predefinições no navegador.", cat: "Ferramentas", tags: ["Linktree", "Redes sociais", "Exportar"], date: "2026-03-29", emoji: "🔗", color: "tool", url: "linkbio.html" },
+      { id: 42, name: "Gerador de currículo", desc: "Monte seu currículo com formulário, pré-visualize, copie ou imprima; analise um texto colado com pontuação heurística e sugestões.", cat: "Ferramentas", tags: ["Currículo", "RH", "Carreira"], date: "2026-03-29", emoji: "📄", color: "tool", url: "curriculo.html" },
+      { id: 43, name: "Gerador de cores", desc: "Converta e copie cores em HEX, RGB e HSL com seletor integrado.", cat: "Design", tags: ["Cores", "HEX", "RGB", "HSL", "Design"], date: "2026-03-29", emoji: "🌈", color: "tool", url: "geradorcores.html" },
+      { id: 44, name: "Gerador de Lorem Ipsum", desc: "Gere texto placeholder em palavras, frases, parágrafos ou caracteres; opção de início clássico e copiar rápido.", cat: "Ferramentas", tags: ["Texto", "Lorem", "Placeholder"], date: "2026-03-29", emoji: "📜", color: "tool", url: "lorem.html" },
+      { id: 45, name: "Calculadora de viagens", desc: "Distância, consumo (km/L ou L/100 km), preço do litro: estime litros e custo total do trajeto.", cat: "Ferramentas", tags: ["Viagem", "Combustível", "Calculadora"], date: "2026-03-29", emoji: "🚗", color: "tool", url: "viagens.html" },
+      { id: 46, name: "Tradutor de código Morse", desc: "Texto para Morse com som ITU, decodifique Morse de volta; acentos viram letra base.", cat: "Ferramentas", tags: ["Morse", "Áudio", "Texto"], date: "2026-03-29", emoji: "📻", color: "tool", url: "morse.html" },
+      { id: 47, name: "Rastreador de humor diário", desc: "Emoji e observação por dia, gráfico semanal e calendário com mês e ano; dados no navegador.", cat: "Saúde", tags: ["Humor", "Calendário", "Bem-estar"], date: "2026-03-29", emoji: "📅", color: "tool", url: "humormensal.html" },
+      { id: 48, name: "Tabela periódica", desc: "Grade interativa dos 118 elementos: nomes em português, massa atômica, categorias com cores; busca e painel ao clicar.", cat: "Educação", tags: ["Química", "Tabela periódica", "Educação"], date: "2026-03-29", emoji: "🧪", color: "educacao", url: "tabelaperiodica.html" },
+      { id: 49, name: "Quiz de bandeiras", desc: "Três níveis com 50 países cada: bandeira em SVG, nome mascarado, até 3 revelações de letra e pontuação por dicas.", cat: "Educação", tags: ["Geografia", "Bandeiras", "Quiz"], date: "2026-03-29", emoji: "🏳️", color: "educacao", url: "quizbandeira.html" },
+      { id: 50, name: "Quiz de matemática", desc: "Expressões geradas ao acaso: adição, subtração, multiplicação e divisão inteira; escolhe dificuldade e número de questões.", cat: "Educação", tags: ["Matemática", "Quiz", "Operações"], date: "2026-03-30", emoji: "🔢", color: "educacao", url: "quizmatematica.html" },
+      { id: 51, name: "Simulador de bateria", desc: "Estima tempo de carga a partir da % atual e alvo, watts do carregador e capacidade (mAh); mostra potência média efetiva e mAh por minuto.", cat: "Ferramentas", tags: ["Bateria", "Carregamento", "Estimativa"], date: "2026-03-30", emoji: "🔋", color: "tool", url: "simuladorbateria.html" },
+      { id: 52, name: "Análise de WiFi", desc: "Simula tempo de transferência (MB/GB e Mbps) e mostra online, Network Information API e latência HTTP; visual moderno.", cat: "Ferramentas", tags: ["WiFi", "Rede", "Internet", "Velocidade"], date: "2026-03-30", emoji: "📶", color: "tool", url: "wifi.html" },
+      { id: 53, name: "Piano virtual", desc: "Oitava cromática com teclas estilo piano, som Web Audio (ADSR + harmónicos) e teclado do PC (Z–M, pretas S D G H J); oitava com [ ] ou botões.", cat: "Música", tags: ["Piano", "Web Audio", "Teclado", "Instrumento"], date: "2026-03-30", emoji: "🎹", color: "utilidade", url: "piano.html" },
+      { id: 54, name: "Visualizador de partículas", desc: "Canvas interativo: clique ou arraste para partículas e tons; escala musical, volume e densidade ajustáveis.", cat: "Música", tags: ["Partículas", "Canvas", "Web Audio", "Visual"], date: "2026-03-31", emoji: "✨", color: "utilidade", url: "particula.html" },
+      { id: 55, name: "SlideCraft", desc: "Monte e apresente slides no navegador.", cat: "Ferramentas", tags: ["Slides", "Apresentação", "HTML"], date: "2026-03-31", emoji: "📽️", color: "tool", url: "slidecraft.html" },
+      { id: 56, name: "Simulador de rotina", desc: "Distribua tempo disponível em blocos: barra proporcional, tempo livre ou excedente e resumo em percentagens.", cat: "Ferramentas", tags: ["Rotina", "Tempo", "Produtividade"], date: "2026-04-01", emoji: "⏳", color: "tool", url: "rotina.html" },
+      { id: 57, name: "Checklist", desc: "Tarefas com checkbox, progresso em % e lista guardada no navegador.", cat: "Produtividade", tags: ["Checklist", "Produtividade", "Tarefas"], date: "2026-04-03", emoji: "✅", color: "tool", url: "checklist.html" },
+      { id: 58, name: "Lista de mercado", desc: "Monte sua lista de compras, marque itens no carrinho e mantenha tudo salvo no navegador.", cat: "Ferramentas", tags: ["Mercado", "Lista", "Compras"], date: "2026-04-03", emoji: "🥬", color: "tool", url: "listamercado.html" },
+      { id: 59, name: "MindFlow", desc: "Flashcards com repetição espaçada: decks, importar/exportar JSON e níveis Difícil, Médio e Fácil.", cat: "Educação", tags: ["Flashcards", "Estudo", "Memorização", "MindFlow"], date: "2026-04-04", emoji: "🃏", color: "educacao", url: "flashcards.html" },
+      { id: 60, name: "Cronômetro de Academia", desc: "Timer para treino: séries, descanso e fluxo entre telas para acompanhar o treino na academia.", cat: "Ferramentas", tags: ["Academia", "Treino", "Cronômetro"], date: "2026-04-06", emoji: "🏋️", color: "tool", url: "academia.html" },
+      { id: 61, name: "MovieCinema", desc: "Lista pessoal de filmes com TMDB: já vi / quero ver, gêneros, ordenação e filtros; dados no navegador.", cat: "Ferramentas", tags: ["Filmes", "TMDB", "Lista"], date: "2026-04-06", emoji: "🎬", color: "tool", url: "filmes.html" },
+      { id: 62, name: "PDFTask", desc: "Visualize, junte, separe e converta PDFs no navegador — processamento local, sem enviar arquivos a servidores.", cat: "Ferramentas", tags: ["PDF", "Privacidade", "Ferramentas"], date: "2026-04-08", emoji: "📄", color: "tool", url: "pdftask.html" },
+      { id: 63, name: "ImageForge", desc: "Editor de imagens no navegador: crop, ajustes, filtros, zoom, rotação e exportação — tudo no seu dispositivo.", cat: "Design", tags: ["Imagem", "Editor", "Canvas", "Privacidade"], date: "2026-04-08", emoji: "🖼️", color: "tool", url: "imagem.html" },
+      { id: 64, name: "Pomodoro Focus", desc: "Timer Pomodoro com ciclos automáticos: foco, pausa curta e pausa longa configurável.", cat: "Produtividade", tags: ["Pomodoro", "Foco", "Timer", "Produtividade"], date: "2026-04-09", emoji: "🍅", color: "tool", url: "pomodoro.html" },
+      { id: 65, name: "Preview HTML", desc: "Cole ou escreva HTML e veja o preview ao vivo; alterne entre código, split e preview só.", cat: "Ferramentas", tags: ["HTML", "Preview", "Editor"], date: "2026-04-09", emoji: "🌐", color: "tool", url: "previewhtml.html" },
+      { id: 66, name: "Testador de Regex", desc: "Teste expressões JavaScript: flags, grupos, substituição com $1 e $&, destaque no texto e lista de correspondências.", cat: "Ferramentas", tags: ["Regex", "Texto", "Desenvolvimento"], date: "2026-04-09", emoji: "🔍", color: "tool", url: "regex.html" },
+      { id: 67, name: "Simulador de fontes", desc: "Preview de texto com famílias Google e sistema; ajuste peso, tamanho, entrelinha e copie o CSS ou o texto.", cat: "Design", tags: ["Tipografia", "CSS", "Preview"], date: "2026-04-09", emoji: "Aa", color: "tool", url: "fontes.html" },
+      { id: 68, name: "Campo Minado", desc: "Campo minado clássico com três dificuldades, corda, bandeiras e melhor tempo salvo no navegador.", cat: "Jogos", tags: ["Campo minado", "Jogo", "Recorde"], date: "2026-04-10", emoji: "💣", color: "jogo", url: "campominado.html" },
+      { id: 69, name: "Lights Out", desc: "Puzzle clássico: apague todas as luzes clicando nos LEDs (cada clique inverte a cruz).", cat: "Jogos", tags: ["Puzzle", "LED", "Lógica"], date: "2026-04-10", emoji: "💡", color: "jogo", url: "light.html" },
+      { id: 70, name: "BizEmpire - BETA", desc: "Simulador tycoon idle: 12 empresas, árvore de tecnologia em canvas, impostos, inflação, ações, prestígio e modo offline.", cat: "Jogos", tags: ["Tycoon", "Idle", "Estratégia"], date: "2026-04-10", emoji: "🏢", color: "jogo", url: "bizempire.html" },
+      { id: 71, name: "Quiz de Programação", desc: "Quiz interativo de Frontend (HTML, CSS e JS) com dificuldades e explicações.", cat: "Educação", tags: ["Quiz", "Frontend", "Programação"], date: "2026-04-12", emoji: "💻", color: "educacao", url: "quizprograma.html" },
+      { id: 72, name: "Simulador Lunar", desc: "Simulador com fases da lua e geometria matemática para descobrir o formato real da iluminação lunar em qualquer data.", cat: "Educação", tags: ["Lua", "Astronomia", "Matemática"], date: "2026-04-12", emoji: "🌖", color: "educacao", url: "lunar.html" }
+    ];
+
+    /* ─── CORES & GRADIENTES VIBRANTES ─── */
+    const COLOR_MAP = {
+      tool: { bg: 'bg-cyan-500/10', bgHover: 'group-hover:bg-cyan-500/20', border: 'border-cyan-500/30', borderHover: 'group-hover:border-cyan-400', text: 'text-cyan-400', iconBg: 'bg-cyan-900/40', gradient: 'from-cyan-600/20 to-blue-600/20' },
+      jogo: { bg: 'bg-amber-500/10', bgHover: 'group-hover:bg-amber-500/20', border: 'border-amber-500/30', borderHover: 'group-hover:border-amber-400', text: 'text-amber-400', iconBg: 'bg-amber-900/40', gradient: 'from-amber-600/20 to-orange-600/20' },
+      educacao: { bg: 'bg-emerald-500/10', bgHover: 'group-hover:bg-emerald-500/20', border: 'border-emerald-500/30', borderHover: 'group-hover:border-emerald-400', text: 'text-emerald-400', iconBg: 'bg-emerald-900/40', gradient: 'from-emerald-600/20 to-teal-600/20' },
+      utilidade: { bg: 'bg-purple-500/10', bgHover: 'group-hover:bg-purple-500/20', border: 'border-purple-500/30', borderHover: 'group-hover:border-purple-400', text: 'text-purple-400', iconBg: 'bg-purple-900/40', gradient: 'from-purple-600/20 to-fuchsia-600/20' },
+      financas: { bg: 'bg-rose-500/10', bgHover: 'group-hover:bg-rose-500/20', border: 'border-rose-500/30', borderHover: 'group-hover:border-rose-400', text: 'text-rose-400', iconBg: 'bg-rose-900/40', gradient: 'from-rose-600/20 to-pink-600/20' }
+    };
+    const getCol = (c) => COLOR_MAP[c] || COLOR_MAP.utilidade;
+    function formatDate(d) {
+      if (!d) return '';
+      // Separamos explicitamente no formato YYYY-MM-DD para evitar o famoso "bug de fuso horário" (Timezone Offset)
+      // Onde o JS converte '2026-03-02' para UTC-3 (America/Sao_Paulo) e retrocede para 21:00 do dia 1.
+      const partes = d.split('T')[0].split('-');
+      if (partes.length >= 3) {
+        const y = parseInt(partes[0], 10);
+        const m = parseInt(partes[1], 10);
+        const day = parseInt(partes[2], 10);
+        const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        return `${day} ${months[m - 1]} ${y}`;
+      }
+      return d;
+    }
+
+    /* ─── LÓGICA PRINCIPAL ─── */
+    let FAVS = loadFavSet();
+    function loadFavSet() {
+      try { return new Set(JSON.parse(localStorage.getItem('devlib_fav') || '[]').map(Number)); }
+      catch (e) { return new Set(); }
+    }
+    function saveFavs() { localStorage.setItem('devlib_fav', JSON.stringify([...FAVS])); updateBadges(); }
+    function toggleFav(id, e) {
+      if (e) e.stopPropagation();
+      const n = Number(id);
+      if (FAVS.has(n)) { FAVS.delete(n); showToast('Removido dos favoritos'); }
+      else { FAVS.add(n); showToast('Salvo em Favoritos'); }
+      saveFavs();
+      renderAll_();
+      const mb = document.getElementById('modalFavBtn');
+      if (mb && Number(mb.dataset.id) === n) {
+        mb.innerHTML = FAVS.has(n) ? '<i class="ri-heart-3-fill"></i>' : '<i class="ri-heart-3-line"></i>';
+        mb.className = `w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border transition-colors ${FAVS.has(n) ? 'bg-pink-500/10 text-pink-500 border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)]' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-pink-400'}`;
+      }
+    }
+
+    function updateBadges() {
+      document.getElementById('totalBadge').textContent = PROJECTS.length;
+      const fw = document.getElementById('favBadge');
+      fw.textContent = FAVS.size;
+      fw.classList.toggle('hidden', FAVS.size === 0);
+    }
+
+    function buildCatNav() {
+      const cats = [...new Set(PROJECTS.map(p => p.cat))].sort();
+      const nav = document.getElementById('catNav');
+      nav.innerHTML = cats.map(c => `
+    <button onclick="showView('cat', '${c}')" class="w-full text-left px-4 py-2.5 mb-1.5 rounded-xl text-[0.8rem] font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition-colors flex items-center gap-3">
+      <div class="w-6 h-6 rounded-md bg-slate-800 flex items-center justify-center">
+        <i class="ri-price-tag-3-fill text-cyan-500/50"></i>
+      </div>
+      ${c}
+    </button>
+  `).join('');
+    }
+
+    let currentView = 'home';
+    let currentCat = null;
+
+    function updateMenuUI() {
+      const s = 'text-slate-400', sw = 'text-white', sb = 'bg-slate-800/80';
+
+      ['nav-home', 'nav-all', 'nav-favs'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove(sw, sb);
+          el.classList.add(s);
+
+          const idx = el.querySelector('div');
+          idx.classList.remove('bg-blue-500/20', 'bg-purple-500/20', 'bg-pink-500/20', 'shadow-md');
+
+          const ic = el.querySelector('i');
+          ic.classList.remove('text-blue-400', 'text-purple-400', 'text-pink-400');
+          ic.classList.add('text-slate-400');
+        }
+      });
+
+      const base = currentView === 'cat' ? 'all' : currentView;
+      const act = document.getElementById('nav-' + base);
+      if (act) {
+        act.classList.remove(s);
+        act.classList.add(sw, sb);
+
+        const idx = act.querySelector('div');
+        const ic = act.querySelector('i');
+        ic.classList.remove('text-slate-400');
+        if (base === 'home') { idx.classList.add('bg-blue-500/20'); ic.classList.add('text-blue-400'); }
+        if (base === 'all') { idx.classList.add('bg-purple-500/20'); ic.classList.add('text-purple-400'); }
+        if (base === 'favs') { idx.classList.add('bg-pink-500/20'); ic.classList.add('text-pink-400'); }
+      }
+
+      // mobile
+      ['bn-home', 'bn-all', 'bn-favs'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const bn = document.getElementById('bn-' + base);
+      if (bn) bn.classList.add('active');
+    }
+
+    function showView(v, c) {
+      currentView = v; currentCat = c;
+      closeSidebar();
+      updateMenuUI();
+      renderAll_();
+    }
+
+    function renderAll_() {
+      const a = document.getElementById('contentArea');
+      if (currentView === 'home') a.innerHTML = viewHome();
+      if (currentView === 'all') a.innerHTML = viewGrid('Todos os Projetos', PROJECTS);
+      if (currentView === 'favs') a.innerHTML = viewGrid('Favoritos', PROJECTS.filter(p => FAVS.has(p.id)), true);
+      if (currentView === 'cat') a.innerHTML = viewGrid(`Categoria: ${currentCat}`, PROJECTS.filter(p => p.cat === currentCat));
+    }
+
+    function viewHome() {
+      const rec = [62, 40, 20, 19].map(id => PROJECTS.find(p => p.id === id)).filter(Boolean);
+      // Data decrescente; no mesmo dia, ordem crescente de id (ex.: Leitura Rápida antes de Leitura em Voz)
+      const recen = PROJECTS.slice().sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id).slice(0, 6);
+
+      return `
+    <!-- HERO SECTION VIBRANTE -->
+    <div class="mb-10 bg-gradient-to-r from-blue-900/30 via-purple-900/30 to-fuchsia-900/30 rounded-3xl p-8 border border-white/5 relative overflow-hidden transform-gpu-fast">
+      <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNykiLz48L3N2Zz4=')] opacity-50"></div>
+      <div class="relative z-10 flex flex-col items-start gap-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full border border-white/10 text-xs font-bold text-white shadow-xl backdrop-blur-sm">
+          ✨ Coleção Atualizada
+        </div>
+        <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight drop-shadow-lg">
+          Bem-vindo ao <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-fuchsia-400">DevLib</span>.
+        </h1>
+        <p class="text-white/70 max-w-lg text-sm md:text-base font-medium">Explore um catálogo gigantesco de ${PROJECTS.length} projetos experimentais criados para demonstrar interfaces, lógicas de programação e utilitários úteis!</p>
+      </div>
+    </div>
+
+    <div class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-slate-100 flex items-center gap-2 drop-shadow-sm">
+          <i class="ri-fire-fill text-orange-500"></i> Em Destaque
+        </h2>
+      </div>
+      <div class="flex md:grid md:grid-cols-2 lg:grid-cols-4 overflow-x-auto hide-scroll -mx-5 px-5 md:mx-0 md:px-0 gap-5 snap-x">
+        ${rec.map(p => cardFull(p)).join('')}
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold text-slate-100 flex items-center gap-2"><i class="ri-flashlight-fill text-yellow-400"></i> Adicionados Recentemente</h2>
+        <button onclick="showView('all')" class="text-sm font-bold text-slate-400 hover:text-cyan-400 transition-colors flex items-center gap-1 group">Ver todos <i class="ri-arrow-right-line group-hover:translate-x-1 transition-transform"></i></button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${recen.map(p => rowCompact(p)).join('')}
+      </div>
+    </div>
+  `;
+    }
+
+    function viewGrid(title, list, isFav = false) {
+      let icon = '<i class="ri-apps-2-line text-purple-400"></i>';
+      if (isFav) icon = '<i class="ri-heart-3-fill text-pink-500"></i>';
+      if (currentView === 'cat') icon = '<i class="ri-price-tag-3-fill text-cyan-400"></i>';
+
+      const cnt = list.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">${list.map(p => cardGrid(p)).join('')}</div>` :
+        `<div class="text-center py-20 text-slate-500"><div class="w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-700/50"><i class="ri-ghost-line text-4xl opacity-50"></i></div> <span class="font-bold text-lg">Nenhum projeto encontrado.</span></div>`;
+
+      return `
+    <div class="mb-8 flex items-center justify-between bg-slate-900/40 p-4 rounded-2xl border border-white/5">
+      <h2 class="text-xl md:text-2xl font-black flex items-center gap-3">
+        ${currentView === 'cat' ? `<button onclick="showView('all')" class="mr-1 w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"><i class="ri-arrow-left-s-line text-xl"></i></button>` : ''}
+        <span class="flex items-center gap-2">${icon} ${title}</span>
+        <span class="text-xs font-black bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full ml-1">${list.length}</span>
+      </h2>
+    </div>
+    ${cnt}
+  `;
+    }
+
+    /* ─── COMPONENTES ESTILIZADOS E COLORIDOS ─── */
+    function cardFull(p) {
+      const c = getCol(p.color);
+      return `
+    <div onclick="openModal(${p.id})" class="min-w-[280px] md:min-w-0 snap-start bg-slate-900 border ${c.border} rounded-3xl overflow-hidden cursor-pointer group hover:-translate-y-2 hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] hover:${c.borderHover} transition-all duration-300 relative flex flex-col justify-end transform-gpu-fast">
+      <div class="absolute inset-0 bg-gradient-to-br ${c.gradient} opacity-40 group-hover:opacity-80 transition-opacity"></div>
+      
+      <!-- Visibilidade melhorada do Emoji no fundo cortado na direita -->
+      <div class="absolute -right-6 -bottom-6 opacity-40 group-hover:opacity-90 group-hover:scale-110 group-hover:-rotate-[15deg] transition-all duration-500 flex items-center justify-center text-[8rem] pointer-events-none drop-shadow-xl z-0">
+        ${p.img ? `<img src="${p.img}" class="w-48 h-48 object-contain">` : p.emoji}
+      </div>
+      
+      <div class="p-6 relative z-10 bg-gradient-to-t from-slate-950/95 via-slate-900/80 to-transparent pt-24 mt-6">
+        <span class="inline-block text-[0.6rem] font-bold uppercase tracking-widest px-2.5 py-1 border rounded-lg ${c.text} ${c.bg} shadow-sm mb-3 border-white/10 backdrop-blur-md">
+          <i class="ri-flashlight-fill"></i> ${p.cat}
+        </span>
+        <h3 class="text-xl font-bold text-white mb-2 group-hover:${c.text} transition-colors">${p.name}</h3>
+        <p class="text-sm text-slate-400 line-clamp-2 leading-relaxed">${p.desc}</p>
+      </div>
+    </div>
+  `;
+    }
+
+    function cardGrid(p) {
+      const faved = FAVS.has(p.id);
+      const c = getCol(p.color);
+      return `
+    <div onclick="openModal(${p.id})" class="relative bg-slate-900/30 border border-slate-800/60 rounded-[1.5rem] overflow-hidden cursor-pointer group hover:-translate-y-2 hover:shadow-[0_15px_40px_-15px_rgba(0,0,0,0.6)] ${faved ? `shadow-[0_0_15px_rgba(236,72,153,0.1)] border-pink-500/20` : `hover:border-slate-700/80`} transition-all duration-500 flex flex-col p-5 transform-gpu-fast">
+      
+      <!-- Fundo de glow difuso focado no emoji para quebrar a solidez -->
+      <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full blur-[50px] opacity-30 group-hover:opacity-60 transition-opacity bg-gradient-to-br ${c.gradient}"></div>
+      
+      <!-- Linha horizontal decorativa na base -->
+      <div class="absolute bottom-0 left-0 h-1 w-0 group-hover:w-full bg-gradient-to-r ${c.gradient} opacity-0 group-hover:opacity-100 transition-all duration-700 ease-out"></div>
+      
+      <div class="flex items-start justify-between relative z-10 mb-5">
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-4xl shadow-inner border border-white/5 bg-slate-800/40 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 backdrop-blur-md overflow-hidden">
+          ${p.img ? `<img src="${p.img}" class="w-full h-full object-cover">` : `<span class="drop-shadow-md">${p.emoji}</span>`}
+        </div>
+        
+        <button onclick="toggleFav(${p.id},event)" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-900/60 border border-white/5 text-lg transition-transform hover:scale-125 ${faved ? 'text-pink-500 drop-shadow-[0_0_8px_rgba(236,72,153,0.8)]' : 'text-slate-600 hover:text-pink-400'} backdrop-blur-sm">
+          <i class="${faved ? 'ri-heart-3-fill' : 'ri-heart-3-line'}"></i>
+        </button>
+      </div>
+
+      <div class="relative z-10 flex-1 flex flex-col">
+        <div class="mb-3">
+          <span class="inline-flex items-center gap-1 text-[0.55rem] font-black uppercase tracking-widest px-2.5 py-1 rounded-md border border-white/10 shadow-sm ${c.text} ${c.bg} backdrop-blur-md">
+            ${p.cat}
+          </span>
+        </div>
+        <h3 class="text-base font-bold text-white group-hover:${c.text} transition-colors leading-tight mb-2 drop-shadow-sm">${p.name}</h3>
+        <p class="text-[0.8rem] text-slate-400 line-clamp-3 leading-relaxed font-medium">${p.desc}</p>
+      </div>
+      
+      <div class="relative z-10 mt-4 flex items-center justify-between text-[0.65rem] text-slate-500 font-bold border-t border-white/5 pt-3">
+        <span class="flex items-center gap-1.5"><i class="ri-calendar-event-line"></i> ${formatDate(p.date)}</span>
+      </div>
+    </div>
+  `;
+    }
+
+    function rowCompact(p) {
+      const c = getCol(p.color);
+      const faved = FAVS.has(p.id);
+      return `
+    <div onclick="openModal(${p.id})" class="bg-slate-900/60 border border-slate-800 rounded-2xl flex items-center p-3 gap-4 cursor-pointer hover:bg-slate-800 hover:-translate-y-1 hover:${c.borderHover} hover:shadow-lg transition-all duration-300 group">
+      <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl shrink-0 ${c.bg} ${c.text} group-hover:scale-105 transition-transform border border-white/5 shadow-inner overflow-hidden">
+        ${p.img ? `<img src="${p.img}" class="w-full h-full object-cover">` : p.emoji}
+      </div>
+      <div class="flex-1 min-w-0 py-1">
+        <div class="font-bold text-slate-100 truncate text-[0.95rem] group-hover:${c.text} transition-colors">${p.name}</div>
+        <div class="text-[0.75rem] text-slate-400 truncate mt-0.5 flex items-center gap-2">
+          <span class="${c.text} font-bold opacity-80">${p.cat}</span> &bull; ${p.desc}
+        </div>
+      </div>
+    </div>
+  `;
+    }
+
+    /* ─── MODAL COLORIDO ─── */
+    function openModal(id) {
+      const p = PROJECTS.find(x => x.id == id); if (!p) return;
+      const faved = FAVS.has(id);
+      const c = getCol(p.color);
+
+      const tagsHtml = p.tags ? p.tags.map(t => `<span class="bg-slate-800/80 border border-slate-700/50 text-slate-300 text-[0.65rem] px-3 py-1 rounded-full font-bold uppercase tracking-wider drop-shadow-sm">${t}</span>`).join('') : '';
+
+      const m = document.getElementById('modal');
+      m.innerHTML = `
+    <div class="h-48 md:h-60 relative flex items-center justify-center overflow-hidden bg-gradient-to-br ${c.gradient}">
+      <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] opacity-30"></div>
+      
+      <button onclick="closeModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-black/40 border border-white/20 text-white flex items-center justify-center hover:bg-black/60 transition-colors z-20 backdrop-blur-sm">
+        <i class="ri-close-line text-xl"></i>
+      </button>
+      <div class="w-32 h-32 md:w-40 md:h-40 relative z-10 transform-gpu-fast drop-shadow-[0_20px_30px_rgba(0,0,0,0.5)] transform animate-float flex items-center justify-center">
+        ${p.img ? `<img src="${p.img}" class="w-full h-full object-contain">` : `<span class="text-[5rem] md:text-[6rem]">${p.emoji}</span>`}
+      </div>
+    </div>
+    
+    <div class="p-6 md:p-10 bg-slate-900 border-t border-slate-800 flex-1 relative z-10 rounded-t-[2.5rem] md:rounded-none -mt-6 md:mt-0 shadow-[0_-20px_40px_rgba(0,0,0,0.5)] md:shadow-none">
+      
+      <div class="flex items-center justify-between mb-4">
+        <span class="inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-widest px-3 py-1 rounded-md ${c.bg} ${c.text} border border-white/10">
+           <i class="ri-price-tag-3-fill"></i> ${p.cat}
+        </span>
+        <div class="flex items-center gap-2 text-[0.75rem] text-slate-500 font-bold bg-slate-800/50 px-3 py-1 rounded-full border border-slate-700/50">
+          <i class="ri-calendar-event-fill ${c.text}"></i> ${formatDate(p.date)}
+        </div>
+      </div>
+      
+      <h2 class="text-3xl md:text-4xl font-black text-white leading-tight mb-4 drop-shadow-sm">${p.name}</h2>
+      <p class="text-[1rem] text-slate-300 leading-relaxed mb-8 font-medium">${p.desc}</p>
+      
+      ${tagsHtml ? `<div class="flex flex-wrap gap-2 mb-10">${tagsHtml}</div>` : '<div class="mb-8"></div>'}
+      
+      <div class="flex gap-4">
+        <a href="${p.url}" class="flex-1 bg-gradient-to-r ${c.gradient.replace('/20', '/100').replace('/20', '/100')} hover:brightness-110 active:brightness-90 text-white text-base font-bold flex items-center justify-center gap-2 rounded-2xl py-4 transition-all shadow-lg border border-white/20">
+          Acessar Teste <i class="ri-rocket-line text-xl"></i>
+        </a>
+        <button id="modalFavBtn" data-id="${p.id}" onclick="toggleFav(${p.id},event)" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border transition-all ${faved ? 'bg-pink-500/10 text-pink-500 border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)] hover:bg-pink-500/20' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-pink-400 hover:bg-slate-700'}">
+          <i class="${faved ? 'ri-heart-3-fill' : 'ri-heart-3-line'}"></i>
+        </button>
+      </div>
+    </div>
+  `;
+      const bg = document.getElementById('modalOverlay');
+      bg.classList.remove('hidden'); bg.classList.add('flex');
+      setTimeout(() => {
+        bg.classList.add('opacity-100');
+        // Using a pop animation
+        m.classList.remove('translate-y-20', 'scale-90', 'opacity-0');
+        m.classList.add('translate-y-0', 'scale-100', 'opacity-100');
+      }, 10);
+    }
+
+    function closeModal() {
+      const bg = document.getElementById('modalOverlay');
+      const m = document.getElementById('modal');
+      bg.classList.remove('opacity-100');
+      m.classList.remove('translate-y-0', 'scale-100', 'opacity-100');
+      m.classList.add('translate-y-20', 'scale-90', 'opacity-0');
+      setTimeout(() => { bg.classList.remove('flex'); bg.classList.add('hidden'); m.innerHTML = ''; }, 300);
+    }
+    document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('modalOverlay')) closeModal(); });
+
+    /* ─── SIDEBAR ─── */
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      const isOpen = !sb.classList.contains('-translate-x-full');
+
+      if (isOpen) {
+        sb.classList.add('-translate-x-full');
+        ov.classList.remove('opacity-100');
+        setTimeout(() => ov.classList.add('hidden'), 300);
+      } else {
+        ov.classList.remove('hidden');
+        setTimeout(() => { ov.classList.add('opacity-100'); sb.classList.remove('-translate-x-full'); }, 10);
+      }
+    }
+    function closeSidebar() {
+      if (window.innerWidth < 768 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) toggleSidebar();
+    }
+
+    /* ─── BUSCA & TOAST ─── */
+    let sT;
+    function handleSearch(q) {
+      clearTimeout(sT);
+      const drop = document.getElementById('searchDrop');
+      if (!q.trim()) { drop.classList.add('hidden'); drop.innerHTML = ''; return; }
+      sT = setTimeout(() => {
+        const qs = q.toLowerCase();
+        const rr = PROJECTS.filter(p => p.name.toLowerCase().includes(qs) || p.desc.toLowerCase().includes(qs) || p.cat.toLowerCase().includes(qs)).slice(0, 5);
+
+        if (!rr.length) {
+          drop.innerHTML = `<div class="p-6 text-center text-slate-400 font-bold text-sm"><i class="ri-ghost-smile-line text-2xl block mb-2 text-slate-600"></i>Nada encontrado para "${q}"</div>`;
+        } else {
+          drop.innerHTML = `<div class="py-2 px-1">` + rr.map(p => {
+            const c = getCol(p.color);
+            return `
+        <div onclick="openModal(${p.id}); document.getElementById('searchDrop').classList.add('hidden'); document.getElementById('searchInput').value='';" class="px-4 py-3 mx-2 my-1 rounded-xl hover:bg-slate-800 flex items-center gap-4 cursor-pointer transition-colors group">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0 ${c.bg} border border-white/5 shadow-inner group-hover:scale-110 transition-transform overflow-hidden">
+            ${p.img ? `<img src="${p.img}" class="w-full h-full object-cover">` : p.emoji}
+          </div>
+          <div>
+            <div class="text-sm font-bold text-slate-200 group-hover:${c.text} transition-colors">${p.name}</div>
+            <div class="text-xs text-slate-500 truncate font-semibold">${p.cat}</div>
+          </div>
+        </div>
+      `}).join('') + `</div>`;
+        }
+        drop.classList.remove('hidden');
+      }, 150);
+    }
+    document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) document.getElementById('searchDrop').classList.add('hidden'); });
+
+    let tT;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-6');
+      clearTimeout(tT);
+      tT = setTimeout(() => t.classList.add('opacity-0', 'translate-y-6'), 2500);
+    }
+
+    buildCatNav();
+    updateBadges();
+    showView('home');
+  </script>
+</body>
+
+</html>

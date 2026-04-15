@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de fontes — DevLib</title>
+<link rel="shortcut icon" type="image/png" href="img/devlib.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Lato:wght@400;700&family=Merriweather:wght@400;700&family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#f4f5f9;--surface:#fff;--surface-soft:#f8f9fc;--border:#dfe3ee;--text:#1f2430;--muted:#677089;--accent:#5d6bff;--radius:14px}*{box-sizing:border-box;margin:0;padding:0}body{font-family:Outfit,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding:20px}.back-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:.9rem;font-weight:600;transition:border-color .2s,background .2s}.back-btn:hover{border-color:var(--accent);background:var(--surface-soft)}.wrap{max-width:1080px;margin:18px auto 0;display:flex;flex-direction:column;gap:16px}.title{font-size:clamp(1.45rem,3.2vw,1.85rem);letter-spacing:-.02em;font-weight:800;margin-bottom:4px}.subtitle{color:var(--muted);font-size:.95rem;line-height:1.45}.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}.card h2{font-size:.95rem;font-weight:700;margin-bottom:12px}.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:.82rem;font-weight:600;color:var(--muted)}.mono{font-family:JetBrains Mono,ui-monospace,monospace;font-size:.82rem;line-height:1.45;width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);color:var(--text);outline:none}.mono:focus{border-color:var(--accent)}textarea.mono{min-height:120px;resize:vertical}select.mono{cursor:pointer}.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.slider-row{display:grid;gap:6px}.slider-row .top{display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem;font-weight:600;color:var(--muted)}.slider-row .top output{font-family:JetBrains Mono,monospace;font-size:.78rem;color:var(--text)}input[type=range]{width:100%;accent-color:var(--accent)}.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}button{border:1px solid var(--border);background:var(--surface-soft);color:var(--text);border-radius:10px;padding:9px 12px;font-family:Outfit,sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;transition:border-color .2s,background .2s}button:hover{border-color:#c6ccdc;background:#f0f3fa}.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn-primary:hover{background:#4f5df4;border-color:#4f5df4}.preview-wrap{min-height:280px;border:1px dashed var(--border);border-radius:10px;padding:20px;background:var(--surface-soft);overflow:auto}#preview{white-space:pre-wrap;word-break:break-word}.css-box{margin-top:4px;font-family:JetBrains Mono,monospace;font-size:.75rem;line-height:1.5;padding:12px;border-radius:10px;border:1px solid var(--border);background:#fafbff;color:var(--text);overflow-x:auto;max-height:160px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}.hint{font-size:.78rem;color:var(--muted);margin-top:8px;line-height:1.4}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;padding:10px 18px;border-radius:10px;font-size:.86rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:100}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}@media (max-width:860px){.grid{grid-template-columns:1fr}.row-2{grid-template-columns:1fr}body{padding:14px}}</style></head><body>
+<a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+<div class="wrap"><header><h1 class="title">Simulador de fontes</h1><p class="subtitle">Ajuste família, peso e espaçamento; veja o preview e copie o texto ou o bloco CSS.</p></header>
+<div class="grid"><section class="card" aria-labelledby="opt-title"><h2 id="opt-title">Opções</h2>
+<div class="field"><label for="preset">Família tipográfica</label><select id="preset" class="mono">
+<option value="system">System UI (system-ui)</option>
+<option value="serif">Serifa clássica (Georgia)</option>
+<option value="mono-sys">Monoespaçada sistema (ui-monospace)</option>
+<option value="'Inter',sans-serif">Inter</option>
+<option value="'Roboto',sans-serif">Roboto</option>
+<option value="'Open Sans',sans-serif">Open Sans</option>
+<option value="'Lato',sans-serif">Lato</option>
+<option value="'Fira Sans',sans-serif">Fira Sans</option>
+<option value="'Source Sans 3',sans-serif">Source Sans 3</option>
+<option value="'Merriweather',serif">Merriweather</option>
+<option value="'Playfair Display',serif">Playfair Display</option>
+<option value="'JetBrains Mono',monospace">JetBrains Mono</option>
+</select></div>
+<div class="field"><label for="customFamily">Família CSS personalizada (opcional)</label><input type="text" id="customFamily" class="mono" placeholder="'Nome da fonte', sans-serif — sobrepõe a lista acima" spellcheck="false" autocomplete="off"></div>
+<div class="row-2"><div class="field" style="margin-bottom:0"><label for="fontStyle">Estilo</label><select id="fontStyle" class="mono"><option value="normal">normal</option><option value="italic">italic</option></select></div>
+<div class="field" style="margin-bottom:0"><label for="textAlign">Alinhamento</label><select id="textAlign" class="mono"><option value="left">esquerda</option><option value="center">centro</option><option value="right">direita</option><option value="justify">justificado</option></select></div></div>
+<div class="field slider-row"><div class="top"><span>Peso</span><output id="outWeight" for="weight">400</output></div><input type="range" id="weight" min="100" max="900" step="100" value="400"></div>
+<div class="field slider-row"><div class="top"><span>Tamanho</span><output id="outSize" for="size">24px</output></div><input type="range" id="size" min="10" max="96" step="1" value="24"></div>
+<div class="field slider-row"><div class="top"><span>Altura da linha</span><output id="outLh" for="lineHeight">1.50</output></div><input type="range" id="lineHeight" min="100" max="250" step="5" value="150"></div>
+<div class="field slider-row"><div class="top"><span>Espaçamento de letras</span><output id="outLs" for="letterSpacing">0px</output></div><input type="range" id="letterSpacing" min="-5" max="20" step="0.5" value="0"></div>
+<div class="btn-row"><button type="button" class="btn-primary" id="copyCss">Copiar CSS</button><button type="button" id="copyText">Copiar texto</button></div>
+</section>
+<section class="card" aria-labelledby="prev-title"><h2 id="prev-title">Texto e preview</h2>
+<div class="field"><label for="sample">Texto de amostra</label><textarea id="sample" class="mono" spellcheck="false">Aa Bb Cc 0123456789
+The quick brown fox jumps over the lazy dog.
+Vejam a rápida raposa castanha saltar por cima do cão preguiçoso.
+Tipografia define a voz visual do seu projeto.</textarea></div>
+<p style="font-size:0.82rem;font-weight:600;color:var(--muted);margin-bottom:8px">Preview</p>
+<div class="preview-wrap"><div id="preview"></div></div>
+<p class="hint">Use a família personalizada para stacks como <code style="font-family:JetBrains Mono;font-size:0.78rem">'IBM Plex Sans', sans-serif</code> (carregue a fonte no seu site ou use fontes locais).</p>
+<p style="font-size:0.82rem;font-weight:600;color:var(--muted);margin:12px 0 6px">CSS gerado</p>
+<pre class="css-box" id="cssOut" aria-live="polite"></pre>
+</section></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){var preset=document.getElementById('preset');var customFamily=document.getElementById('customFamily');var fontStyle=document.getElementById('fontStyle');var textAlign=document.getElementById('textAlign');var weight=document.getElementById('weight');var size=document.getElementById('size');var lineHeight=document.getElementById('lineHeight');var letterSpacing=document.getElementById('letterSpacing');var sample=document.getElementById('sample');var preview=document.getElementById('preview');var cssOut=document.getElementById('cssOut');var toastEl=document.getElementById('toast');var outWeight=document.getElementById('outWeight');var outSize=document.getElementById('outSize');var outLh=document.getElementById('outLh');var outLs=document.getElementById('outLs');function familyCss(){var c=customFamily.value.trim();if(c)return c;var v=preset.value;if(v==='system')return'system-ui, -apple-system, Segoe UI, Roboto, sans-serif';if(v==='serif')return'Georgia, Cambria, Times New Roman, serif';if(v==='mono-sys')return'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';return v;}function showToast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(function(){toastEl.classList.remove('show');},2000);}function copyStr(text,ok){if(text===undefined||text===null){showToast('Nada para copiar');return;}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){showToast(ok);}).catch(fallback);}else fallback();function fallback(){try{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast(ok);}catch(e){showToast('Não foi possível copiar');}}}function buildCssBlock(){var fam=familyCss();var w=weight.value;var px=size.value+'px';var lh=(Number(lineHeight.value)/100).toFixed(2);var ls=Number(letterSpacing.value);var lsStr=(ls===0?'0':String(ls))+'px';return['font-family: '+fam+';','font-size: '+px+';','font-weight: '+w+';','font-style: '+fontStyle.value+';','line-height: '+lh+';','letter-spacing: '+lsStr+';','text-align: '+textAlign.value+';'].join('\n');}function apply(){preview.style.fontFamily=familyCss();preview.style.fontSize=size.value+'px';preview.style.fontWeight=weight.value;preview.style.fontStyle=fontStyle.value;preview.style.lineHeight=String(Number(lineHeight.value)/100);preview.style.letterSpacing=letterSpacing.value+'px';preview.style.textAlign=textAlign.value;preview.textContent=sample.value;outWeight.textContent=weight.value;outSize.textContent=size.value+'px';outLh.textContent=(Number(lineHeight.value)/100).toFixed(2);outLs.textContent=letterSpacing.value+'px';cssOut.textContent=buildCssBlock();}function onInput(){apply();}['input','change'].forEach(function(ev){sample.addEventListener(ev,onInput);preset.addEventListener(ev,onInput);customFamily.addEventListener(ev,onInput);fontStyle.addEventListener(ev,onInput);textAlign.addEventListener(ev,onInput);weight.addEventListener(ev,onInput);size.addEventListener(ev,onInput);lineHeight.addEventListener(ev,onInput);letterSpacing.addEventListener(ev,onInput);});document.getElementById('copyCss').addEventListener('click',function(){copyStr(buildCssBlock(),'CSS copiado');});document.getElementById('copyText').addEventListener('click',function(){copyStr(sample.value,'Texto copiado');});apply();})();
+</script>
+</body></html>

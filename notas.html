@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de notas escolares – DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, [data-theme="dark"] {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c27;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --muted: #6b6b85;
+      --accent: #7c6cfc;
+      --accent2: #a78bfa;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --bad: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --surface: #fff;
+      --surface2: #e8e8ed;
+      --border: #d1d1d6;
+      --text: #1a1a1f;
+      --muted: #6b6b85;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 64px 20px 40px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-btn {
+      position: fixed; top: 16px; left: 16px; z-index: 100;
+      padding: 10px 18px; font-size: 0.9rem; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; text-decoration: none; color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover { background: var(--surface2); border-color: var(--accent); }
+    .back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .container { max-width: 520px; margin: 0 auto; }
+
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 22px; flex-wrap: wrap; gap: 16px;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem;
+    }
+    .logo-title { font-size: 1.1rem; font-weight: 700; }
+
+    .theme-btn {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--text);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .theme-btn:hover { background: var(--surface2); border-color: var(--accent); }
+    .theme-btn svg {
+      width: 22px; height: 22px; flex-shrink: 0;
+      stroke: currentColor; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .theme-btn .theme-svg-moon path {
+      fill: currentColor;
+      stroke: none;
+    }
+    .theme-btn .theme-svg-moon { display: none; }
+    [data-theme="light"] .theme-btn .theme-svg-sun { display: none; }
+    [data-theme="light"] .theme-btn .theme-svg-moon { display: block; }
+
+    .main-title {
+      font-size: clamp(1.3rem, 4vw, 1.7rem); font-weight: 800;
+      margin-bottom: 6px; letter-spacing: -0.02em;
+    }
+    .subtitle { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; line-height: 1.55; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    }
+    .field label {
+      display: block; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); margin-bottom: 8px; text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .field input {
+      width: 100%; padding: 12px 14px; font-size: 1rem; font-weight: 600;
+      font-family: inherit; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--text);
+    }
+    .field input:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 108, 252, 0.2);
+    }
+    .field-row { margin-bottom: 14px; }
+    .field-row:last-child { margin-bottom: 0; }
+
+    .min-block {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center;
+    }
+    .min-block .field label {
+      width: 100%;
+      max-width: 360px;
+    }
+    .min-hint {
+      font-size: 0.75rem; color: var(--muted); margin-top: 10px; max-width: 320px;
+      line-height: 1.45;
+    }
+    .stepper {
+      display: flex; align-items: stretch; width: 100%; max-width: 320px;
+      margin: 0 auto; border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; background: var(--surface2);
+    }
+    .stepper-btn {
+      width: 42px; min-width: 42px; border: none; background: var(--surface2);
+      color: var(--text); font-size: 1.45rem; font-weight: 700; font-family: inherit;
+      line-height: 1; cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .stepper-btn:hover:not(:disabled) {
+      background: var(--surface); color: var(--accent);
+    }
+    .stepper-btn:disabled {
+      opacity: 0.35; cursor: not-allowed;
+    }
+    .stepper-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
+    .stepper-input {
+      flex: 1; min-width: 0; width: 100%; border: none; background: var(--surface);
+      text-align: center;
+      font-size: clamp(2.1rem, 6vw, 2.65rem);
+      font-weight: 800; letter-spacing: -0.03em;
+      color: var(--text); font-family: inherit;
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+      padding: 12px 4px;
+    }
+    .stepper-input::placeholder { color: var(--muted); opacity: 0.6; }
+    .stepper-input:focus {
+      outline: none; box-shadow: inset 0 0 0 2px rgba(124, 108, 252, 0.45);
+    }
+
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .tab {
+      flex: 1; min-width: 120px; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--muted); font-weight: 700; font-size: 0.88rem;
+      font-family: inherit; cursor: pointer; transition: all 0.15s;
+    }
+    .tab:hover { color: var(--text); border-color: var(--accent); }
+    .tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; border-color: transparent;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .form-grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    @media (max-width: 480px) { .form-grid-3 { grid-template-columns: 1fr; } }
+
+    .mini-field label {
+      font-size: 0.72rem; text-transform: none; letter-spacing: 0;
+      color: var(--muted);
+    }
+
+    .result {
+      border-radius: 14px; padding: 16px 18px; margin-top: 16px;
+      border: 1px solid var(--border); background: var(--surface2);
+    }
+    .result h3 {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px;
+    }
+    .result p { font-size: 0.92rem; line-height: 1.55; margin-bottom: 8px; }
+    .result p:last-child { margin-bottom: 0; }
+    .result .big {
+      font-size: 1.35rem; font-weight: 800; color: var(--text);
+      margin: 6px 0 10px;
+    }
+    .result.ok { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+    .result.warn { border-color: rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.08); }
+    .result.bad { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08); }
+
+    .hint {
+      font-size: 0.75rem; color: var(--muted); line-height: 1.5; margin-top: 14px;
+    }
+
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+  <div class="container">
+    <header class="header">
+      <div class="logo-wrap">
+        <div class="logo-icon" aria-hidden="true">📊</div>
+        <span class="logo-title">Notas</span>
+      </div>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Alternar tema claro ou escuro">
+        <svg class="theme-svg-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 6.34L4.93 4.93M19.07 19.07l-1.41-1.41M6.34 17.66l-1.41 1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <svg class="theme-svg-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <h1 class="main-title">Calculadora de notas escolares</h1>
+      <p class="subtitle">Use <strong>Boletim</strong> (3 trimestres) ou <strong>Provas</strong> (P1, P2 e somativa). A média é a <strong>aritmética</strong> das três notas de cada modo. A nota mínima pode ser ajustada com <strong>−</strong> e <strong>+</strong> (de 1 em 1) ou <strong>digitando</strong> (use vírgula ou ponto).</p>
+
+      <div class="panel">
+        <div class="field-row field min-block">
+          <label id="minNotaLabel">Nota mínima para aprovação (0 a 10)</label>
+          <div class="stepper" role="group" aria-labelledby="minNotaLabel">
+            <button type="button" class="stepper-btn" id="minDec" aria-label="Diminuir nota mínima em 1">−</button>
+            <input type="text" class="stepper-input" id="minManual" inputmode="decimal" autocomplete="off" aria-label="Nota mínima (digite ou use os botões)" title="Ex.: 6 ou 6,5">
+            <button type="button" class="stepper-btn" id="minInc" aria-label="Aumentar nota mínima em 1">+</button>
+          </div>
+          <p class="min-hint">Os botões alteram de <strong>1 em 1</strong>. Para valores como 6,5, digite no meio e pressione Enter ou clique fora.</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Modo de cálculo">
+        <button type="button" class="tab active" role="tab" aria-selected="true" id="tabBoletim" data-panel="panelBoletim">Boletim (trimestres)</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" id="tabProvas" data-panel="panelProvas">Provas do período</button>
+      </div>
+
+      <div id="panelBoletim" class="tab-panel active" role="tabpanel" aria-labelledby="tabBoletim">
+        <div class="panel">
+          <div class="form-grid-3">
+            <div class="mini-field field">
+              <label for="t1">1º trimestre</label>
+              <input type="text" inputmode="decimal" id="t1" placeholder="—" autocomplete="off" aria-label="Nota do primeiro trimestre">
+            </div>
+            <div class="mini-field field">
+              <label for="t2">2º trimestre</label>
+              <input type="text" inputmode="decimal" id="t2" placeholder="—" autocomplete="off">
+            </div>
+            <div class="mini-field field">
+              <label for="t3">3º trimestre</label>
+              <input type="text" inputmode="decimal" id="t3" placeholder="—" autocomplete="off">
+            </div>
+          </div>
+          <div class="result" id="resultBoletim" aria-live="polite">
+            <h3>Boletim</h3>
+            <p id="boletimBody">Preencha as notas que já tiver. Mostramos a média atual e o que falta nos trimestres em aberto.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="panelProvas" class="tab-panel" role="tabpanel" aria-labelledby="tabProvas">
+        <div class="panel">
+          <div class="form-grid-3">
+            <div class="mini-field field">
+              <label for="p1">Prova 1</label>
+              <input type="text" inputmode="decimal" id="p1" placeholder="—" autocomplete="off">
+            </div>
+            <div class="mini-field field">
+              <label for="p2">Prova 2</label>
+              <input type="text" inputmode="decimal" id="p2" placeholder="—" autocomplete="off">
+            </div>
+            <div class="mini-field field">
+              <label for="som">Somativa</label>
+              <input type="text" inputmode="decimal" id="som" placeholder="—" autocomplete="off">
+            </div>
+          </div>
+          <div class="result" id="resultProvas" aria-live="polite">
+            <h3>Provas</h3>
+            <p id="provasBody">Informe P1, P2 e/ou somativa. Calculamos a média parcial e quanto você precisa nas avaliações que faltam.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">Cada escola pode usar pesos ou recuperação diferentes. Esta página usa só a média simples entre as três notas de cada modo.</p>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      var THEME_KEY = 'devlib_notas_theme';
+      var MIN_STORAGE = 'devlib_notas_min';
+      var minNotaVal = 6;
+
+      function parseNota(str) {
+        if (str == null || String(str).trim() === '') return null;
+        var n = parseFloat(String(str).trim().replace(',', '.'));
+        if (!isFinite(n)) return null;
+        return Math.min(10, Math.max(0, n));
+      }
+
+      function fmtShort(n) {
+        return (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+      }
+
+      function fmtMinField(n) {
+        var r = Math.round(Math.min(10, Math.max(0, n)) * 10) / 10;
+        if (Math.abs(r - Math.round(r)) < 1e-9) return String(Math.round(r));
+        return r.toFixed(1).replace('.', ',');
+      }
+
+      function getMin() {
+        return Math.min(10, Math.max(0, minNotaVal));
+      }
+
+      function syncMinStepper() {
+        var dec = document.getElementById('minDec');
+        var inc = document.getElementById('minInc');
+        var inp = document.getElementById('minManual');
+        if (document.activeElement !== inp) {
+          inp.value = fmtMinField(minNotaVal);
+        }
+        dec.disabled = minNotaVal <= 0 + 1e-9;
+        inc.disabled = minNotaVal >= 10 - 1e-9;
+        try { localStorage.setItem(MIN_STORAGE, String(minNotaVal)); } catch (e) {}
+      }
+
+      function commitMinFromInput() {
+        var inp = document.getElementById('minManual');
+        var raw = inp.value;
+        if (raw == null || String(raw).trim() === '') {
+          syncMinStepper();
+          update();
+          return;
+        }
+        var p = parseNota(raw);
+        if (p === null) {
+          syncMinStepper();
+          return;
+        }
+        minNotaVal = Math.round(p * 10) / 10;
+        syncMinStepper();
+        update();
+      }
+
+      function loadMin() {
+        try {
+          var s = localStorage.getItem(MIN_STORAGE);
+          if (s == null) return;
+          var n = parseFloat(String(s).replace(',', '.'));
+          if (isFinite(n)) {
+            minNotaVal = Math.round(Math.min(10, Math.max(0, n)) * 10) / 10;
+          }
+        } catch (e) {}
+      }
+
+      function boletimHTML(min, t1, t2, t3) {
+        var sumNeed = 3 * min;
+        var parts = [];
+        if (t1 != null) parts.push(t1);
+        if (t2 != null) parts.push(t2);
+        if (t3 != null) parts.push(t3);
+        var count = parts.length;
+        var sum = parts.reduce(function(a, b) { return a + b; }, 0);
+
+        var html = '';
+
+        if (count === 0) {
+          html = '<p>Preencha pelo menos <strong>um trimestre</strong> para ver quanto precisa somar nos outros e fechar média <strong>' + fmtShort(min) + '</strong>.</p>';
+          return html;
+        }
+
+        if (count === 3) {
+          var mediaAnual = sum / 3;
+          var passou = mediaAnual >= min - 1e-9;
+          html += '<p class="big">Média anual: ' + fmtShort(mediaAnual) + '</p>';
+          if (passou) {
+            html += '<p>Com as três notas, você está com média <strong>acima ou igual</strong> a ' + fmtShort(min) + '.</p>';
+          } else {
+            html += '<p>A média anual ficou <strong>abaixo</strong> de ' + fmtShort(min) + '. Verifique recuperação ou regras da escola.</p>';
+          }
+          return html;
+        }
+
+        if (count === 1) {
+          var trim = t1 != null ? { n: t1, label: '1º', outros: '2º e 3º' }
+            : t2 != null ? { n: t2, label: '2º', outros: '1º e 3º' }
+            : t3 != null ? { n: t3, label: '3º', outros: '1º e 2º' }
+            : null;
+          if (trim) {
+            var restSum = sumNeed - trim.n;
+            html += '<p>Só com ' + trim.label + ' trimestre = <strong>' + fmtShort(trim.n) + '</strong>.</p>';
+            html += '<p class="big">Nos trimestres <strong>' + trim.outros + '</strong>, a soma das duas notas precisa ser ≥ <strong>' + fmtShort(restSum) + '</strong></p>';
+            html += '<p>Se as duas forem <strong>iguais</strong>, cada uma ≥ <strong>' + fmtShort(restSum / 2) + '</strong>.</p>';
+            if (restSum > 20 + 1e-9) {
+              html += '<p style="color:var(--bad)">Máximo possível na soma das duas é 20 — pode ser <strong>impossível</strong>; confira na escola.</p>';
+            }
+            return html;
+          }
+        }
+
+        if (count === 2 && t1 != null && t2 != null) {
+          var need3 = sumNeed - t1 - t2;
+          var media12 = (t1 + t2) / 2;
+          html += '<p>Média só com 1º e 2º trim.: <strong>' + fmtShort(media12) + '</strong>.</p>';
+          if (need3 <= 10 + 1e-9 && need3 >= 0) {
+            html += '<p class="big">No 3º trimestre você precisa tirar ≥ <strong>' + fmtShort(need3) + '</strong></p>';
+            html += '<p>para fechar média anual <strong>' + fmtShort(min) + '</strong>.</p>';
+          } else if (need3 < 0) {
+            html += '<p class="big">Você já pode tirar <strong>0</strong> no 3º e ainda passar na média ' + fmtShort(min) + '.</p>';
+            html += '<p>(Média anual mínima possível com 0 no 3º: ' + fmtShort((t1 + t2) / 3) + ')</p>';
+          } else {
+            html += '<p class="big">Seriam necessários <strong>' + fmtShort(need3) + '</strong> no 3º trimestre — acima de 10.</p>';
+            html += '<p>Com as notas atuais, <strong>não dá</strong> para atingir média ' + fmtShort(min) + ' só com a terceira nota; procure a coordenação.</p>';
+          }
+          return html;
+        }
+
+        if (count === 2 && t1 != null && t3 != null) {
+          var need2 = sumNeed - t1 - t3;
+          html += '<p>Média com 1º e 3º trim.: <strong>' + fmtShort((t1 + t3) / 2) + '</strong> (falta o 2º).</p>';
+          if (need2 <= 10 && need2 >= 0) {
+            html += '<p class="big">No <strong>2º trimestre</strong> precisa ≥ <strong>' + fmtShort(need2) + '</strong></p>';
+          } else if (need2 < 0) {
+            html += '<p class="big">Já alcançou a soma necessária; no 2º pode até zerar e ainda analisar a média final.</p>';
+          } else {
+            html += '<p class="big">Precisaria de <strong>' + fmtShort(need2) + '</strong> no 2º — inviável acima de 10.</p>';
+          }
+          return html;
+        }
+
+        if (count === 2 && t2 != null && t3 != null) {
+          var need1b = sumNeed - t2 - t3;
+          html += '<p>Média com 2º e 3º trim.</p>';
+          if (need1b <= 10 && need1b >= 0) {
+            html += '<p class="big">No <strong>1º trimestre</strong> (se ainda puder refletir) seria necessário ≥ <strong>' + fmtShort(need1b) + '</strong></p>';
+          } else if (need1b < 0) {
+            html += '<p class="big">Soma dos trimestres já permite média ' + fmtShort(min) + '.</p>';
+          } else {
+            html += '<p class="big">Nota necessária no 1º seria <strong>' + fmtShort(need1b) + '</strong> (acima de 10).</p>';
+          }
+          return html;
+        }
+
+        html += '<p>Preencha mais notas ou use os três trimestres para ver a média anual.</p>';
+        return html;
+      }
+
+      function provasHTML(min, p1, p2, som) {
+        var sumNeed = 3 * min;
+        var parts = [];
+        if (p1 != null) parts.push(p1);
+        if (p2 != null) parts.push(p2);
+        if (som != null) parts.push(som);
+        var count = parts.length;
+        var sum = parts.reduce(function(a, b) { return a + b; }, 0);
+
+        var html = '';
+
+        if (count === 0) {
+          html = '<p>Digite pelo menos <strong>uma</strong> nota (P1, P2 ou somativa) para ver o que falta para média <strong>' + fmtShort(min) + '</strong>.</p>';
+          return html;
+        }
+
+        if (count === 3) {
+          var m = sum / 3;
+          var passou = m >= min - 1e-9;
+          html += '<p class="big">Média do período: ' + fmtShort(m) + '</p>';
+          html += passou
+            ? '<p>Média do período <strong>≥ ' + fmtShort(min) + '</strong>.</p>'
+            : '<p>Média do período <strong>abaixo</strong> de ' + fmtShort(min) + '.</p>';
+          return html;
+        }
+
+        if (count === 1 && p1 != null) {
+          var rest = sumNeed - p1;
+          html += '<p>Só com P1 = <strong>' + fmtShort(p1) + '</strong>.</p>';
+          html += '<p class="big">Em <strong>P2 + somativa</strong>, a soma precisa ser ≥ <strong>' + fmtShort(rest) + '</strong></p>';
+          html += '<p>Se P2 e somativa forem <strong>iguais</strong>, cada uma ≥ <strong>' + fmtShort(rest / 2) + '</strong>.</p>';
+          if (rest > 20 + 1e-9) {
+            html += '<p style="color:var(--bad)">Soma máxima das duas é 20 — situação <strong>muito difícil</strong>; fale com o professor.</p>';
+          }
+          return html;
+        }
+
+        if (count === 1 && p2 != null) {
+          var rest2 = sumNeed - p2;
+          html += '<p>Só com P2 = <strong>' + fmtShort(p2) + '</strong>.</p>';
+          html += '<p class="big">Em <strong>P1 + somativa</strong>, soma ≥ <strong>' + fmtShort(rest2) + '</strong></p>';
+          html += '<p>Se P1 e somativa forem <strong>iguais</strong>, cada uma ≥ <strong>' + fmtShort(rest2 / 2) + '</strong>.</p>';
+          if (rest2 > 20 + 1e-9) {
+            html += '<p style="color:var(--bad)">Soma máxima das duas é 20 — <strong>muito difícil</strong>; fale com o professor.</p>';
+          }
+          return html;
+        }
+
+        if (count === 1 && som != null) {
+          var restS = sumNeed - som;
+          html += '<p>Só com somativa = <strong>' + fmtShort(som) + '</strong>.</p>';
+          html += '<p class="big">Em <strong>P1 + P2</strong>, soma ≥ <strong>' + fmtShort(restS) + '</strong></p>';
+          html += '<p>Se P1 e P2 forem <strong>iguais</strong>, cada uma ≥ <strong>' + fmtShort(restS / 2) + '</strong>.</p>';
+          if (restS > 20 + 1e-9) {
+            html += '<p style="color:var(--bad)">Soma máxima das duas é 20 — <strong>muito difícil</strong>.</p>';
+          }
+          return html;
+        }
+
+        if (count === 2 && p1 != null && p2 != null) {
+          var needS = sumNeed - p1 - p2;
+          html += '<p>Média com P1 e P2: <strong>' + fmtShort((p1 + p2) / 2) + '</strong> (falta somativa).</p>';
+          if (needS <= 10 && needS >= 0) {
+            html += '<p class="big">Na <strong>somativa</strong> precisa ≥ <strong>' + fmtShort(needS) + '</strong></p>';
+          } else if (needS < 0) {
+            html += '<p class="big">Pode zerar a somativa e a média das três ainda fica ≥ ' + fmtShort(min) + '.</p>';
+          } else {
+            html += '<p class="big">Precisaria <strong>' + fmtShort(needS) + '</strong> na somativa (acima de 10).</p>';
+            html += '<p>Com P1 e P2 atuais, não fecha média ' + fmtShort(min) + ' só com a somativa.</p>';
+          }
+          return html;
+        }
+
+        if (count === 2 && p1 != null && som != null) {
+          var needP2 = sumNeed - p1 - som;
+          html += '<p>Média com P1 e somativa.</p>';
+          if (needP2 <= 10 && needP2 >= 0) {
+            html += '<p class="big">Na <strong>Prova 2</strong> precisa ≥ <strong>' + fmtShort(needP2) + '</strong></p>';
+          } else if (needP2 < 0) {
+            html += '<p class="big">Pode tirar <strong>0</strong> na P2 e a média das três ainda fica ≥ ' + fmtShort(min) + '.</p>';
+          } else {
+            html += '<p class="big">P2 precisaria ser <strong>' + fmtShort(needP2) + '</strong> (inválido &gt; 10).</p>';
+          }
+          return html;
+        }
+
+        if (count === 2 && p2 != null && som != null) {
+          var needP1 = sumNeed - p2 - som;
+          html += '<p>Média com P2 e somativa.</p>';
+          if (needP1 <= 10 && needP1 >= 0) {
+            html += '<p class="big">Na <strong>Prova 1</strong> (se ainda houver recuperação) ≥ <strong>' + fmtShort(needP1) + '</strong></p>';
+          } else if (needP1 < 0) {
+            html += '<p class="big">Soma já permite média ' + fmtShort(min) + '.</p>';
+          } else {
+            html += '<p class="big">P1 precisaria <strong>' + fmtShort(needP1) + '</strong> (acima de 10).</p>';
+          }
+          return html;
+        }
+
+        return '<p>Preencha mais campos.</p>';
+      }
+
+      function resultClassBoletim(min, t1, t2, t3) {
+        var parts = [];
+        if (t1 != null) parts.push(t1);
+        if (t2 != null) parts.push(t2);
+        if (t3 != null) parts.push(t3);
+        if (parts.length !== 3) return '';
+        var m = (parts[0] + parts[1] + parts[2]) / 3;
+        if (m >= min) return 'ok';
+        return 'bad';
+      }
+
+      function resultClassProvas(min, p1, p2, som) {
+        var parts = [];
+        if (p1 != null) parts.push(p1);
+        if (p2 != null) parts.push(p2);
+        if (som != null) parts.push(som);
+        if (parts.length !== 3) return '';
+        var m = (parts[0] + parts[1] + parts[2]) / 3;
+        if (m >= min) return 'ok';
+        return 'bad';
+      }
+
+      function updateBoletim() {
+        var min = getMin();
+        var t1 = parseNota(document.getElementById('t1').value);
+        var t2 = parseNota(document.getElementById('t2').value);
+        var t3 = parseNota(document.getElementById('t3').value);
+        var el = document.getElementById('resultBoletim');
+        var html = boletimHTML(min, t1, t2, t3);
+        var inner = '<h3>Boletim</h3><div id="boletimBody">' + html + '</div>';
+        el.className = 'result ' + resultClassBoletim(min, t1, t2, t3);
+        el.innerHTML = inner;
+      }
+
+      function updateProvas() {
+        var min = getMin();
+        var p1 = parseNota(document.getElementById('p1').value);
+        var p2 = parseNota(document.getElementById('p2').value);
+        var som = parseNota(document.getElementById('som').value);
+        var el = document.getElementById('resultProvas');
+        var html = provasHTML(min, p1, p2, som);
+        var inner = '<h3>Provas</h3><div id="provasBody">' + html + '</div>';
+        el.className = 'result ' + resultClassProvas(min, p1, p2, som);
+        el.innerHTML = inner;
+      }
+
+      function update() {
+        updateBoletim();
+        updateProvas();
+      }
+
+      document.getElementById('minDec').addEventListener('click', function() {
+        minNotaVal = Math.round((minNotaVal - 1) * 10) / 10;
+        if (minNotaVal < 0) minNotaVal = 0;
+        syncMinStepper();
+        update();
+      });
+      document.getElementById('minInc').addEventListener('click', function() {
+        minNotaVal = Math.round((minNotaVal + 1) * 10) / 10;
+        if (minNotaVal > 10) minNotaVal = 10;
+        syncMinStepper();
+        update();
+      });
+
+      var minManualEl = document.getElementById('minManual');
+      minManualEl.addEventListener('blur', commitMinFromInput);
+      minManualEl.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitMinFromInput();
+          minManualEl.blur();
+        }
+      });
+
+      document.querySelectorAll('.tab').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var panelId = btn.getAttribute('data-panel');
+          document.querySelectorAll('.tab').forEach(function(b) {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach(function(p) {
+            p.classList.toggle('active', p.id === panelId);
+          });
+        });
+      });
+
+      ['t1', 't2', 't3', 'p1', 'p2', 'som'].forEach(function(id) {
+        document.getElementById(id).addEventListener('input', update);
+      });
+
+      function initTheme() {
+        var s = localStorage.getItem(THEME_KEY) || 'dark';
+        document.documentElement.setAttribute('data-theme', s);
+      }
+      document.getElementById('themeBtn').addEventListener('click', function() {
+        var c = document.documentElement.getAttribute('data-theme') || 'dark';
+        var n = c === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', n);
+        localStorage.setItem(THEME_KEY, n);
+      });
+
+      loadMin();
+      syncMinStepper();
+      initTheme();
+      update();
+    })();
+  </script>
+</body>
+</html>

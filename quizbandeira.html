@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Quiz de bandeiras – DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root, [data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #fff;
+      --surface2: #eef1f7;
+      --border: #dde2eb;
+      --text: #141826;
+      --muted: #5c6478;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --focus: rgba(37, 99, 235, 0.35);
+      --ok: #16a34a;
+      --bad: #dc2626;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #181c26;
+      --surface2: #222836;
+      --border: #2e3548;
+      --text: #eef1f7;
+      --muted: #9aa3b8;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --focus: rgba(96, 165, 250, 0.35);
+      --ok: #4ade80;
+      --bad: #f87171;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 20px 48px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .back-btn:hover { border-color: var(--accent); background: var(--surface2); }
+    .back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .top-actions {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+    }
+    .theme-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+    .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .lead {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .card h2 {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 420px) {
+      .diff-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .diff-btn {
+      padding: 12px 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .diff-btn:hover { border-color: var(--accent); }
+    .diff-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .diff-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    }
+    .diff-btn small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stats strong { color: var(--text); }
+
+    .flag-box {
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      max-height: 220px;
+      margin: 0 auto 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flag-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: var(--surface2);
+    }
+
+    .letter-board-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .letter-board {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 12px;
+      background: var(--surface2);
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      margin-bottom: 14px;
+      min-height: 72px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-gutter: stable;
+    }
+
+    /* Uma linha por palavra (trecho entre espaços); não quebra no meio da palavra */
+    .letter-word-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      width: max-content;
+      max-width: none;
+      flex-shrink: 0;
+    }
+
+    .letter-slot {
+      --slot-size: 2.4rem;
+      width: var(--slot-size);
+      height: var(--slot-size);
+      min-width: var(--slot-size);
+      min-height: var(--slot-size);
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .letter-slot.fixed-char {
+      border-style: solid;
+      background: color-mix(in srgb, var(--surface2) 80%, var(--surface));
+      color: var(--muted);
+    }
+    .letter-slot.revealed {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+      background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    }
+    .letter-slot.input-slot {
+      padding: 0;
+      margin: 0;
+      cursor: text;
+      -webkit-appearance: none;
+      appearance: none;
+      text-align: center;
+      line-height: var(--slot-size);
+      vertical-align: middle;
+    }
+    .letter-slot.input-slot::placeholder {
+      color: var(--muted);
+      opacity: 0.65;
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: var(--slot-size);
+      text-align: center;
+    }
+    .letter-slot.input-slot:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--focus);
+    }
+    .letter-slot.input-slot:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .row-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn {
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .hint-meta {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      min-height: 1.4em;
+    }
+    .feedback.ok { color: var(--ok); }
+    .feedback.bad { color: var(--bad); }
+
+    #gameCard[hidden], #setupCard[hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <div class="top-actions">
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Alternar tema claro ou escuro">
+      <span id="themeIcon">🌙</span>
+    </button>
+  </div>
+
+  <div class="wrap">
+    <h1>Quiz de bandeiras</h1>
+    <p class="lead">Adivinhe o país pelo nome em português, <strong>letra a letra nos quadrados</strong> (ou cole o nome inteiro). Até <strong>3 dicas</strong> revelam uma letra. Pontos maiores sem dicas.</p>
+
+    <div class="card" id="setupCard">
+      <h2>Dificuldade</h2>
+      <p class="stats" style="margin-bottom:12px">Cada nível tem <strong>50</strong> países diferentes. O baralho embaralha e não repete até acabar.</p>
+      <div class="diff-grid" role="group" aria-label="Nível de dificuldade">
+        <button type="button" class="diff-btn" data-diff="easy" aria-pressed="false">
+          Fácil
+          <small>Países muito conhecidos</small>
+        </button>
+        <button type="button" class="diff-btn" data-diff="medium" aria-pressed="false">
+          Médio
+          <small>Mix regional</small>
+        </button>
+        <button type="button" class="diff-btn" data-diff="hard" aria-pressed="false">
+          Difícil
+          <small>Menos óbvios</small>
+        </button>
+      </div>
+      <div class="row-btns" style="margin-top:14px">
+        <button type="button" class="btn btn-primary" id="btnStart" disabled>Iniciar jogo</button>
+      </div>
+    </div>
+
+    <div class="card" id="gameCard" hidden>
+      <div class="stats">
+        <span>Pontos: <strong id="scoreVal">0</strong></span>
+        <span>Restantes no baralho: <strong id="deckVal">50</strong></span>
+        <span>Nível: <strong id="diffLabel">—</strong></span>
+      </div>
+      <div class="flag-box">
+        <img id="flagImg" alt="Bandeira de um país — adivinhe o nome" width="320" height="213" decoding="async" loading="eager" referrerpolicy="no-referrer">
+      </div>
+      <p id="flagErr" class="feedback bad" style="display:none;margin-bottom:8px" role="alert"></p>
+      <label class="letter-board-label" id="letterBoardLabel">Digite o nome — uma letra por quadrado (pode colar o nome inteiro)</label>
+      <div class="letter-board" id="letterBoard" role="group" aria-labelledby="letterBoardLabel"></div>
+      <div class="row-btns">
+        <button type="button" class="btn btn-primary" id="btnCheck">Verificar</button>
+        <button type="button" class="btn btn-secondary" id="btnReveal" aria-label="Revelar uma letra aleatória">Revelar letra</button>
+        <button type="button" class="btn btn-secondary" id="btnSkip">Pular</button>
+      </div>
+      <p class="hint-meta" id="hintMeta">Dicas usadas nesta rodada: <strong id="hintsUsed">0</strong> / 3 · Restantes: <strong id="hintsLeft">3</strong></p>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="row-btns" style="margin-top:12px">
+        <button type="button" class="btn btn-secondary" id="btnNewGame">Novo jogo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function() {
+  var STORAGE_THEME = 'devlib_flagquiz_theme';
+
+  var SETS = {
+    easy: [
+      { code: 'br', name: 'Brasil' },
+      { code: 'us', name: 'Estados Unidos' },
+      { code: 'ca', name: 'Canadá' },
+      { code: 'mx', name: 'México' },
+      { code: 'ar', name: 'Argentina' },
+      { code: 'gb', name: 'Reino Unido' },
+      { code: 'fr', name: 'França' },
+      { code: 'de', name: 'Alemanha' },
+      { code: 'it', name: 'Itália' },
+      { code: 'es', name: 'Espanha' },
+      { code: 'pt', name: 'Portugal' },
+      { code: 'jp', name: 'Japão' },
+      { code: 'cn', name: 'China' },
+      { code: 'in', name: 'Índia' },
+      { code: 'au', name: 'Austrália' },
+      { code: 'ru', name: 'Rússia' },
+      { code: 'eg', name: 'Egito' },
+      { code: 'za', name: 'África do Sul' },
+      { code: 'sa', name: 'Arábia Saudita' },
+      { code: 'tr', name: 'Turquia' },
+      { code: 'gr', name: 'Grécia' },
+      { code: 'nl', name: 'Países Baixos' },
+      { code: 'se', name: 'Suécia' },
+      { code: 'no', name: 'Noruega' },
+      { code: 'ch', name: 'Suíça' },
+      { code: 'pl', name: 'Polônia' },
+      { code: 'ua', name: 'Ucrânia' },
+      { code: 'cl', name: 'Chile' },
+      { code: 'co', name: 'Colômbia' },
+      { code: 'pe', name: 'Peru' },
+      { code: 've', name: 'Venezuela' },
+      { code: 'cu', name: 'Cuba' },
+      { code: 'jm', name: 'Jamaica' },
+      { code: 'nz', name: 'Nova Zelândia' },
+      { code: 'ie', name: 'Irlanda' },
+      { code: 'be', name: 'Bélgica' },
+      { code: 'at', name: 'Áustria' },
+      { code: 'kr', name: 'Coreia do Sul' },
+      { code: 'th', name: 'Tailândia' },
+      { code: 'vn', name: 'Vietnã' },
+      { code: 'id', name: 'Indonésia' },
+      { code: 'ph', name: 'Filipinas' },
+      { code: 'ng', name: 'Nigéria' },
+      { code: 'ke', name: 'Quênia' },
+      { code: 'ma', name: 'Marrocos' },
+      { code: 'il', name: 'Israel' },
+      { code: 'ir', name: 'Irã' },
+      { code: 'iq', name: 'Iraque' },
+      { code: 'af', name: 'Afeganistão' },
+      { code: 'pk', name: 'Paquistão' }
+    ],
+    medium: [
+      { code: 'uy', name: 'Uruguai' },
+      { code: 'py', name: 'Paraguai' },
+      { code: 'bo', name: 'Bolívia' },
+      { code: 'ec', name: 'Equador' },
+      { code: 'gt', name: 'Guatemala' },
+      { code: 'hn', name: 'Honduras' },
+      { code: 'ni', name: 'Nicarágua' },
+      { code: 'cr', name: 'Costa Rica' },
+      { code: 'pa', name: 'Panamá' },
+      { code: 'do', name: 'República Dominicana' },
+      { code: 'tt', name: 'Trinidad e Tobago' },
+      { code: 'bz', name: 'Belize' },
+      { code: 'sv', name: 'El Salvador' },
+      { code: 'gy', name: 'Guiana' },
+      { code: 'sr', name: 'Suriname' },
+      { code: 'dz', name: 'Argélia' },
+      { code: 'tn', name: 'Tunísia' },
+      { code: 'ly', name: 'Líbia' },
+      { code: 'et', name: 'Etiópia' },
+      { code: 'gh', name: 'Gana' },
+      { code: 'ci', name: 'Costa do Marfim' },
+      { code: 'sn', name: 'Senegal' },
+      { code: 'cm', name: 'Camarões' },
+      { code: 'ao', name: 'Angola' },
+      { code: 'mz', name: 'Moçambique' },
+      { code: 'zw', name: 'Zimbábue' },
+      { code: 'bw', name: 'Botsuana' },
+      { code: 'na', name: 'Namíbia' },
+      { code: 'ml', name: 'Mali' },
+      { code: 'bf', name: 'Burkina Faso' },
+      { code: 'ne', name: 'Níger' },
+      { code: 'td', name: 'Chade' },
+      { code: 'cf', name: 'República Centro-Africana' },
+      { code: 'rw', name: 'Ruanda' },
+      { code: 'ug', name: 'Uganda' },
+      { code: 'bi', name: 'Burundi' },
+      { code: 'mw', name: 'Malawi' },
+      { code: 'zm', name: 'Zâmbia' },
+      { code: 'lu', name: 'Luxemburgo' },
+      { code: 'ro', name: 'Romênia' },
+      { code: 'hu', name: 'Hungria' },
+      { code: 'cz', name: 'República Tcheca' },
+      { code: 'sk', name: 'Eslováquia' },
+      { code: 'hr', name: 'Croácia' },
+      { code: 'si', name: 'Eslovênia' },
+      { code: 'rs', name: 'Sérvia' },
+      { code: 'bg', name: 'Bulgária' },
+      { code: 'ba', name: 'Bósnia e Herzegovina' },
+      { code: 'mk', name: 'Macedônia do Norte' },
+      { code: 'al', name: 'Albânia' }
+    ],
+    hard: [
+      { code: 'fj', name: 'Fiji' },
+      { code: 'pg', name: 'Papua-Nova Guiné' },
+      { code: 'sb', name: 'Ilhas Salomão' },
+      { code: 'vu', name: 'Vanuatu' },
+      { code: 'ws', name: 'Samoa' },
+      { code: 'to', name: 'Tonga' },
+      { code: 'is', name: 'Islândia' },
+      { code: 'mt', name: 'Malta' },
+      { code: 'cy', name: 'Chipre' },
+      { code: 'ad', name: 'Andorra' },
+      { code: 'mc', name: 'Mônaco' },
+      { code: 'li', name: 'Liechtenstein' },
+      { code: 'sm', name: 'San Marino' },
+      { code: 'va', name: 'Vaticano' },
+      { code: 'fi', name: 'Finlândia' },
+      { code: 'dk', name: 'Dinamarca' },
+      { code: 'lt', name: 'Lituânia' },
+      { code: 'lv', name: 'Letônia' },
+      { code: 'ee', name: 'Estônia' },
+      { code: 'md', name: 'Moldávia' },
+      { code: 'by', name: 'Bielorrússia' },
+      { code: 'ge', name: 'Geórgia' },
+      { code: 'am', name: 'Armênia' },
+      { code: 'az', name: 'Azerbaijão' },
+      { code: 'kz', name: 'Cazaquistão' },
+      { code: 'uz', name: 'Uzbequistão' },
+      { code: 'tm', name: 'Turcomenistão' },
+      { code: 'tj', name: 'Tajiquistão' },
+      { code: 'kg', name: 'Quirguistão' },
+      { code: 'mn', name: 'Mongólia' },
+      { code: 'bt', name: 'Butão' },
+      { code: 'bn', name: 'Brunei' },
+      { code: 'tl', name: 'Timor-Leste' },
+      { code: 'mv', name: 'Maldivas' },
+      { code: 'np', name: 'Nepal' },
+      { code: 'bd', name: 'Bangladesh' },
+      { code: 'lk', name: 'Sri Lanka' },
+      { code: 'mm', name: 'Mianmar' },
+      { code: 'kh', name: 'Camboja' },
+      { code: 'la', name: 'Laos' },
+      { code: 'dj', name: 'Djibuti' },
+      { code: 'er', name: 'Eritreia' },
+      { code: 'so', name: 'Somália' },
+      { code: 'ss', name: 'Sudão do Sul' },
+      { code: 'sd', name: 'Sudão' },
+      { code: 'mg', name: 'Madagascar' },
+      { code: 'km', name: 'Comores' },
+      { code: 'sc', name: 'Seicheles' },
+      { code: 'mu', name: 'Maurício' },
+      { code: 'cv', name: 'Cabo Verde' }
+    ]
+  };
+
+  function flagUrlCandidates(code) {
+    var c = String(code).toLowerCase();
+    return [
+      'https://flagcdn.com/w320/' + c + '.png',
+      'https://flagcdn.com/h240/' + c + '.png',
+      'https://flagcdn.com/w320/' + c + '.svg',
+      'https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/' + c + '.svg'
+    ];
+  }
+
+  var flagSrcAttempt = 0;
+
+  function setFlagImage() {
+    if (!current) return;
+    flagSrcAttempt = 0;
+    flagErr.style.display = 'none';
+    flagImg.src = flagUrlCandidates(current.code)[0];
+  }
+
+  function normalize(str) {
+    return String(str).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function isLetterChar(ch) {
+    return /[a-zA-ZÀ-ÿ]/.test(ch);
+  }
+
+  var selectedDiff = null;
+  var deck = [];
+  var current = null;
+  var revealed = null;
+  var hintsThisRound = 0;
+  var roundLocked = false;
+  var score = 0;
+  var typedChars = {};
+
+  var setupCard = document.getElementById('setupCard');
+  var gameCard = document.getElementById('gameCard');
+  var diffBtns = document.querySelectorAll('.diff-btn');
+  var btnStart = document.getElementById('btnStart');
+  var btnNewGame = document.getElementById('btnNewGame');
+  var flagImg = document.getElementById('flagImg');
+  var flagErr = document.getElementById('flagErr');
+  var letterBoard = document.getElementById('letterBoard');
+  var btnCheck = document.getElementById('btnCheck');
+  var btnReveal = document.getElementById('btnReveal');
+  var btnSkip = document.getElementById('btnSkip');
+  var hintsUsedEl = document.getElementById('hintsUsed');
+  var hintsLeftEl = document.getElementById('hintsLeft');
+  var feedback = document.getElementById('feedback');
+  var scoreVal = document.getElementById('scoreVal');
+  var deckVal = document.getElementById('deckVal');
+  var diffLabel = document.getElementById('diffLabel');
+  var themeBtn = document.getElementById('themeBtn');
+  var themeIcon = document.getElementById('themeIcon');
+
+  var DIFF_NAMES = { easy: 'Fácil', medium: 'Médio', hard: 'Difícil' };
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+
+  function pointsForHints(n) {
+    if (n === 0) return 3;
+    if (n === 1) return 2;
+    return 1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function findPrevEditableIndex(fromIdx) {
+    var name = current.name;
+    for (var i = fromIdx - 1; i >= 0; i--) {
+      if (isLetterChar(name[i]) && !revealed[i]) return i;
+    }
+    return -1;
+  }
+
+  function focusInputAtIndex(idx) {
+    var inp = letterBoard.querySelector('input.input-slot[data-i="' + idx + '"]');
+    if (inp && !inp.disabled) inp.focus();
+  }
+
+  function focusNextInputFrom(currentIdx) {
+    var name = current.name;
+    for (var i = currentIdx + 1; i < name.length; i++) {
+      if (isLetterChar(name[i]) && !revealed[i]) {
+        focusInputAtIndex(i);
+        return;
+      }
+    }
+  }
+
+  function focusFirstEmptyInput() {
+    var inputs = letterBoard.querySelectorAll('input.input-slot:not([disabled])');
+    for (var j = 0; j < inputs.length; j++) {
+      if (!inputs[j].value) {
+        inputs[j].focus();
+        return;
+      }
+    }
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
+
+  function setLetterInputsDisabled(dis) {
+    letterBoard.querySelectorAll('input.input-slot').forEach(function(el) {
+      el.disabled = dis;
+    });
+  }
+
+  function getAnswerFromSlots() {
+    if (!current) return '';
+    var name = current.name;
+    var out = '';
+    for (var i = 0; i < name.length; i++) {
+      var ch = name[i];
+      if (ch === ' ') {
+        out += ' ';
+        continue;
+      }
+      if (ch === '-' || !isLetterChar(ch)) {
+        out += ch;
+        continue;
+      }
+      if (revealed[i]) {
+        out += name[i];
+      } else {
+        var inp = letterBoard.querySelector('input[data-i="' + i + '"]');
+        out += inp && inp.value ? inp.value : '';
+      }
+    }
+    return out;
+  }
+
+  function distributePaste(text) {
+    if (!current) return;
+    var raw = String(text || '');
+    var name = current.name;
+    var normTarget = normalize(name).replace(/\s+/g, '');
+    var normPaste = normalize(raw).replace(/\s+/g, '');
+    if (normPaste === normTarget && normPaste.length > 0) {
+      for (var i = 0; i < name.length; i++) {
+        if (isLetterChar(name[i]) && !revealed[i]) typedChars[i] = name[i];
+      }
+      buildLetterBoard();
+      checkAnswer();
+      return;
+    }
+    var onlyLetters = [];
+    for (var k = 0; k < raw.length; k++) {
+      if (isLetterChar(raw[k])) onlyLetters.push(raw[k]);
+    }
+    var targets = [];
+    for (var j = 0; j < name.length; j++) {
+      if (isLetterChar(name[j]) && !revealed[j]) targets.push(j);
+    }
+    for (var t = 0; t < targets.length && t < onlyLetters.length; t++) {
+      typedChars[targets[t]] = onlyLetters[t];
+    }
+    buildLetterBoard();
+  }
+
+  function nameWordRanges(name) {
+    var ranges = [];
+    var start = 0;
+    for (var i = 0; i <= name.length; i++) {
+      if (i === name.length || name[i] === ' ') {
+        if (i > start) ranges.push({ start: start, end: i });
+        start = i + 1;
+      }
+    }
+    return ranges;
+  }
+
+  function appendCharSlot(row, i, ch) {
+    if (ch === '-' || !isLetterChar(ch)) {
+      var fix = document.createElement('span');
+      fix.className = 'letter-slot fixed-char';
+      fix.textContent = ch;
+      fix.setAttribute('aria-hidden', 'true');
+      row.appendChild(fix);
+      return;
+    }
+    if (revealed[i]) {
+      var sp = document.createElement('span');
+      sp.className = 'letter-slot revealed';
+      sp.textContent = ch;
+      sp.title = 'Revelado por dica';
+      row.appendChild(sp);
+      return;
+    }
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'letter-slot input-slot';
+    inp.maxLength = 1;
+    inp.dataset.i = String(i);
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
+    inp.placeholder = '\uFF3F';
+    inp.setAttribute('aria-label', 'Letra do país');
+    inp.value = typedChars[i] ? typedChars[i] : '';
+    inp.disabled = roundLocked;
+    row.appendChild(inp);
+  }
+
+  function buildLetterBoard() {
+    if (!current) return;
+    var name = current.name;
+    letterBoard.innerHTML = '';
+    var ranges = nameWordRanges(name);
+    if (!ranges.length) return;
+    for (var w = 0; w < ranges.length; w++) {
+      var row = document.createElement('div');
+      row.className = 'letter-word-row';
+      row.setAttribute('role', 'group');
+      var rs = ranges[w].start;
+      var re = ranges[w].end;
+      for (var i = rs; i < re; i++) {
+        appendCharSlot(row, i, name[i]);
+      }
+      letterBoard.appendChild(row);
+    }
+    if (!roundLocked) focusFirstEmptyInput();
+  }
+
+  function updateHintUi() {
+    hintsUsedEl.textContent = String(hintsThisRound);
+    var left = 3 - hintsThisRound;
+    hintsLeftEl.textContent = String(left);
+    btnReveal.disabled = roundLocked || hintsThisRound >= 3 || !hasHiddenLetters();
+    btnReveal.setAttribute('aria-disabled', btnReveal.disabled ? 'true' : 'false');
+  }
+
+  function hasHiddenLetters() {
+    var name = current.name;
+    for (var i = 0; i < name.length; i++) {
+      if (isLetterChar(name[i]) && !revealed[i]) return true;
+    }
+    return false;
+  }
+
+  function revealRandomLetter() {
+    if (hintsThisRound >= 3 || roundLocked || !current) return;
+    var name = current.name;
+    var candidates = [];
+    for (var i = 0; i < name.length; i++) {
+      if (isLetterChar(name[i]) && !revealed[i]) candidates.push(i);
+    }
+    if (!candidates.length) return;
+    var pick = candidates[Math.floor(Math.random() * candidates.length)];
+    revealed[pick] = true;
+    delete typedChars[pick];
+    hintsThisRound++;
+    buildLetterBoard();
+    updateHintUi();
+  }
+
+  function nextRound() {
+    roundLocked = false;
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    typedChars = {};
+    btnCheck.disabled = false;
+    btnSkip.disabled = false;
+    flagErr.style.display = 'none';
+    hintsThisRound = 0;
+    revealed = {};
+
+    if (!deck.length) {
+      deck = shuffle(SETS[selectedDiff]);
+    }
+
+    current = deck.pop();
+    deckVal.textContent = String(deck.length);
+
+    for (var i = 0; i < current.name.length; i++) {
+      revealed[i] = false;
+    }
+
+    setFlagImage();
+    flagImg.alt = 'Bandeira de um país — adivinhe o nome';
+    buildLetterBoard();
+    updateHintUi();
+  }
+
+  function checkAnswer() {
+    if (roundLocked || !current) return;
+    var raw = getAnswerFromSlots();
+    var g = normalize(raw);
+    var ans = normalize(current.name);
+    if (!g.replace(/\s+/g, '')) {
+      feedback.textContent = 'Preencha as letras nos quadrados.';
+      feedback.className = 'feedback bad';
+      return;
+    }
+    if (g === ans) {
+      var pts = pointsForHints(hintsThisRound);
+      score += pts;
+      scoreVal.textContent = String(score);
+      feedback.textContent = 'Correto! +' + pts + ' ponto' + (pts === 1 ? '' : 's') + (hintsThisRound ? ' (com ' + hintsThisRound + ' dica' + (hintsThisRound === 1 ? '' : 's') + ')' : '') + '.';
+      feedback.className = 'feedback ok';
+      roundLocked = true;
+      setLetterInputsDisabled(true);
+      btnCheck.disabled = true;
+      btnReveal.disabled = true;
+      btnSkip.disabled = true;
+      setTimeout(function() {
+        btnSkip.disabled = false;
+        nextRound();
+      }, 1400);
+    } else {
+      feedback.textContent = 'Ainda não. Tente de novo ou use uma dica.';
+      feedback.className = 'feedback bad';
+    }
+  }
+
+  function skipRound() {
+    if (roundLocked || !current) return;
+    feedback.textContent = 'Era: ' + current.name + '.';
+    feedback.className = 'feedback bad';
+    roundLocked = true;
+    setLetterInputsDisabled(true);
+    btnCheck.disabled = true;
+    btnReveal.disabled = true;
+    btnSkip.disabled = true;
+    setTimeout(function() {
+      roundLocked = false;
+      nextRound();
+    }, 1100);
+  }
+
+  function startGame() {
+    if (!selectedDiff) return;
+    setupCard.hidden = true;
+    gameCard.hidden = false;
+    diffLabel.textContent = DIFF_NAMES[selectedDiff];
+    score = 0;
+    scoreVal.textContent = '0';
+    deck = shuffle(SETS[selectedDiff]);
+    nextRound();
+  }
+
+  function newGame() {
+    gameCard.hidden = true;
+    setupCard.hidden = false;
+    current = null;
+    deck = [];
+    selectedDiff = null;
+    diffBtns.forEach(function(b) { b.setAttribute('aria-pressed', 'false'); });
+    btnStart.disabled = true;
+  }
+
+  diffBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      selectedDiff = btn.getAttribute('data-diff');
+      diffBtns.forEach(function(b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      btnStart.disabled = false;
+    });
+  });
+
+  btnStart.addEventListener('click', startGame);
+  btnNewGame.addEventListener('click', newGame);
+  btnCheck.addEventListener('click', checkAnswer);
+  btnReveal.addEventListener('click', revealRandomLetter);
+  btnSkip.addEventListener('click', skipRound);
+
+  letterBoard.addEventListener('input', function(e) {
+    var t = e.target;
+    if (t.tagName !== 'INPUT' || !t.classList.contains('input-slot')) return;
+    var idx = parseInt(t.dataset.i, 10);
+    var v = t.value;
+    if (!v) {
+      delete typedChars[idx];
+      return;
+    }
+    var last = v.slice(-1);
+    if (!isLetterChar(last)) {
+      t.value = typedChars[idx] || '';
+      return;
+    }
+    t.value = last;
+    typedChars[idx] = last;
+    focusNextInputFrom(idx);
+  });
+
+  letterBoard.addEventListener('keydown', function(e) {
+    var t = e.target;
+    if (t.tagName !== 'INPUT' || !t.classList.contains('input-slot')) return;
+    var idx = parseInt(t.dataset.i, 10);
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      checkAnswer();
+      return;
+    }
+    if (e.key === 'Backspace' && t.value === '') {
+      e.preventDefault();
+      var prevI = findPrevEditableIndex(idx);
+      if (prevI >= 0) {
+        var prevInp = letterBoard.querySelector('input[data-i="' + prevI + '"]');
+        if (prevInp && !prevInp.disabled) {
+          prevInp.value = '';
+          delete typedChars[prevI];
+          prevInp.focus();
+        }
+      }
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      var pl = findPrevEditableIndex(idx);
+      if (pl >= 0) focusInputAtIndex(pl);
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      focusNextInputFrom(idx);
+    }
+  });
+
+  letterBoard.addEventListener('paste', function(e) {
+    e.preventDefault();
+    var text = (e.clipboardData || window.clipboardData).getData('text');
+    distributePaste(text);
+  });
+
+  flagImg.addEventListener('error', function() {
+    if (!current) return;
+    flagSrcAttempt++;
+    var list = flagUrlCandidates(current.code);
+    if (flagSrcAttempt < list.length) {
+      flagImg.src = list[flagSrcAttempt];
+    } else {
+      flagErr.textContent = 'Não foi possível carregar a bandeira. Verifique a internet ou extensões que bloqueiam imagens. ISO: ' + current.code.toUpperCase() + '.';
+      flagErr.style.display = 'block';
+    }
+  });
+  flagImg.addEventListener('load', function() {
+    if (current) flagErr.style.display = 'none';
+  });
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    themeIcon.textContent = t === 'dark' ? '☀' : '🌙';
+    try { localStorage.setItem(STORAGE_THEME, t); } catch (e) {}
+  }
+  try {
+    applyTheme(localStorage.getItem(STORAGE_THEME) || 'light');
+  } catch (e) {
+    applyTheme('light');
+  }
+  themeBtn.addEventListener('click', function() {
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+})();
+  </script>
+</body>
+</html>

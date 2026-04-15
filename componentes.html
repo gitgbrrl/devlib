@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de componentes — DevLib</title>
+<link rel="shortcut icon" type="image/png" href="img/devlib.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #1a1a24;
+  --surface3: #222230;
+  --border: #2a2a3a;
+  --accent: #7c3aed;
+  --accent2: #06b6d4;
+  --green: #22c55e;
+  --text: #e2e2f0;
+  --muted: #6b6b8a;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: color .2s, border-color .2s;
+}
+.back-btn:hover { color: var(--text); border-color: var(--muted); }
+.header h1 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.header h1 span { color: var(--accent2); }
+.devlib-logo {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-left: auto;
+}
+.devlib-logo em { color: var(--text); font-style: normal; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 0;
+  min-height: calc(100vh - 58px);
+}
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.panel-config {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  max-height: calc(100vh - 58px);
+  padding: 0;
+  min-width: 0;
+}
+.comp-rail {
+  width: 92px;
+  flex-shrink: 0;
+  background: var(--surface2);
+  border-right: 1px solid var(--border);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  position: relative;
+  z-index: 2;
+}
+.comp-pick {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  transition: border-color .18s, background .18s, color .18s;
+}
+.comp-pick:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.comp-pick.active {
+  border-color: var(--accent);
+  background: rgba(124, 58, 237, 0.12);
+  color: var(--accent2);
+  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.25);
+}
+.comp-pick .comp-ico {
+  font-size: 1.35rem;
+  line-height: 1;
+  filter: grayscale(0.2);
+}
+.comp-pick.active .comp-ico { filter: none; }
+.config-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 18px;
+  max-height: calc(100vh - 58px);
+  position: relative;
+  z-index: 1;
+}
+.cfg-placeholder {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 260px;
+  margin: 0 auto;
+}
+.cfg-placeholder strong {
+  display: block;
+  color: var(--text2, #c8c8dc);
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+@media (max-width: 960px) {
+  .panel-config {
+    flex-direction: column;
+    max-height: none;
+  }
+  .comp-rail {
+    flex-direction: row;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    flex-wrap: nowrap;
+  }
+  .comp-pick {
+    flex-direction: column;
+    min-width: 76px;
+    flex-shrink: 0;
+  }
+  .config-scroll { max-height: none; }
+}
+.panel-preview {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+  max-height: calc(100vh - 58px);
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 16px 0 10px;
+}
+.section-label:first-child { margin-top: 0; }
+
+.field { margin-bottom: 12px; }
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+.field input[type="text"],
+.field input[type="url"],
+.field input[type="email"],
+.field input[type="number"],
+.field input[type="color"],
+.field select,
+.field textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .2s;
+}
+.field textarea { min-height: 72px; resize: vertical; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus { border-color: var(--accent); }
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.field-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 400px) {
+  .field-row, .field-row-3 { grid-template-columns: 1fr; }
+}
+
+.chk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text);
+  margin-top: 8px;
+}
+.chk input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+.preset-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+.preview-box {
+  background: var(--surface2);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  position: relative;
+}
+.preview-box::before {
+  content: 'Pré-visualização';
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  pointer-events: none;
+}
+.preview-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preview-bg-toggle {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 3;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.preview-box.light-bg { background: #e8e8f0; border-color: #c8c8d8; }
+.preview-box.light-bg::before { color: #666; }
+
+.code-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  flex: 1;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+.code-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.code-tabs button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 10px 8px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.code-tabs button:hover { color: var(--text); }
+.code-tabs button.active {
+  color: var(--accent2);
+  background: var(--surface);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.code-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.btn-action {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-action:hover { border-color: var(--accent); color: var(--accent2); }
+.btn-action.primary {
+  background: linear-gradient(135deg, var(--accent), #5b21b6);
+  border-color: transparent;
+  color: #fff;
+}
+.btn-action.primary:hover { filter: brightness(1.08); color: #fff; }
+#codeOut {
+  flex: 1;
+  margin: 0;
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text);
+  background: #0d0d12;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 42vh;
+}
+
+.hidden { display: none !important; }
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 200;
+  opacity: 0;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .25s;
+  pointer-events: none;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+  <h1>Gerador de <span>componentes</span></h1>
+  <span class="devlib-logo">DEV<em>LIB</em></span>
+</header>
+
+<div class="layout">
+  <aside class="panel-config">
+    <nav class="comp-rail" id="compRail" aria-label="Tipos de componente">
+      <button type="button" class="comp-pick" data-comp="button" title="Botão clicável ou link">
+        <span class="comp-ico" aria-hidden="true">🔘</span>
+        <span>Botão</span>
+      </button>
+      <button type="button" class="comp-pick" data-comp="card" title="Card com título e texto">
+        <span class="comp-ico" aria-hidden="true">🃏</span>
+        <span>Card</span>
+      </button>
+      <button type="button" class="comp-pick" data-comp="badge" title="Etiqueta ou tag">
+        <span class="comp-ico" aria-hidden="true">🏷️</span>
+        <span>Badge</span>
+      </button>
+      <button type="button" class="comp-pick" data-comp="input" title="Campo de texto">
+        <span class="comp-ico" aria-hidden="true">📝</span>
+        <span>Campo</span>
+      </button>
+    </nav>
+    <div class="config-scroll">
+    <div id="cfgPlaceholder" class="cfg-placeholder">
+      <strong>Escolha um componente</strong>
+      Clique em um dos tipos na coluna à esquerda. As opções de configuração aparecem aqui.
+    </div>
+
+    <div id="cfgButton" class="hidden">
+      <div class="section-label">Ação</div>
+      <div class="field">
+        <label for="bText">Texto do botão</label>
+        <input type="text" id="bText" value="Começar agora" maxlength="80">
+      </div>
+      <div class="field">
+        <label for="bAction">O que faz</label>
+        <select id="bAction">
+          <option value="none">Nada (apenas visual)</option>
+          <option value="link" selected>Abre um link (URL)</option>
+          <option value="mailto">Enviar e-mail</option>
+          <option value="tel">Ligar (telefone)</option>
+        </select>
+      </div>
+      <div class="field" id="wrapBUrl">
+        <label for="bUrl">URL / e-mail / telefone</label>
+        <input type="text" id="bUrl" placeholder="https://..." value="https://exemplo.com">
+      </div>
+      <label class="chk"><input type="checkbox" id="bNewTab" checked> Abrir em nova aba</label>
+
+      <div class="section-label">Aparência</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bBg">Fundo</label>
+          <input type="color" id="bBg" value="#7c3aed">
+        </div>
+        <div class="field">
+          <label for="bColor">Texto</label>
+          <input type="color" id="bColor" value="#ffffff">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bBorderW">Borda (px)</label>
+          <input type="number" id="bBorderW" min="0" max="8" value="0">
+        </div>
+        <div class="field">
+          <label for="bBorderC">Cor da borda</label>
+          <input type="color" id="bBorderC" value="#a78bfa">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bRadius">Cantos (px)</label>
+          <input type="number" id="bRadius" min="0" max="48" value="10">
+        </div>
+        <div class="field">
+          <label for="bFont">Tamanho fonte (px)</label>
+          <input type="number" id="bFont" min="10" max="32" value="15">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bPadY">Padding vertical</label>
+          <input type="number" id="bPadY" min="4" max="40" value="12">
+        </div>
+        <div class="field">
+          <label for="bPadX">Padding horizontal</label>
+          <input type="number" id="bPadX" min="8" max="56" value="22">
+        </div>
+      </div>
+      <div class="field">
+        <label for="bWeight">Peso da fonte</label>
+        <select id="bWeight">
+          <option value="400">Normal</option>
+          <option value="500">Médio</option>
+          <option value="600" selected>Semi-negrito</option>
+          <option value="700">Negrito</option>
+          <option value="800">Extra negrito</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="bWidth">Largura</label>
+        <select id="bWidth">
+          <option value="auto">Automática</option>
+          <option value="full">Largura total (100%)</option>
+          <option value="custom">Personalizada (px)</option>
+        </select>
+      </div>
+      <div class="field hidden" id="wrapBWidthPx">
+        <label for="bWidthPx">Largura em px</label>
+        <input type="number" id="bWidthPx" min="80" max="600" value="200">
+      </div>
+      <label class="chk"><input type="checkbox" id="bShadow" checked> Sombra</label>
+      <label class="chk"><input type="checkbox" id="bUpper"> Texto em maiúsculas</label>
+      <div class="field">
+        <label for="bTrack">Espaçamento entre letras (px)</label>
+        <input type="number" id="bTrack" min="0" max="8" value="0">
+      </div>
+      <div class="field">
+        <label for="bHover">Hover (escurecer fundo %)</label>
+        <input type="number" id="bHover" min="0" max="30" value="8">
+      </div>
+
+      <div class="section-label">Presets</div>
+      <div class="presets">
+        <button type="button" class="preset-btn" data-preset="b-primary">Roxo sólido</button>
+        <button type="button" class="preset-btn" data-preset="b-outline">Contorno</button>
+        <button type="button" class="preset-btn" data-preset="b-ghost">Ghost</button>
+        <button type="button" class="preset-btn" data-preset="b-dark">Escuro</button>
+        <button type="button" class="preset-btn" data-preset="b-pill">Pílula</button>
+      </div>
+    </div>
+
+    <div id="cfgCard" class="hidden">
+      <div class="section-label">Conteúdo</div>
+      <div class="field">
+        <label for="cTitle">Título</label>
+        <input type="text" id="cTitle" value="Plano Pro" maxlength="100">
+      </div>
+      <div class="field">
+        <label for="cBody">Descrição</label>
+        <textarea id="cBody">Tudo que você precisa para escalar seu projeto, com suporte prioritário.</textarea>
+      </div>
+      <label class="chk"><input type="checkbox" id="cShowImg"> Mostrar imagem no topo</label>
+      <div class="field hidden" id="wrapCImg">
+        <label for="cImg">URL da imagem</label>
+        <input type="url" id="cImg" placeholder="https://...">
+      </div>
+      <div class="field hidden" id="wrapCImgH">
+        <label for="cImgH">Altura da imagem (px)</label>
+        <input type="number" id="cImgH" min="80" max="320" value="140">
+      </div>
+      <label class="chk"><input type="checkbox" id="cCta" checked> Botão no card</label>
+      <div id="wrapCta">
+        <div class="field">
+          <label for="cCtaText">Texto do botão</label>
+          <input type="text" id="cCtaText" value="Assinar" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="cCtaHref">Link do botão</label>
+          <input type="text" id="cCtaHref" value="#">
+        </div>
+        <label class="chk"><input type="checkbox" id="cCtaNew"> Nova aba</label>
+      </div>
+
+      <div class="section-label">Cores e layout</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="cBg">Fundo do card</label>
+          <input type="color" id="cBg" value="#111118">
+        </div>
+        <div class="field">
+          <label for="cBorderC">Borda</label>
+          <input type="color" id="cBorderC" value="#2a2a3a">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="cTitleC">Cor do título</label>
+          <input type="color" id="cTitleC" value="#e8e8f0">
+        </div>
+        <div class="field">
+          <label for="cBodyC">Cor do texto</label>
+          <input type="color" id="cBodyC" value="#9898b0">
+        </div>
+      </div>
+      <div class="field">
+        <label for="cAccent">Cor do botão (CTA)</label>
+        <input type="color" id="cAccent" value="#7c3aed">
+      </div>
+      <div class="field-row-3">
+        <div class="field">
+          <label for="cRadius">Cantos (px)</label>
+          <input type="number" id="cRadius" min="0" max="32" value="16">
+        </div>
+        <div class="field">
+          <label for="cPad">Padding (px)</label>
+          <input type="number" id="cPad" min="12" max="48" value="22">
+        </div>
+        <div class="field">
+          <label for="cBorderW">Borda (px)</label>
+          <input type="number" id="cBorderW" min="0" max="4" value="1">
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="cShadow" checked> Sombra do card</label>
+
+      <div class="section-label">Presets</div>
+      <div class="presets">
+        <button type="button" class="preset-btn" data-preset="c-min">Minimal</button>
+        <button type="button" class="preset-btn" data-preset="c-glass">Vidro</button>
+        <button type="button" class="preset-btn" data-preset="c-light">Claro</button>
+        <button type="button" class="preset-btn" data-preset="c-bold">Contraste</button>
+      </div>
+    </div>
+
+    <div id="cfgBadge" class="hidden">
+      <div class="section-label" style="margin-top:0">Badge</div>
+      <div class="field">
+        <label for="bdText">Texto</label>
+        <input type="text" id="bdText" value="Novo" maxlength="40">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bdBg">Fundo</label>
+          <input type="color" id="bdBg" value="#7c3aed">
+        </div>
+        <div class="field">
+          <label for="bdColor">Texto</label>
+          <input type="color" id="bdColor" value="#ffffff">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bdRadius">Cantos (px)</label>
+          <input type="number" id="bdRadius" min="0" max="24" value="6">
+        </div>
+        <div class="field">
+          <label for="bdFont">Fonte (px)</label>
+          <input type="number" id="bdFont" min="10" max="20" value="12">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bdPadX">Pad. H</label>
+          <input type="number" id="bdPadX" min="4" max="28" value="10">
+        </div>
+        <div class="field">
+          <label for="bdPadY">Pad. V</label>
+          <input type="number" id="bdPadY" min="2" max="16" value="4">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bdBorderW">Borda (px)</label>
+          <input type="number" id="bdBorderW" min="0" max="4" value="0">
+        </div>
+        <div class="field">
+          <label for="bdBorderC">Cor borda</label>
+          <input type="color" id="bdBorderC" value="#a78bfa">
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="bdUpper"> Maiúsculas</label>
+    </div>
+
+    <div id="cfgInput" class="hidden">
+      <div class="section-label" style="margin-top:0">Campo de texto</div>
+      <label class="chk"><input type="checkbox" id="inpShowLabel" checked> Mostrar rótulo</label>
+      <div class="field" id="wrapInpLabel">
+        <label for="inpLabel">Rótulo</label>
+        <input type="text" id="inpLabel" value="Seu e-mail" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="inpPlaceholder">Placeholder</label>
+        <input type="text" id="inpPlaceholder" value="nome@exemplo.com" maxlength="80">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="inpBg">Fundo</label>
+          <input type="color" id="inpBg" value="#1a1a24">
+        </div>
+        <div class="field">
+          <label for="inpColor">Texto</label>
+          <input type="color" id="inpColor" value="#e2e2f0">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="inpBorder">Borda</label>
+          <input type="color" id="inpBorder" value="#3f3f5a">
+        </div>
+        <div class="field">
+          <label for="inpRadius">Cantos (px)</label>
+          <input type="number" id="inpRadius" min="0" max="24" value="8">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="inpPad">Padding (px)</label>
+          <input type="number" id="inpPad" min="6" max="24" value="10">
+        </div>
+        <div class="field">
+          <label for="inpFont">Fonte (px)</label>
+          <input type="number" id="inpFont" min="12" max="20" value="14">
+        </div>
+      </div>
+      <div class="field">
+        <label for="inpWidth">Largura</label>
+        <select id="inpWidth">
+          <option value="full" selected>100%</option>
+          <option value="custom">Fixa (px)</option>
+        </select>
+      </div>
+      <div class="field hidden" id="wrapInpWidthPx">
+        <label for="inpWidthPx">Largura (px)</label>
+        <input type="number" id="inpWidthPx" min="120" max="480" value="280">
+      </div>
+    </div>
+    </div>
+  </aside>
+
+  <main class="panel-preview">
+    <div class="preview-box" id="previewBox">
+      <button type="button" class="preview-bg-toggle" id="toggleBg" title="Alternar fundo">Fundo claro</button>
+      <div class="preview-inner" id="previewMount"></div>
+    </div>
+
+    <div class="code-panel">
+      <div class="code-tabs">
+        <button type="button" class="code-tab active" data-tab="full">HTML + CSS (página)</button>
+        <button type="button" class="code-tab" data-tab="embed">Só incorporar</button>
+        <button type="button" class="code-tab" data-tab="json">JSON (backup)</button>
+      </div>
+      <div class="code-toolbar">
+        <button type="button" class="btn-action primary" id="btnCopy">Copiar código</button>
+        <button type="button" class="btn-action" id="btnDl">Baixar .html</button>
+        <button type="button" class="btn-action" id="btnImport">Importar JSON</button>
+      </div>
+      <pre id="codeOut"></pre>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileImport" accept="application/json" class="hidden">
+
+<script>
+(function () {
+  let selectedComp = null;
+  let codeTab = 'full';
+  let lightPreview = false;
+
+  const els = {
+    compRail: document.getElementById('compRail'),
+    cfgPlaceholder: document.getElementById('cfgPlaceholder'),
+    cfgButton: document.getElementById('cfgButton'),
+    cfgCard: document.getElementById('cfgCard'),
+    cfgBadge: document.getElementById('cfgBadge'),
+    cfgInput: document.getElementById('cfgInput'),
+    wrapInpLabel: document.getElementById('wrapInpLabel'),
+    wrapInpWidthPx: document.getElementById('wrapInpWidthPx'),
+    previewBox: document.getElementById('previewBox'),
+    previewMount: document.getElementById('previewMount'),
+    codeOut: document.getElementById('codeOut'),
+    toast: document.getElementById('toast'),
+    wrapBUrl: document.getElementById('wrapBUrl'),
+    wrapBWidthPx: document.getElementById('wrapBWidthPx'),
+    wrapCImg: document.getElementById('wrapCImg'),
+    wrapCImgH: document.getElementById('wrapCImgH'),
+    wrapCta: document.getElementById('wrapCta'),
+    fileImport: document.getElementById('fileImport')
+  };
+
+  function attachPreviewClickFeedback() {
+    if (!els.previewMount || els.previewMount.getAttribute('data-dl-preview-bound') === '1') return;
+    els.previewMount.setAttribute('data-dl-preview-bound', '1');
+    els.previewMount.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href]');
+      if (a && els.previewMount.contains(a)) {
+        e.preventDefault();
+        var href = (a.getAttribute('href') || '').trim();
+        if (/^mailto:/i.test(href)) {
+          showToast('E-mail ao clicar: ' + href.replace(/^mailto:/i, ''));
+        } else if (/^tel:/i.test(href)) {
+          showToast('Telefone ao clicar: ' + href.replace(/^tel:/i, ''));
+        } else {
+          showToast('Link: ' + (href || '(vazio)') + ' — na prévia não abre aba; no site exportado, funciona.');
+        }
+        return;
+      }
+      var btn = e.target.closest('button');
+      if (btn && els.previewMount.contains(btn)) {
+        showToast('Prévia: botão sem ação aqui. No código exportado, use <a> ou onclick no seu site.');
+      }
+    });
+  }
+
+  function readButtonState() {
+    return {
+      text: document.getElementById('bText').value || 'Botão',
+      action: document.getElementById('bAction').value,
+      url: document.getElementById('bUrl').value.trim(),
+      newTab: document.getElementById('bNewTab').checked,
+      bg: document.getElementById('bBg').value,
+      color: document.getElementById('bColor').value,
+      borderW: +document.getElementById('bBorderW').value || 0,
+      borderC: document.getElementById('bBorderC').value,
+      radius: +document.getElementById('bRadius').value || 0,
+      font: +document.getElementById('bFont').value || 14,
+      padY: +document.getElementById('bPadY').value || 10,
+      padX: +document.getElementById('bPadX').value || 16,
+      weight: document.getElementById('bWeight').value,
+      width: document.getElementById('bWidth').value,
+      widthPx: +document.getElementById('bWidthPx').value || 200,
+      shadow: document.getElementById('bShadow').checked,
+      upper: document.getElementById('bUpper').checked,
+      track: +document.getElementById('bTrack').value || 0,
+      hoverPct: +document.getElementById('bHover').value || 0
+    };
+  }
+
+  function readCardState() {
+    return {
+      title: document.getElementById('cTitle').value || 'Título',
+      body: document.getElementById('cBody').value || '',
+      showImg: document.getElementById('cShowImg').checked,
+      img: document.getElementById('cImg').value.trim(),
+      imgH: +document.getElementById('cImgH').value || 140,
+      cta: document.getElementById('cCta').checked,
+      ctaText: document.getElementById('cCtaText').value || 'Saiba mais',
+      ctaHref: document.getElementById('cCtaHref').value.trim() || '#',
+      ctaNew: document.getElementById('cCtaNew').checked,
+      bg: document.getElementById('cBg').value,
+      borderC: document.getElementById('cBorderC').value,
+      titleC: document.getElementById('cTitleC').value,
+      bodyC: document.getElementById('cBodyC').value,
+      accent: document.getElementById('cAccent').value,
+      radius: +document.getElementById('cRadius').value || 12,
+      pad: +document.getElementById('cPad').value || 20,
+      borderW: +document.getElementById('cBorderW').value || 1,
+      shadow: document.getElementById('cShadow').checked
+    };
+  }
+
+  function readBadgeState() {
+    return {
+      text: document.getElementById('bdText').value || 'Badge',
+      bg: document.getElementById('bdBg').value,
+      color: document.getElementById('bdColor').value,
+      radius: +document.getElementById('bdRadius').value || 0,
+      font: +document.getElementById('bdFont').value || 12,
+      padX: +document.getElementById('bdPadX').value || 8,
+      padY: +document.getElementById('bdPadY').value || 4,
+      borderW: +document.getElementById('bdBorderW').value || 0,
+      borderC: document.getElementById('bdBorderC').value,
+      upper: document.getElementById('bdUpper').checked
+    };
+  }
+
+  function readInputState() {
+    return {
+      showLabel: document.getElementById('inpShowLabel').checked,
+      label: document.getElementById('inpLabel').value || 'Rótulo',
+      placeholder: document.getElementById('inpPlaceholder').value || '',
+      bg: document.getElementById('inpBg').value,
+      color: document.getElementById('inpColor').value,
+      border: document.getElementById('inpBorder').value,
+      radius: +document.getElementById('inpRadius').value || 8,
+      pad: +document.getElementById('inpPad').value || 10,
+      font: +document.getElementById('inpFont').value || 14,
+      width: document.getElementById('inpWidth').value,
+      widthPx: +document.getElementById('inpWidthPx').value || 280
+    };
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildHref(b) {
+    if (b.action === 'none') return null;
+    let u = b.url;
+    if (b.action === 'mailto' && u && !/^mailto:/i.test(u)) u = 'mailto:' + u;
+    if (b.action === 'tel' && u && !/^tel:/i.test(u)) u = 'tel:' + u.replace(/\s/g, '');
+    if (b.action === 'link' && u && !/^[a-z][a-z0-9+.-]*:/i.test(u) && u.startsWith('www.')) u = 'https://' + u;
+    return u || (b.action === 'link' ? '#' : '#');
+  }
+
+  function buttonStylesInline(b, forExport) {
+    const w = b.width === 'full' ? '100%' : b.width === 'custom' ? b.widthPx + 'px' : 'auto';
+    const display = b.width === 'full' ? 'block' : 'inline-block';
+    const ta = b.width === 'full' ? 'center' : 'center';
+    const box = 'border-box';
+    let s = 'display:' + display + ';width:' + w + ';text-align:' + ta + ';box-sizing:' + box + ';';
+    s += 'padding:' + b.padY + 'px ' + b.padX + 'px;font-size:' + b.font + 'px;font-weight:' + b.weight + ';';
+    s += 'font-family:system-ui,-apple-system,sans-serif;cursor:pointer;text-decoration:none;';
+    s += 'border-radius:' + b.radius + 'px;border-style:solid;border-width:' + b.borderW + 'px;';
+    s += 'border-color:' + b.borderC + ';background:' + b.bg + ';color:' + b.color + ';';
+    s += 'letter-spacing:' + b.track + 'px;';
+    if (b.upper) s += 'text-transform:uppercase;';
+    if (b.shadow) s += 'box-shadow:0 4px 14px rgba(0,0,0,.18);';
+    if (forExport && b.hoverPct > 0) {
+      s += 'transition:filter .15s ease,transform .15s ease;';
+    }
+    return s;
+  }
+
+  function darkenHex(hex, pct) {
+    const m = hex.replace('#', '');
+    if (m.length !== 6) return hex;
+    const r = Math.max(0, parseInt(m.slice(0, 2), 16) * (1 - pct / 100));
+    const g = Math.max(0, parseInt(m.slice(2, 4), 16) * (1 - pct / 100));
+    const b = Math.max(0, parseInt(m.slice(4, 6), 16) * (1 - pct / 100));
+    return '#' + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
+  }
+
+  function renderPreviewButton() {
+    const b = readButtonState();
+    const href = buildHref(b);
+    const style = buttonStylesInline(b, true);
+    const label = escapeHtml(b.text);
+    let inner;
+    if (href && b.action !== 'none') {
+      const target = b.newTab && b.action === 'link' ? ' target="_blank" rel="noopener noreferrer"' : '';
+      inner = '<a href="' + escapeHtml(href) + '"' + target + ' style="' + style + '">' + label + '</a>';
+    } else {
+      inner = '<button type="button" style="' + style + '">' + label + '</button>';
+    }
+    els.previewMount.innerHTML = inner;
+    const node = els.previewMount.firstElementChild;
+    if (node && b.hoverPct > 0) {
+      const dark = darkenHex(b.bg, b.hoverPct);
+      node.addEventListener('mouseenter', function () {
+        if (node.tagName === 'BUTTON' || node.tagName === 'A') node.style.filter = 'brightness(0.92)';
+        node.style.background = dark;
+      });
+      node.addEventListener('mouseleave', function () {
+        node.style.filter = '';
+        node.style.background = b.bg;
+      });
+    }
+  }
+
+  function renderPreviewCard() {
+    const c = readCardState();
+    const cardS =
+      'box-sizing:border-box;max-width:360px;width:100%;background:' +
+      c.bg +
+      ';border:' +
+      c.borderW +
+      'px solid ' +
+      c.borderC +
+      ';border-radius:' +
+      c.radius +
+      'px;padding:' +
+      c.pad +
+      'px;';
+    const shadow = c.shadow ? 'box-shadow:0 12px 40px rgba(0,0,0,.25);' : '';
+    let html = '<article style="' + cardS + shadow + 'font-family:system-ui,-apple-system,sans-serif;">';
+    if (c.showImg && c.img) {
+      html +=
+        '<img src="' +
+        escapeHtml(c.img) +
+        '" alt="" style="width:100%;height:' +
+        c.imgH +
+        'px;object-fit:cover;border-radius:' +
+        Math.max(0, c.radius - 4) +
+        'px;margin-bottom:14px;display:block;">';
+    }
+    html +=
+      '<h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:700;color:' +
+      c.titleC +
+      ';line-height:1.25;">' +
+      escapeHtml(c.title) +
+      '</h3>';
+    html +=
+      '<p style="margin:0 0 16px;font-size:.9rem;line-height:1.5;color:' +
+      c.bodyC +
+      ';">' +
+      escapeHtml(c.body).replace(/\n/g, '<br>') +
+      '</p>';
+    if (c.cta) {
+      const t = c.ctaNew ? ' target="_blank" rel="noopener noreferrer"' : '';
+      html +=
+        '<a href="' +
+        escapeHtml(c.ctaHref) +
+        '"' +
+        t +
+        ' style="display:inline-block;padding:10px 18px;background:' +
+        c.accent +
+        ';color:#fff;text-decoration:none;border-radius:10px;font-weight:600;font-size:.88rem;">' +
+        escapeHtml(c.ctaText) +
+        '</a>';
+    }
+    html += '</article>';
+    els.previewMount.innerHTML = html;
+  }
+
+  function renderPreviewBadge() {
+    const bd = readBadgeState();
+    let s = 'display:inline-block;font-family:system-ui,-apple-system,sans-serif;font-size:' + bd.font + 'px;font-weight:600;';
+    s += 'padding:' + bd.padY + 'px ' + bd.padX + 'px;border-radius:' + bd.radius + 'px;';
+    s += 'background:' + bd.bg + ';color:' + bd.color + ';border:' + bd.borderW + 'px solid ' + bd.borderC + ';';
+    if (bd.upper) s += 'text-transform:uppercase;letter-spacing:0.04em;';
+    els.previewMount.innerHTML = '<span style="' + s + '">' + escapeHtml(bd.text) + '</span>';
+  }
+
+  function renderPreviewInput() {
+    const inp = readInputState();
+    const w = inp.width === 'full' ? '100%' : inp.widthPx + 'px';
+    const wrap = 'box-sizing:border-box;width:' + w + ';max-width:100%;';
+    const inS =
+      'box-sizing:border-box;width:100%;padding:' +
+      inp.pad +
+      'px;font-size:' +
+      inp.font +
+      'px;border-radius:' +
+      inp.radius +
+      'px;border:1px solid ' +
+      inp.border +
+      ';background:' +
+      inp.bg +
+      ';color:' +
+      inp.color +
+      ';font-family:system-ui,-apple-system,sans-serif;outline:none;';
+    let html = '<div style="' + wrap + 'font-family:system-ui,-apple-system,sans-serif;">';
+    if (inp.showLabel) {
+      html +=
+        '<label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;opacity:.9;color:' +
+        inp.color +
+        ';">' +
+        escapeHtml(inp.label) +
+        '</label>';
+    }
+    html +=
+      '<input type="text" readonly tabindex="-1" placeholder="' +
+      escapeHtml(inp.placeholder) +
+      '" style="' +
+      inS +
+      '">';
+    html += '</div>';
+    els.previewMount.innerHTML = html;
+  }
+
+  function renderPreviewEmpty() {
+    els.previewMount.innerHTML =
+      '<p style="text-align:center;color:#6b6b8a;font-size:13px;max-width:240px;margin:0 auto;line-height:1.55;">Selecione um componente na coluna à esquerda para configurar e ver a prévia.</p>';
+  }
+
+  function renderPreview() {
+    if (!selectedComp) {
+      renderPreviewEmpty();
+      updateCode();
+      return;
+    }
+    if (selectedComp === 'button') renderPreviewButton();
+    else if (selectedComp === 'card') renderPreviewCard();
+    else if (selectedComp === 'badge') renderPreviewBadge();
+    else if (selectedComp === 'input') renderPreviewInput();
+    updateCode();
+  }
+
+  function htmlButtonExport(b) {
+    const href = buildHref(b);
+    const label = escapeHtml(b.text);
+    const st = buttonStylesInline(b, true);
+    if (href && b.action !== 'none') {
+      const target = b.newTab && b.action === 'link' ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return '<a href="' + escapeHtml(href) + '"' + target + ' style="' + st + '">' + label + '</a>';
+    }
+    return '<button type="button" style="' + st + '">' + label + '</button>';
+  }
+
+  function htmlCardExport(c) {
+    const cardS =
+      'box-sizing:border-box;max-width:360px;width:100%;background:' +
+      c.bg +
+      ';border:' +
+      c.borderW +
+      'px solid ' +
+      c.borderC +
+      ';border-radius:' +
+      c.radius +
+      'px;padding:' +
+      c.pad +
+      'px;';
+    const shadow = c.shadow ? 'box-shadow:0 12px 40px rgba(0,0,0,.25);' : '';
+    let inner = '';
+    if (c.showImg && c.img) {
+      inner +=
+        '<img src="' +
+        escapeHtml(c.img) +
+        '" alt="" style="width:100%;height:' +
+        c.imgH +
+        'px;object-fit:cover;border-radius:' +
+        Math.max(0, c.radius - 4) +
+        'px;margin-bottom:14px;display:block;">';
+    }
+    inner +=
+      '<h3 style="margin:0 0 8px;font-size:1.15rem;font-weight:700;color:' +
+      c.titleC +
+      ';line-height:1.25;">' +
+      escapeHtml(c.title) +
+      '</h3>';
+    inner +=
+      '<p style="margin:0 0 16px;font-size:.9rem;line-height:1.5;color:' +
+      c.bodyC +
+      ';">' +
+      escapeHtml(c.body).replace(/\n/g, '<br>') +
+      '</p>';
+    if (c.cta) {
+      const t = c.ctaNew ? ' target="_blank" rel="noopener noreferrer"' : '';
+      inner +=
+        '<a href="' +
+        escapeHtml(c.ctaHref) +
+        '"' +
+        t +
+        ' style="display:inline-block;padding:10px 18px;background:' +
+        c.accent +
+        ';color:#fff;text-decoration:none;border-radius:10px;font-weight:600;font-size:.88rem;">' +
+        escapeHtml(c.ctaText) +
+        '</a>';
+    }
+    return '<article style="' + cardS + shadow + 'font-family:system-ui,-apple-system,sans-serif;">' + inner + '</article>';
+  }
+
+  function htmlBadgeExport(bd) {
+    let s = 'display:inline-block;font-family:system-ui,-apple-system,sans-serif;font-size:' + bd.font + 'px;font-weight:600;';
+    s += 'padding:' + bd.padY + 'px ' + bd.padX + 'px;border-radius:' + bd.radius + 'px;';
+    s += 'background:' + bd.bg + ';color:' + bd.color + ';border:' + bd.borderW + 'px solid ' + bd.borderC + ';';
+    if (bd.upper) s += 'text-transform:uppercase;letter-spacing:0.04em;';
+    return '<span style="' + s + '">' + escapeHtml(bd.text) + '</span>';
+  }
+
+  function htmlInputExport(inp) {
+    const w = inp.width === 'full' ? '100%' : inp.widthPx + 'px';
+    const inS =
+      'box-sizing:border-box;width:100%;padding:' +
+      inp.pad +
+      'px;font-size:' +
+      inp.font +
+      'px;border-radius:' +
+      inp.radius +
+      'px;border:1px solid ' +
+      inp.border +
+      ';background:' +
+      inp.bg +
+      ';color:' +
+      inp.color +
+      ';font-family:system-ui,-apple-system,sans-serif;outline:none;';
+    let html = '<div style="box-sizing:border-box;width:' + w + ';max-width:100%;font-family:system-ui,-apple-system,sans-serif;">';
+    if (inp.showLabel) {
+      html +=
+        '<label for="id-campo-devlib" style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:' +
+        inp.color +
+        ';">' +
+        escapeHtml(inp.label) +
+        '</label>';
+    }
+    html +=
+      '<input id="id-campo-devlib" type="text" name="campo" placeholder="' +
+      escapeHtml(inp.placeholder) +
+      '" style="' +
+      inS +
+      '">';
+    html += '</div>';
+    return html;
+  }
+
+  function fullPageHtml() {
+    if (!selectedComp) {
+      return '<!-- Escolha um componente no gerador para gerar o HTML completo. -->';
+    }
+    const titles = { button: 'Meu botão', card: 'Meu card', badge: 'Meu badge', input: 'Meu campo' };
+    let body;
+    if (selectedComp === 'button') body = htmlButtonExport(readButtonState());
+    else if (selectedComp === 'card') body = htmlCardExport(readCardState());
+    else if (selectedComp === 'badge') body = htmlBadgeExport(readBadgeState());
+    else body = htmlInputExport(readInputState());
+    return (
+      '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>' +
+      escapeHtml(titles[selectedComp]) +
+      '</title>\n<style>\nbody{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f0f14;padding:24px;}\n</style>\n</head>\n<body>\n' +
+      body +
+      '\n</body>\n</html>'
+    );
+  }
+
+  function embedHtml() {
+    if (!selectedComp) return '<!-- Selecione um componente à esquerda. -->';
+    if (selectedComp === 'button') return htmlButtonExport(readButtonState());
+    if (selectedComp === 'card') return htmlCardExport(readCardState());
+    if (selectedComp === 'badge') return htmlBadgeExport(readBadgeState());
+    return htmlInputExport(readInputState());
+  }
+
+  function jsonExport() {
+    return JSON.stringify(
+      {
+        version: 2,
+        type: selectedComp,
+        button: readButtonState(),
+        card: readCardState(),
+        badge: readBadgeState(),
+        input: readInputState()
+      },
+      null,
+      2
+    );
+  }
+
+  function updateCode() {
+    if (!els.codeOut) return;
+    if (!selectedComp) {
+      if (codeTab === 'json') {
+        els.codeOut.textContent = '// Selecione um componente à esquerda para exportar a configuração.';
+      } else {
+        els.codeOut.textContent =
+          '<!-- Selecione um componente na barra à esquerda (Botão, Card, Badge ou Campo) para gerar o código. -->';
+      }
+      return;
+    }
+    let t = '';
+    if (codeTab === 'full') t = fullPageHtml();
+    else if (codeTab === 'embed') t = embedHtml();
+    else t = jsonExport();
+    if (els.codeOut) els.codeOut.textContent = t;
+  }
+
+  function showToast(msg) {
+    if (!els.toast) return;
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () {
+      els.toast.classList.remove('show');
+    }, 2200);
+  }
+
+  function selectComp(type) {
+    selectedComp = type;
+    document.querySelectorAll('.comp-pick').forEach(function (btn) {
+      btn.classList.toggle('active', type != null && btn.getAttribute('data-comp') === type);
+    });
+    const has = type != null;
+    if (els.cfgPlaceholder) els.cfgPlaceholder.classList.toggle('hidden', has);
+    if (els.cfgButton) els.cfgButton.classList.toggle('hidden', type !== 'button');
+    if (els.cfgCard) els.cfgCard.classList.toggle('hidden', type !== 'card');
+    if (els.cfgBadge) els.cfgBadge.classList.toggle('hidden', type !== 'badge');
+    if (els.cfgInput) els.cfgInput.classList.toggle('hidden', type !== 'input');
+    renderPreview();
+  }
+
+  window.devlibPickComp = function (type) {
+    selectComp(type);
+  };
+
+  function onBActionChange() {
+    var sel = document.getElementById('bAction');
+    if (!sel) return;
+    var v = sel.value;
+    if (els.wrapBUrl) els.wrapBUrl.classList.toggle('hidden', v === 'none');
+    var nt = document.getElementById('bNewTab');
+    var chk = nt && nt.closest('.chk');
+    if (chk) chk.classList.toggle('hidden', v !== 'link');
+    renderPreview();
+  }
+
+  function onBWidthChange() {
+    var sel = document.getElementById('bWidth');
+    if (!sel || !els.wrapBWidthPx) return;
+    els.wrapBWidthPx.classList.toggle('hidden', sel.value !== 'custom');
+    renderPreview();
+  }
+
+  function onInpWidthChange() {
+    var sel = document.getElementById('inpWidth');
+    if (!sel || !els.wrapInpWidthPx) return;
+    els.wrapInpWidthPx.classList.toggle('hidden', sel.value !== 'custom');
+    renderPreview();
+  }
+
+  function onInpLabelToggle() {
+    var cb = document.getElementById('inpShowLabel');
+    if (!cb || !els.wrapInpLabel) return;
+    els.wrapInpLabel.classList.toggle('hidden', !cb.checked);
+    renderPreview();
+  }
+
+  function applyPreset(name) {
+    if (name === 'b-primary') {
+      document.getElementById('bBg').value = '#7c3aed';
+      document.getElementById('bColor').value = '#ffffff';
+      document.getElementById('bBorderW').value = 0;
+      document.getElementById('bRadius').value = 10;
+      document.getElementById('bShadow').checked = true;
+    } else if (name === 'b-outline') {
+      document.getElementById('bBg').value = '#000000';
+      document.getElementById('bColor').value = '#a78bfa';
+      document.getElementById('bBorderW').value = 2;
+      document.getElementById('bBorderC').value = '#a78bfa';
+      document.getElementById('bRadius').value = 10;
+      document.getElementById('bShadow').checked = false;
+    } else if (name === 'b-ghost') {
+      document.getElementById('bBg').value = '#1a1a24';
+      document.getElementById('bColor').value = '#e2e2f0';
+      document.getElementById('bBorderW').value = 1;
+      document.getElementById('bBorderC').value = '#3f3f5a';
+      document.getElementById('bShadow').checked = false;
+    } else if (name === 'b-dark') {
+      document.getElementById('bBg').value = '#18181b';
+      document.getElementById('bColor').value = '#fafafa';
+      document.getElementById('bBorderW').value = 0;
+      document.getElementById('bRadius').value = 8;
+    } else if (name === 'b-pill') {
+      document.getElementById('bRadius').value = 999;
+      document.getElementById('bPadY').value = 10;
+      document.getElementById('bPadX').value = 28;
+    } else if (name === 'c-min') {
+      document.getElementById('cBg').value = '#0a0a0f';
+      document.getElementById('cBorderC').value = '#2a2a3a';
+      document.getElementById('cShadow').checked = false;
+    } else if (name === 'c-glass') {
+      document.getElementById('cBg').value = '#252536';
+      document.getElementById('cBorderC').value = '#5b5b7a';
+      document.getElementById('cShadow').checked = true;
+    } else if (name === 'c-light') {
+      document.getElementById('cBg').value = '#f4f4f8';
+      document.getElementById('cTitleC').value = '#111118';
+      document.getElementById('cBodyC').value = '#55556a';
+      document.getElementById('cBorderC').value = '#d8d8e8';
+      document.getElementById('cAccent').value = '#5b21b6';
+    } else if (name === 'c-bold') {
+      document.getElementById('cBg').value = '#1e1b4b';
+      document.getElementById('cTitleC').value = '#ffffff';
+      document.getElementById('cBodyC').value = '#c4b5fd';
+      document.getElementById('cBorderC').value = '#4c1d95';
+      document.getElementById('cAccent').value = '#f472b6';
+    }
+    renderPreview();
+  }
+
+  function importJson(obj) {
+    if (!obj || (obj.version !== 1 && obj.version !== 2)) {
+      showToast('JSON inválido');
+      return;
+    }
+    const t = obj.type;
+    if (t !== 'button' && t !== 'card' && t !== 'badge' && t !== 'input') {
+      showToast('Tipo de componente desconhecido');
+      return;
+    }
+    const b = obj.button;
+    if (b) {
+      if (b.text != null) document.getElementById('bText').value = b.text;
+      if (b.action) document.getElementById('bAction').value = b.action;
+      if (b.url != null) document.getElementById('bUrl').value = b.url;
+      if (b.newTab != null) document.getElementById('bNewTab').checked = b.newTab;
+      if (b.bg) document.getElementById('bBg').value = b.bg;
+      if (b.color) document.getElementById('bColor').value = b.color;
+      if (b.borderW != null) document.getElementById('bBorderW').value = b.borderW;
+      if (b.borderC) document.getElementById('bBorderC').value = b.borderC;
+      if (b.radius != null) document.getElementById('bRadius').value = b.radius;
+      if (b.font != null) document.getElementById('bFont').value = b.font;
+      if (b.padY != null) document.getElementById('bPadY').value = b.padY;
+      if (b.padX != null) document.getElementById('bPadX').value = b.padX;
+      if (b.weight) document.getElementById('bWeight').value = b.weight;
+      if (b.width) document.getElementById('bWidth').value = b.width;
+      if (b.widthPx != null) document.getElementById('bWidthPx').value = b.widthPx;
+      if (b.shadow != null) document.getElementById('bShadow').checked = b.shadow;
+      if (b.upper != null) document.getElementById('bUpper').checked = b.upper;
+      if (b.track != null) document.getElementById('bTrack').value = b.track;
+      if (b.hoverPct != null) document.getElementById('bHover').value = b.hoverPct;
+    }
+    const c = obj.card;
+    if (c) {
+      if (c.title != null) document.getElementById('cTitle').value = c.title;
+      if (c.body != null) document.getElementById('cBody').value = c.body;
+      if (c.showImg != null) document.getElementById('cShowImg').checked = c.showImg;
+      if (c.img != null) document.getElementById('cImg').value = c.img;
+      if (c.imgH != null) document.getElementById('cImgH').value = c.imgH;
+      if (c.cta != null) document.getElementById('cCta').checked = c.cta;
+      if (c.ctaText != null) document.getElementById('cCtaText').value = c.ctaText;
+      if (c.ctaHref != null) document.getElementById('cCtaHref').value = c.ctaHref;
+      if (c.ctaNew != null) document.getElementById('cCtaNew').checked = c.ctaNew;
+      if (c.bg) document.getElementById('cBg').value = c.bg;
+      if (c.borderC) document.getElementById('cBorderC').value = c.borderC;
+      if (c.titleC) document.getElementById('cTitleC').value = c.titleC;
+      if (c.bodyC) document.getElementById('cBodyC').value = c.bodyC;
+      if (c.accent) document.getElementById('cAccent').value = c.accent;
+      if (c.radius != null) document.getElementById('cRadius').value = c.radius;
+      if (c.pad != null) document.getElementById('cPad').value = c.pad;
+      if (c.borderW != null) document.getElementById('cBorderW').value = c.borderW;
+      if (c.shadow != null) document.getElementById('cShadow').checked = c.shadow;
+    }
+    const bd = obj.badge;
+    if (bd) {
+      if (bd.text != null) document.getElementById('bdText').value = bd.text;
+      if (bd.bg) document.getElementById('bdBg').value = bd.bg;
+      if (bd.color) document.getElementById('bdColor').value = bd.color;
+      if (bd.radius != null) document.getElementById('bdRadius').value = bd.radius;
+      if (bd.font != null) document.getElementById('bdFont').value = bd.font;
+      if (bd.padX != null) document.getElementById('bdPadX').value = bd.padX;
+      if (bd.padY != null) document.getElementById('bdPadY').value = bd.padY;
+      if (bd.borderW != null) document.getElementById('bdBorderW').value = bd.borderW;
+      if (bd.borderC) document.getElementById('bdBorderC').value = bd.borderC;
+      if (bd.upper != null) document.getElementById('bdUpper').checked = bd.upper;
+    }
+    const inp = obj.input;
+    if (inp) {
+      if (inp.showLabel != null) document.getElementById('inpShowLabel').checked = inp.showLabel;
+      if (inp.label != null) document.getElementById('inpLabel').value = inp.label;
+      if (inp.placeholder != null) document.getElementById('inpPlaceholder').value = inp.placeholder;
+      if (inp.bg) document.getElementById('inpBg').value = inp.bg;
+      if (inp.color) document.getElementById('inpColor').value = inp.color;
+      if (inp.border) document.getElementById('inpBorder').value = inp.border;
+      if (inp.radius != null) document.getElementById('inpRadius').value = inp.radius;
+      if (inp.pad != null) document.getElementById('inpPad').value = inp.pad;
+      if (inp.font != null) document.getElementById('inpFont').value = inp.font;
+      if (inp.width) document.getElementById('inpWidth').value = inp.width;
+      if (inp.widthPx != null) document.getElementById('inpWidthPx').value = inp.widthPx;
+    }
+    onBActionChange();
+    onBWidthChange();
+    onInpWidthChange();
+    document.getElementById('cShowImg').dispatchEvent(new Event('change'));
+    document.getElementById('cCta').dispatchEvent(new Event('change'));
+    document.getElementById('inpShowLabel').dispatchEvent(new Event('change'));
+    selectComp(t);
+    showToast('Configuração importada');
+  }
+
+  try {
+  attachPreviewClickFeedback();
+
+  if (els.compRail) {
+    els.compRail.addEventListener('click', function (e) {
+      var btn = e.target.closest('.comp-pick');
+      if (!btn) return;
+      selectComp(btn.getAttribute('data-comp'));
+    });
+  }
+
+  document.getElementById('bAction').addEventListener('change', onBActionChange);
+  document.getElementById('bWidth').addEventListener('change', onBWidthChange);
+
+  document.getElementById('cShowImg').addEventListener('change', function () {
+    const on = document.getElementById('cShowImg').checked;
+    els.wrapCImg.classList.toggle('hidden', !on);
+    els.wrapCImgH.classList.toggle('hidden', !on);
+    renderPreview();
+  });
+  document.getElementById('cCta').addEventListener('change', function () {
+    els.wrapCta.classList.toggle('hidden', !document.getElementById('cCta').checked);
+    renderPreview();
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyPreset(btn.getAttribute('data-preset'));
+    });
+  });
+
+  document.querySelectorAll('.code-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      codeTab = tab.getAttribute('data-tab');
+      document.querySelectorAll('.code-tab').forEach(function (t) {
+        t.classList.toggle('active', t === tab);
+      });
+      updateCode();
+    });
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', function () {
+    const t = els.codeOut.textContent;
+    navigator.clipboard.writeText(t).then(
+      function () {
+        showToast('Copiado para a área de transferência');
+      },
+      function () {
+        showToast('Não foi possível copiar');
+      }
+    );
+  });
+
+  document.getElementById('btnDl').addEventListener('click', function () {
+    const isJson = codeTab === 'json';
+    const blob = new Blob([els.codeOut.textContent], {
+      type: isJson ? 'application/json;charset=utf-8' : 'text/html;charset=utf-8'
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const htmlNames = {
+      button: 'meu-botao-devlib.html',
+      card: 'meu-card-devlib.html',
+      badge: 'meu-badge-devlib.html',
+      input: 'meu-campo-devlib.html'
+    };
+    a.download = isJson
+      ? 'componente-devlib.json'
+      : selectedComp
+        ? htmlNames[selectedComp] || 'devlib-componente.html'
+        : 'devlib-componente.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Download iniciado');
+  });
+
+  document.getElementById('btnImport').addEventListener('click', function () {
+    els.fileImport.click();
+  });
+  els.fileImport.addEventListener('change', function () {
+    const f = els.fileImport.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = function () {
+      try {
+        importJson(JSON.parse(r.result));
+      } catch (e) {
+        showToast('Arquivo inválido');
+      }
+      els.fileImport.value = '';
+    };
+    r.readAsText(f);
+  });
+
+  document.getElementById('toggleBg').addEventListener('click', function () {
+    lightPreview = !lightPreview;
+    els.previewBox.classList.toggle('light-bg', lightPreview);
+    document.getElementById('toggleBg').textContent = lightPreview ? 'Fundo escuro' : 'Fundo claro';
+  });
+
+  document.querySelectorAll('#cfgButton input, #cfgButton select, #cfgButton textarea').forEach(function (el) {
+    el.addEventListener('input', renderPreview);
+    el.addEventListener('change', renderPreview);
+  });
+  document.querySelectorAll('#cfgCard input, #cfgCard select, #cfgCard textarea').forEach(function (el) {
+    el.addEventListener('input', renderPreview);
+    el.addEventListener('change', renderPreview);
+  });
+  document.querySelectorAll('#cfgBadge input, #cfgBadge select').forEach(function (el) {
+    el.addEventListener('input', renderPreview);
+    el.addEventListener('change', renderPreview);
+  });
+  document.querySelectorAll('#cfgInput input, #cfgInput select').forEach(function (el) {
+    el.addEventListener('input', renderPreview);
+    el.addEventListener('change', renderPreview);
+  });
+
+  document.getElementById('inpWidth').addEventListener('change', onInpWidthChange);
+  document.getElementById('inpShowLabel').addEventListener('change', onInpLabelToggle);
+
+  onBActionChange();
+  onBWidthChange();
+  onInpWidthChange();
+  document.getElementById('cShowImg').dispatchEvent(new Event('change'));
+  document.getElementById('cCta').dispatchEvent(new Event('change'));
+  document.getElementById('inpShowLabel').dispatchEvent(new Event('change'));
+  selectComp(null);
+  } catch (err) {
+    console.error('[DevLib componentes]', err);
+    if (typeof alert !== 'undefined') {
+      alert('Erro ao iniciar o gerador. Abra o console (F12) para detalhes ou recarregue a página.');
+    }
+  }
+})();
+</script>
+</body>
+</html>

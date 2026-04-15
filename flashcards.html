@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindFlow — Flashcards · DevLib</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            DEFAULT: '#0B0F19',
+                            card: 'rgba(20, 26, 42, 0.7)',
+                            border: 'rgba(255, 255, 255, 0.08)',
+                            accent: '#6366f1'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Fonts and Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- React & Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0B0F19), radial-gradient(circle at bottom left, #111827, #0B0F19);
+            background-attachment: fixed;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /*
+         * Troca frente/verso só com opacidade — sem rotateY 3D (evita texto espelhado no Edge/Chrome/Windows).
+         */
+        .flashcard-shell {
+            position: absolute;
+            inset: 0;
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: opacity 0.4s ease;
+        }
+
+        .flashcard-face--off {
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .flashcard-face--on {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        /** Normaliza dados antigos (mastery 'new' = difícil após estudo) e garante campo válido */
+        function normalizeCardMastery(card) {
+            let m = card.mastery;
+            if (m === 'new') m = 'hard';
+            if (!m || !['pending', 'hard', 'learning', 'mastered'].includes(m)) m = 'pending';
+            return { ...card, mastery: m };
+        }
+
+        function normalizeDecks(raw) {
+            if (!Array.isArray(raw)) return raw;
+            return raw.map(deck => ({
+                ...deck,
+                cards: (deck.cards || []).map(normalizeCardMastery)
+            }));
+        }
+
+        const DEFAULT_DECKS = [
+            {
+                id: '1',
+                title: '🧠 Neurociência Básica',
+                description: 'Aprenda os conceitos fundamentais do cérebro e sistema nervoso.',
+                color: 'from-blue-500 to-indigo-600',
+                cards: [
+                    { id: 'c1', front: 'O que são neurotransmissores?', back: 'Mensageiros químicos que transmitem sinais entre os neurônios através das sinapses.', mastery: 'learning' },
+                    { id: 'c2', front: 'Qual a função principal do lobo occipital?', back: 'Processamento de informação visual.', mastery: 'hard' },
+                    { id: 'c3', front: 'O que é a bainha de mielina?', back: 'Uma camada isolante que envolve os axônios e acelera a condução dos impulsos elétricos.', mastery: 'mastered' },
+                    { id: 'c4', front: 'Qual o papel do hipocampo?', back: 'Crucial para a consolidação de novas memórias e navegação espacial.', mastery: 'hard' }
+                ]
+            },
+            {
+                id: '2',
+                title: '🇺🇸 Inglês Vocabulário',
+                description: 'Expressões idiomáticas avançadas e verbos frasais.',
+                color: 'from-emerald-500 to-teal-600',
+                cards: [
+                    { id: 'c5', front: 'O que significa "Piece of cake"?', back: 'Algo muito fácil de fazer.', mastery: 'mastered' },
+                    { id: 'c6', front: 'Traduza o phrasal verb: "Bring up"', back: 'Mencionar um assunto.', mastery: 'learning' },
+                    { id: 'c7', front: 'O que significa a expressão "Bite the bullet"?', back: 'Enfrentar uma situação difícil com coragem.', mastery: 'hard' }
+                ]
+            },
+            {
+                id: '3',
+                title: '💻 JavaScript Moderno',
+                description: 'ES6+, Promises, Async/Await e Closure.',
+                color: 'from-amber-500 to-orange-600',
+                cards: [
+                    { id: 'c8', front: 'Qual a diferença entre let e const?', back: 'Let permite reatribuição de valor, enquanto const cria uma variável cujo valor não pode ser reatribuído.', mastery: 'mastered' },
+                    { id: 'c9', front: 'O que é uma Closure em JS?', back: 'A combinação de uma função com as referências ao seu estado circundante (o escopo léxico).', mastery: 'learning' },
+                    { id: 'c10', front: 'O que o método Promise.all() faz?', back: 'Recebe um iterável de Promises e retorna uma única Promise que se resolve quando todas as Promises forem resolvidas.', mastery: 'hard' }
+                ]
+            }
+        ];
+
+        function App() {
+            // State
+            const [decks, setDecks] = useState(() => {
+                const saved = localStorage.getItem('mindflow_decks');
+                return saved ? normalizeDecks(JSON.parse(saved)) : DEFAULT_DECKS;
+            });
+            const [view, setView] = useState('dashboard'); // 'dashboard', 'study', 'manage'
+            const [currentDeckId, setCurrentDeckId] = useState(null);
+            const [currentCardIndex, setCurrentCardIndex] = useState(0);
+            const [isFlipped, setIsFlipped] = useState(false);
+            
+            // New Deck Modal State
+            const [showNewDeckModal, setShowNewDeckModal] = useState(false);
+            const [newDeckTitle, setNewDeckTitle] = useState('');
+            const [newDeckDesc, setNewDeckDesc] = useState('');
+            const [newDeckColor, setNewDeckColor] = useState('from-indigo-500 to-purple-600');
+
+            // Add Card State
+            const [newCardFront, setNewCardFront] = useState('');
+            const [newCardBack, setNewCardBack] = useState('');
+
+            // Sound feedback using Web Audio API
+            const playSound = (freq, type, duration) => {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    
+                    osc.type = type;
+                    osc.frequency.value = freq;
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                    
+                    osc.start();
+                    osc.stop(ctx.currentTime + duration);
+                } catch(e) {
+                    console.log('AudioContext não suportado');
+                }
+            };
+
+            // Save to LocalStorage
+            useEffect(() => {
+                localStorage.setItem('mindflow_decks', JSON.stringify(decks));
+            }, [decks]);
+
+            // Confetti effect for deck completion
+            const triggerConfetti = () => {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#6366f1', '#10b981', '#f59e0b']
+                });
+            };
+
+            const selectedDeck = useMemo(() => {
+                return decks.find(d => d.id === currentDeckId);
+            }, [decks, currentDeckId]);
+
+            // Handlers
+            const handleCreateDeck = (e) => {
+                e.preventDefault();
+                if (!newDeckTitle.trim()) return;
+                
+                const newDeck = {
+                    id: crypto.randomUUID(),
+                    title: newDeckTitle,
+                    description: newDeckDesc,
+                    color: newDeckColor,
+                    cards: []
+                };
+
+                setDecks([...decks, newDeck]);
+                setNewDeckTitle('');
+                setNewDeckDesc('');
+                setShowNewDeckModal(false);
+                playSound(600, 'sine', 0.15);
+            };
+
+            const handleAddCard = (e) => {
+                e.preventDefault();
+                if (!newCardFront.trim() || !newCardBack.trim()) return;
+
+                const updatedDecks = decks.map(deck => {
+                    if (deck.id === currentDeckId) {
+                        return {
+                            ...deck,
+                            cards: [...deck.cards, {
+                                id: crypto.randomUUID(),
+                                front: newCardFront,
+                                back: newCardBack,
+                                mastery: 'pending'
+                            }]
+                        };
+                    }
+                    return deck;
+                });
+
+                setDecks(updatedDecks);
+                setNewCardFront('');
+                setNewCardBack('');
+                playSound(500, 'triangle', 0.1);
+            };
+
+            const handleDeleteDeck = (id) => {
+                if (confirm('Tem certeza que deseja excluir este deck? Todos os cards serão perdidos.')) {
+                    setDecks(decks.filter(d => d.id !== id));
+                    if (currentDeckId === id) setView('dashboard');
+                    playSound(300, 'sawtooth', 0.2);
+                }
+            };
+
+            const handleDeleteCard = (deckId, cardId) => {
+                setDecks(decks.map(deck => {
+                    if (deck.id === deckId) {
+                        return {
+                            ...deck,
+                            cards: deck.cards.filter(card => card.id !== cardId)
+                        };
+                    }
+                    return deck;
+                }));
+                playSound(400, 'triangle', 0.1);
+            };
+
+            const handleShuffleCards = (deckId) => {
+                setDecks(decks.map(deck => {
+                    if (deck.id === deckId) {
+                        const shuffled = [...deck.cards].sort(() => Math.random() - 0.5);
+                        return { ...deck, cards: shuffled };
+                    }
+                    return deck;
+                }));
+                playSound(800, 'sine', 0.05);
+            };
+
+            const handleExportData = () => {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(decks, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                const date = new Date().toISOString().split('T')[0];
+                downloadAnchor.setAttribute("download", `mindflow-backup-${date}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+            };
+
+            const handleImportData = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const importedDecks = JSON.parse(event.target.result);
+                        if (Array.isArray(importedDecks)) {
+                            const normalized = normalizeDecks(importedDecks);
+                            if (confirm('Deseja substituir seus decks atuais pelos importados? Clique Cancelar para adicionar aos existentes.')) {
+                                setDecks(normalized);
+                            } else {
+                                setDecks([...decks, ...normalized]);
+                            }
+                            playSound(600, 'sine', 0.3);
+                        } else {
+                            alert('Formato de arquivo inválido!');
+                        }
+                    } catch (error) {
+                        alert('Erro ao ler o arquivo JSON!');
+                    }
+                };
+                reader.readAsText(file);
+            };
+
+            const handleUpdateMastery = (cardId, masteryLevel) => {
+                const updatedDecks = decks.map(deck => {
+                    if (deck.id === currentDeckId) {
+                        const updatedCards = deck.cards.map(card => {
+                            if (card.id === cardId) {
+                                return { ...card, mastery: masteryLevel };
+                            }
+                            return card;
+                        });
+                        return { ...deck, cards: updatedCards };
+                    }
+                    return deck;
+                });
+
+                setDecks(updatedDecks);
+                playSound(700, 'sine', 0.1);
+
+                // Ir para o próximo card ou finalizar
+                if (currentCardIndex < selectedDeck.cards.length - 1) {
+                    setIsFlipped(false);
+                    setTimeout(() => {
+                        setCurrentCardIndex(prev => prev + 1);
+                    }, 200);
+                } else {
+                    // Finalizou o deck
+                    triggerConfetti();
+                    playSound(900, 'sine', 0.5);
+                    alert('Parabéns! Você concluiu todos os cards deste deck.');
+                    setView('dashboard');
+                    setCurrentCardIndex(0);
+                    setIsFlipped(false);
+                }
+            };
+
+            // Calculate Overall Stats
+            const stats = useMemo(() => {
+                let totalCards = 0;
+                let mastered = 0;
+                let learning = 0;
+                let queueCards = 0;
+
+                decks.forEach(deck => {
+                    deck.cards.forEach(card => {
+                        totalCards++;
+                        const m = card.mastery;
+                        if (m === 'mastered') mastered++;
+                        else if (m === 'learning') learning++;
+                        else queueCards++;
+                    });
+                });
+
+                return {
+                    totalDecks: decks.length,
+                    totalCards,
+                    mastered,
+                    learning,
+                    queueCards,
+                    percents: {
+                        mastered: totalCards ? Math.round((mastered / totalCards) * 100) : 0,
+                        learning: totalCards ? Math.round((learning / totalCards) * 100) : 0,
+                        queueCards: totalCards ? Math.round((queueCards / totalCards) * 100) : 0
+                    }
+                };
+            }, [decks]);
+
+            /** Badges na lista de gerenciamento: dificuldade + status de revisão */
+            function MasteryBadges({ mastery }) {
+                if (mastery === 'pending') {
+                    return (
+                        <span className="text-2xs font-semibold px-2 py-0.5 rounded uppercase tracking-wider bg-slate-500/15 text-slate-400 border border-slate-500/20">
+                            Sem avaliação
+                        </span>
+                    );
+                }
+                const difficulty =
+                    mastery === 'hard' ? { label: 'Difícil', cls: 'bg-red-500/10 text-red-400 border-red-500/20' } :
+                    mastery === 'learning' ? { label: 'Médio', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/20' } :
+                    { label: 'Fácil', cls: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' };
+                const status =
+                    mastery === 'hard' ? { label: 'Revisar', cls: 'bg-orange-500/10 text-orange-300 border-orange-500/20' } :
+                    mastery === 'learning' ? { label: 'Revisar', cls: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' } :
+                    { label: 'Aprendido', cls: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' };
+
+                return (
+                    <>
+                        <span className={`text-2xs font-semibold px-2 py-0.5 rounded uppercase tracking-wider border ${difficulty.cls}`}>
+                            {difficulty.label}
+                        </span>
+                        <span className={`text-2xs font-semibold px-2 py-0.5 rounded uppercase tracking-wider border ${status.cls}`}>
+                            {status.label}
+                        </span>
+                    </>
+                );
+            }
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    {/* TOP NAVIGATION BAR */}
+                    <nav className="glass-panel border-b border-white/10 sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-2xl">
+                        <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setView('dashboard')}>
+                            <div className="bg-indigo-500/20 text-indigo-400 p-2.5 rounded-xl border border-indigo-500/30">
+                                <i className="fas fa-brain text-xl"></i>
+                            </div>
+                            <div>
+                                <h1 className="text-xl font-bold tracking-tight text-white bg-clip-text">Mind<span className="text-indigo-400">Flow</span></h1>
+                                <p className="text-xs text-slate-400 font-medium tracking-wide">SPACED REPETITION</p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center flex-wrap gap-2 sm:gap-4">
+                            <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f8fafc;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 12px;
+" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    <span>DevLib</span>
+</a>
+
+                            <div className="hidden sm:block h-4 w-px bg-slate-800" aria-hidden="true"></div>
+
+                            <label className="text-xs text-indigo-300 font-medium glass-button px-3 py-2 rounded-xl flex items-center space-x-2 cursor-pointer">
+                                <i className="fas fa-file-import"></i>
+                                <span>Importar</span>
+                                <input type="file" accept=".json" onChange={handleImportData} className="hidden" />
+                            </label>
+
+                            <button onClick={handleExportData} className="text-xs text-indigo-300 font-medium glass-button px-3 py-2 rounded-xl flex items-center space-x-2">
+                                <i className="fas fa-file-export"></i>
+                                <span>Exportar</span>
+                            </button>
+
+                            <div className="h-4 w-px bg-slate-800"></div>
+
+                            <button onClick={() => setShowNewDeckModal(true)} className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 text-sm rounded-xl flex items-center space-x-2 transition-all shadow-lg shadow-indigo-500/20">
+                                <i className="fas fa-plus"></i>
+                                <span>Novo Deck</span>
+                            </button>
+                        </div>
+                    </nav>
+
+                    {/* MAIN CONTENT */}
+                    <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-8">
+                        
+                        {/* VIEW: DASHBOARD */}
+                        {view === 'dashboard' && (
+                            <div>
+                                {/* Analytics Row */}
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                    <div className="glass-panel p-5 rounded-2xl relative overflow-hidden">
+                                        <p className="text-xs text-slate-400 font-medium">Decks Totais</p>
+                                        <h3 className="text-3xl font-bold text-white mt-1">{stats.totalDecks}</h3>
+                                        <i className="fas fa-folder text-white/5 text-5xl absolute right-4 bottom-2"></i>
+                                    </div>
+                                    <div className="glass-panel p-5 rounded-2xl relative overflow-hidden">
+                                        <p className="text-xs text-amber-400 font-medium">Fila / não dominados</p>
+                                        <h3 className="text-3xl font-bold text-amber-400 mt-1">{stats.queueCards}</h3>
+                                        <i className="fas fa-clock text-amber-400/5 text-5xl absolute right-4 bottom-2"></i>
+                                    </div>
+                                    <div className="glass-panel p-5 rounded-2xl relative overflow-hidden border-indigo-500/20">
+                                        <p className="text-xs text-indigo-400 font-medium">Em Aprendizado</p>
+                                        <h3 className="text-3xl font-bold text-indigo-400 mt-1">{stats.learning}</h3>
+                                        <i className="fas fa-graduation-cap text-indigo-400/5 text-5xl absolute right-4 bottom-2"></i>
+                                    </div>
+                                    <div className="glass-panel p-5 rounded-2xl relative overflow-hidden border-emerald-500/20">
+                                        <p className="text-xs text-emerald-400 font-medium">Dominados</p>
+                                        <h3 className="text-3xl font-bold text-emerald-400 mt-1">{stats.mastered}</h3>
+                                        <i className="fas fa-check-circle text-emerald-400/5 text-5xl absolute right-4 bottom-2"></i>
+                                    </div>
+                                </div>
+
+                                {/* Progress Bar Card */}
+                                <div className="glass-panel p-6 rounded-2xl mb-12">
+                                    <div className="flex justify-between items-center mb-3">
+                                        <h3 className="text-sm font-semibold text-slate-300">Progresso Geral de Memorização</h3>
+                                        <span className="text-sm font-bold text-emerald-400">{stats.percents.mastered}%</span>
+                                    </div>
+                                    <div className="h-3 bg-slate-900 rounded-full overflow-hidden flex">
+                                        <div style={{ width: `${stats.percents.mastered}%` }} className="bg-emerald-500 transition-all duration-500"></div>
+                                        <div style={{ width: `${stats.percents.learning}%` }} className="bg-indigo-500 transition-all duration-500"></div>
+                                        <div style={{ width: `${stats.percents.queueCards}%` }} className="bg-amber-500 transition-all duration-500"></div>
+                                    </div>
+                                    <div className="flex space-x-6 mt-4 text-xs font-medium text-slate-400">
+                                        <div className="flex items-center"><span className="w-2.5 h-2.5 bg-emerald-500 rounded-full mr-1.5"></span> Dominado</div>
+                                        <div className="flex items-center"><span className="w-2.5 h-2.5 bg-indigo-500 rounded-full mr-1.5"></span> Aprendendo</div>
+                                        <div className="flex items-center"><span className="w-2.5 h-2.5 bg-amber-500 rounded-full mr-1.5"></span> Fila / pendente</div>
+                                    </div>
+                                </div>
+
+                                {/* Decks Header */}
+                                <div className="flex justify-between items-center mb-6">
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-white">Seus Decks</h2>
+                                        <p className="text-slate-400 text-sm mt-0.5">Escolha uma categoria para começar seus estudos.</p>
+                                    </div>
+                                </div>
+
+                                {/* Decks Grid */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {decks.map(deck => {
+                                        const masterCount = deck.cards.filter(c => c.mastery === 'mastered').length;
+                                        const percent = deck.cards.length ? Math.round((masterCount / deck.cards.length) * 100) : 0;
+
+                                        return (
+                                            <div key={deck.id} className="glass-panel rounded-3xl overflow-hidden group flex flex-col justify-between hover:border-white/20 transition-all">
+                                                <div className="p-6">
+                                                    {/* Deck Top Header */}
+                                                    <div className="flex justify-between items-start mb-4">
+                                                        <div className={`p-3 rounded-2xl bg-gradient-to-br ${deck.color} shadow-lg text-white`}>
+                                                            <i className="fas fa-book-open text-lg"></i>
+                                                        </div>
+
+                                                        {/* Actions */}
+                                                        <div className="flex space-x-1 opacity-60 group-hover:opacity-100 transition-opacity">
+                                                            <button 
+                                                                onClick={() => handleShuffleCards(deck.id)} 
+                                                                title="Embaralhar Cards"
+                                                                className="text-slate-400 hover:text-white p-2 text-sm glass-button rounded-xl"
+                                                            >
+                                                                <i className="fas fa-random"></i>
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => { setCurrentDeckId(deck.id); setView('manage'); }}
+                                                                title="Editar deck"
+                                                                className="text-indigo-400 hover:text-indigo-300 p-2 text-sm glass-button rounded-xl"
+                                                            >
+                                                                <i className="fas fa-cog"></i>
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => handleDeleteDeck(deck.id)}
+                                                                title="Excluir deck"
+                                                                className="text-red-400 hover:text-red-300 p-2 text-sm glass-button rounded-xl"
+                                                            >
+                                                                <i className="fas fa-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    <h3 className="text-lg font-bold text-white group-hover:text-indigo-300 transition-colors mb-2">{deck.title}</h3>
+                                                    <p className="text-slate-400 text-sm line-clamp-2 leading-relaxed mb-6">{deck.description || "Sem descrição disponível."}</p>
+                                                </div>
+
+                                                <div className="px-6 pb-6 mt-auto">
+                                                    {/* Progress inside deck */}
+                                                    <div className="flex items-center justify-between mb-2 text-xs font-semibold">
+                                                        <span className="text-indigo-400">{deck.cards.length} Cards</span>
+                                                        <span className="text-emerald-400">{percent}% dominado</span>
+                                                    </div>
+                                                    <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden mb-6">
+                                                        <div style={{ width: `${percent}%` }} className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full rounded-full"></div>
+                                                    </div>
+
+                                                    {/* Action Button */}
+                                                    {deck.cards.length > 0 ? (
+                                                        <button 
+                                                            onClick={() => {
+                                                                setCurrentDeckId(deck.id);
+                                                                setCurrentCardIndex(0);
+                                                                setIsFlipped(false);
+                                                                setView('study');
+                                                                playSound(600, 'sine', 0.1);
+                                                            }} 
+                                                            className="w-full bg-white/5 hover:bg-indigo-600 hover:text-white text-indigo-300 font-semibold py-3 px-4 rounded-xl text-sm transition-all flex items-center justify-center space-x-2 border border-white/10 group-hover:border-indigo-500/50"
+                                                        >
+                                                            <i className="fas fa-graduation-cap"></i>
+                                                            <span>Praticar Agora</span>
+                                                        </button>
+                                                    ) : (
+                                                        <button 
+                                                            onClick={() => { setCurrentDeckId(deck.id); setView('manage'); }}
+                                                            className="w-full bg-slate-800/50 hover:bg-slate-800 text-slate-400 font-semibold py-3 px-4 rounded-xl text-sm transition-all flex items-center justify-center space-x-2 border border-dashed border-slate-700"
+                                                        >
+                                                            <i className="fas fa-plus"></i>
+                                                            <span>Adicionar Cards</span>
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* VIEW: STUDY */}
+                        {view === 'study' && selectedDeck && (
+                            <div className="flex flex-col items-center py-6">
+                                {/* Top Study Bar */}
+                                <div className="w-full max-w-xl flex items-center justify-between mb-8 text-slate-400 text-sm">
+                                    <button onClick={() => setView('dashboard')} className="flex items-center space-x-2 glass-button px-3 py-2 rounded-xl text-slate-300">
+                                        <i className="fas fa-arrow-left"></i>
+                                        <span>Voltar</span>
+                                    </button>
+
+                                    <div className="font-semibold text-white bg-slate-800/40 px-3 py-1.5 rounded-full border border-white/5">
+                                        Card {currentCardIndex + 1} de {selectedDeck.cards.length}
+                                    </div>
+
+                                    <button onClick={() => handleShuffleCards(selectedDeck.id)} className="flex items-center space-x-2 glass-button px-3 py-2 rounded-xl text-slate-300">
+                                        <i className="fas fa-random"></i>
+                                        <span>Embaralhar</span>
+                                    </button>
+                                </div>
+
+                                {/* Main Flashcard — troca 2D (sem rotateY) para texto sempre legível */}
+                                <div className="w-full max-w-xl aspect-[4/3] cursor-pointer relative" onClick={() => { setIsFlipped(!isFlipped); playSound(400, 'sine', 0.05); }}>
+                                    <div className="flashcard-shell glass-panel shadow-2xl">
+                                        {/* FRONT */}
+                                        <div className={`flashcard-face p-8 ${isFlipped ? 'flashcard-face--off' : 'flashcard-face--on'}`}>
+                                            <div className="flex justify-between items-center">
+                                                <span className="text-xs uppercase tracking-widest font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full">FRENTE</span>
+                                                <span className="text-xs font-semibold text-slate-500"><i className="fas fa-lightbulb mr-1.5"></i> Clique para virar</span>
+                                            </div>
+
+                                            <div className="text-center text-xl md:text-2xl font-semibold text-white my-auto px-4 overflow-y-auto max-h-48 flex items-center justify-center">
+                                                {selectedDeck.cards[currentCardIndex]?.front}
+                                            </div>
+
+                                            <div className="text-center text-xs text-slate-500 font-semibold tracking-wide flex items-center justify-center gap-4">
+                                                <div><kbd className="px-2 py-1 bg-slate-800 rounded">Espaço</kbd> Virar</div>
+                                                <div><kbd className="px-2 py-1 bg-slate-800 rounded">←</kbd> Anterior</div>
+                                                <div><kbd className="px-2 py-1 bg-slate-800 rounded">→</kbd> Próximo</div>
+                                            </div>
+                                        </div>
+
+                                        {/* BACK */}
+                                        <div className={`flashcard-face p-8 bg-slate-900/40 ${isFlipped ? 'flashcard-face--on' : 'flashcard-face--off'}`}>
+                                            <div className="flex justify-between items-center">
+                                                <span className="text-xs uppercase tracking-widest font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">VERSO</span>
+                                                <span className="text-xs font-semibold text-slate-500"><i className="fas fa-lightbulb mr-1.5"></i> Clique para virar</span>
+                                            </div>
+
+                                            <div className="text-center text-xl font-semibold text-indigo-100 my-auto px-4 overflow-y-auto max-h-48 flex items-center justify-center">
+                                                {selectedDeck.cards[currentCardIndex]?.back}
+                                            </div>
+
+                                            <p className="text-center text-xs font-bold tracking-wider text-slate-500 uppercase mt-auto">O quanto você sabia?</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Spaced Repetition Buttons */}
+                                <div className="w-full max-w-xl mt-8">
+                                    {isFlipped ? (
+                                        <div className="grid grid-cols-3 gap-4">
+                                            <button 
+                                                onClick={(e) => { e.stopPropagation(); handleUpdateMastery(selectedDeck.cards[currentCardIndex].id, 'hard'); }}
+                                                className="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white border border-red-500/30 font-semibold p-4 rounded-2xl transition-all shadow-lg flex flex-col items-center justify-center"
+                                            >
+                                                <i className="fas fa-redo mb-1.5 text-lg"></i>
+                                                <span className="text-sm">Difícil</span>
+                                                <span className="text-2xs font-normal opacity-70 mt-0.5">Repetir logo</span>
+                                            </button>
+
+                                            <button 
+                                                onClick={(e) => { e.stopPropagation(); handleUpdateMastery(selectedDeck.cards[currentCardIndex].id, 'learning'); }}
+                                                className="bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-white border border-amber-500/30 font-semibold p-4 rounded-2xl transition-all shadow-lg flex flex-col items-center justify-center"
+                                            >
+                                                <i className="fas fa-hourglass-half mb-1.5 text-lg"></i>
+                                                <span className="text-sm">Médio</span>
+                                                <span className="text-2xs font-normal opacity-70 mt-0.5">Revisar amanhã</span>
+                                            </button>
+
+                                            <button 
+                                                onClick={(e) => { e.stopPropagation(); handleUpdateMastery(selectedDeck.cards[currentCardIndex].id, 'mastered'); }}
+                                                className="bg-emerald-500/20 hover:bg-emerald-500 text-emerald-200 hover:text-white border border-emerald-500/30 font-semibold p-4 rounded-2xl transition-all shadow-lg flex flex-col items-center justify-center"
+                                            >
+                                                <i className="fas fa-check-double mb-1.5 text-lg"></i>
+                                                <span className="text-sm">Fácil</span>
+                                                <span className="text-2xs font-normal opacity-70 mt-0.5">Dominado!</span>
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="flex justify-between items-center">
+                                            <button 
+                                                disabled={currentCardIndex === 0}
+                                                onClick={() => { if (currentCardIndex > 0) setCurrentCardIndex(prev => prev - 1); setIsFlipped(false); }}
+                                                className="glass-button px-4 py-3 rounded-xl text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed text-sm font-semibold flex items-center space-x-2"
+                                            >
+                                                <i className="fas fa-arrow-left"></i>
+                                                <span>Anterior</span>
+                                            </button>
+
+                                            <button 
+                                                onClick={() => setIsFlipped(true)}
+                                                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-8 py-3 rounded-xl text-sm transition-all shadow-xl shadow-indigo-600/30 flex items-center space-x-2"
+                                            >
+                                                <span>Virar Card</span>
+                                                <i className="fas fa-sync-alt"></i>
+                                            </button>
+
+                                            <button 
+                                                disabled={currentCardIndex === selectedDeck.cards.length - 1}
+                                                onClick={() => { if (currentCardIndex < selectedDeck.cards.length - 1) setCurrentCardIndex(prev => prev + 1); setIsFlipped(false); }}
+                                                className="glass-button px-4 py-3 rounded-xl text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed text-sm font-semibold flex items-center space-x-2"
+                                            >
+                                                <span>Próximo</span>
+                                                <i className="fas fa-arrow-right"></i>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* VIEW: MANAGE (EDIT CARDS) */}
+                        {view === 'manage' && selectedDeck && (
+                            <div className="max-w-4xl mx-auto">
+                                <div className="flex items-center justify-between mb-8">
+                                    <div>
+                                        <button onClick={() => setView('dashboard')} className="flex items-center space-x-2 text-slate-400 hover:text-white mb-2 text-sm font-semibold">
+                                            <i className="fas fa-arrow-left"></i>
+                                            <span>Voltar ao Dashboard</span>
+                                        </button>
+                                        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+                                            Gerenciar Deck: <span className="text-indigo-400">{selectedDeck.title}</span>
+                                        </h2>
+                                    </div>
+                                    
+                                    <button onClick={() => handleShuffleCards(selectedDeck.id)} className="bg-white/5 hover:bg-white/10 text-white font-medium px-4 py-2 text-sm rounded-xl flex items-center space-x-2 transition-all">
+                                        <i className="fas fa-random"></i>
+                                        <span>Embaralhar Tudo</span>
+                                    </button>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    {/* Column 1: Add New Card Form */}
+                                    <div className="md:col-span-1">
+                                        <div className="glass-panel p-6 rounded-2xl sticky top-24">
+                                            <h3 className="text-md font-bold text-white mb-4 flex items-center gap-2">
+                                                <i className="fas fa-plus text-indigo-400"></i>
+                                                Criar Novo Card
+                                            </h3>
+
+                                            <form onSubmit={handleAddCard} className="space-y-4">
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-slate-400 mb-1">Frente (Pergunta/Conceito)</label>
+                                                    <textarea 
+                                                        value={newCardFront} 
+                                                        onChange={(e) => setNewCardFront(e.target.value)}
+                                                        rows="3"
+                                                        placeholder="Ex: Qual a capital da França?"
+                                                        className="w-full bg-slate-900/50 border border-slate-700/50 focus:border-indigo-500 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none transition-all"
+                                                        required
+                                                    />
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-xs font-semibold text-slate-400 mb-1">Verso (Resposta/Definição)</label>
+                                                    <textarea 
+                                                        value={newCardBack} 
+                                                        onChange={(e) => setNewCardBack(e.target.value)}
+                                                        rows="3"
+                                                        placeholder="Ex: Paris."
+                                                        className="w-full bg-slate-900/50 border border-slate-700/50 focus:border-indigo-500 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none transition-all"
+                                                        required
+                                                    />
+                                                </div>
+
+                                                <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold p-3 text-sm rounded-xl transition-all shadow-lg shadow-indigo-500/20 flex items-center justify-center space-x-2">
+                                                    <i className="fas fa-plus-circle"></i>
+                                                    <span>Salvar Card</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    {/* Column 2: Cards List */}
+                                    <div className="md:col-span-2">
+                                        <h3 className="text-sm font-bold text-slate-300 mb-4 flex items-center gap-2">
+                                            <i className="fas fa-list text-indigo-400"></i>
+                                            Cards no Deck ({selectedDeck.cards.length})
+                                        </h3>
+
+                                        {selectedDeck.cards.length === 0 ? (
+                                            <div className="glass-panel p-8 text-center rounded-2xl text-slate-500 border-dashed border-slate-800">
+                                                <i className="fas fa-sticky-note text-3xl mb-3 block opacity-30"></i>
+                                                <p className="text-sm font-semibold">Nenhum card cadastrado ainda.</p>
+                                                <p className="text-xs opacity-70 mt-0.5">Crie cards no formulário lateral.</p>
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                {selectedDeck.cards.map((card, index) => (
+                                                    <div key={card.id} className="glass-panel p-4 rounded-xl flex items-start justify-between hover:border-white/20 transition-all group">
+                                                        <div className="flex-1 min-w-0 pr-4">
+                                                            <div className="flex items-center flex-wrap gap-2 mb-1.5">
+                                                                <span className="text-2xs font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded">#{index + 1}</span>
+                                                                <MasteryBadges mastery={card.mastery} />
+                                                            </div>
+                                                            <p className="text-sm font-semibold text-slate-200 line-clamp-1">{card.front}</p>
+                                                            <p className="text-xs text-slate-400 line-clamp-2 mt-0.5 leading-relaxed">{card.back}</p>
+                                                        </div>
+
+                                                        <div className="flex space-x-1 opacity-20 group-hover:opacity-100 transition-opacity">
+                                                            <button 
+                                                                onClick={() => handleDeleteCard(selectedDeck.id, card.id)}
+                                                                className="text-red-400 hover:text-white p-2 text-sm glass-button rounded-xl"
+                                                                title="Excluir card"
+                                                            >
+                                                                <i className="fas fa-trash-alt"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* MODAL: NOVO DECK */}
+                    {showNewDeckModal && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+                            <div className="glass-panel w-full max-w-md rounded-3xl p-6 shadow-2xl border border-white/15">
+                                <div className="flex justify-between items-center mb-5">
+                                    <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                                        <i className="fas fa-folder-plus text-indigo-400"></i>
+                                        Novo Deck
+                                    </h3>
+                                    <button onClick={() => setShowNewDeckModal(false)} className="text-slate-400 hover:text-white glass-button p-2 text-xs rounded-xl">
+                                        <i className="fas fa-times"></i>
+                                    </button>
+                                </div>
+
+                                <form onSubmit={handleCreateDeck} className="space-y-4">
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-400 mb-1">Título do Deck</label>
+                                        <input 
+                                            type="text" 
+                                            value={newDeckTitle}
+                                            onChange={(e) => setNewDeckTitle(e.target.value)}
+                                            placeholder="Ex: Medicina Veterinária, Verbos Alemães"
+                                            className="w-full bg-slate-900/50 border border-slate-700/50 focus:border-indigo-500 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-400 mb-1">Descrição (Opcional)</label>
+                                        <textarea 
+                                            value={newDeckDesc}
+                                            onChange={(e) => setNewDeckDesc(e.target.value)}
+                                            rows="2"
+                                            placeholder="Descreva brevemente para facilitar a organização."
+                                            className="w-full bg-slate-900/50 border border-slate-700/50 focus:border-indigo-500 rounded-xl p-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none transition-all"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-400 mb-1">Escolha um Estilo de Cor</label>
+                                        <div className="grid grid-cols-4 gap-2 mt-2">
+                                            {[
+                                                { id: 'from-indigo-500 to-purple-600', name: 'Indigo' },
+                                                { id: 'from-emerald-500 to-teal-600', name: 'Esmeralda' },
+                                                { id: 'from-amber-500 to-orange-600', name: 'Âmbar' },
+                                                { id: 'from-pink-500 to-rose-600', name: 'Rosa' }
+                                            ].map(colorOpt => (
+                                                <button 
+                                                    key={colorOpt.id}
+                                                    type="button"
+                                                    onClick={() => setNewDeckColor(colorOpt.id)}
+                                                    className={`h-12 rounded-xl border-2 transition-all flex items-center justify-center bg-gradient-to-br ${colorOpt.id} ${newDeckColor === colorOpt.id ? 'border-white' : 'border-transparent'}`}
+                                                >
+                                                    {newDeckColor === colorOpt.id && <i className="fas fa-check text-white text-xs"></i>}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-4 flex space-x-3">
+                                        <button 
+                                            type="button" 
+                                            onClick={() => setShowNewDeckModal(false)}
+                                            className="w-1/2 glass-button text-slate-300 font-semibold p-3 rounded-xl text-sm"
+                                        >
+                                            Cancelar
+                                        </button>
+                                        <button 
+                                            type="submit" 
+                                            className="w-1/2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold p-3 rounded-xl text-sm shadow-xl shadow-indigo-600/30 transition-all"
+                                        >
+                                            Criar Deck
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* FOOTER */}
+                    <footer className="mt-auto py-6 text-center text-xs text-slate-500 border-t border-white/5">
+                        <p>MindFlow Flashcards • Desenvolvido com React & Tailwind • 2026</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
