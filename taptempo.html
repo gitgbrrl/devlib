@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tap Tempo — BeatPulse</title>
+    <meta name="description" content="Tap Tempo com metrônomo, subdivisão rítmica e visualizador de beats.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: #1e2d45;
+            --accent: #38bdf8;
+            --accent2: #0ea5e9;
+            --accent-solid: #0ea5e9;
+            --accent-glow: rgba(56, 189, 248, 0.18);
+            --accent-dim: rgba(56, 189, 248, 0.12);
+            --text: #e2eaf4;
+            --text2: #7b92ae;
+            --text3: #3d5166;
+            --danger: #f87171;
+            --green: #34d399;
+            --mono: 'Space Mono', monospace;
+            --sans: 'DM Sans', sans-serif;
+            --radius: 22px;
+            --radius-sm: 14px;
+            --radius-xs: 10px;
+            --transition: 0.2s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg: #f0f6ff;
+            --surface: #ffffff;
+            --surface2: #e8f0fa;
+            --border: #c5d8f0;
+            --accent: #0284c7;
+            --accent2: #0369a1;
+            --accent-solid: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.15);
+            --accent-dim: rgba(2, 132, 199, 0.10);
+            --text: #0f172a;
+            --text2: #475569;
+            --text3: #94a3b8;
+            --danger: #dc2626;
+            --green: #059669;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        body {
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 0 48px;
+        }
+
+        /* HEADER */
+        .header {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px 0;
+            gap: 12px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* BACK BUTTON */
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text2);
+            font-size: 20px;
+            line-height: 1;
+            text-decoration: none;
+            transition: border-color var(--transition), background var(--transition), color var(--transition), transform 0.15s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: scale(1.08);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--text2);
+            letter-spacing: 0.08em;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+        }
+
+        .logo-text {
+            color: var(--accent);
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color var(--transition), background var(--transition), transform 0.15s;
+            font-size: 16px;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent);
+            transform: scale(1.08);
+        }
+
+        /* MAIN CONTAINER */
+        .main {
+            width: 100%;
+            max-width: 440px;
+            padding: 20px 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+        }
+
+        /* BPM DISPLAY CARD — also the tap target */
+        .bpm-card {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+            border-radius: var(--radius);
+            padding: 32px 24px 26px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(14, 165, 233, 0.3);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+        }
+
+        .bpm-card:hover {
+            box-shadow: 0 10px 40px rgba(14, 165, 233, 0.5);
+            filter: brightness(1.06);
+        }
+
+        .bpm-card.tapped {
+            transform: scale(0.975);
+            filter: brightness(1.3);
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.6);
+        }
+
+        .bpm-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.15), transparent);
+            pointer-events: none;
+        }
+
+        /* Star icon decoration */
+        .bpm-deco {
+            font-size: 28px;
+            margin-bottom: 8px;
+            opacity: 0.9;
+            display: block;
+        }
+
+        .bpm-title {
+            font-family: var(--mono);
+            font-size: clamp(18px, 5vw, 24px);
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .bpm-subtitle {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 14px;
+            letter-spacing: 0.04em;
+        }
+
+        .bpm-value {
+            font-family: var(--mono);
+            font-size: clamp(72px, 20vw, 108px);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 40px rgba(255,255,255,0.3);
+            transition: transform 0.06s ease, text-shadow 0.1s;
+        }
+
+        .bpm-value.pulse {
+            transform: scale(1.04);
+            text-shadow: 0 0 60px rgba(255,255,255,0.5);
+        }
+
+        .bpm-unit {
+            font-family: var(--mono);
+            font-size: 15px;
+            color: rgba(255,255,255,0.75);
+            letter-spacing: 0.1em;
+            margin-top: 2px;
+        }
+
+        .bpm-tempo-name {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            margin-top: 6px;
+            font-weight: 600;
+            height: 16px;
+            transition: opacity 0.2s;
+        }
+
+        /* BEAT VISUALIZER */
+        .beat-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            padding: 14px 0 0;
+        }
+
+        .beat-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transition: background 0.05s, transform 0.05s, box-shadow 0.05s;
+        }
+
+        .beat-dot.active {
+            background: #ffffff;
+            transform: scale(1.5);
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+
+        .beat-dot.accent-beat {
+            width: 15px;
+            height: 15px;
+        }
+
+        .beat-dot.accent-beat.active {
+            background: #ffffff;
+            box-shadow: 0 0 16px rgba(255,255,255,0.9);
+        }
+
+        /* BPM ADJUST ROW (below bpm display) */
+        .bpm-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding-top: 16px;
+        }
+
+        .bpm-adj-dark {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.35);
+            border: none;
+            color: #fff;
+            font-family: var(--mono);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background var(--transition), transform 0.1s;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .bpm-adj-dark:hover { background: rgba(0,0,0,0.5); }
+        .bpm-adj-dark:active { transform: scale(0.9); }
+
+        .bpm-adj-dark.wide {
+            width: 56px;
+            border-radius: 22px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .bpm-slider-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .bpm-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.25);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .bpm-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .bpm-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        .bpm-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        /* CONTROLS ROW (2 cols) */
+        .controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .ctrl-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .ctrl-card-label {
+            font-size: 10px;
+            font-family: var(--mono);
+            letter-spacing: 0.18em;
+            color: var(--text3);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        /* COMPASSO / MÉTRICA — styled like photo 1 */
+        .time-sig-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .sig-btn {
+            padding: 8px 6px;
+            border-radius: var(--radius-xs);
+            border: 1.5px solid var(--border);
+            background: var(--surface2);
+            color: var(--text2);
+            font-family: var(--mono);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-align: center;
+        }
+
+        .sig-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .sig-btn.active {
+            background: var(--accent-solid);
+            border-color: var(--accent-solid);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(14, 165, 233, 0.4);
+        }
+
+        /* TIMBRE — styled like photo 1 */
+        .timbre-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .timbre-btn {
+            padding: 9px 12px;
+            border-radius: var(--radius-xs);
+            border: 1.5px solid var(--border);
+            background: var(--surface2);
+            color: var(--text2);
+            font-family: var(--sans);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            text-align: left;
+        }
+
+        .timbre-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .timbre-btn.active {
+            background: var(--accent-solid);
+            border-color: var(--accent-solid);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(14, 165, 233, 0.4);
+        }
+
+        /* TAP BUTTON */
+        .tap-btn {
+            width: 100%;
+            aspect-ratio: 1 / 0.72;
+            max-height: 180px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: clamp(18px, 5vw, 24px);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.1s, background 0.1s, transform 0.08s;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .tap-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 60%, var(--accent-dim), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .tap-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .tap-btn:hover::before {
+            opacity: 1;
+        }
+
+        .tap-btn.tapped {
+            border-color: var(--accent);
+            background: var(--surface2);
+            transform: scale(0.97);
+        }
+
+        .tap-btn.tapped::before {
+            opacity: 1;
+        }
+
+        .tap-icon {
+            font-size: clamp(28px, 8vw, 40px);
+            line-height: 1;
+        }
+
+        .tap-hint {
+            font-size: 11px;
+            color: var(--text3);
+            letter-spacing: 0.12em;
+            font-family: var(--mono);
+        }
+
+        /* RIPPLE */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            transform: scale(0);
+            animation: rippleAnim 0.5s linear;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* BOTTOM ACTIONS */
+        .actions-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-stop {
+            background: transparent;
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+
+        .btn-stop:hover {
+            background: rgba(248, 113, 113, 0.08);
+            border-color: var(--danger);
+        }
+
+        .btn-reset {
+            background: transparent;
+            color: var(--text2);
+            border-color: var(--border);
+        }
+
+        .btn-reset:hover {
+            border-color: var(--text2);
+            color: var(--text);
+        }
+
+        /* STATUS */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text2);
+            font-family: var(--mono);
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text3);
+            transition: background 0.2s, box-shadow 0.2s;
+            flex-shrink: 0;
+        }
+
+        .status-dot.playing {
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: pulse-dot 1s infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .status-txt {
+            flex: 1;
+        }
+
+        .tap-count {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* SUBDIVISION */
+        .subdiv-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            transition: background var(--transition), border-color var(--transition);
+        }
+
+        .subdiv-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        /* SUBDIVISÃO buttons — like photo 1 big icon + label below */
+        .subdiv-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .subdiv-btn {
+            flex: 1;
+            min-width: 60px;
+            padding: 10px 8px 8px;
+            border-radius: var(--radius-xs);
+            border: 1.5px solid var(--border);
+            background: var(--surface2);
+            color: var(--text2);
+            font-family: var(--mono);
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.2;
+        }
+
+        .subdiv-btn .sdv-symbol {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .subdiv-btn .sdv-label {
+            font-size: 9px;
+            letter-spacing: 0.05em;
+            color: var(--text3);
+            font-family: var(--sans);
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .subdiv-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .subdiv-btn:hover .sdv-label {
+            color: var(--accent);
+        }
+
+        .subdiv-btn.active {
+            background: var(--accent-solid);
+            border-color: var(--accent-solid);
+            color: #ffffff;
+            box-shadow: 0 3px 12px rgba(14, 165, 233, 0.4);
+        }
+
+        .subdiv-btn.active .sdv-label {
+            color: rgba(255,255,255,0.85);
+        }
+
+        /* subdiv dots mini row */
+        .subdiv-dots {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding-top: 8px;
+            min-height: 14px;
+        }
+
+        .sdot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: background 0.04s, transform 0.04s, box-shadow 0.04s;
+            flex-shrink: 0;
+        }
+
+        .sdot.s-accent {
+            width: 9px;
+            height: 9px;
+            background: var(--text3);
+        }
+
+        .sdot.s-on {
+            background: var(--accent);
+            transform: scale(1.4);
+            box-shadow: 0 0 7px var(--accent);
+        }
+
+        .sdot.s-accent.s-on {
+            background: #fff;
+            box-shadow: 0 0 10px var(--accent), 0 0 3px #fff;
+        }
+
+        /* KEYBOARD HINT */
+        .kb-hint {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text3);
+            font-family: var(--mono);
+            letter-spacing: 0.08em;
+            padding-top: 4px;
+        }
+
+        .kb-hint kbd {
+            display: inline-block;
+            padding: 2px 6px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--surface);
+            font-family: var(--mono);
+            font-size: 10px;
+        }
+
+        /* SUBDIV NOTE about tap speed */
+        .subdiv-note {
+            font-size: 10px;
+            color: var(--accent);
+            font-family: var(--mono);
+            letter-spacing: 0.06em;
+            opacity: 0.8;
+            text-align: center;
+            margin-top: 4px;
+            min-height: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <a href="index.html" class="back-btn" aria-label="Voltar ao DevLib" title="Voltar ao DevLib">&#8592;</a>
+            <div class="logo">
+                <div class="logo-icon">🎵</div>
+                <span class="logo-text">BeatPulse</span>
+            </div>
+        </div>
+        <button class="theme-btn" id="themeBtn" aria-label="Alternar tema" title="Alternar tema">🌙</button>
+    </div>
+
+    <div class="main">
+
+        <!-- BPM DISPLAY -->
+        <div class="bpm-card">
+            <span class="bpm-deco">✦</span>
+            <div class="bpm-title">TOQUE NO RITMO (TAP)</div>
+            <div class="bpm-subtitle">ou use a Barra de Espaço</div>
+            <div class="bpm-value" id="bpmDisplay">—</div>
+            <div class="bpm-unit">BPM</div>
+            <div class="bpm-tempo-name" id="tempoName"></div>
+            <div class="beat-row" id="beatRow"></div>
+
+            <!-- Integrated controls: -5, -, [slider], +, +5 -->
+            <div class="bpm-controls-row">
+                <button class="bpm-adj-dark wide" id="btnMinus5" aria-label="-5 BPM">-5</button>
+                <button class="bpm-adj-dark" id="btnMinus" aria-label="-1 BPM">−</button>
+                <div class="bpm-slider-wrap">
+                    <input type="range" class="bpm-slider" id="bpmSlider" min="20" max="300" value="120">
+                </div>
+                <button class="bpm-adj-dark" id="btnPlus" aria-label="+1 BPM">+</button>
+                <button class="bpm-adj-dark wide" id="btnPlus5" aria-label="+5 BPM">+5</button>
+            </div>
+        </div>
+
+        <!-- CONTROLS —  Métrica + Timbre -->
+        <div class="controls-row">
+            <div class="ctrl-card">
+                <div class="ctrl-card-label">Métrica</div>
+                <div class="time-sig-row" id="sigRow">
+                    <button class="sig-btn" data-beats="2">2/4</button>
+                    <button class="sig-btn" data-beats="3">3/4</button>
+                    <button class="sig-btn active" data-beats="4">4/4</button>
+                    <button class="sig-btn" data-beats="5">5/4</button>
+                    <button class="sig-btn" data-beats="6">6/8</button>
+                </div>
+            </div>
+            <div class="ctrl-card">
+                <div class="ctrl-card-label">Timbre</div>
+                <div class="timbre-list" id="timbreRow">
+                    <button class="timbre-btn active" data-timbre="electronic">Eletrônico</button>
+                    <button class="timbre-btn" data-timbre="wood">Madeira</button>
+                    <button class="timbre-btn" data-timbre="beep">Bip Seco</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBDIVISION -->
+        <div class="subdiv-card">
+            <div class="subdiv-top">
+                <div class="ctrl-card-label" style="margin-bottom:0">Subdivisão Rítmica</div>
+            </div>
+            <div class="subdiv-row" id="subdivRow">
+                <button class="subdiv-btn active" data-div="1" data-triplet="false">
+                    <span class="sdv-symbol">♩</span>
+                    <span class="sdv-label">Semínima</span>
+                </button>
+                <button class="subdiv-btn" data-div="2" data-triplet="false">
+                    <span class="sdv-symbol">♫</span>
+                    <span class="sdv-label">Colcheia</span>
+                </button>
+                <button class="subdiv-btn" data-div="3" data-triplet="true">
+                    <span class="sdv-symbol">♬♬♬</span>
+                    <span class="sdv-label">Tercina</span>
+                </button>
+                <button class="subdiv-btn" data-div="4" data-triplet="false">
+                    <span class="sdv-symbol">♫</span>
+                    <span class="sdv-label">Semicolcheia</span>
+                </button>
+            </div>
+            <div class="subdiv-note" id="subdivNote"></div>
+            <div class="subdiv-dots" id="subdivDots"></div>
+        </div>
+
+        <!-- TAP area hint (small, below the card controls) -->
+
+        <!-- STATUS -->
+        <div class="status-bar">
+            <div class="status-dot" id="statusDot"></div>
+            <span class="status-txt" id="statusTxt">Aguardando toque...</span>
+            <span class="tap-count" id="tapCount"></span>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="actions-row">
+            <button class="action-btn btn-stop" id="btnStop">⏹ Parar</button>
+            <button class="action-btn btn-reset" id="btnReset">↺ Zerar</button>
+        </div>
+
+        <div class="kb-hint">Atalhos: <kbd>Espaço</kbd> ou <kbd>Enter</kbd> = tap &nbsp;|&nbsp; <kbd>↑↓</kbd> = ±1 BPM
+        </div>
+
+    </div>
+
+    <script>
+        // ────── STATE ──────
+        let taps = [];
+        let bpm = null;
+        let beatsPerMeasure = 4;
+        let subdivisionDiv = 1;    // how many sub-ticks per beat (also the tap divisor)
+        let subdivTriplet = false;
+        let isPlaying = false;
+        let metroInterval = null;
+        let currentBeat = 0;
+        let currentSub = 0;
+        let audioCtx = null;
+        let timbre = 'electronic'; // 'electronic' | 'wood' | 'beep'
+
+        // ────── ELEMENTS ──────
+        const bpmDisplay = document.getElementById('bpmDisplay');
+        const bpmSlider = document.getElementById('bpmSlider');
+        const btnStop = document.getElementById('btnStop');
+        const btnReset = document.getElementById('btnReset');
+        const btnMinus = document.getElementById('btnMinus');
+        const btnPlus = document.getElementById('btnPlus');
+        const btnMinus5 = document.getElementById('btnMinus5');
+        const btnPlus5 = document.getElementById('btnPlus5');
+        const statusDot = document.getElementById('statusDot');
+        const statusTxt = document.getElementById('statusTxt');
+        const tapCountEl = document.getElementById('tapCount');
+        const beatRow = document.getElementById('beatRow');
+        const tempoName = document.getElementById('tempoName');
+        const themeBtn = document.getElementById('themeBtn');
+        const sigRow = document.getElementById('sigRow');
+        const subdivRow = document.getElementById('subdivRow');
+        const subdivDots = document.getElementById('subdivDots');
+        const subdivNote = document.getElementById('subdivNote');
+        const timbreRow = document.getElementById('timbreRow');
+
+        // ────── THEME ──────
+        let isDark = true;
+        themeBtn.addEventListener('click', () => {
+            isDark = !isDark;
+            document.documentElement.setAttribute('data-theme', isDark ? '' : 'light');
+            themeBtn.textContent = isDark ? '🌙' : '☀️';
+        });
+
+        // ────── AUDIO ──────
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        // type: 'accent' | 'beat' | 'sub'
+        function playClick(type) {
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (timbre === 'electronic') {
+                    if (type === 'accent') {
+                        osc.frequency.value = 1320;
+                        osc.type = 'triangle';
+                        gain.gain.setValueAtTime(0.55, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+                    } else if (type === 'beat') {
+                        osc.frequency.value = 880;
+                        osc.type = 'sine';
+                        gain.gain.setValueAtTime(0.35, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+                    } else {
+                        osc.frequency.value = 540;
+                        osc.type = 'sine';
+                        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+                    }
+                } else if (timbre === 'wood') {
+                    osc.type = 'sine';
+                    if (type === 'accent') {
+                        osc.frequency.value = 900;
+                        gain.gain.setValueAtTime(0.5, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+                    } else if (type === 'beat') {
+                        osc.frequency.value = 600;
+                        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+                    } else {
+                        osc.frequency.value = 400;
+                        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.03);
+                    }
+                } else { // beep
+                    osc.type = 'square';
+                    if (type === 'accent') {
+                        osc.frequency.value = 1760;
+                        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+                    } else if (type === 'beat') {
+                        osc.frequency.value = 1100;
+                        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.03);
+                    } else {
+                        osc.frequency.value = 700;
+                        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.02);
+                    }
+                }
+
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.15);
+            } catch (e) { }
+        }
+
+        // ────── MAIN BEAT DOTS ──────
+        function buildBeatDots() {
+            beatRow.innerHTML = '';
+            for (let i = 0; i < beatsPerMeasure; i++) {
+                const d = document.createElement('div');
+                d.className = 'beat-dot' + (i === 0 ? ' accent-beat' : '');
+                beatRow.appendChild(d);
+            }
+        }
+        buildBeatDots();
+
+        function highlightBeat(i) {
+            beatRow.querySelectorAll('.beat-dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
+        }
+
+        // ────── SUBDIV DOTS ──────
+        function buildSubdivDots() {
+            subdivDots.innerHTML = '';
+            if (subdivisionDiv <= 1) return;
+            const total = beatsPerMeasure * subdivisionDiv;
+            for (let i = 0; i < total; i++) {
+                const d = document.createElement('div');
+                d.className = 'sdot' + (i % subdivisionDiv === 0 ? ' s-accent' : '');
+                subdivDots.appendChild(d);
+            }
+        }
+        buildSubdivDots();
+
+        function highlightSubdivDot(beatIdx, subIdx) {
+            if (subdivisionDiv <= 1) return;
+            const dots = subdivDots.querySelectorAll('.sdot');
+            const globalIdx = beatIdx * subdivisionDiv + subIdx;
+            dots.forEach((d, i) => d.classList.toggle('s-on', i === globalIdx));
+        }
+
+        // ────── SUBDIV NOTE ──────
+        function updateSubdivNote() {
+            if (subdivisionDiv === 1) {
+                subdivNote.textContent = '';
+            } else {
+                subdivNote.textContent = `Tocando em colcheia: clique ${subdivisionDiv}× mais rápido — o BPM mostrado será dividido por ${subdivisionDiv}`;
+            }
+        }
+        updateSubdivNote();
+
+        // ────── TEMPO NAMES ──────
+        function getTempoName(b) {
+            if (!b) return '';
+            if (b < 60) return 'Largo';
+            if (b < 66) return 'Larghetto';
+            if (b < 76) return 'Adagio';
+            if (b < 108) return 'Andante';
+            if (b < 120) return 'Moderato';
+            if (b < 156) return 'Allegro';
+            if (b < 176) return 'Vivace';
+            if (b < 200) return 'Presto';
+            return 'Prestissimo';
+        }
+
+        // ────── METRONOME (sub-tick engine) ──────
+        function startMetronome(newBpm) {
+            stopMetronome();
+            bpm = Math.round(Math.max(20, Math.min(300, newBpm)));
+            currentBeat = 0;
+            currentSub = 0;
+            isPlaying = true;
+
+            bpmDisplay.textContent = bpm;
+            bpmSlider.value = bpm;
+            tempoName.textContent = getTempoName(bpm);
+            statusDot.classList.add('playing');
+            statusTxt.textContent = 'Tocando em';
+
+            // interval per sub-tick
+            const beatMs = (60 / bpm) * 1000;
+            const subMs = beatMs / subdivisionDiv;
+
+            function tick() {
+                const isMainBeat = (currentSub === 0);
+                const isAccent = isMainBeat && (currentBeat === 0);
+
+                if (isAccent) { playClick('accent'); highlightBeat(currentBeat); pulseBpm(); }
+                else if (isMainBeat) { playClick('beat'); highlightBeat(currentBeat); pulseBpm(); }
+                else { playClick('sub'); }
+
+                if (subdivisionDiv > 1) highlightSubdivDot(currentBeat, currentSub);
+
+                // advance state
+                currentSub++;
+                if (currentSub >= subdivisionDiv) {
+                    currentSub = 0;
+                    currentBeat = (currentBeat + 1) % beatsPerMeasure;
+                }
+            }
+
+            tick();
+            metroInterval = setInterval(tick, subMs);
+        }
+
+        function stopMetronome() {
+            if (metroInterval) { clearInterval(metroInterval); metroInterval = null; }
+            isPlaying = false;
+            currentBeat = 0;
+            currentSub = 0;
+            statusDot.classList.remove('playing');
+            highlightBeat(-1);
+            subdivDots.querySelectorAll('.sdot').forEach(d => d.classList.remove('s-on'));
+        }
+
+        function pulseBpm() {
+            bpmDisplay.classList.remove('pulse');
+            void bpmDisplay.offsetWidth; // force reflow
+            bpmDisplay.classList.add('pulse');
+            setTimeout(() => bpmDisplay.classList.remove('pulse'), 100);
+        }
+
+        // ────── TAP LOGIC ──────
+        // When subdivision is selected, the user taps at the subdivision rate.
+        // So the raw tap interval is divided by subdivisionDiv to get the beat BPM.
+        // Example: user taps colcheia (div=2) at 120 clicks/min → beat BPM = 60 BPM
+        const MAX_TAPS = 8;
+        const RESET_MS = 2500;
+        let tapResetTimer = null;
+
+        function handleTap(e) {
+            if (e && (e.clientX || e.touches)) {
+                const rect = bpmCard.getBoundingClientRect();
+                const x = (e.clientX ?? e.touches[0].clientX) - rect.left;
+                const y = (e.clientY ?? e.touches[0].clientY) - rect.top;
+                const rip = document.createElement('span');
+                rip.className = 'ripple';
+                const size = Math.max(rect.width, rect.height);
+                rip.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px`;
+                bpmCard.appendChild(rip);
+                rip.addEventListener('animationend', () => rip.remove());
+            }
+            bpmCard.classList.add('tapped');
+            setTimeout(() => bpmCard.classList.remove('tapped'), 150);
+
+            const now = Date.now();
+            if (tapResetTimer) clearTimeout(tapResetTimer);
+            tapResetTimer = setTimeout(resetTaps, RESET_MS);
+
+            if (taps.length > 0 && (now - taps[taps.length - 1]) > RESET_MS) taps = [];
+
+            taps.push(now);
+            if (taps.length > MAX_TAPS) taps.shift();
+
+            if (taps.length < 2) {
+                statusTxt.textContent = 'Continue batendo...';
+                tapCountEl.textContent = '';
+                return;
+            }
+
+            const intervals = [];
+            for (let i = 1; i < taps.length; i++) intervals.push(taps[i] - taps[i - 1]);
+            const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+
+            // The user is tapping at subdivisionDiv ticks per beat,
+            // so the tap interval represents 1/subdivisionDiv of a beat.
+            // Beat BPM = 60000 / (avgInterval * subdivisionDiv)
+            const tapBpm = 60000 / avgInterval;          // taps per minute
+            const beatBpm = tapBpm / subdivisionDiv;     // beats per minute (corrected)
+
+            tapCountEl.textContent = `${taps.length} taps`;
+            startMetronome(beatBpm);
+        }
+
+        function resetTaps() {
+            taps = [];
+            tapCountEl.textContent = '';
+            if (!isPlaying) statusTxt.textContent = 'Aguardando toque...';
+        }
+
+        // ────── EVENTS ──────
+        const bpmCard = document.querySelector('.bpm-card');
+
+        // The bpm-card IS the tap target
+        bpmCard.addEventListener('click', handleTap);
+        bpmCard.addEventListener('touchstart', (e) => { e.preventDefault(); handleTap(e); }, { passive: false });
+
+        // Inner controls must NOT bubble tap to the card
+        [btnMinus5, btnMinus, btnPlus, btnPlus5, bpmSlider].forEach(el => {
+            el.addEventListener('click',      e => e.stopPropagation());
+            el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); handleTap(null); }
+            if (e.code === 'ArrowUp') { e.preventDefault(); adjustBpm(1); }
+            if (e.code === 'ArrowDown') { e.preventDefault(); adjustBpm(-1); }
+        });
+
+        btnStop.addEventListener('click', () => {
+            stopMetronome();
+            statusTxt.textContent = 'Parado.';
+        });
+
+        btnReset.addEventListener('click', () => {
+            stopMetronome();
+            taps = [];
+            bpm = null;
+            bpmDisplay.textContent = '—';
+            bpmSlider.value = 120;
+            tempoName.textContent = '';
+            tapCountEl.textContent = '';
+            statusTxt.textContent = 'Aguardando toque...';
+        });
+
+        btnMinus.addEventListener('click', () => adjustBpm(-1));
+        btnPlus.addEventListener('click', () => adjustBpm(1));
+        btnMinus5.addEventListener('click', () => adjustBpm(-5));
+        btnPlus5.addEventListener('click', () => adjustBpm(5));
+
+        function adjustBpm(delta) {
+            const current = bpm || parseInt(bpmSlider.value) || 120;
+            startMetronome(current + delta);
+            taps = [];
+        }
+
+        bpmSlider.addEventListener('input', () => {
+            const val = parseInt(bpmSlider.value);
+            startMetronome(val);
+            taps = [];
+        });
+
+        // ────── COMPASSO ──────
+        sigRow.querySelectorAll('.sig-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sigRow.querySelectorAll('.sig-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                beatsPerMeasure = parseInt(btn.dataset.beats);
+                buildBeatDots();
+                buildSubdivDots();
+                currentBeat = 0; currentSub = 0;
+                if (isPlaying) startMetronome(bpm);
+            });
+        });
+
+        // ────── TIMBRE ──────
+        timbreRow.querySelectorAll('.timbre-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                timbreRow.querySelectorAll('.timbre-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                timbre = btn.dataset.timbre;
+            });
+        });
+
+        // ────── SUBDIVISÃO ──────
+        subdivRow.querySelectorAll('.subdiv-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                subdivRow.querySelectorAll('.subdiv-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                subdivisionDiv = parseInt(btn.dataset.div);
+                buildSubdivDots();
+                updateSubdivNote();
+                currentBeat = 0; currentSub = 0;
+                if (isPlaying) startMetronome(bpm);
+                // also reset tap history since speed context changed
+                taps = [];
+                tapCountEl.textContent = '';
+            });
+        });
+    </script>
+</body>
+
+</html>
