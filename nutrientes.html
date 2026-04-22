@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Macros — DevLib</title>
+    <meta name="description" content="Calcule seus macronutrientes e necessidades calóricas diárias com precisão e elegância.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Icons & Styling -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        slate: { 850: '#151f32', 950: '#060B14' },
+                        brand: {
+                            primary: '#10b981', // emerald-500
+                            secondary: '#3b82f6', // blue-500
+                            accent: '#f59e0b', // amber-500
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.4); }
+
+        body {
+            background-color: #060B14;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.1) 0px, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .input-group {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.03);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .animate-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #10b981;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+
+<body class="text-slate-200 font-sans antialiased pb-20">
+    <!-- Header -->
+    <header class="max-w-5xl mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="flex items-center gap-6">
+            <a href="index.html" class="w-12 h-12 rounded-2xl glass border border-white/10 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:border-emerald-500/40 transition-all group shadow-lg" title="Voltar para a Biblioteca">
+                <i class="ri-arrow-left-line text-2xl group-hover:-translate-x-1 transition-transform"></i>
+            </a>
+            <div>
+                <h1 class="text-2xl md:text-4xl font-black tracking-tight text-white flex items-center gap-3">
+                    <i class="ri-scales-3-line text-emerald-500"></i> Calculadora de Macros
+                </h1>
+                <p class="text-[0.75rem] font-black text-slate-500 uppercase tracking-[0.3em] mt-1.5 opacity-80">Nutrição & Performance</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-white/10 shadow-2xl">
+            <div class="px-4 py-2 text-xs font-bold text-slate-400">Precisão Mifflin-St Jeor</div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Form Section -->
+        <section class="lg:col-span-7 glass p-8 rounded-[2.5rem] animate-in space-y-6">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="input-group">
+                    <label class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest block mb-2">Gênero</label>
+                    <div class="flex p-1 bg-slate-900/50 rounded-xl border border-white/5">
+                        <button onclick="setGender('male')" id="btn-male" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Homem</button>
+                        <button onclick="setGender('female')" id="btn-female" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-300">Mulher</button>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest block mb-2">Idade (anos)</label>
+                    <input type="number" id="age" value="25" class="w-full bg-transparent border-none text-xl font-bold text-white outline-none focus:ring-0" placeholder="00">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="input-group">
+                    <label class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest block mb-2">Peso (kg)</label>
+                    <input type="number" id="weight" value="70" class="w-full bg-transparent border-none text-xl font-bold text-white outline-none focus:ring-0" placeholder="00.0">
+                </div>
+                <div class="input-group">
+                    <label class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest block mb-2">Altura (cm)</label>
+                    <input type="number" id="height" value="175" class="w-full bg-transparent border-none text-xl font-bold text-white outline-none focus:ring-0" placeholder="000">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest block mb-2">Nível de Atividade</label>
+                <select id="activity" class="w-full bg-transparent border-none text-sm font-bold text-slate-300 outline-none focus:ring-0 cursor-pointer appearance-none">
+                    <option value="1.2" class="bg-slate-900">Sedentário (Pouco ou nenhum exercício)</option>
+                    <option value="1.375" class="bg-slate-900">Leve (Exercício 1-3 dias/semana)</option>
+                    <option value="1.55" class="bg-slate-900">Moderado (Exercício 3-5 dias/semana)</option>
+                    <option value="1.725" class="bg-slate-900" selected>Intenso (Exercício 6-7 dias/semana)</option>
+                    <option value="1.9" class="bg-slate-900">Atleta (2x treino por dia)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest block mb-2">Objetivo</label>
+                <div class="grid grid-cols-3 gap-2 p-1 bg-slate-900/50 rounded-xl border border-white/5">
+                    <button onclick="setGoal('lose')" id="goal-lose" class="py-2 rounded-lg text-[0.65rem] font-black uppercase tracking-wider transition-all text-slate-500 hover:text-slate-300">Emagrecer</button>
+                    <button onclick="setGoal('maintain')" id="goal-maintain" class="py-2 rounded-lg text-[0.65rem] font-black uppercase tracking-wider transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Manter</button>
+                    <button onclick="setGoal('gain')" id="goal-gain" class="py-2 rounded-lg text-[0.65rem] font-black uppercase tracking-wider transition-all text-slate-500 hover:text-slate-300">Ganhar</button>
+                </div>
+            </div>
+
+            <button onclick="calculate()" class="btn-primary w-full h-[60px] rounded-2xl font-black text-xs uppercase tracking-[0.2em] text-white flex items-center justify-center gap-3 transition-all group">
+                <i class="ri-flashlight-line text-xl group-hover:rotate-12 transition-transform"></i> Calcular Macronutrientes
+            </button>
+        </section>
+
+        <!-- Results Section -->
+        <section class="lg:col-span-5 space-y-6 animate-in" style="animation-delay: 0.1s">
+            <div class="glass p-8 rounded-[2.5rem] flex flex-col items-center text-center">
+                <span class="text-[0.65rem] font-black text-slate-500 uppercase tracking-[0.2em] mb-2">Calorias Recomendadas</span>
+                <div class="relative">
+                    <div class="text-5xl md:text-6xl font-black text-white tracking-tighter" id="res-calories">0000</div>
+                    <div class="absolute -right-12 bottom-2 text-xs font-bold text-emerald-400">kcal/dia</div>
+                </div>
+                <div class="mt-6 w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                    <div id="calories-bar" class="h-full bg-gradient-to-r from-emerald-500 to-blue-500 transition-all duration-1000" style="width: 0%"></div>
+                </div>
+                <p class="mt-4 text-xs text-slate-400 leading-relaxed max-w-[200px]" id="res-desc">Aguardando dados para calcular seu gasto energético total.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Proteína -->
+                <div class="result-card group hover:border-emerald-500/30 transition-colors">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                                <i class="ri-leaf-line text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-white">Proteínas</h3>
+                                <p class="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest" id="prot-pct">30% do total</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xl font-black text-emerald-400" id="res-protein">0</span>
+                            <span class="text-[0.65rem] font-bold text-slate-500 ml-1">g</span>
+                        </div>
+                    </div>
+                    <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                        <div id="prot-bar" class="h-full bg-emerald-500 transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Carboidratos -->
+                <div class="result-card group hover:border-blue-500/30 transition-colors">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+                                <i class="ri-temp-hot-line text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-white">Carboidratos</h3>
+                                <p class="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest" id="carb-pct">40% do total</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xl font-black text-blue-400" id="res-carbs">0</span>
+                            <span class="text-[0.65rem] font-bold text-slate-500 ml-1">g</span>
+                        </div>
+                    </div>
+                    <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                        <div id="carb-bar" class="h-full bg-blue-500 transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Gorduras -->
+                <div class="result-card group hover:border-amber-500/30 transition-colors">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400">
+                                <i class="ri-drop-line text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm text-white">Gorduras</h3>
+                                <p class="text-[0.6rem] font-bold text-slate-500 uppercase tracking-widest" id="fat-pct">30% do total</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xl font-black text-amber-400" id="res-fats">0</span>
+                            <span class="text-[0.65rem] font-bold text-slate-500 ml-1">g</span>
+                        </div>
+                    </div>
+                    <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                        <div id="fat-bar" class="h-full bg-amber-500 transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let gender = 'male';
+        let goal = 'maintain';
+
+        function setGender(val) {
+            gender = val;
+            const btnM = document.getElementById('btn-male');
+            const btnF = document.getElementById('btn-female');
+            
+            if(val === 'male') {
+                btnM.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                btnF.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-300';
+            } else {
+                btnF.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                btnM.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-300';
+            }
+        }
+
+        function setGoal(val) {
+            goal = val;
+            const btnLose = document.getElementById('goal-lose');
+            const btnMaintain = document.getElementById('goal-maintain');
+            const btnGain = document.getElementById('goal-gain');
+            
+            [btnLose, btnMaintain, btnGain].forEach(b => {
+                b.className = 'py-2 rounded-lg text-[0.65rem] font-black uppercase tracking-wider transition-all text-slate-500 hover:text-slate-300';
+            });
+
+            document.getElementById(`goal-${val}`).className = 'py-2 rounded-lg text-[0.65rem] font-black uppercase tracking-wider transition-all bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        }
+
+        function calculate() {
+            const age = parseInt(document.getElementById('age').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            if(!age || !weight || !height) return alert('Por favor, preencha todos os campos corretamente.');
+
+            // Mifflin-St Jeor
+            let bmr;
+            if(gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // TDEE
+            let calories = bmr * activity;
+
+            // Goal adjustment
+            if(goal === 'lose') {
+                calories -= 500;
+                document.getElementById('res-desc').innerText = 'Déficit calórico para redução de peso saudável.';
+            } else if(goal === 'gain') {
+                calories += 500;
+                document.getElementById('res-desc').innerText = 'Superávit calórico para ganho de massa muscular.';
+            } else {
+                document.getElementById('res-desc').innerText = 'Calorias ideais para manutenção do peso atual.';
+            }
+
+            calories = Math.round(calories);
+
+            // Macros (30/40/30 split)
+            const protCals = calories * 0.3;
+            const carbCals = calories * 0.4;
+            const fatCals = calories * 0.3;
+
+            const protein = Math.round(protCals / 4);
+            const carbs = Math.round(carbCals / 4);
+            const fats = Math.round(fatCals / 9);
+
+            // Update UI
+            animateValue('res-calories', 0, calories, 1000);
+            animateValue('res-protein', 0, protein, 1000);
+            animateValue('res-carbs', 0, carbs, 1000);
+            animateValue('res-fats', 0, fats, 1000);
+
+            document.getElementById('calories-bar').style.width = '100%';
+            document.getElementById('prot-bar').style.width = '30%';
+            document.getElementById('carb-bar').style.width = '40%';
+            document.getElementById('fat-bar').style.width = '30%';
+        }
+
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Initial calc
+        window.onload = calculate;
+    </script>
+</body>
+
+</html>

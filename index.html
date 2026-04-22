@@ -337,7 +337,8 @@
       { id: 72, name: "Simulador Lunar", desc: "Simulador com fases da lua e geometria matemática para descobrir o formato real da iluminação lunar em qualquer data.", cat: "Educação", tags: ["Lua", "Astronomia", "Matemática"], date: "2026-04-12", emoji: "🌖", color: "educacao", url: "lunar.html" },
       { id: 76, name: "Medidor de BPM", desc: "Toque no ritmo para detectar o BPM, com metrônomo, subdivisão rítmica, timbre e visualizador de beats.", cat: "Música", tags: ["BPM", "Metrônomo", "Ritmo", "Tap"], date: "2026-04-15", emoji: "🎵", color: "utilidade", url: "medidorbpm.html" },
       { id: 77, name: "Simulador de Empréstimo", desc: "Calcule parcelas, juros e veja o gráfico de amortização nos sistemas SAC e PRICE.", cat: "Finanças", tags: ["Finanças", "Empréstimo", "Calculadora"], date: "2026-04-21", emoji: "🏦", color: "financas", url: "emprestimo.html" },
-      { id: 78, name: "Gerador de UUID", desc: "Gere identificadores únicos (UUID v1, v4, v7) e Short IDs compactos para seus projetos.", cat: "Ferramentas", tags: ["UUID", "ID", "Desenvolvimento", "Gerador"], date: "2026-04-22", emoji: "🆔", color: "tool", url: "uuid.html" }
+      { id: 78, name: "Gerador de UUID", desc: "Gere identificadores únicos (UUID v1, v4, v7) e Short IDs compactos para seus projetos.", cat: "Ferramentas", tags: ["UUID", "ID", "Desenvolvimento", "Gerador"], date: "2026-04-22", emoji: "🆔", color: "tool", url: "uuid.html" },
+      { id: 79, name: "Calculadora de Nutrientes", desc: "Calcule suas necessidades calóricas diárias e a divisão ideal de macronutrientes (proteínas, carboidratos e gorduras) para seus objetivos.", cat: "Saúde", tags: ["Saúde", "Nutrição", "Macros"], date: "2026-04-22", emoji: "🥗", color: "tool", url: "nutrientes.html" }
     ];
 
     /* ─── CORES & GRADIENTES VIBRANTES ─── */
@@ -467,7 +468,7 @@
     function viewHome() {
       const rec = [62, 40, 20, 19].map(id => PROJECTS.find(p => p.id === id)).filter(Boolean);
       // Data decrescente; no mesmo dia, ordem crescente de id (ex.: Leitura Rápida antes de Leitura em Voz)
-      const recen = PROJECTS.slice().sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id).slice(0, 6);
+      const recen = PROJECTS.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 6);
 
       return `
     <!-- HERO SECTION VIBRANTE -->
