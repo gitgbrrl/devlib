@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tap Tempo — BeatPulse</title>
-    <meta name="description" content="Tap Tempo com metrônomo, subdivisão rítmica e visualizador de beats.">
+    <title>Medidor de BPM</title>
+    <meta name="description" content="Medidor de BPM com metrônomo, subdivisão rítmica e visualizador de batidas.">
     <link
         href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap"
         rel="stylesheet">
@@ -206,7 +206,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,0.15), transparent);
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 255, 255, 0.15), transparent);
             pointer-events: none;
         }
 
@@ -230,7 +230,7 @@
 
         .bpm-subtitle {
             font-size: 12px;
-            color: rgba(255,255,255,0.7);
+            color: rgba(255, 255, 255, 0.7);
             margin-bottom: 14px;
             letter-spacing: 0.04em;
         }
@@ -242,26 +242,26 @@
             color: #ffffff;
             line-height: 1;
             letter-spacing: -0.02em;
-            text-shadow: 0 0 40px rgba(255,255,255,0.3);
+            text-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
             transition: transform 0.06s ease, text-shadow 0.1s;
         }
 
         .bpm-value.pulse {
             transform: scale(1.04);
-            text-shadow: 0 0 60px rgba(255,255,255,0.5);
+            text-shadow: 0 0 60px rgba(255, 255, 255, 0.5);
         }
 
         .bpm-unit {
             font-family: var(--mono);
             font-size: 15px;
-            color: rgba(255,255,255,0.75);
+            color: rgba(255, 255, 255, 0.75);
             letter-spacing: 0.1em;
             margin-top: 2px;
         }
 
         .bpm-tempo-name {
             font-size: 12px;
-            color: rgba(255,255,255,0.8);
+            color: rgba(255, 255, 255, 0.8);
             margin-top: 6px;
             font-weight: 600;
             height: 16px;
@@ -281,14 +281,14 @@
             width: 12px;
             height: 12px;
             border-radius: 50%;
-            background: rgba(255,255,255,0.3);
+            background: rgba(255, 255, 255, 0.3);
             transition: background 0.05s, transform 0.05s, box-shadow 0.05s;
         }
 
         .beat-dot.active {
             background: #ffffff;
             transform: scale(1.5);
-            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
         }
 
         .beat-dot.accent-beat {
@@ -298,7 +298,7 @@
 
         .beat-dot.accent-beat.active {
             background: #ffffff;
-            box-shadow: 0 0 16px rgba(255,255,255,0.9);
+            box-shadow: 0 0 16px rgba(255, 255, 255, 0.9);
         }
 
         /* BPM ADJUST ROW (below bpm display) */
@@ -314,7 +314,7 @@
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            background: rgba(0,0,0,0.35);
+            background: rgba(0, 0, 0, 0.35);
             border: none;
             color: #fff;
             font-family: var(--mono);
@@ -328,8 +328,13 @@
             flex-shrink: 0;
         }
 
-        .bpm-adj-dark:hover { background: rgba(0,0,0,0.5); }
-        .bpm-adj-dark:active { transform: scale(0.9); }
+        .bpm-adj-dark:hover {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .bpm-adj-dark:active {
+            transform: scale(0.9);
+        }
 
         .bpm-adj-dark.wide {
             width: 56px;
@@ -352,7 +357,7 @@
             appearance: none;
             height: 4px;
             border-radius: 4px;
-            background: rgba(255,255,255,0.25);
+            background: rgba(255, 255, 255, 0.25);
             outline: none;
             cursor: pointer;
         }
@@ -365,11 +370,14 @@
             border-radius: 50%;
             background: #ffffff;
             cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
             transition: transform 0.1s;
         }
 
-        .bpm-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        .bpm-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
         .bpm-slider::-moz-range-thumb {
             width: 20px;
             height: 20px;
@@ -377,7 +385,7 @@
             background: #ffffff;
             cursor: pointer;
             border: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
 
         /* CONTROLS ROW (2 cols) */
@@ -723,7 +731,7 @@
         }
 
         .subdiv-btn.active .sdv-label {
-            color: rgba(255,255,255,0.85);
+            color: rgba(255, 255, 255, 0.85);
         }
 
         /* subdiv dots mini row */
@@ -1198,7 +1206,7 @@
 
         // Inner controls must NOT bubble tap to the card
         [btnMinus5, btnMinus, btnPlus, btnPlus5, bpmSlider].forEach(el => {
-            el.addEventListener('click',      e => e.stopPropagation());
+            el.addEventListener('click', e => e.stopPropagation());
             el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
         });
 
