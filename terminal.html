@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal Simulator | DevLib</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #040811;
+    }
+    /* Custom Scrollbar for terminal */
+    .term-scroll::-webkit-scrollbar { width: 8px; }
+    .term-scroll::-webkit-scrollbar-track { background: transparent; }
+    .term-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+    .term-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* Matrix Mode Overrides */
+    body.matrix-mode { background-color: #000 !important; }
+    body.matrix-mode .bg-cyan-600\/10, body.matrix-mode .bg-blue-600\/10 { opacity: 0; }
+    body.matrix-mode .backdrop-blur-2xl { backdrop-filter: none !important; background-color: rgba(0,0,0,0.85) !important; border-color: #0f0 !important; box-shadow: 0 0 20px rgba(0,255,65,0.2) !important; }
+    body.matrix-mode *, body.matrix-mode input { color: #00ff41 !important; text-shadow: 0 0 4px rgba(0, 255, 65, 0.5); border-color: #00ff41 !important; }
+  </style>
+</head>
+<body class="text-slate-100 font-sans h-screen w-screen overflow-hidden flex items-center justify-center relative antialiased selection:bg-cyan-500/30 selection:text-white">
+  
+  <!-- BACKGROUND EFFECTS -->
+  <div class="fixed top-0 left-[-10%] w-[40%] h-[40%] bg-cyan-600/10 rounded-full blur-[120px] pointer-events-none transition-opacity duration-1000"></div>
+  <div class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none transition-opacity duration-1000"></div>
+
+  <!-- MATRIX CANVAS -->
+  <canvas id="matrixCanvas" class="fixed inset-0 w-full h-full z-0 pointer-events-none opacity-0 transition-opacity duration-1000"></canvas>
+
+  <!-- BACK BUTTON -->
+  <a href="index.html" class="fixed top-6 left-6 z-50 flex items-center gap-2 px-4 py-2.5 bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-800 transition-all duration-300 shadow-lg group">
+    <i class="ri-arrow-left-line group-hover:-translate-x-1 transition-transform"></i>
+    <span class="font-semibold text-sm">Voltar</span>
+  </a>
+
+  <!-- TERMINAL WINDOW -->
+  <div class="w-full max-w-4xl h-[80vh] md:h-[70vh] mx-4 bg-[#0a0f1c]/90 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden relative z-10">
+    
+    <!-- TERMINAL HEADER -->
+    <div class="h-10 bg-slate-900 border-b border-white/10 flex items-center justify-between px-4 select-none shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="w-3 h-3 rounded-full bg-red-500/80 border border-red-500"></div>
+        <div class="w-3 h-3 rounded-full bg-yellow-500/80 border border-yellow-500"></div>
+        <div class="w-3 h-3 rounded-full bg-green-500/80 border border-green-500"></div>
+      </div>
+      <div class="text-xs font-mono text-slate-400 flex items-center gap-2">
+        <i class="ri-terminal-box-line"></i> guest@devlib:~
+      </div>
+      <div class="w-14"></div> <!-- Spacer for centering -->
+    </div>
+
+    <!-- TERMINAL CONTENT -->
+    <div id="terminal-output" class="flex-1 overflow-y-auto term-scroll p-4 font-mono text-sm md:text-base text-slate-300 flex flex-col gap-1">
+      <div class="text-cyan-400 mb-2">
+        <div>DevLib Terminal Simulator v1.0.0</div>
+        <div>Digite <span class="text-yellow-400">help</span> para ver a lista de comandos disponíveis.</div>
+      </div>
+    </div>
+    
+    <!-- TERMINAL INPUT -->
+    <div class="px-4 py-3 border-t border-white/5 bg-slate-900/50 flex items-center gap-2 font-mono text-sm md:text-base shrink-0" onclick="document.getElementById('cmd-input').focus()">
+      <span class="text-green-400">guest@devlib</span><span class="text-white">:</span><span class="text-blue-400" id="current-dir">~</span><span class="text-white">$</span>
+      <input type="text" id="cmd-input" class="flex-1 bg-transparent outline-none text-slate-200 ml-1 placeholder-slate-600" autocomplete="off" spellcheck="false" autofocus>
+    </div>
+  </div>
+
+  <script>
+    const output = document.getElementById('terminal-output');
+    const input = document.getElementById('cmd-input');
+    const dirSpan = document.getElementById('current-dir');
+    
+    let currentPath = '/home/guest';
+    let cmdHistory = [];
+    let historyIndex = -1;
+
+    // File System Structure
+    const fs = {
+      "/": {
+        type: "dir",
+        children: {
+          "home": {
+            type: "dir",
+            children: {
+              "guest": {
+                type: "dir",
+                children: {
+                  "Documents": { type: "dir", children: {
+                    "todo.txt": { type: "file", content: "- Estudar React\n- Terminar o DevLib\n- Atualizar currículo" }
+                  }},
+                  "Downloads": { type: "dir", children: {
+                    "installer.sh": { type: "file", content: "echo 'Instalação concluída com sucesso!'" }
+                  }},
+                  "Desktop": { type: "dir", children: {
+                    "atalho.txt": { type: "file", content: "Link para o DevLib" }
+                  }},
+                  "readme.txt": { type: "file", content: "Bem-vindo ao Simulador de Terminal DevLib!\nUse o comando 'help' para ver os comandos disponíveis.\n\nExperimente navegar pelos diretórios (cd, ls), criar arquivos (touch, echo) ou ler seu conteúdo (cat)." }
+                }
+              }
+            }
+          },
+          "etc": {
+            type: "dir",
+            children: {
+              "passwd": { type: "file", content: "root:x:0:0:root:/root:/bin/bash\nguest:x:1000:1000:guest,,,:/home/guest:/bin/bash" },
+              "hostname": { type: "file", content: "devlib-pc" },
+              "os-release": { type: "file", content: "NAME=\"DevLib OS\"\nVERSION=\"1.0 LTS\"\nID=devlib" }
+            }
+          },
+          "var": {
+            type: "dir",
+            children: {
+              "log": { type: "dir", children: {
+                "syslog": { type: "file", content: "Jan 1 00:00:00 devlib-pc kernel: Booting Linux on physical CPU 0x0\nJan 1 00:00:01 devlib-pc systemd: Reached target Graphical Interface." }
+              }}
+            }
+          },
+          "bin": { type: "dir", children: { "bash": { type: "file", content: "[Binary Executable]" }, "ls": { type: "file", content: "[Binary Executable]" } } }
+        }
+      }
+    };
+
+    function getNode(pathStr) {
+      if (!pathStr) return null;
+      let target = pathStr.startsWith('/') ? pathStr : currentPath + '/' + pathStr;
+      if (pathStr === '~') target = '/home/guest';
+      else if (pathStr.startsWith('~/')) target = '/home/guest/' + pathStr.substring(2);
+      
+      let parts = target.split('/').filter(p => p !== '' && p !== '.');
+      
+      let node = fs['/'];
+      let newParts = [];
+      for (let p of parts) {
+        if (p === '..') newParts.pop();
+        else newParts.push(p);
+      }
+      
+      for (let p of newParts) {
+        if (node.type === 'dir' && node.children[p]) {
+          node = node.children[p];
+        } else {
+          return null;
+        }
+      }
+      return node;
+    }
+
+    function getAbsPath(pathStr) {
+      let target = pathStr.startsWith('/') ? pathStr : currentPath + '/' + pathStr;
+      if (pathStr === '~') target = '/home/guest';
+      else if (pathStr.startsWith('~/')) target = '/home/guest/' + pathStr.substring(2);
+      
+      let parts = target.split('/').filter(p => p !== '' && p !== '.');
+      let newParts = [];
+      for (let p of parts) {
+        if (p === '..') newParts.pop();
+        else newParts.push(p);
+      }
+      return '/' + newParts.join('/');
+    }
+    
+    function getParentNode(pathStr) {
+      let abs = getAbsPath(pathStr);
+      if (abs === '/') return null;
+      let parts = abs.split('/');
+      parts.pop();
+      return getNode(parts.join('/') || '/');
+    }
+
+    function getFileName(pathStr) {
+      let parts = pathStr.split('/');
+      return parts[parts.length - 1];
+    }
+
+    function formatPathDisplay(path) {
+      if (path === '/home/guest') return '~';
+      if (path.startsWith('/home/guest/')) return '~' + path.substring(11);
+      return path;
+    }
+
+    const commands = {
+      help: {
+        exec: () => {
+          return `Comandos suportados:
+  <span class="text-yellow-400">help</span>      - Mostra esta lista
+  <span class="text-yellow-400">ls</span>        - Lista arquivos e diretórios (opções: -a, -l)
+  <span class="text-yellow-400">cd</span>        - Muda o diretório atual
+  <span class="text-yellow-400">pwd</span>       - Mostra o caminho absoluto atual
+  <span class="text-yellow-400">cat</span>       - Mostra o conteúdo de um arquivo
+  <span class="text-yellow-400">touch</span>     - Cria um arquivo vazio
+  <span class="text-yellow-400">mkdir</span>     - Cria um novo diretório
+  <span class="text-yellow-400">rm</span>        - Remove arquivos ou diretórios (use -r para diretórios)
+  <span class="text-yellow-400">echo</span>      - Imprime um texto (suporta redirecionamento > e >>)
+  <span class="text-yellow-400">clear</span>     - Limpa a tela
+  <span class="text-yellow-400">history</span>   - Mostra o histórico de comandos
+  <span class="text-yellow-400">date</span>      - Mostra a data atual
+  <span class="text-yellow-400">whoami</span>    - Mostra o usuário logado
+  <span class="text-yellow-400">uname</span>     - Mostra informações do sistema (opção: -a)
+  <span class="text-yellow-400">neofetch</span>  - Mostra informações do sistema com logo ASCII
+  <span class="text-yellow-400">matrix</span>    - ???`;
+        }
+      },
+      clear: { exec: () => { output.innerHTML = ''; return null; } },
+      pwd: { exec: () => { return currentPath; } },
+      whoami: { exec: () => { return 'guest'; } },
+      uname: { exec: (args) => { return args.includes('-a') ? 'Linux devlib-pc 5.15.0-generic x86_64 GNU/Linux' : 'Linux'; } },
+      neofetch: {
+        exec: () => {
+          return `<div class="flex gap-4 sm:gap-6 mt-2 mb-2 items-center">
+  <div class="text-cyan-500 font-bold text-[0.65rem] sm:text-xs leading-tight whitespace-pre select-none drop-shadow-[0_0_8px_rgba(6,182,212,0.6)]">
+       _,met$$$$$gg.
+    ,g$$$$$$$$$$$$$$P.
+  ,g$$P"     """Y$.".
+ ,$$P'              \`$$$.
+',$$P       ,ggs.     \`$$b:
+\`d$$'     ,$P"'   .    $$$
+ $$P      d$'     ,    $$P
+ $$:      $$.   -    ,d$$'
+ $$;      Y$b._   _,d$P'
+ Y$$.    \`.\`"Y$$$$P"'
+ \`$$b      "-.__
+  \`Y$$
+   \`Y$$.
+     \`$$b.
+       \`Y$$b.
+          \`"Y$b._
+              \`"""
+  </div>
+  <div class="flex flex-col justify-center text-sm">
+    <div class="font-bold"><span class="text-cyan-400">guest</span><span class="text-white">@</span><span class="text-cyan-400">devlib-pc</span></div>
+    <div class="text-slate-400">-----------------</div>
+    <div><span class="text-cyan-400 font-bold">OS</span>: DevLib OS 1.0 LTS x86_64</div>
+    <div><span class="text-cyan-400 font-bold">Host</span>: DevLib Web Environment</div>
+    <div><span class="text-cyan-400 font-bold">Kernel</span>: 5.15.0-generic</div>
+    <div><span class="text-cyan-400 font-bold">Uptime</span>: ${(Math.floor(performance.now() / 60000) || 1)} mins</div>
+    <div><span class="text-cyan-400 font-bold">Packages</span>: 402 (dpkg)</div>
+    <div><span class="text-cyan-400 font-bold">Shell</span>: bash 5.1.16</div>
+    <div><span class="text-cyan-400 font-bold">Resolution</span>: ${window.screen.width}x${window.screen.height}</div>
+    <div><span class="text-cyan-400 font-bold">WM</span>: DevLib-WM</div>
+    <div><span class="text-cyan-400 font-bold">Terminal</span>: devlib-term</div>
+    <div class="mt-3 flex gap-0.5">
+      <div class="w-4 h-4 bg-[#0a0f1c]"></div>
+      <div class="w-4 h-4 bg-red-500"></div>
+      <div class="w-4 h-4 bg-green-500"></div>
+      <div class="w-4 h-4 bg-yellow-500"></div>
+      <div class="w-4 h-4 bg-blue-500"></div>
+      <div class="w-4 h-4 bg-purple-500"></div>
+      <div class="w-4 h-4 bg-cyan-500"></div>
+      <div class="w-4 h-4 bg-slate-300"></div>
+    </div>
+  </div>
+</div>`;
+        }
+      },
+      matrix: {
+        exec: () => { return toggleMatrix(); }
+      },
+      date: { exec: () => { return new Date().toString(); } },
+      history: {
+        exec: () => {
+          return cmdHistory.map((cmd, i) => `  ${(i + 1).toString().padStart(3, ' ')}  ${cmd.replace(/</g, '&lt;').replace(/>/g, '&gt;')}`).join('\n');
+        }
+      },
+      echo: {
+        exec: (args, rawCmd) => {
+          let str = rawCmd.substring(rawCmd.indexOf('echo') + 4).trim();
+          let redirIndex = str.lastIndexOf('>');
+          
+          if (redirIndex !== -1) {
+             let isAppend = str.charAt(redirIndex - 1) === '>';
+             let actualRedirIndex = isAppend ? redirIndex - 1 : redirIndex;
+             
+             let text = str.substring(0, actualRedirIndex).trim();
+             if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) {
+                 text = text.substring(1, text.length-1);
+             }
+             
+             let filePart = str.substring(redirIndex + 1).trim();
+             if (!filePart) return 'bash: erro de sintaxe próximo a `newline`';
+             
+             let parent = getParentNode(filePart);
+             let fileName = getFileName(filePart);
+             if (!parent || parent.type !== 'dir') return `bash: ${filePart}: Arquivo ou diretório inexistente`;
+             if (parent.children[fileName] && parent.children[fileName].type === 'dir') return `bash: ${filePart}: É um diretório`;
+             
+             if (parent.children[fileName]) {
+                 if (isAppend) parent.children[fileName].content += '\n' + text;
+                 else parent.children[fileName].content = text;
+             } else {
+                 parent.children[fileName] = { type: 'file', content: text };
+             }
+             return null;
+          }
+          
+          let out = args.join(' ');
+          return out.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+      },
+      ls: {
+        exec: (args) => {
+          let target = currentPath;
+          let showHidden = false;
+          let isLong = false;
+          
+          for (let arg of args) {
+             if (arg.startsWith('-')) {
+                 if (arg.includes('a')) showHidden = true;
+                 if (arg.includes('l')) isLong = true;
+             } else {
+                 target = arg;
+             }
+          }
+          
+          const node = getNode(target);
+          if (!node) return `ls: impossível acessar '${target}': Arquivo ou diretório inexistente`;
+          if (node.type === 'file') return target;
+          
+          let entries = Object.keys(node.children).sort();
+          if (!showHidden) entries = entries.filter(e => !e.startsWith('.'));
+          
+          if (entries.length === 0) return '';
+          
+          if (isLong) {
+              return entries.map(e => {
+                  let child = node.children[e];
+                  let isDir = child.type === 'dir';
+                  let perms = isDir ? 'drwxr-xr-x' : '-rw-r--r--';
+                  let size = isDir ? '4096' : (child.content ? child.content.length.toString() : '0');
+                  let color = isDir ? 'text-blue-400 font-bold' : 'text-slate-300';
+                  let dateStr = new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute:'2-digit', hour12: false });
+                  return `${perms} 1 guest guest ${size.padStart(5, ' ')} ${dateStr} <span class="${color}">${e}</span>`;
+              }).join('\n');
+          } else {
+              return entries.map(e => {
+                let child = node.children[e];
+                if (child.type === 'dir') return `<span class="text-blue-400 font-bold">${e}/</span>`;
+                return `<span class="text-slate-300">${e}</span>`;
+              }).join('  ');
+          }
+        }
+      },
+      cd: {
+        exec: (args) => {
+          const target = args[0] || '~';
+          let abs = getAbsPath(target);
+          let node = getNode(abs);
+          
+          if (!node) return `bash: cd: ${target}: Arquivo ou diretório não encontrado`;
+          if (node.type !== 'dir') return `bash: cd: ${target}: Não é um diretório`;
+          
+          currentPath = abs;
+          dirSpan.textContent = formatPathDisplay(currentPath);
+          return null;
+        }
+      },
+      cat: {
+        exec: (args) => {
+          if (args.length === 0) return '';
+          let output = [];
+          for (let arg of args) {
+             let node = getNode(arg);
+             if (!node) output.push(`cat: ${arg}: Arquivo ou diretório inexistente`);
+             else if (node.type === 'dir') output.push(`cat: ${arg}: É um diretório`);
+             else output.push(node.content.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+          }
+          return output.join('\n');
+        }
+      },
+      touch: {
+        exec: (args) => {
+          if (args.length === 0) return `touch: falta operando de arquivo`;
+          for (let arg of args) {
+              let parent = getParentNode(arg);
+              let fileName = getFileName(arg);
+              if (!parent || parent.type !== 'dir') return `touch: não foi possível tocar '${arg}': Arquivo ou diretório inexistente`;
+              if (!parent.children[fileName]) {
+                  parent.children[fileName] = { type: 'file', content: '' };
+              }
+          }
+          return null;
+        }
+      },
+      mkdir: {
+        exec: (args) => {
+          if (args.length === 0) return `mkdir: falta operando`;
+          for (let arg of args) {
+              let parent = getParentNode(arg);
+              let fileName = getFileName(arg);
+              if (!parent || parent.type !== 'dir') return `mkdir: não foi possível criar o diretório '${arg}': Arquivo ou diretório inexistente`;
+              if (parent.children[fileName]) return `mkdir: não foi possível criar o diretório '${arg}': O arquivo já existe`;
+              parent.children[fileName] = { type: 'dir', children: {} };
+          }
+          return null;
+        }
+      },
+      rm: {
+        exec: (args) => {
+           if (args.length === 0) return `rm: falta operando`;
+           let recursive = false;
+           let targets = [];
+           for (let arg of args) {
+               if (arg === '-r' || arg === '-rf') recursive = true;
+               else targets.push(arg);
+           }
+           
+           for (let target of targets) {
+               let parent = getParentNode(target);
+               let fileName = getFileName(target);
+               if (!parent || parent.type !== 'dir' || !parent.children[fileName]) return `rm: não foi possível remover '${target}': Arquivo ou diretório inexistente`;
+               
+               let node = parent.children[fileName];
+               if (node.type === 'dir' && !recursive) return `rm: não foi possível remover '${target}': É um diretório`;
+               
+               delete parent.children[fileName];
+           }
+           return null;
+        }
+      }
+    };
+
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        const cmdLine = input.value.trim();
+        input.value = '';
+        
+        if (cmdLine !== '') {
+            cmdHistory.push(cmdLine);
+            historyIndex = cmdHistory.length;
+        } else {
+            printPrompt();
+            scrollToBottom();
+            return;
+        }
+
+        // Custom parser to handle quotes
+        let parts = [];
+        let inQuotes = false;
+        let quoteChar = '';
+        let curr = '';
+        for (let i = 0; i < cmdLine.length; i++) {
+            let c = cmdLine[i];
+            if ((c === '"' || c === "'") && (quoteChar === '' || quoteChar === c)) {
+                if (inQuotes) { inQuotes = false; quoteChar = ''; }
+                else { inQuotes = true; quoteChar = c; }
+            } else if (c === ' ' && !inQuotes) {
+                if (curr.trim() !== '') { parts.push(curr); curr = ''; }
+            } else {
+                curr += c;
+            }
+        }
+        if (curr.trim() !== '') parts.push(curr);
+
+        const cmd = parts[0].toLowerCase();
+        const args = parts.slice(1);
+
+        printPrompt(cmdLine);
+
+        if (commands[cmd]) {
+          const res = commands[cmd].exec(args, cmdLine);
+          if (res !== null) {
+            printOutput(res);
+          }
+        } else {
+          printOutput(`bash: ${cmd}: comando não encontrado`);
+        }
+
+        scrollToBottom();
+      } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (historyIndex > 0) {
+              historyIndex--;
+              input.value = cmdHistory[historyIndex];
+          }
+      } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (historyIndex < cmdHistory.length - 1) {
+              historyIndex++;
+              input.value = cmdHistory[historyIndex];
+          } else {
+              historyIndex = cmdHistory.length;
+              input.value = '';
+          }
+      }
+    });
+
+    function printPrompt(cmd = '') {
+      const line = document.createElement('div');
+      line.innerHTML = `<span class="text-green-400">guest@devlib</span><span class="text-white">:</span><span class="text-blue-400">${formatPathDisplay(currentPath)}</span><span class="text-white">$</span> <span class="text-slate-200">${cmd.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
+      output.appendChild(line);
+    }
+
+    function printOutput(text) {
+      const line = document.createElement('div');
+      line.className = "whitespace-pre-wrap break-words";
+      line.innerHTML = text;
+      output.appendChild(line);
+    }
+
+    function scrollToBottom() {
+      output.scrollTop = output.scrollHeight;
+    }
+
+    // Auto focus on click anywhere
+    document.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'A') {
+        input.focus();
+      }
+    });
+
+    // MATRIX MODE LOGIC
+    let isMatrixMode = false;
+    let matrixInterval;
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    const matrixChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%""\'#&_(),.;:?!\\|{}<>[]^~'.split('');
+    let fontSize = 16;
+    let columns = 0;
+    let drops = [];
+
+    function initMatrix() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = canvas.width / fontSize;
+      drops = [];
+      for(let x = 0; x < columns; x++) drops[x] = 1;
+    }
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0F0'; 
+      ctx.font = fontSize + 'px monospace';
+      for(let i = 0; i < drops.length; i++) {
+        const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+
+    function toggleMatrix() {
+      isMatrixMode = !isMatrixMode;
+      if (isMatrixMode) {
+        document.body.classList.add('matrix-mode');
+        canvas.classList.remove('opacity-0');
+        canvas.classList.add('opacity-50');
+        initMatrix();
+        matrixInterval = setInterval(drawMatrix, 33);
+        window.addEventListener('resize', initMatrix);
+        return 'Wake up, Neo...\nA Matrix tem você.';
+      } else {
+        document.body.classList.remove('matrix-mode');
+        canvas.classList.add('opacity-0');
+        canvas.classList.remove('opacity-50');
+        clearInterval(matrixInterval);
+        window.removeEventListener('resize', initMatrix);
+        return 'Sistema restaurado. Matrix desconectada.';
+      }
+    }
+  </script>
+</body>
+</html>
