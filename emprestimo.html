@@ -28,9 +28,9 @@
                     colors: {
                         slate: { 850: '#151f32', 950: '#060B14' },
                         brand: {
-                            primary: '#ec4899', // pink-500
-                            secondary: '#8b5cf6', // purple-500
-                            accent: '#06b6d4', // cyan-500
+                            primary: '#6366f1', // indigo-500
+                            secondary: '#a855f7', // purple-500
+                            accent: '#10b981', // emerald-500
                         }
                     }
                 }
@@ -41,217 +41,309 @@
     <style>
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(236, 72, 153, 0.2); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(236, 72, 153, 0.4); }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.4); }
 
         body {
-            background-color: #040811;
+            background-color: #060B14;
             background-image: 
-                radial-gradient(at 0% 0%, rgba(236, 72, 153, 0.1) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.1) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.1) 0px, transparent 50%);
             min-height: 100vh;
         }
 
         .glass {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(12px);
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
         }
 
-        .card-glow:hover {
-            border-color: rgba(236, 72, 153, 0.3);
-            box-shadow: 0 0 20px rgba(236, 72, 153, 0.1);
+        .input-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1.5rem;
+            padding: 1.25rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-card:focus-within {
+            border-color: rgba(99, 102, 241, 0.4);
+            background: rgba(99, 102, 241, 0.03);
+            transform: translateY(-2px);
         }
 
         input[type="range"] {
             -webkit-appearance: none;
+            appearance: none;
             width: 100%;
-            height: 6px;
+            height: 5px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 5px;
             outline: none;
+            margin: 1rem 0;
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
+            appearance: none;
             width: 18px;
             height: 18px;
-            background: #ec4899;
+            background: #6366f1;
             border-radius: 50%;
             cursor: pointer;
-            box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
-            transition: transform 0.2s;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+            transition: transform 0.2s, background 0.2s;
         }
 
         input[type="range"]::-webkit-slider-thumb:hover {
             transform: scale(1.2);
+            background: #818cf8;
+        }
+
+        /* Hide number input spinners */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
         }
 
         .tab-active {
-            background: rgba(236, 72, 153, 0.1);
-            color: #ec4899;
-            border-color: rgba(236, 72, 153, 0.5);
+            background: #6366f1;
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
         }
-        
+
+        .btn-adjust {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            transition: all 0.15s;
+        }
+
+        .btn-adjust:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-adjust:active {
+            transform: scale(0.9);
+        }
+
         .animate-in {
             animation: fadeIn 0.5s ease-out forwards;
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+
+        .overflow-fix {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 640px) {
+            .res-main-card { padding: 1.5rem !important; }
+            .res-main-val { font-size: 2rem !important; }
         }
     </style>
 </head>
 
-<body class="text-slate-100 font-sans antialiased pb-12">
-    <!-- Header / Universal Nav -->
-    <header class="max-w-6xl mx-auto px-4 py-8 flex items-center justify-between">
-        <div class="flex items-center gap-4">
-            <a href="index.html" class="w-10 h-10 rounded-full glass border border-white/10 flex items-center justify-center text-slate-400 hover:text-pink-500 hover:border-pink-500/50 transition-all group" title="Voltar para a Biblioteca">
-                <i class="ri-arrow-left-line text-xl group-hover:-translate-x-1 transition-transform"></i>
+<body class="text-slate-200 font-sans antialiased pb-20">
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="flex items-center gap-6">
+            <a href="index.html" class="w-12 h-12 rounded-2xl glass border border-white/10 flex items-center justify-center text-slate-400 hover:text-indigo-400 hover:border-indigo-500/40 transition-all group shadow-lg" title="Voltar para a Biblioteca">
+                <i class="ri-arrow-left-line text-2xl group-hover:-translate-x-1 transition-transform"></i>
             </a>
             <div>
-                <h1 class="text-xl md:text-2xl font-black tracking-tight flex items-center gap-2">
-                    <span class="text-pink-500"><i class="ri-bank-line"></i></span>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">Calculadora de Empréstimo</span>
+                <h1 class="text-2xl md:text-4xl font-black tracking-tight text-white flex items-center gap-3">
+                    <i class="ri-bank-card-line text-indigo-500"></i> Simulador de Empréstimo
                 </h1>
-                <p class="text-[0.65rem] md:text-xs font-bold text-slate-500 uppercase tracking-widest">Simulação Financeira Profissional</p>
+                <p class="text-[0.75rem] font-black text-slate-500 uppercase tracking-[0.3em] mt-1.5 opacity-80">Planejamento Financeiro Profissional</p>
             </div>
         </div>
         
-        <div class="hidden md:flex items-center gap-3 bg-slate-900/50 p-1.5 rounded-2xl border border-white/5">
-            <button onclick="setSystem('price')" id="btn-price" class="px-4 py-2 rounded-xl text-xs font-bold transition-all border border-transparent tab-active">PRICE</button>
-            <button onclick="setSystem('sac')" id="btn-sac" class="px-4 py-2 rounded-xl text-xs font-bold transition-all border border-transparent text-slate-500 hover:text-slate-300">SAC</button>
+        <div class="flex items-center gap-1 bg-slate-900/80 p-1.5 rounded-2xl border border-white/10 shadow-2xl">
+            <button onclick="setSystem('price')" id="btn-price" class="px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all border border-transparent tab-active">Tabela PRICE</button>
+            <button onclick="setSystem('sac')" id="btn-sac" class="px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all border border-transparent text-slate-500 hover:text-white">Tabela SAC</button>
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <main class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        <!-- Left Column: Inputs -->
-        <section class="lg:col-span-4 flex flex-col gap-6">
-            <div class="glass p-6 rounded-[2rem] border-white/5 animate-in">
-                <div class="flex items-center gap-2 mb-6 text-pink-500">
-                    <i class="ri-settings-4-line text-xl"></i>
-                    <h2 class="font-bold text-sm uppercase tracking-wider text-slate-300">Configurações</h2>
+        <!-- Left Column -->
+        <section class="lg:col-span-4 flex flex-col gap-8">
+            <div class="glass p-8 rounded-[2.5rem] animate-in">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+                        <i class="ri-equalizer-fill text-xl"></i>
+                    </div>
+                    <h2 class="font-black text-sm uppercase tracking-widest text-slate-300">Configurações</h2>
                 </div>
 
-                <!-- Input Mobile Toggle -->
-                <div class="md:hidden flex items-center gap-2 mb-6 bg-slate-900/50 p-1 rounded-xl border border-white/5">
-                    <button onclick="setSystem('price')" id="btn-price-mb" class="flex-1 py-2 rounded-lg text-xs font-bold tab-active">PRICE</button>
-                    <button onclick="setSystem('sac')" id="btn-sac-mb" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-500">SAC</button>
-                </div>
-
-                <div class="space-y-8">
-                    <!-- Valor -->
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <label class="text-xs font-bold text-slate-400 uppercase">Valor do Empréstimo</label>
-                            <span class="text-pink-400 font-mono font-bold" id="val-amount">R$ 10.000</span>
+                <div class="space-y-6">
+                    <!-- Valor Card -->
+                    <div class="input-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <label for="num-amount-formatted" class="text-[0.7rem] font-black text-slate-500 uppercase tracking-widest">Valor do Empréstimo</label>
+                            <div class="flex items-center gap-3">
+                                <button onclick="adjust('amount', -1000)" class="btn-adjust" aria-label="Diminuir mil reais"><i class="ri-subtract-line"></i></button>
+                                <button onclick="adjust('amount', 1000)" class="btn-adjust" aria-label="Aumentar mil reais"><i class="ri-add-line"></i></button>
+                            </div>
                         </div>
-                        <input type="range" id="input-amount" min="1000" max="500000" step="1000" value="10000" oninput="updateUI()">
-                        <div class="flex justify-between text-[10px] text-slate-600 font-bold">
-                            <span>R$ 1k</span>
-                            <span>R$ 500k</span>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-sm font-bold text-slate-500">R$</span>
+                            <input type="text" id="num-amount-formatted" class="bg-transparent border-none text-2xl font-black text-white focus:ring-0 w-full p-0" value="10.000" oninput="handleFormattedAmount(this)">
+                            <input type="hidden" id="num-amount" value="10000">
+                        </div>
+                        <input type="range" id="input-amount" min="1000" max="10000000" step="1000" value="10000" oninput="syncInput('amount', 'range')">
+                        <div class="flex justify-between text-[0.6rem] font-bold text-slate-600 uppercase">
+                            <span>Mín: 1k</span>
+                            <span>Máx: 10M</span>
                         </div>
                     </div>
 
-                    <!-- Taxa -->
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <label class="text-xs font-bold text-slate-400 uppercase">Taxa de Juros (Anual)</label>
-                            <span class="text-cyan-400 font-mono font-bold" id="val-rate">12.0%</span>
+                    <!-- Taxa Card -->
+                    <div class="input-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <label for="num-rate" class="text-[0.7rem] font-black text-slate-500 uppercase tracking-widest">Taxa de Juros (Anual)</label>
+                            <div class="flex items-center gap-3">
+                                <button onclick="adjust('rate', -0.1)" class="btn-adjust" aria-label="Diminuir juros"><i class="ri-subtract-line"></i></button>
+                                <button onclick="adjust('rate', 0.1)" class="btn-adjust" aria-label="Aumentar juros"><i class="ri-add-line"></i></button>
+                            </div>
                         </div>
-                        <input type="range" id="input-rate" min="1" max="100" step="0.1" value="12" oninput="updateUI()">
-                        <div class="flex justify-between text-[10px] text-slate-600 font-bold">
-                            <span>1% a.a</span>
-                            <span>100% a.a</span>
+                        <div class="flex items-baseline gap-2">
+                            <input type="number" id="num-rate" class="bg-transparent border-none text-2xl font-black text-emerald-400 focus:ring-0 w-24 p-0" value="12" step="0.1" oninput="syncInput('rate', 'num')">
+                            <span class="text-sm font-bold text-slate-500">% ao ano</span>
                         </div>
+                        <input type="range" id="input-rate" min="0.1" max="500" step="0.1" value="12" oninput="syncInput('rate', 'range')">
                     </div>
 
-                    <!-- Prazo -->
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <label class="text-xs font-bold text-slate-400 uppercase">Prazo (Meses)</label>
-                            <span class="text-purple-400 font-mono font-bold" id="val-term">12 meses</span>
+                    <!-- Prazo Card -->
+                    <div class="input-card">
+                        <div class="flex justify-between items-center mb-4">
+                            <label for="num-term" class="text-[0.7rem] font-black text-slate-500 uppercase tracking-widest">Prazo (Meses)</label>
+                            <div class="flex items-center gap-3">
+                                <button onclick="adjust('term', -1)" class="btn-adjust" aria-label="Diminuir meses"><i class="ri-subtract-line"></i></button>
+                                <button onclick="adjust('term', 1)" class="btn-adjust" aria-label="Aumentar meses"><i class="ri-add-line"></i></button>
+                            </div>
                         </div>
-                        <input type="range" id="input-term" min="1" max="360" step="1" value="12" oninput="updateUI()">
-                        <div class="flex justify-between text-[10px] text-slate-600 font-bold">
-                            <span>1 mês</span>
-                            <span>30 anos</span>
+                        <div class="flex items-baseline gap-2">
+                            <input type="number" id="num-term" class="bg-transparent border-none text-2xl font-black text-purple-400 focus:ring-0 w-20 p-0" value="12" oninput="syncInput('term', 'num')">
+                            <span class="text-sm font-bold text-slate-500 uppercase tracking-widest">Meses</span>
                         </div>
+                        <input type="range" id="input-term" min="1" max="600" step="1" value="12" oninput="syncInput('term', 'range')">
                     </div>
                 </div>
             </div>
 
-            <!-- Summary Card -->
-            <div class="glass p-6 rounded-[2rem] border-white/5 animate-in" style="animation-delay: 0.1s">
-                <div class="flex items-center gap-2 mb-6 text-emerald-500">
-                    <i class="ri-pie-chart-line text-xl"></i>
-                    <h2 class="font-bold text-sm uppercase tracking-wider text-slate-300">Resumo</h2>
+            <!-- Results Summary -->
+            <div class="glass p-8 rounded-[2.5rem] animate-in" style="animation-delay: 0.1s">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                        <i class="ri-funds-line text-xl"></i>
+                    </div>
+                    <h2 class="font-black text-sm uppercase tracking-widest text-slate-300">Resumo da Simulação</h2>
                 </div>
                 
-                <div class="space-y-4">
-                    <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-                        <p class="text-[10px] text-slate-500 font-bold uppercase mb-1">Parcela Mensal</p>
-                        <p class="text-2xl font-black text-white" id="res-installment">R$ 0,00</p>
-                        <p class="text-[10px] text-slate-400 mt-1" id="res-installment-info">Fixa (Sistema Price)</p>
+                <div class="space-y-6">
+                    <div class="res-main-card p-8 rounded-[2rem] bg-indigo-500/10 border border-indigo-500/20 relative overflow-hidden group">
+                        <div class="absolute -right-4 -top-4 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all"></div>
+                        <p class="text-[0.65rem] text-slate-400 font-black uppercase tracking-widest mb-3">Parcela Mensal Estimada</p>
+                        <p class="res-main-val text-4xl font-black text-white break-words" id="res-installment">R$ 0,00</p>
+                        <div class="flex items-center gap-2 mt-4 text-[0.65rem] font-bold text-indigo-400/80 bg-indigo-500/5 py-2 px-3 rounded-lg border border-indigo-500/10 w-fit" id="res-installment-info">
+                            <i class="ri-information-fill"></i> Sistema PRICE
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-                            <p class="text-[10px] text-slate-500 font-bold uppercase mb-1">Total Juros</p>
-                            <p class="text-lg font-bold text-pink-500/80" id="res-total-interest">R$ 0,00</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-6 rounded-[1.8rem] bg-slate-900/60 border border-white/5">
+                            <p class="text-[0.6rem] text-slate-500 font-black uppercase tracking-widest mb-2">Total de Juros</p>
+                            <p class="text-xl font-bold text-rose-400 overflow-fix" id="res-total-interest">R$ 0,00</p>
                         </div>
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-                            <p class="text-[10px] text-slate-500 font-bold uppercase mb-1">Custo Total</p>
-                            <p class="text-lg font-bold text-cyan-500/80" id="res-total-paid">R$ 0,00</p>
+                        <div class="p-6 rounded-[1.8rem] bg-slate-900/60 border border-white/5">
+                            <p class="text-[0.6rem] text-slate-500 font-black uppercase tracking-widest mb-2">Montante Total</p>
+                            <p class="text-xl font-bold text-emerald-400 overflow-fix" id="res-total-paid">R$ 0,00</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Right Column: Graph & Table -->
-        <section class="lg:col-span-8 flex flex-col gap-6">
-            <!-- Chart Card -->
-            <div class="glass p-6 rounded-[2rem] border-white/5 animate-in" style="animation-delay: 0.2s">
-                <div class="flex items-center justify-between mb-6">
-                    <div class="flex items-center gap-2 text-purple-500">
-                        <i class="ri-bar-chart-grouped-line text-xl"></i>
-                        <h2 class="font-bold text-sm uppercase tracking-wider text-slate-300">Evolução do Saldo Devedor</h2>
+        <!-- Right Column -->
+        <section class="lg:col-span-8 flex flex-col gap-8">
+            <!-- Composition Graph -->
+            <div class="glass p-8 rounded-[2.5rem] animate-in" style="animation-delay: 0.2s">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400">
+                            <i class="ri-bar-chart-2-fill text-xl"></i>
+                        </div>
+                        <h2 class="font-black text-sm uppercase tracking-widest text-slate-300">Composição das Parcelas</h2>
+                    </div>
+                    <div class="flex items-center gap-6 bg-slate-900/40 px-5 py-3 rounded-2xl border border-white/5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3 h-3 rounded-full bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.4)]"></span>
+                            <span class="text-[0.65rem] font-black uppercase text-slate-400 tracking-widest">Amortização</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.4)]"></span>
+                            <span class="text-[0.65rem] font-black uppercase text-slate-400 tracking-widest">Juros</span>
+                        </div>
                     </div>
                 </div>
-                <div class="h-[300px] w-full">
+                <div class="h-[400px] w-full">
                     <canvas id="loanChart"></canvas>
                 </div>
             </div>
 
-            <!-- Table Card -->
-            <div class="glass p-6 rounded-[2rem] border-white/5 animate-in overflow-hidden flex flex-col h-[500px]" style="animation-delay: 0.3s">
-                <div class="flex items-center justify-between mb-6 shrink-0">
-                    <div class="flex items-center gap-2 text-cyan-500">
-                        <i class="ri-table-line text-xl"></i>
-                        <h2 class="font-bold text-sm uppercase tracking-wider text-slate-300">Tabela de Amortização</h2>
+            <!-- Payment Schedule -->
+            <div class="glass p-8 rounded-[2.5rem] animate-in flex flex-col h-[600px]" style="animation-delay: 0.3s">
+                <div class="flex items-center justify-between mb-8 shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                            <i class="ri-history-line text-xl"></i>
+                        </div>
+                        <h2 class="font-black text-sm uppercase tracking-widest text-slate-300">Fluxo de Pagamento</h2>
                     </div>
-                    <button onclick="downloadCSV()" class="text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-white/5 transition-colors flex items-center gap-2">
-                        <i class="ri-download-2-line"></i> EXPORTAR CSV
+                    <button onclick="downloadCSV()" class="h-11 px-6 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-[0.7rem] font-black uppercase tracking-widest transition-all shadow-lg shadow-indigo-500/20 flex items-center gap-2 active:scale-95">
+                        <i class="ri-download-2-fill text-lg"></i> Exportar Dados
                     </button>
                 </div>
 
-                <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar">
-                    <table class="w-full text-left text-xs border-separate border-spacing-y-2">
-                        <thead class="sticky top-0 bg-[#0d1526] z-10">
+                <div class="flex-1 overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-[0.75rem] border-separate border-spacing-y-2.5 min-w-[600px]">
+                        <thead class="sticky top-0 bg-[#060B14] z-20">
                             <tr class="text-slate-500 font-black uppercase tracking-widest">
-                                <th class="pb-4 pl-4">Mês</th>
-                                <th class="pb-4">Parcela</th>
-                                <th class="pb-4">Amortiz.</th>
-                                <th class="pb-4">Juros</th>
-                                <th class="pb-4 pr-4">Saldo</th>
+                                <th class="pb-5 pl-6 w-20">Mês</th>
+                                <th class="pb-5">Parcela</th>
+                                <th class="pb-5">Amortização</th>
+                                <th class="pb-5 text-rose-400/80">Juros</th>
+                                <th class="pb-5 pr-6 text-right">Saldo Devedor</th>
                             </tr>
                         </thead>
                         <tbody id="table-body" class="text-slate-300 font-medium">
-                            <!-- Rows injected here -->
+                            <!-- Injected rows -->
                         </tbody>
                     </table>
                 </div>
@@ -265,20 +357,10 @@
 
         function setSystem(sys) {
             currentSystem = sys;
-            
-            // Update UI buttons
-            const btns = ['btn-price', 'btn-sac', 'btn-price-mb', 'btn-sac-mb'];
-            btns.forEach(id => {
-                const el = document.getElementById(id);
-                if (el.id.includes(sys)) {
-                    el.classList.add('tab-active');
-                    el.classList.remove('text-slate-500');
-                } else {
-                    el.classList.remove('tab-active');
-                    el.classList.add('text-slate-500');
-                }
-            });
-
+            document.getElementById('btn-price').classList.toggle('tab-active', sys === 'price');
+            document.getElementById('btn-sac').classList.toggle('tab-active', sys === 'sac');
+            document.getElementById('btn-price').classList.toggle('text-slate-500', sys !== 'price');
+            document.getElementById('btn-sac').classList.toggle('text-slate-500', sys !== 'sac');
             updateUI();
         }
 
@@ -286,155 +368,226 @@
             return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
         }
 
+        function formatNumberWithDots(val) {
+            return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function handleFormattedAmount(input) {
+            const val = input.value;
+            // Capture cursor position relative to digits
+            const cursorPosition = input.selectionStart;
+            const digitsBefore = val.substring(0, cursorPosition).replace(/\D/g, '').length;
+            
+            const cleanVal = val.replace(/\D/g, '');
+            const numericVal = parseInt(cleanVal) || 0;
+            const limitedVal = Math.min(10000000, numericVal);
+            
+            document.getElementById('num-amount').value = limitedVal;
+            const formatted = formatNumberWithDots(limitedVal);
+            input.value = formatted;
+            
+            // Restore cursor position
+            let newCursorPosition = 0;
+            let digitsFound = 0;
+            for (let i = 0; i < formatted.length; i++) {
+                if (/\d/.test(formatted[i])) {
+                    digitsFound++;
+                }
+                if (digitsFound === digitsBefore) {
+                    newCursorPosition = i + 1;
+                    break;
+                }
+            }
+            input.setSelectionRange(newCursorPosition, newCursorPosition);
+            
+            document.getElementById('input-amount').value = limitedVal;
+            updateUI();
+        }
+
+        function adjust(field, amount) {
+            const el = document.getElementById('num-' + field);
+            let val = parseFloat(el.value) + amount;
+            
+            if (field === 'amount') val = Math.max(1000, Math.min(10000000, val));
+            if (field === 'rate') val = Math.max(0.1, Math.min(500, val));
+            if (field === 'term') val = Math.max(1, Math.min(600, val));
+            
+            el.value = field === 'rate' ? parseFloat(val.toFixed(1)) : Math.round(val);
+            
+            if (field === 'amount') {
+                document.getElementById('num-amount-formatted').value = formatNumberWithDots(Math.round(val));
+            }
+            
+            syncInput(field, 'num');
+        }
+
+        function syncInput(field, type) {
+            const range = document.getElementById('input-' + field);
+            const num = document.getElementById('num-' + field);
+            
+            if (type === 'num') {
+                range.value = num.value;
+            } else {
+                num.value = range.value;
+                if (field === 'amount') {
+                    document.getElementById('num-amount-formatted').value = formatNumberWithDots(Math.round(range.value));
+                }
+            }
+            updateUI();
+        }
+
         function updateUI() {
-            const amount = parseFloat(document.getElementById('input-amount').value);
-            const rate = parseFloat(document.getElementById('input-rate').value);
-            const term = parseInt(document.getElementById('input-term').value);
-
-            document.getElementById('val-amount').textContent = formatBRL(amount);
-            document.getElementById('val-rate').textContent = rate.toFixed(1) + '%';
-            document.getElementById('val-term').textContent = term + (term === 1 ? ' mês' : ' meses');
-
+            const amount = parseFloat(document.getElementById('num-amount').value) || 0;
+            const rate = parseFloat(document.getElementById('num-rate').value) || 0;
+            const term = parseInt(document.getElementById('num-term').value) || 1;
+            
             calculate(amount, rate, term);
         }
 
         function calculate(principal, annualRate, months) {
+            if (months <= 0) return;
             const monthlyRate = annualRate / 100 / 12;
             let data = [];
             let totalInterest = 0;
             let balance = principal;
 
             if (currentSystem === 'price') {
-                // Formula Price: PMT = P * [i(1+i)^n] / [(1+i)^n - 1]
-                const pmt = principal * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+                const pmt = monthlyRate > 0 
+                    ? principal * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1)
+                    : principal / months;
                 
                 document.getElementById('res-installment').textContent = formatBRL(pmt);
-                document.getElementById('res-installment-info').textContent = 'Fixa (Sistema Price)';
+                document.getElementById('res-installment-info').innerHTML = '<i class="ri-information-fill"></i> Tabela PRICE (Parcelas Fixas)';
 
                 for (let i = 1; i <= months; i++) {
                     const interest = balance * monthlyRate;
-                    const amortization = pmt - interest;
+                    const amortization = (i === months) ? balance : (pmt - interest);
+                    const actualPmt = (i === months) ? (amortization + interest) : pmt;
+                    
                     balance -= amortization;
                     totalInterest += interest;
                     
                     data.push({
                         month: i,
-                        payment: pmt,
+                        payment: actualPmt,
                         amortization: amortization,
                         interest: interest,
                         balance: Math.max(0, balance)
                     });
                 }
             } else {
-                // SAC: Amortization = P / n
                 const amortization = principal / months;
                 const firstPmt = amortization + (principal * monthlyRate);
                 const lastPmt = amortization + (amortization * monthlyRate);
 
                 document.getElementById('res-installment').textContent = formatBRL(firstPmt);
-                document.getElementById('res-installment-info').textContent = `Decrescente: ${formatBRL(firstPmt)} → ${formatBRL(lastPmt)}`;
+                document.getElementById('res-installment-info').innerHTML = `<i class="ri-information-fill"></i> Tabela SAC (Parcelas Decrescentes)`;
 
                 for (let i = 1; i <= months; i++) {
                     const interest = balance * monthlyRate;
-                    const pmt = amortization + interest;
-                    balance -= amortization;
+                    const actualAmortization = (i === months) ? balance : amortization;
+                    const pmt = actualAmortization + interest;
+                    
+                    balance -= actualAmortization;
                     totalInterest += interest;
 
                     data.push({
                         month: i,
                         payment: pmt,
-                        amortization: amortization,
+                        amortization: actualAmortization,
                         interest: interest,
                         balance: Math.max(0, balance)
                     });
                 }
             }
 
-            const totalPaid = principal + totalInterest;
             document.getElementById('res-total-interest').textContent = formatBRL(totalInterest);
-            document.getElementById('res-total-paid').textContent = formatBRL(totalPaid);
+            document.getElementById('res-total-paid').textContent = formatBRL(principal + totalInterest);
 
             renderTable(data);
             renderChart(data);
-            window.lastData = data; // For CSV export
+            window.lastData = data;
         }
 
         function renderTable(data) {
             const tbody = document.getElementById('table-body');
             tbody.innerHTML = data.map(row => `
-                <tr class="hover:bg-white/5 transition-colors">
-                    <td class="py-3 pl-4 font-mono text-slate-500">${row.month}</td>
-                    <td class="py-3 font-bold text-white">${formatBRL(row.payment)}</td>
-                    <td class="py-3 text-emerald-400">${formatBRL(row.amortization)}</td>
-                    <td class="py-3 text-pink-400">${formatBRL(row.interest)}</td>
-                    <td class="py-3 pr-4 font-mono text-slate-400">${formatBRL(row.balance)}</td>
+                <tr class="hover:bg-indigo-500/5 transition-colors group">
+                    <td class="py-4 pl-6 font-mono text-slate-500 font-bold group-hover:text-indigo-400 transition-colors">${row.month}</td>
+                    <td class="py-4 font-bold text-white">${formatBRL(row.payment)}</td>
+                    <td class="py-4 text-indigo-400 font-bold">${formatBRL(row.amortization)}</td>
+                    <td class="py-4 text-rose-400 font-bold">${formatBRL(row.interest)}</td>
+                    <td class="py-4 pr-6 font-mono text-slate-400 text-right">${formatBRL(row.balance)}</td>
                 </tr>
             `).join('');
         }
 
         function renderChart(data) {
             const ctx = document.getElementById('loanChart').getContext('2d');
-            
-            const labels = data.map(d => `Mês ${d.month}`);
-            const balances = data.map(d => d.balance);
+            const labels = data.map(d => `${d.month}`);
+            const amortizations = data.map(d => d.amortization);
+            const interests = data.map(d => d.interest);
 
             if (myChart) myChart.destroy();
 
             myChart = new Chart(ctx, {
-                type: 'line',
+                type: 'bar',
                 data: {
                     labels: labels,
                     datasets: [
                         {
-                            label: 'Saldo Devedor',
-                            data: balances,
-                            borderColor: '#06b6d4',
-                            backgroundColor: 'rgba(6, 182, 212, 0.1)',
-                            fill: true,
-                            tension: 0.4,
-                            pointRadius: 0,
-                            borderWidth: 3
+                            label: 'Amortização',
+                            data: amortizations,
+                            backgroundColor: '#6366f1',
+                            borderRadius: 6,
+                            borderSkipped: false
+                        },
+                        {
+                            label: 'Juros',
+                            data: interests,
+                            backgroundColor: '#f43f5e',
+                            borderRadius: 6,
+                            borderSkipped: false
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            mode: 'index',
-                            intersect: false,
                             backgroundColor: '#0f172a',
-                            titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
-                            bodyFont: { family: 'JetBrains Mono', size: 11 },
-                            padding: 12,
+                            titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '800' },
+                            bodyFont: { family: 'JetBrains Mono', size: 12 },
+                            padding: 16,
+                            cornerRadius: 12,
                             borderColor: 'rgba(255,255,255,0.1)',
                             borderWidth: 1,
                             callbacks: {
-                                label: function(context) {
-                                    return ' ' + context.dataset.label + ': ' + formatBRL(context.parsed.y);
-                                }
+                                label: (context) => ` ${context.dataset.label}: ${formatBRL(context.parsed.y)}`
                             }
                         }
                     },
                     scales: {
                         y: {
-                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            stacked: true,
+                            grid: { color: 'rgba(255,255,255,0.03)', drawTicks: false },
                             ticks: { 
                                 color: '#64748b', 
-                                font: { size: 10, family: 'JetBrains Mono' },
-                                callback: (val) => 'R$ ' + (val/1000) + 'k'
+                                font: { size: 10, family: 'JetBrains Mono', weight: 'bold' },
+                                callback: (val) => val >= 1000 ? 'R$ ' + (val/1000).toFixed(0) + 'k' : 'R$ ' + val
                             }
                         },
                         x: {
+                            stacked: true,
                             grid: { display: false },
                             ticks: { 
                                 color: '#64748b', 
-                                font: { size: 10, family: 'JetBrains Mono' },
-                                maxRotation: 0,
+                                font: { size: 10, family: 'JetBrains Mono', weight: 'bold' },
                                 autoSkip: true,
-                                maxTicksLimit: 10
+                                maxTicksLimit: 15
                             }
                         }
                     }
@@ -453,20 +606,16 @@
                 d.balance.toFixed(2)
             ]);
             
-            let csvContent = "data:text/csv;charset=utf-8," 
-                + headers.join(",") + "\n"
-                + rows.map(e => e.join(",")).join("\n");
-
-            const encodedUri = encodeURI(csvContent);
+            let csvContent = "\ufeff" + headers.join(",") + "\n" + rows.map(e => e.join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", "simulacao_emprestimo.csv");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", "simulacao_emprestimo_devlib.csv");
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
         }
 
-        // Init
         updateUI();
     </script>
 </body>
