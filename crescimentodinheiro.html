@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crescimento de Dinheiro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: { slate: { 850: '#151f32', 900: '#0f172a', 950: '#060B14' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #060B14; color: #f8fafc; overflow-x: hidden; }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #1e293b;
+            outline: none;
+        }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 4px solid #060B14;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 relative font-sans selection:bg-emerald-500/30">
+
+    <!-- Back Button -->
+    <a href="index.html" class="absolute top-6 left-6 w-12 h-12 flex items-center justify-center bg-slate-800/50 hover:bg-slate-700/50 border border-white/10 rounded-2xl text-slate-300 hover:text-white backdrop-blur-md transition-all z-50 group">
+        <i class="ri-arrow-left-line text-xl group-hover:-translate-x-1 transition-transform"></i>
+    </a>
+
+    <!-- Background Effects -->
+    <div class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
+        
+        <!-- Header / Left Area -->
+        <div class="lg:col-span-5 flex flex-col justify-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-full mb-6 w-max">
+                <i class="ri-funds-line"></i> Juros Compostos
+            </div>
+            <h1 class="text-4xl md:text-5xl font-black mb-4 leading-tight">
+                Simulador de <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Crescimento</span>
+            </h1>
+            <p class="text-slate-400 text-lg mb-8 leading-relaxed">
+                Descubra o poder dos juros compostos. Simule seus investimentos e veja como seu dinheiro pode crescer ao longo do tempo.
+            </p>
+
+            <div class="glass-panel rounded-3xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-cyan-500"></div>
+                <h3 class="text-slate-400 text-sm font-semibold mb-1">Valor Total Acumulado</h3>
+                <div class="text-4xl md:text-5xl font-black text-white tracking-tight mb-6" id="result-total">R$ 0,00</div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="text-slate-500 text-xs font-bold uppercase mb-1 flex items-center gap-1"><i class="ri-wallet-3-fill text-slate-400"></i> Investido</div>
+                        <div class="text-lg font-bold text-slate-200" id="result-invested">R$ 0,00</div>
+                    </div>
+                    <div>
+                        <div class="text-emerald-500/70 text-xs font-bold uppercase mb-1 flex items-center gap-1"><i class="ri-leaf-fill text-emerald-400"></i> Rendimento</div>
+                        <div class="text-lg font-bold text-emerald-400" id="result-interest">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <!-- Barra de Progresso Visual -->
+                <div class="mt-6 w-full h-3 bg-slate-800 rounded-full overflow-hidden flex">
+                    <div id="bar-invested" class="h-full bg-slate-500 transition-all duration-500" style="width: 50%" title="Total Investido"></div>
+                    <div id="bar-interest" class="h-full bg-emerald-500 transition-all duration-500" style="width: 50%" title="Total em Juros"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls / Right Area -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 md:p-8 flex flex-col gap-6">
+            
+            <!-- Valor Inicial -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="text-sm font-bold text-slate-300">Valor Inicial (R$)</label>
+                    <span class="text-emerald-400 font-bold" id="val-initial-display">R$ 1.000</span>
+                </div>
+                <div class="relative flex items-center">
+                    <span class="absolute left-4 text-slate-500 font-bold">R$</span>
+                    <input type="number" id="val-initial" value="1000" class="w-full bg-slate-900/50 border border-slate-700 focus:border-emerald-500 rounded-xl py-3 pl-10 pr-4 text-white font-bold outline-none transition-all" oninput="calculate()">
+                </div>
+            </div>
+
+            <!-- Aporte Mensal -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="text-sm font-bold text-slate-300">Aporte Mensal (R$)</label>
+                    <span class="text-emerald-400 font-bold" id="val-monthly-display">R$ 200</span>
+                </div>
+                <div class="relative flex items-center">
+                    <span class="absolute left-4 text-slate-500 font-bold">R$</span>
+                    <input type="number" id="val-monthly" value="200" class="w-full bg-slate-900/50 border border-slate-700 focus:border-emerald-500 rounded-xl py-3 pl-10 pr-4 text-white font-bold outline-none transition-all" oninput="calculate()">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Taxa de Juros -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-slate-300">Taxa de Juros Anual</label>
+                    </div>
+                    <div class="relative flex items-center">
+                        <input type="number" id="val-rate" value="10" step="0.1" class="w-full bg-slate-900/50 border border-slate-700 focus:border-emerald-500 rounded-xl py-3 px-4 pr-16 text-white font-bold outline-none transition-all" oninput="calculate()">
+                        <span class="absolute right-4 text-slate-500 font-bold">% a.a.</span>
+                    </div>
+                </div>
+
+                <!-- Período -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-slate-300">Período (Anos)</label>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="range" id="val-years-range" min="1" max="50" value="10" class="range-slider" oninput="document.getElementById('val-years').value = this.value; calculate()">
+                        <input type="number" id="val-years" value="10" min="1" max="50" class="w-20 bg-slate-900/50 border border-slate-700 focus:border-emerald-500 rounded-xl py-2 px-3 text-white font-bold text-center outline-none transition-all" oninput="document.getElementById('val-years-range').value = this.value; calculate()">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const formatCurrency = (value) => {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+        };
+
+        function calculate() {
+            const initial = parseFloat(document.getElementById('val-initial').value) || 0;
+            const monthly = parseFloat(document.getElementById('val-monthly').value) || 0;
+            const rateAnnual = parseFloat(document.getElementById('val-rate').value) || 0;
+            const years = parseInt(document.getElementById('val-years').value) || 0;
+
+            document.getElementById('val-initial-display').innerText = formatCurrency(initial);
+            document.getElementById('val-monthly-display').innerText = formatCurrency(monthly);
+
+            const months = years * 12;
+            const rateMonthly = Math.pow(1 + (rateAnnual / 100), 1 / 12) - 1;
+
+            let total = initial;
+            let totalInvested = initial;
+
+            for (let i = 0; i < months; i++) {
+                total = total * (1 + rateMonthly) + monthly;
+                totalInvested += monthly;
+            }
+
+            const totalInterest = total - totalInvested;
+
+            document.getElementById('result-total').innerText = formatCurrency(total);
+            document.getElementById('result-invested').innerText = formatCurrency(totalInvested);
+            document.getElementById('result-interest').innerText = formatCurrency(totalInterest);
+
+            let pctInvested = (totalInvested / total) * 100;
+            let pctInterest = (totalInterest / total) * 100;
+
+            if (total === 0) {
+                pctInvested = 50;
+                pctInterest = 50;
+            }
+
+            document.getElementById('bar-invested').style.width = pctInvested + '%';
+            document.getElementById('bar-interest').style.width = pctInterest + '%';
+        }
+
+        // Initialize
+        calculate();
+    </script>
+</body>
+</html>
