@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Metas</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            slate: { 850: '#151f32', 900: '#0f172a', 950: '#020617' }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.3); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.6); }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.5s ease-in-out;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#020617] text-slate-100 font-sans min-h-screen overflow-x-hidden selection:bg-emerald-500 selection:text-white pb-20">
+
+  <!-- Background effects -->
+  <div class="fixed top-[-10%] left-[-10%] w-[40%] h-[40%] bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+  <div class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-teal-600/10 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+  <!-- Header -->
+  <header class="relative z-10 p-6 md:p-10 max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <a href="index.html" class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-all group shadow-lg">
+        <i class="ri-arrow-left-line text-xl group-hover:-translate-x-1 transition-transform"></i>
+      </a>
+      <div>
+        <h1 class="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400 drop-shadow-sm flex items-center gap-2">
+          <i class="ri-focus-3-line text-emerald-400"></i> Simulador de Metas
+        </h1>
+        <p class="text-slate-500 text-sm font-medium mt-1">Acompanhe seu progresso e alcance seus objetivos</p>
+      </div>
+    </div>
+    
+    <button onclick="openModal()" class="hidden md:flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 active:brightness-90 text-white px-5 py-2.5 rounded-xl font-bold shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all">
+      <i class="ri-add-line text-lg"></i> Nova Meta
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 px-6 md:px-10 max-w-6xl mx-auto">
+    
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+      <div class="glass-panel rounded-2xl p-5 flex flex-col justify-center">
+        <div class="flex items-center gap-3 mb-2 text-slate-400 font-bold text-xs uppercase tracking-wider">
+          <i class="ri-flag-fill text-blue-400"></i> Total de Metas
+        </div>
+        <div class="text-3xl font-black text-white" id="stat-total">0</div>
+      </div>
+      <div class="glass-panel rounded-2xl p-5 flex flex-col justify-center">
+        <div class="flex items-center gap-3 mb-2 text-slate-400 font-bold text-xs uppercase tracking-wider">
+          <i class="ri-checkbox-circle-fill text-emerald-400"></i> Concluídas
+        </div>
+        <div class="text-3xl font-black text-white" id="stat-completed">0</div>
+      </div>
+      <div class="glass-panel rounded-2xl p-5 flex flex-col justify-center">
+        <div class="flex items-center gap-3 mb-2 text-slate-400 font-bold text-xs uppercase tracking-wider">
+          <i class="ri-run-fill text-amber-400"></i> Em Andamento
+        </div>
+        <div class="text-3xl font-black text-white" id="stat-progress">0</div>
+      </div>
+      <div class="glass-panel rounded-2xl p-5 flex flex-col justify-center">
+        <div class="flex items-center gap-3 mb-2 text-slate-400 font-bold text-xs uppercase tracking-wider">
+          <i class="ri-percent-line text-purple-400"></i> Progresso Geral
+        </div>
+        <div class="text-3xl font-black text-white flex items-end gap-1">
+          <span id="stat-avg">0</span><span class="text-lg text-slate-500 mb-1">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goals List -->
+    <div id="goals-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Goals will be injected here -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden glass-panel rounded-3xl p-12 flex flex-col items-center justify-center text-center border-dashed border-2 border-slate-800">
+      <div class="w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mb-6 shadow-inner">
+        <i class="ri-focus-3-line text-5xl text-emerald-500/50"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-white mb-3">Nenhuma meta definida</h2>
+      <p class="text-slate-400 max-w-md mb-8">Comece criando sua primeira meta para acompanhar o progresso das suas conquistas, hábitos ou projetos.</p>
+      <button onclick="openModal()" class="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-8 py-3.5 rounded-xl font-bold shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:scale-105 transition-all">
+        <i class="ri-add-line mr-2"></i> Criar Primeira Meta
+      </button>
+    </div>
+
+  </main>
+
+  <!-- FAB Mobile -->
+  <button onclick="openModal()" class="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-full flex items-center justify-center shadow-[0_10px_25px_rgba(16,185,129,0.5)] z-50 text-2xl active:scale-95 transition-transform">
+    <i class="ri-add-line"></i>
+  </button>
+
+  <!-- Modal Nova Meta -->
+  <div id="goal-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] hidden items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300" id="modal-content">
+      <div class="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
+        <h3 class="text-xl font-bold text-white flex items-center gap-2" id="modal-title">
+          <i class="ri-focus-3-line text-emerald-400"></i> Nova Meta
+        </h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <div class="p-6">
+        <div class="space-y-5">
+          <input type="hidden" id="goal-id" value="">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Nome da Meta</label>
+            <input type="text" id="goal-name" placeholder="Ex: Ler 50 livros, Economizar R$ 10.000..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Objetivo (Alvo)</label>
+              <input type="number" id="goal-target" min="1" step="any" placeholder="Ex: 50" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Unidade</label>
+              <input type="text" id="goal-unit" placeholder="Ex: Livros, R$, km" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Valor Inicial</label>
+            <input type="number" id="goal-current" min="0" step="any" value="0" placeholder="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Cor</label>
+            <div class="flex gap-3" id="color-picker">
+              <button data-color="emerald" class="w-8 h-8 rounded-full bg-emerald-500 ring-2 ring-offset-2 ring-offset-slate-900 ring-emerald-500 shadow-lg" onclick="selectColor('emerald', this)"></button>
+              <button data-color="blue" class="w-8 h-8 rounded-full bg-blue-500 opacity-50 hover:opacity-100 transition-opacity" onclick="selectColor('blue', this)"></button>
+              <button data-color="purple" class="w-8 h-8 rounded-full bg-purple-500 opacity-50 hover:opacity-100 transition-opacity" onclick="selectColor('purple', this)"></button>
+              <button data-color="rose" class="w-8 h-8 rounded-full bg-rose-500 opacity-50 hover:opacity-100 transition-opacity" onclick="selectColor('rose', this)"></button>
+              <button data-color="amber" class="w-8 h-8 rounded-full bg-amber-500 opacity-50 hover:opacity-100 transition-opacity" onclick="selectColor('amber', this)"></button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 flex gap-3">
+          <button onclick="closeModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl transition-colors">Cancelar</button>
+          <button onclick="saveGoal()" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white font-bold py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]">Salvar Meta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let goals = JSON.parse(localStorage.getItem('devlib_goals')) || [];
+    let selectedColor = 'emerald';
+
+    // Color definitions for UI
+    const colors = {
+      emerald: { bg: 'bg-emerald-500', text: 'text-emerald-400', grad: 'from-emerald-500 to-teal-500', ring: 'ring-emerald-500', glow: 'rgba(16,185,129,0.3)' },
+      blue: { bg: 'bg-blue-500', text: 'text-blue-400', grad: 'from-blue-500 to-cyan-500', ring: 'ring-blue-500', glow: 'rgba(59,130,246,0.3)' },
+      purple: { bg: 'bg-purple-500', text: 'text-purple-400', grad: 'from-purple-500 to-fuchsia-500', ring: 'ring-purple-500', glow: 'rgba(168,85,247,0.3)' },
+      rose: { bg: 'bg-rose-500', text: 'text-rose-400', grad: 'from-rose-500 to-pink-500', ring: 'ring-rose-500', glow: 'rgba(244,63,94,0.3)' },
+      amber: { bg: 'bg-amber-500', text: 'text-amber-400', grad: 'from-amber-500 to-orange-500', ring: 'ring-amber-500', glow: 'rgba(245,158,11,0.3)' }
+    };
+
+    // Initialize
+    function init() {
+      renderGoals();
+      updateStats();
+    }
+
+    // Save to localStorage
+    function persist() {
+      localStorage.setItem('devlib_goals', JSON.stringify(goals));
+      updateStats();
+    }
+
+    // Modal functions
+    function openModal(id = null) {
+      const modal = document.getElementById('goal-modal');
+      const content = document.getElementById('modal-content');
+      
+      // Reset or load data
+      if (id) {
+        const goal = goals.find(g => g.id === id);
+        document.getElementById('modal-title').innerHTML = '<i class="ri-edit-line text-emerald-400"></i> Editar Meta';
+        document.getElementById('goal-id').value = goal.id;
+        document.getElementById('goal-name').value = goal.name;
+        document.getElementById('goal-target').value = goal.target;
+        document.getElementById('goal-current').value = goal.current;
+        document.getElementById('goal-unit').value = goal.unit;
+        
+        // Select correct color
+        const colorBtns = document.querySelectorAll('#color-picker button');
+        colorBtns.forEach(btn => {
+          if(btn.dataset.color === goal.color) selectColor(goal.color, btn);
+        });
+      } else {
+        document.getElementById('modal-title').innerHTML = '<i class="ri-focus-3-line text-emerald-400"></i> Nova Meta';
+        document.getElementById('goal-id').value = '';
+        document.getElementById('goal-name').value = '';
+        document.getElementById('goal-target').value = '';
+        document.getElementById('goal-current').value = '0';
+        document.getElementById('goal-unit').value = '';
+        
+        // Default color
+        selectColor('emerald', document.querySelector('#color-picker button'));
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      
+      // Animate in
+      setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        content.classList.remove('scale-95');
+      }, 10);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('goal-modal');
+      const content = document.getElementById('modal-content');
+      
+      modal.classList.add('opacity-0');
+      content.classList.add('scale-95');
+      
+      setTimeout(() => {
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    // Color Selection
+    function selectColor(color, el) {
+      selectedColor = color;
+      const btns = document.querySelectorAll('#color-picker button');
+      btns.forEach(btn => {
+        btn.className = `w-8 h-8 rounded-full bg-${btn.dataset.color}-500 opacity-50 hover:opacity-100 transition-opacity`;
+      });
+      el.className = `w-8 h-8 rounded-full bg-${color}-500 ring-2 ring-offset-2 ring-offset-slate-900 ring-${color}-500 shadow-lg`;
+    }
+
+    // Save Goal
+    function saveGoal() {
+      const id = document.getElementById('goal-id').value;
+      const name = document.getElementById('goal-name').value.trim();
+      const target = parseFloat(document.getElementById('goal-target').value);
+      const current = parseFloat(document.getElementById('goal-current').value) || 0;
+      const unit = document.getElementById('goal-unit').value.trim();
+
+      if (!name || isNaN(target) || target <= 0) {
+        alert('Preencha os campos obrigatórios corretamente.');
+        return;
+      }
+
+      if (id) {
+        // Edit
+        const index = goals.findIndex(g => g.id === id);
+        if (index > -1) {
+          goals[index] = { ...goals[index], name, target, current, unit, color: selectedColor };
+        }
+      } else {
+        // Create
+        const newGoal = {
+          id: Date.now().toString(),
+          name,
+          target,
+          current,
+          unit,
+          color: selectedColor,
+          createdAt: new Date().toISOString()
+        };
+        goals.push(newGoal);
+      }
+
+      persist();
+      renderGoals();
+      closeModal();
+    }
+
+    // Delete Goal
+    function deleteGoal(id) {
+      if(confirm('Tem certeza que deseja excluir esta meta?')) {
+        goals = goals.filter(g => g.id !== id);
+        persist();
+        renderGoals();
+      }
+    }
+
+    // Update Progress
+    function updateProgress(id, amount) {
+      const index = goals.findIndex(g => g.id === id);
+      if (index > -1) {
+        let newCurrent = goals[index].current + amount;
+        if (newCurrent < 0) newCurrent = 0;
+        
+        goals[index].current = newCurrent;
+        persist();
+        renderGoals();
+      }
+    }
+
+    // Prompt for specific value update
+    function promptUpdate(id) {
+      const goal = goals.find(g => g.id === id);
+      const val = prompt(`Atualizar valor atual para '${goal.name}' (Atual: ${goal.current} ${goal.unit}):`, goal.current);
+      if (val !== null && val !== "") {
+        const num = parseFloat(val);
+        if (!isNaN(num) && num >= 0) {
+          goal.current = num;
+          persist();
+          renderGoals();
+        } else {
+          alert('Valor inválido!');
+        }
+      }
+    }
+
+    // Calculate percentage
+    function getPercent(current, target) {
+      if (target <= 0) return 0;
+      let p = (current / target) * 100;
+      if (p > 100) p = 100;
+      return p;
+    }
+
+    // Format number nicely
+    function formatNum(num) {
+      if (Number.isInteger(num)) return num.toString();
+      return num.toFixed(2).replace(/\.00$/, '');
+    }
+
+    // Render stats
+    function updateStats() {
+      const total = goals.length;
+      let completed = 0;
+      let progressSum = 0;
+
+      goals.forEach(g => {
+        const p = getPercent(g.current, g.target);
+        if (p >= 100) completed++;
+        progressSum += p;
+      });
+
+      const avg = total > 0 ? (progressSum / total).toFixed(0) : 0;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-completed').textContent = completed;
+      document.getElementById('stat-progress').textContent = total - completed;
+      
+      // Animate average
+      animateValue("stat-avg", parseInt(document.getElementById('stat-avg').innerText) || 0, parseInt(avg), 1000);
+    }
+
+    function animateValue(id, start, end, duration) {
+      if (start === end) return;
+      const obj = document.getElementById(id);
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        obj.innerHTML = Math.floor(progress * (end - start) + start);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    // Render Goals
+    function renderGoals() {
+      const container = document.getElementById('goals-container');
+      const emptyState = document.getElementById('empty-state');
+
+      if (goals.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      
+      // Sort: incomplete first, then by date desc
+      const sortedGoals = [...goals].sort((a, b) => {
+        const aComp = a.current >= a.target;
+        const bComp = b.current >= b.target;
+        if (aComp && !bComp) return 1;
+        if (!aComp && bComp) return -1;
+        return b.createdAt > a.createdAt ? 1 : -1;
+      });
+
+      container.innerHTML = sortedGoals.map(goal => {
+        const c = colors[goal.color] || colors.emerald;
+        const percent = getPercent(goal.current, goal.target);
+        const isCompleted = percent >= 100;
+        
+        // Circular progress math
+        const radius = 36;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference - (percent / 100) * circumference;
+
+        return `
+          <div class="glass-panel rounded-3xl p-6 relative overflow-hidden group transition-all hover:border-slate-700/80">
+            
+            ${isCompleted ? `
+              <div class="absolute inset-0 bg-gradient-to-br ${c.grad} opacity-5 z-0"></div>
+            ` : ''}
+
+            <!-- Header -->
+            <div class="flex justify-between items-start mb-6 relative z-10">
+              <div class="flex-1 pr-4">
+                <h3 class="text-xl font-bold text-white mb-1 leading-tight group-hover:${c.text} transition-colors">${goal.name}</h3>
+                <p class="text-sm text-slate-400 font-medium">${formatNum(goal.current)} / ${formatNum(goal.target)} ${goal.unit}</p>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button onclick="openModal('${goal.id}')" class="w-8 h-8 rounded-full bg-slate-800/50 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
+                  <i class="ri-edit-line"></i>
+                </button>
+                <button onclick="deleteGoal('${goal.id}')" class="w-8 h-8 rounded-full bg-slate-800/50 flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-slate-700 transition-colors">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress Circle & Controls -->
+            <div class="flex items-center justify-between relative z-10">
+              
+              <!-- Minus Button -->
+              <button onclick="updateProgress('${goal.id}', -1)" class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:bg-slate-700 active:scale-90 transition-all">
+                <i class="ri-subtract-line text-xl"></i>
+              </button>
+
+              <!-- Circle -->
+              <div class="relative cursor-pointer hover:scale-105 transition-transform" onclick="promptUpdate('${goal.id}')" title="Clique para definir o valor exato">
+                <svg class="w-24 h-24 transform -rotate-90">
+                  <circle cx="48" cy="48" r="${radius}" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-800" />
+                  <circle cx="48" cy="48" r="${radius}" stroke="currentColor" stroke-width="8" fill="transparent" 
+                    class="${c.text} progress-ring__circle" 
+                    stroke-dasharray="${circumference}" 
+                    stroke-dashoffset="${offset}" 
+                    stroke-linecap="round" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  ${isCompleted 
+                    ? `<i class="ri-check-line text-2xl ${c.text} animate-pulse-slow"></i>` 
+                    : `<span class="text-xl font-black text-white">${Math.floor(percent)}<span class="text-xs text-slate-400">%</span></span>`
+                  }
+                </div>
+              </div>
+
+              <!-- Plus Button -->
+              <button onclick="updateProgress('${goal.id}', 1)" class="w-12 h-12 rounded-2xl bg-gradient-to-br ${c.grad} flex items-center justify-center text-white hover:brightness-110 active:scale-90 transition-all shadow-[0_5px_15px_${c.glow}]">
+                <i class="ri-add-line text-xl"></i>
+              </button>
+            </div>
+            
+            <!-- Quick Add options -->
+            <div class="mt-6 pt-4 border-t border-slate-800/50 flex justify-center gap-2 relative z-10">
+               <button onclick="updateProgress('${goal.id}', 5)" class="px-3 py-1.5 rounded-lg bg-slate-800/50 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">+5</button>
+               <button onclick="updateProgress('${goal.id}', 10)" class="px-3 py-1.5 rounded-lg bg-slate-800/50 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">+10</button>
+               <button onclick="updateProgress('${goal.id}', 50)" class="px-3 py-1.5 rounded-lg bg-slate-800/50 text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">+50</button>
+            </div>
+            
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Run
+    init();
+
+  </script>
+</body>
+</html>
