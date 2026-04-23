@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tempo Focado - DevLib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #060B14;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(14, 165, 233, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.05), transparent 25%);
+            color: #f8fafc;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .mode-btn {
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: rgba(14, 165, 233, 0.2);
+            border-color: rgba(14, 165, 233, 0.5);
+            color: #38bdf8;
+        }
+
+        #progress-ring {
+            transition: stroke-dashoffset 1s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
+
+    <!-- Navegação -->
+    <a href="index.html"
+        class="absolute top-6 left-6 flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 text-white px-5 py-2.5 rounded-xl backdrop-blur-md transition-all shadow-lg border border-white/5 z-50 group font-medium text-sm">
+        <i class="ri-arrow-left-line group-hover:-translate-x-1 transition-transform"></i> Voltar
+    </a>
+
+    <!-- Container Principal -->
+    <div class="glass-panel w-full max-w-lg rounded-[2rem] p-8 md:p-10 relative z-10 flex flex-col items-center">
+
+        <h1 class="text-3xl font-extrabold text-center mb-2 flex items-center gap-3">
+            <i class="ri-focus-3-line text-cyan-400"></i> Tempo Focado
+        </h1>
+        <p class="text-slate-400 text-center text-sm mb-8">Gerencie seu tempo de trabalho e pausas para manter o foco
+            máximo.</p>
+
+        <!-- Modos -->
+        <div class="flex gap-2 p-1.5 bg-slate-900/80 rounded-2xl border border-white/5 mb-8 w-full">
+            <button onclick="setMode('focus')" id="btn-focus"
+                class="mode-btn active flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-300 border border-transparent hover:text-white">
+                Foco
+            </button>
+            <button onclick="setMode('shortBreak')" id="btn-shortBreak"
+                class="mode-btn flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-300 border border-transparent hover:text-white">
+                Pausa Curta
+            </button>
+            <button onclick="setMode('longBreak')" id="btn-longBreak"
+                class="mode-btn flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-300 border border-transparent hover:text-white">
+                Pausa Longa
+            </button>
+        </div>
+
+        <!-- Timer Circle -->
+        <div class="relative w-64 h-64 mb-8 flex items-center justify-center">
+            <svg class="absolute inset-0 w-full h-full drop-shadow-[0_0_15px_rgba(14,165,233,0.3)]">
+                <circle cx="128" cy="128" r="120" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"></circle>
+                <circle id="progress-ring" cx="128" cy="128" r="120" fill="none" stroke="#38bdf8" stroke-width="8"
+                    stroke-linecap="round" stroke-dasharray="753.98" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="relative z-10 flex flex-col items-center">
+                <div id="time-display"
+                    class="font-mono text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-cyan-400 to-blue-500 tracking-tighter">
+                    25:00
+                </div>
+                <div id="status-text" class="text-cyan-400 text-sm font-bold uppercase tracking-widest mt-2 opacity-80">
+                    Hora de Focar
+                </div>
+            </div>
+        </div>
+
+        <!-- Controles -->
+        <div class="flex items-center gap-4">
+            <button onclick="toggleTimer()" id="start-btn"
+                class="w-20 h-20 flex items-center justify-center rounded-3xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white text-3xl shadow-lg hover:scale-105 hover:shadow-[0_0_20px_rgba(14,165,233,0.5)] transition-all active:scale-95 border border-cyan-400/50">
+                <i class="ri-play-fill" id="play-icon"></i>
+            </button>
+            <button onclick="resetTimer()"
+                class="w-14 h-14 flex items-center justify-center rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xl transition-all border border-slate-700 active:scale-95">
+                <i class="ri-refresh-line"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const modes = {
+            focus: { time: 25 * 60, text: 'Hora de Focar', color: '#38bdf8', gradient: ['from-cyan-400', 'to-blue-500'], btnGradient: ['from-cyan-500', 'to-blue-600'] },
+            shortBreak: { time: 5 * 60, text: 'Pausa Curta', color: '#a855f7', gradient: ['from-purple-400', 'to-pink-500'], btnGradient: ['from-purple-500', 'to-pink-600'] },
+            longBreak: { time: 15 * 60, text: 'Pausa Longa', color: '#10b981', gradient: ['from-emerald-400', 'to-teal-500'], btnGradient: ['from-emerald-500', 'to-teal-600'] }
+        };
+
+        let currentMode = 'focus';
+        let timeLeft = modes.focus.time;
+        let timerInterval = null;
+        let isRunning = false;
+
+        const timeDisplay = document.getElementById('time-display');
+        const statusText = document.getElementById('status-text');
+        const progressRing = document.getElementById('progress-ring');
+        const startBtn = document.getElementById('start-btn');
+        const playIcon = document.getElementById('play-icon');
+
+        // Circunferência do círculo: 2 * Math.PI * r = 2 * Math.PI * 120 = 753.98
+        const circumference = 2 * Math.PI * 120;
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return m.toString().padStart(2, '0') + ':' + s.toString().padStart(2, '0');
+        }
+
+        function updateDisplay() {
+            timeDisplay.textContent = formatTime(timeLeft);
+            const progress = 1 - (timeLeft / modes[currentMode].time);
+            progressRing.style.strokeDashoffset = progress * circumference;
+        }
+
+        function setMode(mode) {
+            if (isRunning) toggleTimer();
+
+            currentMode = mode;
+            timeLeft = modes[mode].time;
+
+            // Update UI Classes
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.style.background = '';
+                btn.style.borderColor = 'transparent';
+                btn.style.color = '';
+            });
+
+            const activeBtn = document.getElementById('btn-' + mode);
+            activeBtn.classList.add('active');
+            activeBtn.style.color = modes[mode].color;
+            activeBtn.style.borderColor = modes[mode].color;
+            activeBtn.style.background = modes[mode].color + '33'; // 20% opacity
+
+            // Update Colors
+            progressRing.style.stroke = modes[mode].color;
+            statusText.textContent = modes[mode].text;
+            statusText.style.color = modes[mode].color;
+
+            // Update text gradient
+            timeDisplay.className = 'font-mono text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br tracking-tighter ' + modes[mode].gradient.join(' ');
+
+            // Update button gradient
+            startBtn.className = 'w-20 h-20 flex items-center justify-center rounded-3xl text-white text-3xl shadow-lg hover:scale-105 transition-all active:scale-95 border bg-gradient-to-br ' + modes[mode].btnGradient.join(' ');
+            startBtn.style.borderColor = modes[mode].color;
+            startBtn.style.boxShadow = isRunning ? 'none' : ('0 0 20px ' + modes[mode].color + '80');
+
+            // Update progress ring box shadow wrapper
+            document.querySelector('svg').className = 'absolute inset-0 w-full h-full drop-shadow-[0_0_15px_' + modes[mode].color + '66]';
+
+            updateDisplay();
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timerInterval);
+                playIcon.className = 'ri-play-fill';
+                startBtn.style.boxShadow = '';
+            } else {
+                if (timeLeft === 0) resetTimer();
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        playIcon.className = 'ri-play-fill';
+                        startBtn.style.boxShadow = '';
+
+                        // Tocar som de alarme
+                        try {
+                            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(880, ctx.currentTime);
+                            gain.gain.setValueAtTime(0, ctx.currentTime);
+                            gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.1);
+                            gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
+                            osc.start(ctx.currentTime);
+                            osc.stop(ctx.currentTime + 1);
+                        } catch (e) { }
+                    }
+                }, 1000);
+                playIcon.className = 'ri-pause-fill';
+                startBtn.style.boxShadow = '0 0 30px ' + modes[currentMode].color;
+            }
+            isRunning = !isRunning;
+        }
+
+        function resetTimer() {
+            if (isRunning) toggleTimer();
+            timeLeft = modes[currentMode].time;
+            updateDisplay();
+        }
+
+        // Inicialização
+        updateDisplay();
+        setMode('focus');
+    </script>
+</body>
+
+</html>
