@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criador de Planilha - DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Jspreadsheet (Jexcel) CDN -->
+  <script src="https://bossanova.uk/jspreadsheet/v4/jexcel.js"></script>
+  <link rel="stylesheet" href="https://bossanova.uk/jspreadsheet/v4/jexcel.css" type="text/css" />
+  <script src="https://jsuites.net/v4/jsuites.js"></script>
+  <link rel="stylesheet" href="https://jsuites.net/v4/jsuites.css" type="text/css" />
+
+  <!-- SheetJS (XLSX Export) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- jsPDF & AutoTable (PDF Export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- PapaParse (CSV Import) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #0f172a;
+      /* slate-900 */
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .top-bar {
+      height: 76px;
+      background-color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .grid-container {
+      flex-grow: 1;
+      background: white;
+      overflow: hidden;
+      position: relative;
+      transition: opacity 0.2s;
+    }
+
+    .grid-container.drag-over {
+      opacity: 0.6;
+    }
+
+    .grid-container.drag-over::after {
+      content: 'Solte o arquivo (CSV/JSON) aqui para importar';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.8);
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .sheet-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .sheet-wrapper.active {
+      display: block;
+    }
+
+    .bottom-tabs {
+      height: 44px;
+      background-color: #f1f5f9;
+      /* slate-100 */
+      display: flex;
+      align-items: flex-end;
+      padding: 0 16px;
+      flex-shrink: 0;
+      border-top: 1px solid #cbd5e1;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 8px 18px;
+      margin-right: 4px;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+    }
+
+    .tab-btn.active {
+      background: white;
+      color: #0f172a;
+      height: 40px;
+      border-bottom: 2px solid white;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: #cbd5e1;
+    }
+
+    .tab-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      color: #94a3b8;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .tab-close:hover {
+      background-color: #ef4444;
+      color: white;
+    }
+
+    .add-tab-btn {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      transition: color 0.2s;
+    }
+
+    .add-tab-btn:hover {
+      color: #0f172a;
+    }
+
+    .jexcel_container {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .jexcel_content {
+      height: calc(100% - 46px) !important;
+      max-height: none !important;
+    }
+
+    /* Customização Premium da Barra do Jspreadsheet */
+    .jexcel_toolbar {
+      background-color: #1e293b !important;
+      /* slate-800 */
+      padding: 8px 16px !important;
+      border-bottom: 1px solid #334155 !important;
+      /* slate-700 */
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    .jexcel_toolbar i {
+      color: #cbd5e1 !important;
+      /* slate-300 */
+      border-radius: 8px;
+      transition: all 0.2s;
+      padding: 4px;
+    }
+
+    .jexcel_toolbar i:hover {
+      background-color: #334155 !important;
+      /* slate-700 */
+      color: white !important;
+    }
+
+    .jexcel_toolbar .jexcel_toolbar_item {
+      margin: 0 2px !important;
+    }
+
+    /* Estilo do select (Fonte/Tamanho) na barra */
+    .jexcel_toolbar select {
+      background-color: #0f172a !important;
+      /* slate-900 */
+      color: #e2e8f0 !important;
+      /* slate-200 */
+      border: 1px solid #475569 !important;
+      /* slate-600 */
+      border-radius: 6px !important;
+      padding: 2px 6px !important;
+    }
+
+    /* Header da Tabela */
+    .jexcel thead td {
+      background-color: #f8fafc !important;
+      /* slate-50 */
+      color: #334155 !important;
+      /* slate-700 */
+      font-weight: 700 !important;
+      border-bottom: 2px solid #cbd5e1 !important;
+      border-right: 1px solid #e2e8f0 !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="top-bar">
+    <div class="flex items-center gap-6">
+      <!-- Botão de Voltar -->
+      <a href="index.html"
+        class="inline-flex items-center justify-center w-11 h-11 bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700 hover:border-slate-600 rounded-2xl transition-all shadow-lg group">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+          class="w-5 h-5 group-hover:-translate-x-1 transition-transform">
+          <path
+            d="M10.8284 12.0007L15.7782 16.9504L14.364 18.3646L8 12.0007L14.364 5.63672L15.7782 7.05093L10.8284 12.0007Z">
+          </path>
+        </svg>
+      </a>
+
+      <h1 class="text-2xl font-black text-white tracking-tight flex items-center gap-3 drop-shadow-md">
+        <div
+          class="w-10 h-10 rounded-xl bg-gradient-to-tr from-fuchsia-600 to-fuchsia-400 flex items-center justify-center shadow-inner">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-white">
+            <path
+              d="M4 3H20C20.5523 3 21 3.44772 21 4V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V4C3 3.44772 3.44772 3 4 3ZM11 13V20H19V13H11ZM11 5V11H19V5H11ZM9 5H5V20H9V5Z">
+            </path>
+          </svg>
+        </div>
+        Gridly
+      </h1>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button onclick="openWizard()"
+        class="bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white text-sm font-bold py-2.5 px-5 rounded-xl shadow-lg transition-all flex items-center gap-2 border border-white/10 hover:border-white/20">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+          <path d="M14.5 13H19.5L11 23V16H6L14.5 4V13Z"></path>
+        </svg>
+        Assistente de Contas
+      </button>
+
+      <div class="w-px h-8 bg-slate-700/50 mx-1"></div>
+
+      <!-- Botão Dropdown de Exportar Melhorado -->
+      <div class="relative group">
+        <button
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-bold py-2.5 px-5 rounded-xl shadow-lg transition-all flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+            <path
+              d="M13 10H18L12 16L6 10H11V3H13V10ZM4 19H20V12H22V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V12H4V19Z">
+            </path>
+          </svg>
+          Exportar
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+            class="w-4 h-4 text-slate-400 group-hover:rotate-180 transition-transform duration-300">
+            <path d="M12 15.0006L7.75732 10.758L9.17154 9.34375L12 12.1722L14.8284 9.34375L16.2426 10.758L12 15.0006Z">
+            </path>
+          </svg>
+        </button>
+
+        <!-- Menu Dropdown -->
+        <div
+          class="absolute right-0 top-full mt-2 w-56 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[1000] overflow-hidden transform translate-y-2 group-hover:translate-y-0">
+          <button onclick="exportExcel()"
+            class="w-full text-left px-5 py-3.5 text-sm font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition-colors flex items-center gap-3 border-b border-slate-700/50">
+            <div class="w-6 h-6 rounded bg-emerald-500/20 flex items-center justify-center"><span
+                class="w-2 h-2 rounded-full bg-emerald-500"></span></div>
+            Excel / Sheets (.xlsx)
+          </button>
+          <button onclick="exportCSV()"
+            class="w-full text-left px-5 py-3.5 text-sm font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition-colors flex items-center gap-3 border-b border-slate-700/50">
+            <div class="w-6 h-6 rounded bg-emerald-400/20 flex items-center justify-center"><span
+                class="w-2 h-2 rounded-full bg-emerald-400"></span></div>
+            Planilha CSV
+          </button>
+          <button onclick="exportPDF()"
+            class="w-full text-left px-5 py-3.5 text-sm font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition-colors flex items-center gap-3 border-b border-slate-700/50">
+            <div class="w-6 h-6 rounded bg-red-500/20 flex items-center justify-center"><span
+                class="w-2 h-2 rounded-full bg-red-500"></span></div>
+            Documento PDF
+          </button>
+          <button onclick="exportTXT()"
+            class="w-full text-left px-5 py-3.5 text-sm font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition-colors flex items-center gap-3">
+            <div class="w-6 h-6 rounded bg-blue-500/20 flex items-center justify-center"><span
+                class="w-2 h-2 rounded-full bg-blue-500"></span></div>
+            Texto TXT
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-container" id="sheetsContainer"></div>
+
+  <div class="bottom-tabs" id="tabsContainer">
+    <button class="add-tab-btn" onclick="createNewSheet()" title="Nova Planilha">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+        <path d="M11 11V5H13V11H19V13H13V19H11V13H5V11H11Z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Modal Customizado para Comentários (Substituindo o prompt) -->
+  <div id="commentModal"
+    class="fixed inset-0 bg-slate-900/60 z-[3000] hidden items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+    <div
+      class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-7 relative transform transition-all scale-95 opacity-0"
+      id="commentModalContent">
+      <div class="flex items-center gap-3 mb-1">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-500">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+            <path
+              d="M6.45455 19L2 22.5V4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V18C22 18.5523 21.5523 19 21 19H6.45455ZM13.4142 17L19.4142 11H11V17H13.4142Z">
+            </path>
+          </svg>
+        </div>
+        <h2 class="text-xl font-black text-slate-800">Inserir Nota</h2>
+      </div>
+      <p class="text-slate-500 mb-5 text-sm ml-13" id="commentModalSubtitle">Célula A1</p>
+
+      <textarea id="commentInput"
+        class="w-full h-32 p-4 border-2 border-slate-200 rounded-2xl focus:border-amber-500 focus:ring-0 transition-colors outline-none resize-none mb-6 text-slate-700 bg-slate-50 focus:bg-white"
+        placeholder="Escreva seu comentário aqui..."></textarea>
+
+      <div class="flex justify-end gap-3">
+        <button onclick="closeCommentModal()"
+          class="px-5 py-2.5 text-slate-600 hover:bg-slate-100 rounded-xl font-bold transition-colors">Cancelar</button>
+        <button onclick="saveComment()"
+          class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-white rounded-xl font-bold transition-colors shadow-lg shadow-amber-500/30">Salvar
+          Nota</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assistente de Contas Modal Inicial -->
+  <div id="wizardModal"
+    class="fixed inset-0 bg-slate-900/80 z-[2000] hidden items-center justify-center p-4 backdrop-blur-sm"
+    onclick="if(event.target === this) closeWizard()">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 relative">
+      <button onclick="closeWizard()"
+        class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition-colors bg-slate-100 hover:bg-slate-200 rounded-full p-1.5">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+          <path
+            d="M11.9997 10.5865L16.9495 5.63672L18.3637 7.05093L13.4139 12.0007L18.3637 16.9504L16.9495 18.3646L11.9997 13.4149L7.04996 18.3646L5.63574 16.9504L10.5855 12.0007L5.63574 7.05093L7.04996 5.63672L11.9997 10.5865Z">
+          </path>
+        </svg>
+      </button>
+
+      <div id="wizardStep1">
+        <div class="flex items-center gap-3 mb-2">
+          <div
+            class="w-10 h-10 rounded-full bg-fuchsia-100 flex items-center justify-center text-fuchsia-500 shadow-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+              <path d="M14.5 13H19.5L11 23V16H6L14.5 4V13Z"></path>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-black text-slate-800">Assistente</h2>
+        </div>
+        <p class="text-slate-500 mb-8 text-sm">O que você gostaria de calcular rapidamente?</p>
+
+        <div class="grid grid-cols-2 gap-4">
+          <button onclick="setWizardOp('sum')"
+            class="p-5 rounded-2xl bg-white border border-slate-200 shadow-md hover:shadow-lg hover:border-fuchsia-400 hover:bg-fuchsia-50 hover:-translate-y-1 text-left transition-all group relative overflow-hidden">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-fuchsia-100/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+            <div class="text-3xl mb-2 text-fuchsia-500 font-light drop-shadow-sm relative z-10">+</div>
+            <div class="font-bold text-slate-800 relative z-10">Somar</div>
+          </button>
+          <button onclick="setWizardOp('sub')"
+            class="p-5 rounded-2xl bg-white border border-slate-200 shadow-md hover:shadow-lg hover:border-blue-400 hover:bg-blue-50 hover:-translate-y-1 text-left transition-all group relative overflow-hidden">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-blue-100/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+            <div class="text-3xl mb-2 text-blue-500 font-light drop-shadow-sm relative z-10">-</div>
+            <div class="font-bold text-slate-800 relative z-10">Subtrair</div>
+          </button>
+          <button onclick="setWizardOp('mult')"
+            class="p-5 rounded-2xl bg-white border border-slate-200 shadow-md hover:shadow-lg hover:border-emerald-400 hover:bg-emerald-50 hover:-translate-y-1 text-left transition-all group relative overflow-hidden">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-emerald-100/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+            <div class="text-3xl mb-2 text-emerald-500 font-light drop-shadow-sm relative z-10">×</div>
+            <div class="font-bold text-slate-800 relative z-10">Multiplicar</div>
+          </button>
+          <button onclick="setWizardOp('div')"
+            class="p-5 rounded-2xl bg-white border border-slate-200 shadow-md hover:shadow-lg hover:border-amber-400 hover:bg-amber-50 hover:-translate-y-1 text-left transition-all group relative overflow-hidden">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-amber-100/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+            <div class="text-3xl mb-2 text-amber-500 font-light drop-shadow-sm relative z-10">÷</div>
+            <div class="font-bold text-slate-800 relative z-10">Dividir</div>
+          </button>
+        </div>
+
+        <div class="mt-8 mb-4 flex items-center gap-3">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Avançado</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <button onclick="showWizardCondConfig()"
+            class="p-5 rounded-2xl bg-white border border-slate-200 shadow-md hover:shadow-lg hover:border-red-400 hover:bg-red-50 hover:-translate-y-1 text-left transition-all group relative overflow-hidden">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-red-100/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+            <div class="text-3xl mb-2 text-red-500 font-light drop-shadow-sm relative z-10">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+                <path d="M12 2L22 20H2L12 2ZM11 16V18H13V16H11ZM11 10V14H13V10H11Z"></path>
+              </svg>
+            </div>
+            <div class="font-bold text-slate-800 relative z-10">Condicional (SE)</div>
+          </button>
+          <button onclick="showWizardConvConfig()"
+            class="p-5 rounded-2xl bg-white border border-slate-200 shadow-md hover:shadow-lg hover:border-green-400 hover:bg-green-50 hover:-translate-y-1 text-left transition-all group relative overflow-hidden">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-green-100/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+            <div class="text-3xl mb-2 text-green-500 font-light drop-shadow-sm relative z-10">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
+                <path
+                  d="M12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4ZM13 16V18H11V16H9V14H11V13C11 11.8954 11.8954 11 13 11H14V9H10V7H11V5H13V7H15V9H13V10C13 11.1046 12.1046 12 11 12H10V14H15V16H13Z">
+                </path>
+              </svg>
+            </div>
+            <div class="font-bold text-slate-800 relative z-10">Converter Moeda</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Config Formatação Condicional -->
+      <div id="wizardStepCondConfig" class="hidden">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-500 shadow-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+              <path d="M12 2L22 20H2L12 2ZM11 16V18H13V16H11ZM11 10V14H13V10H11Z"></path>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-black text-slate-800">Condicional (SE)</h2>
+        </div>
+        <p class="text-slate-500 mb-6 text-sm">Configure a regra de pintura.</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Se o valor for...</label>
+            <select id="condRule"
+              class="w-full p-3 border-2 border-slate-200 rounded-xl focus:border-red-400 outline-none">
+              <option value="maior">Maior que</option>
+              <option value="menor">Menor que</option>
+              <option value="igual">Igual a</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Este valor (X):</label>
+            <input type="number" id="condValue"
+              class="w-full p-3 border-2 border-slate-200 rounded-xl focus:border-red-400 outline-none"
+              placeholder="Ex: 100">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Pintar de:</label>
+            <select id="condColor"
+              class="w-full p-3 border-2 border-slate-200 rounded-xl focus:border-red-400 outline-none">
+              <option value="#fecaca">Vermelho (Alerta)</option>
+              <option value="#bbf7d0">Verde (Sucesso)</option>
+              <option value="#fef08a">Amarelo (Atenção)</option>
+              <option value="#bfdbfe">Azul (Informativo)</option>
+            </select>
+          </div>
+          <button onclick="startWizardCond()"
+            class="w-full mt-4 bg-red-500 hover:bg-red-400 text-white font-bold py-3 rounded-xl transition-colors shadow-lg shadow-red-500/30">Continuar</button>
+        </div>
+      </div>
+
+      <!-- Config Conversão de Moedas -->
+      <div id="wizardStepConvConfig" class="hidden">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-500 shadow-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+              <path
+                d="M12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4ZM13 16V18H11V16H9V14H11V13C11 11.8954 11.8954 11 13 11H14V9H10V7H11V5H13V7H15V9H13V10C13 11.1046 12.1046 12 11 12H10V14H15V16H13Z">
+              </path>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-black text-slate-800">Conversor API</h2>
+        </div>
+        <p class="text-slate-500 mb-6 text-sm">Converta colunas usando taxas em tempo real.</p>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">De (Moeda Origem):</label>
+            <select id="convFrom"
+              class="w-full p-3 border-2 border-slate-200 rounded-xl focus:border-green-400 outline-none">
+              <option value="USD">Dólar Americano (USD)</option>
+              <option value="EUR">Euro (EUR)</option>
+              <option value="GBP">Libra Esterlina (GBP)</option>
+              <option value="BTC">Bitcoin (BTC)</option>
+              <option value="BRL">Real Brasileiro (BRL)</option>
+            </select>
+          </div>
+          <div class="flex justify-center text-slate-400 my-2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+              <path d="M16 16V12L21 17L16 22V18H4V16H16ZM8 2V5.999L21 6V8H8V12L3 7L8 2Z"></path>
+            </svg>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Para (Moeda Destino):</label>
+            <select id="convTo"
+              class="w-full p-3 border-2 border-slate-200 rounded-xl focus:border-green-400 outline-none">
+              <option value="BRL" selected>Real Brasileiro (BRL)</option>
+              <option value="USD">Dólar Americano (USD)</option>
+              <option value="EUR">Euro (EUR)</option>
+              <option value="GBP">Libra Esterlina (GBP)</option>
+              <option value="BTC">Bitcoin (BTC)</option>
+            </select>
+          </div>
+          <button onclick="startWizardConv()"
+            class="w-full mt-4 bg-green-500 hover:bg-green-400 text-white font-bold py-3 rounded-xl transition-colors shadow-lg shadow-green-500/30">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wizard Floating Indicator -->
+  <div id="wizardFloating"
+    class="fixed top-28 left-1/2 -translate-x-1/2 bg-slate-900 border border-white/20 text-white px-7 py-4 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.5)] z-[2000] hidden items-center gap-6 font-bold transform transition-all duration-300">
+    <div class="flex items-center gap-3">
+      <div
+        class="w-8 h-8 rounded-full bg-fuchsia-500 flex items-center justify-center text-white shrink-0 shadow-inner">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+          <path d="M14.5 13H19.5L11 23V16H6L14.5 4V13Z"></path>
+        </svg>
+      </div>
+      <span id="wizardPrompt" class="text-sm font-medium tracking-wide">Selecione o 1º grupo...</span>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="confirmWizardSelection()"
+        class="bg-white text-slate-900 px-5 py-2 rounded-full text-sm font-bold hover:bg-slate-200 transition-colors shadow-md">Confirmar
+        <span class="text-slate-500 font-normal text-xs ml-1">(Enter)</span></button>
+      <button onclick="cancelWizard()"
+        class="bg-slate-700 text-white px-5 py-2 rounded-full text-sm font-bold hover:bg-slate-600 transition-colors">Cancelar
+        <span class="text-slate-400 font-normal text-xs ml-1">(Esc)</span></button>
+    </div>
+  </div>
+
+  <script>
+    let sheets = [];
+    let activeSheetIndex = 0;
+
+    // Wizard State
+    let wiz = { active: false, step: 0, op: '', sel1: [], sel2: [] };
+
+    // Comment State
+    let currentCommentCellId = null;
+
+    // Configuração completa da barra de ferramentas do Jspreadsheet
+    const toolbarConfig = [
+      { type: 'i', content: 'undo', onclick: function () { getActiveSheet().undo(); }, tooltip: 'Desfazer' },
+      { type: 'i', content: 'redo', onclick: function () { getActiveSheet().redo(); }, tooltip: 'Refazer' },
+      { type: 'select', k: 'font-family', v: ['Arial', 'Verdana', 'Courier New', 'Times New Roman'], tooltip: 'Fonte' },
+      { type: 'select', k: 'font-size', v: ['9px', '10px', '11px', '12px', '14px', '16px', '18px', '20px'], tooltip: 'Tamanho da fonte' },
+      { type: 'i', content: 'format_align_left', k: 'text-align', v: 'left', tooltip: 'Alinhar à esquerda' },
+      { type: 'i', content: 'format_align_center', k: 'text-align', v: 'center', tooltip: 'Centralizar' },
+      { type: 'i', content: 'format_align_right', k: 'text-align', v: 'right', tooltip: 'Alinhar à direita' },
+      { type: 'i', content: 'format_bold', k: 'font-weight', v: 'bold', tooltip: 'Negrito' },
+      { type: 'color', content: 'format_color_text', k: 'color', tooltip: 'Cor do texto' },
+      { type: 'color', content: 'format_color_fill', k: 'background-color', tooltip: 'Cor de fundo' },
+      { type: 'i', content: 'chat_bubble_outline', onclick: function () { promptComment(); }, tooltip: 'Inserir Comentário' }
+    ];
+
+    document.addEventListener("DOMContentLoaded", function () {
+      createNewSheet();
+      setupDragAndDrop();
+
+      // Atalhos de teclado (capture:true para interceptar ANTES do Jspreadsheet processar Enter)
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          if (wiz.active && document.getElementById('wizardFloating').classList.contains('flex')) {
+            e.preventDefault();
+            e.stopPropagation(); // Impede o Jspreadsheet de mover a seleção para a célula de baixo
+            confirmWizardSelection();
+          }
+        } else if (e.key === 'Escape') {
+          if (!document.getElementById('wizardModal').classList.contains('hidden')) {
+            closeWizard();
+          }
+          if (wiz.active) {
+            cancelWizard();
+          }
+          if (!document.getElementById('commentModal').classList.contains('hidden')) {
+            closeCommentModal();
+          }
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          // Não interferir quando o usuário está digitando em um campo de texto
+          const tag = document.activeElement && document.activeElement.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+          // Apaga valor primeiro; se já estava vazio, remove a cor de fundo
+          const active = getActiveSheet();
+          const sel = wiz.lastSelection;
+          if (!sel || sel.length < 4 || wiz.active) return;
+          const x1 = Math.min(sel[0], sel[2]); const y1 = Math.min(sel[1], sel[3]);
+          const x2 = Math.max(sel[0], sel[2]); const y2 = Math.max(sel[1], sel[3]);
+
+          // Verifica se todas as células da seleção já estão vazias
+          let allEmpty = true;
+          for (let y = y1; y <= y2; y++) {
+            for (let x = x1; x <= x2; x++) {
+              const val = active.getValueFromCoords(x, y);
+              const strVal = (val === null || val === undefined) ? '' : String(val).trim();
+              if (strVal !== '') { allEmpty = false; break; }
+            }
+            if (!allEmpty) break;
+          }
+
+          if (allEmpty) {
+            // Já está vazio: checar diretamente no DOM se há cor e limpar
+            let hadColor = false;
+            for (let y = y1; y <= y2; y++) {
+              for (let x = x1; x <= x2; x++) {
+                const cellName = jspreadsheet.helpers.getColumnName(x) + (y + 1);
+                // active.el é o container DIV da planilha; buscar o TD com data-x e data-y
+                const td = active.el && active.el.querySelector(`td[data-x="${x}"][data-y="${y}"]`);
+                if (td && td.style && td.style.backgroundColor) {
+                  td.style.backgroundColor = '';
+                  // Também limpar do mapa interno de estilos do jspreadsheet
+                  if (active.style && active.style[cellName]) {
+                    delete active.style[cellName]['background-color'];
+                  }
+                  hadColor = true;
+                }
+              }
+            }
+            if (hadColor) e.preventDefault();
+          }
+          // Se não estava vazio, deixa o Jspreadsheet apagar normalmente
+        }
+      }, true); // <-- capture: true é a chave!
+    });
+
+    function createNewSheet() {
+      const sheetIndex = sheets.length;
+      const sheetId = 'sheet_' + sheetIndex;
+      const sheetName = 'Planilha ' + (sheetIndex + 1);
+
+      const wrapper = document.createElement('div');
+      wrapper.id = sheetId;
+      wrapper.className = 'sheet-wrapper';
+      document.getElementById('sheetsContainer').appendChild(wrapper);
+
+      const tabBtn = document.createElement('div');
+      tabBtn.className = 'tab-btn';
+      tabBtn.innerHTML = `
+            <span onclick="switchSheet(${sheetIndex})" style="display:flex; align-items:center; gap:6px; flex:1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-fuchsia-500"><path d="M21 2.99974C21 2.44745 20.5523 1.99974 20 1.99974H4C3.44772 1.99974 3 2.44745 3 2.99974V20.9997C3 21.552 3.44772 21.9997 4 21.9997H20C20.5523 21.9997 21 21.552 21 20.9997V2.99974ZM9 12.9997H15V14.9997H9V12.9997ZM9 8.99974H15V10.9997H9V8.99974Z"></path></svg> 
+                ${sheetName}
+            </span>
+            <span class="tab-close" onclick="closeSheet(event, ${sheetIndex})" title="Fechar Planilha">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3"><path d="M11.9997 10.5865L16.9495 5.63672L18.3637 7.05093L13.4139 12.0007L18.3637 16.9504L16.9495 18.3646L11.9997 13.4149L7.04996 18.3646L5.63574 16.9504L10.5855 12.0007L5.63574 7.05093L7.04996 5.63672L11.9997 10.5865Z"></path></svg>
+            </span>
+        `;
+
+      const tabsContainer = document.getElementById('tabsContainer');
+      tabsContainer.insertBefore(tabBtn, tabsContainer.lastElementChild);
+
+      // Inicializar Jspreadsheet (SEM search global para remover a barra feia, MAS COM filtros nas colunas)
+      const instance = jspreadsheet(wrapper, {
+        minDimensions: [50, 100],
+        defaultColWidth: 100,
+        toolbar: toolbarConfig,
+        csvHeaders: false,
+        tableOverflow: true,
+        tableHeight: '100%',
+        tableWidth: '100%',
+        selectionCopy: true,
+        search: false,          // REMOVE A BARRA GLOBAL DE PESQUISA (A pedido do usuário)
+        filters: false,         // REMOVE A BARRA DE FILTROS (A pedido do usuário)
+        columnSorting: true,
+        onselection: function (el, x1, y1, x2, y2) {
+          wiz.lastSelection = [parseInt(x1), parseInt(y1), parseInt(x2), parseInt(y2)];
+        }
+      });
+
+      sheets.push({ instance: instance, wrapper: wrapper, tabBtn: tabBtn, name: sheetName, closed: false });
+      switchSheet(sheetIndex);
+    }
+
+    function switchSheet(index) {
+      if (sheets[index].closed) return;
+      sheets.forEach(s => {
+        if (!s.closed) { s.wrapper.classList.remove('active'); s.tabBtn.classList.remove('active'); }
+      });
+      sheets[index].wrapper.classList.add('active');
+      sheets[index].tabBtn.classList.add('active');
+      activeSheetIndex = index;
+    }
+
+    function closeSheet(e, index) {
+      e.stopPropagation();
+      const openSheets = sheets.filter(s => !s.closed);
+      if (openSheets.length <= 1) { alert("Você não pode fechar a única planilha aberta."); return; }
+      sheets[index].wrapper.remove();
+      sheets[index].tabBtn.remove();
+      sheets[index].closed = true;
+      if (activeSheetIndex === index) {
+        const nextIndex = sheets.findIndex(s => !s.closed);
+        if (nextIndex !== -1) switchSheet(nextIndex);
+      }
+    }
+
+    function getActiveSheet() { return sheets[activeSheetIndex].instance; }
+
+    // ==========================================
+    // COMENTÁRIOS COM MODAL CUSTOMIZADO
+    // ==========================================
+
+    function promptComment() {
+      const active = getActiveSheet();
+      const sel = wiz.lastSelection || active.selectedCell;
+
+      if (!sel || sel.length < 4 || isNaN(sel[0])) {
+        alert("Por favor, selecione uma célula primeiro.");
+        return;
+      }
+
+      const colIndex = Math.min(sel[0], sel[2]);
+      const rowIndex = Math.min(sel[1], sel[3]);
+      const colName = jspreadsheet.helpers.getColumnName(colIndex);
+
+      currentCommentCellId = colName + (rowIndex + 1);
+      const currentComment = active.getComments(currentCommentCellId) || "";
+
+      document.getElementById('commentModalSubtitle').innerText = "Célula " + currentCommentCellId;
+      document.getElementById('commentInput').value = currentComment;
+
+      const modal = document.getElementById('commentModal');
+      const content = document.getElementById('commentModalContent');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // Timeout para a animacao do modal
+      setTimeout(() => {
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+        document.getElementById('commentInput').focus();
+      }, 10);
+    }
+
+    function closeCommentModal() {
+      const modal = document.getElementById('commentModal');
+      const content = document.getElementById('commentModalContent');
+
+      content.classList.remove('scale-100', 'opacity-100');
+      content.classList.add('scale-95', 'opacity-0');
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        currentCommentCellId = null;
+      }, 200);
+    }
+
+    function saveComment() {
+      if (!currentCommentCellId) return;
+      const text = document.getElementById('commentInput').value;
+      const active = getActiveSheet();
+      active.setComments(currentCommentCellId, text);
+      closeCommentModal();
+    }
+
+    // ==========================================
+    // IMPORTAÇÃO INTELIGENTE E EXPORTAÇÕES
+    // ==========================================
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('sheetsContainer');
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+      dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.classList.remove('drag-over'); });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault(); dropZone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          const content = evt.target.result;
+          const active = getActiveSheet();
+          if (file.name.toLowerCase().endsWith('.csv')) {
+            Papa.parse(content, {
+              skipEmptyLines: true,
+              complete: function (results) { active.setData(results.data); alert('CSV importado com sucesso!'); }
+            });
+          } else if (file.name.toLowerCase().endsWith('.json')) {
+            try {
+              const json = JSON.parse(content);
+              if (Array.isArray(json) && json.length > 0) {
+                const headers = Object.keys(json[0]);
+                const data = [headers];
+                json.forEach(item => { data.push(headers.map(h => item[h] !== undefined ? String(item[h]) : '')); });
+                active.setData(data); alert('JSON mapeado e importado com sucesso!');
+              } else { alert('O JSON deve ser uma lista de objetos [{}].'); }
+            } catch (err) { alert('Erro ao ler JSON: Formato inválido.'); }
+          } else { alert('Por favor, solte apenas arquivos CSV ou JSON.'); }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function exportCSV() { const active = getActiveSheet(); if (active) active.download(); }
+
+    function exportExcel() {
+      const active = getActiveSheet(); if (!active) return;
+      const data = active.getData();
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Gridly_Export");
+      XLSX.writeFile(wb, "Gridly_Export.xlsx");
+    }
+
+    function exportPDF() {
+      const active = getActiveSheet(); if (!active) return;
+      const data = active.getData();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('landscape');
+      doc.text("Planilha Gridly", 14, 15);
+      let maxRow = 0, maxCol = 0;
+      for (let r = 0; r < data.length; r++) {
+        for (let c = 0; c < data[r].length; c++) {
+          if (data[r][c] !== "" && data[r][c] !== null) {
+            if (r > maxRow) maxRow = r; if (c > maxCol) maxCol = c;
+          }
+        }
+      }
+      let cleanData = [];
+      for (let r = 0; r <= maxRow; r++) {
+        let row = [];
+        for (let c = 0; c <= maxCol; c++) { row.push(String(data[r][c] || "")); }
+        cleanData.push(row);
+      }
+      doc.autoTable({ startY: 20, body: cleanData, theme: 'grid', styles: { fontSize: 8, cellPadding: 2 }, headStyles: { fillColor: [15, 23, 42] } });
+      doc.save('Gridly_Export.pdf');
+    }
+
+    function exportTXT() {
+      const active = getActiveSheet(); if (!active) return;
+      let data = active.getData(); let txtContent = ""; let maxRow = 0, maxCol = 0;
+      for (let r = 0; r < data.length; r++) {
+        for (let c = 0; c < data[r].length; c++) {
+          if (data[r][c] !== "" && data[r][c] !== null) { if (r > maxRow) maxRow = r; if (c > maxCol) maxCol = c; }
+        }
+      }
+      for (let r = 0; r <= maxRow; r++) {
+        let row = [];
+        for (let c = 0; c <= maxCol; c++) { row.push(String(data[r][c] || "").replace(/\t/g, ' ')); }
+        txtContent += row.join("\t") + "\n";
+      }
+      downloadFile(txtContent, 'planilha.txt', 'text/plain;charset=utf-8;');
+    }
+
+    function downloadFile(content, fileName, mimeType) {
+      var a = document.createElement('a'); mimeType = mimeType || 'application/octet-stream';
+      if (URL && 'download' in a) { a.href = URL.createObjectURL(new Blob([content], { type: mimeType })); a.setAttribute('download', fileName); document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+    }
+
+    // ==========================================
+    // LÓGICA DO ASSISTENTE DE CONTAS (WIZARD)
+    // ==========================================
+    function openWizard() {
+      document.getElementById('wizardModal').classList.remove('hidden');
+      document.getElementById('wizardModal').classList.add('flex');
+      document.getElementById('wizardStep1').classList.remove('hidden');
+      document.getElementById('wizardStepCondConfig').classList.add('hidden');
+      document.getElementById('wizardStepConvConfig').classList.add('hidden');
+    }
+    function closeWizard() {
+      document.getElementById('wizardModal').classList.add('hidden');
+      document.getElementById('wizardModal').classList.remove('flex');
+    }
+    function cancelWizard() {
+      document.getElementById('wizardFloating').classList.add('hidden');
+      document.getElementById('wizardFloating').classList.remove('flex');
+      wiz.active = false; wiz.step = 0;
+    }
+    function showWizardCondConfig() {
+      document.getElementById('wizardStep1').classList.add('hidden');
+      document.getElementById('wizardStepCondConfig').classList.remove('hidden');
+    }
+
+    function showWizardConvConfig() {
+      document.getElementById('wizardStep1').classList.add('hidden');
+      document.getElementById('wizardStepConvConfig').classList.remove('hidden');
+    }
+
+    let condConfig = { rule: '', val: 0, color: '' };
+    let convConfig = { from: '', to: '' };
+
+    function startWizardCond() {
+      const val = parseFloat(document.getElementById('condValue').value);
+      if (isNaN(val)) { alert('Por favor, informe um número válido.'); return; }
+      condConfig.rule = document.getElementById('condRule').value;
+      condConfig.val = val;
+      condConfig.color = document.getElementById('condColor').value;
+
+      wiz.op = 'cond'; wiz.active = true; wiz.step = 1; closeWizard();
+      document.getElementById('wizardPrompt').innerHTML = `Selecione arrastando a <span class="text-red-300">área de células</span> para pintar`;
+      document.getElementById('wizardFloating').classList.remove('hidden');
+      document.getElementById('wizardFloating').classList.add('flex');
+    }
+
+    function startWizardConv() {
+      convConfig.from = document.getElementById('convFrom').value;
+      convConfig.to = document.getElementById('convTo').value;
+      if (convConfig.from === convConfig.to) { alert('Escolha moedas diferentes.'); return; }
+
+      wiz.op = 'conv'; wiz.active = true; wiz.step = 1; closeWizard();
+      document.getElementById('wizardPrompt').innerHTML = `Selecione a <span class="text-green-300">coluna de valores (${convConfig.from})</span>`;
+      document.getElementById('wizardFloating').classList.remove('hidden');
+      document.getElementById('wizardFloating').classList.add('flex');
+    }
+
+    function setWizardOp(operation) {
+      wiz.op = operation; wiz.active = true; wiz.step = 1; closeWizard();
+      document.getElementById('wizardPrompt').innerHTML = `Selecione arrastando a <span class="text-fuchsia-300">1º coluna ou linha de números</span>`;
+      document.getElementById('wizardFloating').classList.remove('hidden');
+      document.getElementById('wizardFloating').classList.add('flex');
+    }
+
+    function confirmWizardSelection() {
+      const active = getActiveSheet(); const sel = wiz.lastSelection;
+      if (!sel || sel.length < 4 || isNaN(sel[0])) { alert("Por favor, selecione alguma célula primeiro arrastando o mouse."); return; }
+      const x1 = Math.min(sel[0], sel[2]); const y1 = Math.min(sel[1], sel[3]);
+      const x2 = Math.max(sel[0], sel[2]); const y2 = Math.max(sel[1], sel[3]);
+      const selectionData = { x1, y1, x2, y2 };
+
+      if (wiz.op === 'cond') {
+        executeCondWizard(selectionData);
+        return;
+      }
+
+      if (wiz.step === 1) {
+        wiz.sel1 = selectionData; wiz.step = 2;
+        if (wiz.op === 'conv') {
+          document.getElementById('wizardPrompt').innerHTML = `Agora selecione as <span class="text-blue-300">células de destino</span> onde os valores convertidos serão escritos`;
+        } else {
+          document.getElementById('wizardPrompt').innerHTML = `Agora selecione a <span class="text-emerald-300">2º coluna ou linha de números</span>`;
+        }
+        wiz.lastSelection = null; active.resetSelection();
+      } else if (wiz.step === 2) {
+        if (wiz.op === 'conv') {
+          wiz.sel3 = selectionData; executeConvWizard();
+        } else {
+          wiz.sel2 = selectionData; wiz.step = 3;
+          document.getElementById('wizardPrompt').innerHTML = `Selecione a <span class="text-blue-300">célula de destino</span> inicial e confirme`;
+          wiz.lastSelection = null; active.resetSelection();
+        }
+      } else if (wiz.step === 3) {
+        wiz.sel3 = selectionData; executeMathWizard();
+      }
+    }
+
+    function executeCondWizard(selData) {
+      const active = getActiveSheet();
+      let changesCount = 0;
+      for (let y = selData.y1; y <= selData.y2; y++) {
+        for (let x = selData.x1; x <= selData.x2; x++) {
+          let cellVal = parseFloat(active.getValueFromCoords(x, y));
+          if (!isNaN(cellVal)) {
+            let match = false;
+            if (condConfig.rule === 'maior' && cellVal > condConfig.val) match = true;
+            if (condConfig.rule === 'menor' && cellVal < condConfig.val) match = true;
+            if (condConfig.rule === 'igual' && cellVal === condConfig.val) match = true;
+
+            if (match) {
+              const cellName = jspreadsheet.helpers.getColumnName(x) + (y + 1);
+              active.setStyle(cellName, 'background-color', condConfig.color);
+              changesCount++;
+            }
+          }
+        }
+      }
+      cancelWizard();
+      setTimeout(() => alert(`Formatação condicional aplicada a ${changesCount} células!`), 100);
+    }
+
+    async function executeConvWizard() {
+      document.getElementById('wizardPrompt').innerHTML = `Buscando taxa de câmbio... <span class="animate-pulse">⏳</span>`;
+
+      try {
+        const pair = `${convConfig.from}-${convConfig.to}`;
+        const pairFlat = `${convConfig.from}${convConfig.to}`;
+        const response = await fetch(`https://economia.awesomeapi.com.br/last/${pair}`);
+        const data = await response.json();
+
+        if (!data[pairFlat]) throw new Error("Par não encontrado");
+
+        const rate = parseFloat(data[pairFlat].ask);
+        const active = getActiveSheet();
+
+        // Ler valores da origem de forma linear (igual ao executeMathWizard)
+        let vals = [];
+        for (let y = wiz.sel1.y1; y <= wiz.sel1.y2; y++) {
+          for (let x = wiz.sel1.x1; x <= wiz.sel1.x2; x++) {
+            vals.push(parseFloat(active.getValueFromCoords(x, y)) || 0);
+          }
+        }
+
+        let results = vals.map(v => Math.round((v * rate) * 100) / 100);
+
+        // Lógica de escrita idêntica ao executeMathWizard
+        let destCells = [];
+        for (let y = wiz.sel3.y1; y <= wiz.sel3.y2; y++) {
+          for (let x = wiz.sel3.x1; x <= wiz.sel3.x2; x++) {
+            destCells.push({ x, y });
+          }
+        }
+
+        if (destCells.length === 1) {
+          let direction = 'vertical';
+          if (wiz.sel1.y1 === wiz.sel1.y2 && wiz.sel1.x1 !== wiz.sel1.x2) direction = 'horizontal';
+          let startX = wiz.sel3.x1; let startY = wiz.sel3.y1;
+          if (direction === 'vertical') {
+            for (let i = 0; i < results.length; i++) { active.setValueFromCoords(startX, startY + i, results[i]); }
+            active.updateSelectionFromCoords(startX, startY, startX, startY + results.length - 1);
+          } else {
+            for (let i = 0; i < results.length; i++) { active.setValueFromCoords(startX + i, startY, results[i]); }
+            active.updateSelectionFromCoords(startX, startY, startX + results.length - 1, startY);
+          }
+        } else {
+          let limit = Math.min(results.length, destCells.length);
+          for (let i = 0; i < limit; i++) {
+            active.setValueFromCoords(destCells[i].x, destCells[i].y, results[i]);
+          }
+          active.updateSelectionFromCoords(wiz.sel3.x1, wiz.sel3.y1, wiz.sel3.x2, wiz.sel3.y2);
+        }
+
+        cancelWizard();
+        setTimeout(() => alert(`Conversão concluída! ${results.length} células convertidas. Taxa: ${rate} ${convConfig.from}→${convConfig.to}`), 100);
+
+      } catch (error) {
+        console.error(error);
+        alert("Erro ao buscar a taxa de conversão.");
+        cancelWizard();
+      }
+    }
+
+    function executeMathWizard() {
+      const active = getActiveSheet();
+      let vals1 = []; for (let y = wiz.sel1.y1; y <= wiz.sel1.y2; y++) { for (let x = wiz.sel1.x1; x <= wiz.sel1.x2; x++) { vals1.push(parseFloat(active.getValueFromCoords(x, y)) || 0); } }
+      let vals2 = []; for (let y = wiz.sel2.y1; y <= wiz.sel2.y2; y++) { for (let x = wiz.sel2.x1; x <= wiz.sel2.x2; x++) { vals2.push(parseFloat(active.getValueFromCoords(x, y)) || 0); } }
+      const maxLen = Math.max(vals1.length, vals2.length); let results = [];
+      for (let i = 0; i < maxLen; i++) {
+        let v1 = vals1[i] !== undefined ? vals1[i] : 0; let v2 = vals2[i] !== undefined ? vals2[i] : 0; let res = 0;
+        if (wiz.op === 'sum') res = v1 + v2; if (wiz.op === 'sub') res = v1 - v2; if (wiz.op === 'mult') res = v1 * v2; if (wiz.op === 'div') res = v2 !== 0 ? v1 / v2 : 0;
+        res = Math.round(res * 10000) / 10000; results.push(res);
+      }
+      let destCells = [];
+      for (let y = wiz.sel3.y1; y <= wiz.sel3.y2; y++) {
+        for (let x = wiz.sel3.x1; x <= wiz.sel3.x2; x++) {
+          destCells.push({ x, y });
+        }
+      }
+
+      if (destCells.length === 1) {
+        let direction = 'vertical'; if (wiz.sel1.y1 === wiz.sel1.y2 && wiz.sel1.x1 !== wiz.sel1.x2) direction = 'horizontal';
+        let startX = wiz.sel3.x1; let startY = wiz.sel3.y1;
+        if (direction === 'vertical') {
+          for (let i = 0; i < results.length; i++) { active.setValueFromCoords(startX, startY + i, results[i]); }
+          active.updateSelectionFromCoords(startX, startY, startX, startY + results.length - 1);
+        } else {
+          for (let i = 0; i < results.length; i++) { active.setValueFromCoords(startX + i, startY, results[i]); }
+          active.updateSelectionFromCoords(startX, startY, startX + results.length - 1, startY);
+        }
+      } else {
+        let limit = Math.min(results.length, destCells.length);
+        for (let i = 0; i < limit; i++) {
+          active.setValueFromCoords(destCells[i].x, destCells[i].y, results[i]);
+        }
+        active.updateSelectionFromCoords(wiz.sel3.x1, wiz.sel3.y1, wiz.sel3.x2, wiz.sel3.y2);
+      }
+      cancelWizard(); setTimeout(() => alert("Cálculos inseridos na planilha com sucesso!"), 100);
+    }
+  </script>
+</body>
+
+</html>
