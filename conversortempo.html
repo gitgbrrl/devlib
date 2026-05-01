@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeMaster - DevLib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #334155; overflow-x: hidden; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .tab-btn { position: relative; }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 2px; background: #3b82f6; }
+        
+        .clock-ring { transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.1s linear; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+    
+    <header class="w-full bg-white shadow-sm border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 text-slate-500 hover:text-slate-800 font-bold text-sm transition-colors">
+                <i class="ri-arrow-left-line"></i> Voltar
+            </a>
+            <h1 class="text-xl font-extrabold text-blue-600 flex items-center gap-2">
+                <i class="ri-time-line"></i> TimeMaster
+            </h1>
+            <div class="w-20"></div>
+        </div>
+        
+        <!-- Tab Navigation -->
+        <div class="max-w-5xl mx-auto px-4 flex gap-6 text-sm font-bold text-slate-500 overflow-x-auto">
+            <button onclick="switchTab('conv')" id="t-conv" class="tab-btn active py-3 hover:text-blue-600 whitespace-nowrap">Conversor</button>
+            <button onclick="switchTab('crono')" id="t-crono" class="tab-btn py-3 hover:text-blue-600 whitespace-nowrap">Cronômetro</button>
+            <button onclick="switchTab('timer')" id="t-timer" class="tab-btn py-3 hover:text-blue-600 whitespace-nowrap">Timer Fixo</button>
+        </div>
+    </header>
+
+    <main class="w-full max-w-5xl flex-1 p-4 md:p-8 relative">
+        
+        <!-- TAB 1: Conversor -->
+        <div id="v-conv" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="ri-arrow-left-right-line text-blue-500"></i> Timestamp ↔ Data</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Timestamp (Unix s/ms)</label>
+                        <input type="number" id="inpTs" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 font-mono text-slate-800 outline-none focus:border-blue-500" oninput="tsToDate()">
+                    </div>
+                    <div class="text-center font-bold text-slate-400">ou</div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Data / Hora Local</label>
+                        <input type="datetime-local" id="inpDate" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 font-mono text-slate-800 outline-none focus:border-blue-500" oninput="dateToTs()">
+                    </div>
+                    <button onclick="setNow()" class="w-full bg-blue-50 text-blue-600 font-bold py-2 rounded-lg border border-blue-200 text-sm hover:bg-blue-100 transition-colors">Agora (Local)</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="ri-hourglass-2-line text-indigo-500"></i> Segundos ↔ HH:MM:SS</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Total de Segundos</label>
+                        <input type="number" id="inpSecs" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 font-mono text-slate-800 outline-none focus:border-indigo-500" oninput="secsToHms()">
+                    </div>
+                    <div class="text-center font-bold text-slate-400">ou</div>
+                    <div class="flex gap-2">
+                        <input type="number" id="inpH" placeholder="HH" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-2 font-mono text-center outline-none" oninput="hmsToSecs()">
+                        <input type="number" id="inpM" placeholder="MM" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-2 font-mono text-center outline-none" oninput="hmsToSecs()">
+                        <input type="number" id="inpS" placeholder="SS" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-2 font-mono text-center outline-none" oninput="hmsToSecs()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Cronômetro -->
+        <div id="v-crono" class="hidden flex-col items-center max-w-md mx-auto">
+            <div class="bg-white w-full p-8 rounded-[2rem] shadow-lg border border-slate-200 text-center">
+                <div class="font-mono font-black text-6xl md:text-7xl text-slate-800 tracking-tight mb-8" id="cronDisplay">00:00.00</div>
+                
+                <div class="flex justify-center gap-4">
+                    <button onclick="toggleCrono()" id="btnCrono" class="w-16 h-16 rounded-full bg-blue-600 text-white text-2xl shadow-lg hover:scale-105 transition-transform flex items-center justify-center">
+                        <i class="ri-play-fill" id="cronoIcon"></i>
+                    </button>
+                    <button onclick="resetCrono()" class="w-16 h-16 rounded-full bg-slate-200 text-slate-600 text-xl hover:bg-slate-300 transition-colors flex items-center justify-center">
+                        <i class="ri-stop-fill"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Timer -->
+        <div id="v-timer" class="hidden flex-col items-center max-w-lg mx-auto w-full">
+            <div class="bg-white w-full p-8 md:p-12 rounded-[2rem] shadow-lg border border-slate-200 flex flex-col items-center">
+                
+                <div class="relative w-full aspect-square max-w-[320px] flex items-center justify-center mb-8">
+                    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="46" fill="transparent" stroke="#f1f5f9" stroke-width="4"/>
+                        <circle id="timerRing" class="clock-ring" cx="50" cy="50" r="46" fill="transparent" stroke="#10b981" stroke-width="4" stroke-dasharray="289" stroke-dashoffset="0"/>
+                    </svg>
+                    
+                    <div id="timerSetup" class="absolute z-10 flex gap-2">
+                        <input type="number" id="tSetH" value="0" min="0" class="w-16 h-16 bg-slate-100 rounded-xl text-center font-bold text-2xl outline-none focus:bg-emerald-50 text-slate-700"> 
+                        <span class="text-2xl font-bold text-slate-300 self-center">:</span>
+                        <input type="number" id="tSetM" value="5" min="0" class="w-16 h-16 bg-slate-100 rounded-xl text-center font-bold text-2xl outline-none focus:bg-emerald-50 text-slate-700">
+                        <span class="text-2xl font-bold text-slate-300 self-center">:</span>
+                        <input type="number" id="tSetS" value="0" min="0" class="w-16 h-16 bg-slate-100 rounded-xl text-center font-bold text-2xl outline-none focus:bg-emerald-50 text-slate-700">
+                    </div>
+                    
+                    <div id="timerDisplay" class="absolute z-10 font-mono font-black text-5xl md:text-6xl text-emerald-600 hidden">00:05:00</div>
+                </div>
+
+                <div class="flex gap-4 w-full justify-center">
+                    <button onclick="toggleTimer()" id="btnTimer" class="px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xl shadow-lg transition-transform hover:scale-105 active:scale-95 flex-1 max-w-[200px]">
+                        INICIAR
+                    </button>
+                    <button onclick="resetTimer()" class="px-6 py-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-lg transition-colors">
+                        RESET
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Tabs ---
+        function switchTab(id) {
+            ['conv', 'crono', 'timer'].forEach(t => {
+                document.getElementById('t-'+t).classList.remove('active', 'text-blue-600');
+                document.getElementById('v-'+t).classList.add('hidden');
+                document.getElementById('v-'+t).classList.remove('flex', 'grid');
+            });
+            document.getElementById('t-'+id).classList.add('active', 'text-blue-600');
+            document.getElementById('v-'+id).classList.remove('hidden');
+            if(id === 'conv') document.getElementById('v-'+id).classList.add('grid');
+            else document.getElementById('v-'+id).classList.add('flex');
+        }
+
+        // --- View 1: Conversor ---
+        function setNow() {
+            const now = new Date();
+            const iso = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0,16);
+            document.getElementById('inpDate').value = iso;
+            document.getElementById('inpTs').value = Math.floor(now.getTime() / 1000);
+        }
+
+        function tsToDate() {
+            let ms = parseFloat(document.getElementById('inpTs').value);
+            if(isNaN(ms)) return;
+            if(ms < 10000000000) ms *= 1000; 
+            const d = new Date(ms);
+            const iso = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().slice(0,16);
+            document.getElementById('inpDate').value = iso;
+        }
+
+        function dateToTs() {
+            const val = document.getElementById('inpDate').value;
+            if(!val) return;
+            document.getElementById('inpTs').value = Math.floor(new Date(val).getTime() / 1000);
+        }
+
+        function secsToHms() {
+            let total = parseInt(document.getElementById('inpSecs').value) || 0;
+            document.getElementById('inpH').value = Math.floor(total / 3600);
+            document.getElementById('inpM').value = Math.floor((total % 3600) / 60);
+            document.getElementById('inpS').value = total % 60;
+        }
+
+        function hmsToSecs() {
+            const h = parseInt(document.getElementById('inpH').value) || 0;
+            const m = parseInt(document.getElementById('inpM').value) || 0;
+            const s = parseInt(document.getElementById('inpS').value) || 0;
+            document.getElementById('inpSecs').value = (h * 3600) + (m * 60) + s;
+        }
+
+        // --- View 2: Cronometro ---
+        let crStart = 0, crTime = 0, crInt = null, isCrRunning = false;
+        function updateCrDisplay() {
+            const ms = isCrRunning ? crTime + (Date.now() - crStart) : crTime;
+            const totalS = Math.floor(ms / 1000);
+            const m = Math.floor(totalS / 60).toString().padStart(2, '0');
+            const s = (totalS % 60).toString().padStart(2, '0');
+            const c = Math.floor((ms % 1000) / 10).toString().padStart(2, '0');
+            document.getElementById('cronDisplay').textContent = `${m}:${s}.${c}`;
+        }
+        function toggleCrono() {
+            if(isCrRunning) {
+                isCrRunning = false;
+                crTime += (Date.now() - crStart);
+                clearInterval(crInt);
+                document.getElementById('cronoIcon').className = 'ri-play-fill';
+                document.getElementById('btnCrono').classList.replace('bg-amber-500', 'bg-blue-600');
+            } else {
+                isCrRunning = true;
+                crStart = Date.now();
+                crInt = setInterval(updateCrDisplay, 10);
+                document.getElementById('cronoIcon').className = 'ri-pause-fill';
+                document.getElementById('btnCrono').classList.replace('bg-blue-600', 'bg-amber-500');
+            }
+        }
+        function resetCrono() {
+            isCrRunning = false; clearInterval(crInt); crTime = 0;
+            document.getElementById('cronoIcon').className = 'ri-play-fill';
+            document.getElementById('btnCrono').classList.remove('bg-amber-500');
+            document.getElementById('btnCrono').classList.add('bg-blue-600');
+            updateCrDisplay();
+        }
+
+        // --- View 3: Timer ---
+        let tmTotalMs = 0, tmEnd = 0, tmInt = null, isTmRunning = false;
+        const ringTotal = 289; 
+
+        function updateTimer() {
+            const remMs = tmEnd - Date.now();
+            if(remMs <= 0) {
+                clearInterval(tmInt);
+                document.getElementById('timerDisplay').textContent = "00:00:00";
+                document.getElementById('timerRing').style.strokeDashoffset = ringTotal;
+                document.getElementById('timerRing').style.stroke = "#ef4444"; 
+                document.getElementById('btnTimer').textContent = "OK";
+                // play beep
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator(); osc.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.5);
+                return;
+            }
+            const totalS = Math.ceil(remMs / 1000);
+            const h = Math.floor(totalS / 3600).toString().padStart(2, '0');
+            const m = Math.floor((totalS % 3600) / 60).toString().padStart(2, '0');
+            const s = (totalS % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${h}:${m}:${s}`;
+            document.getElementById('timerRing').style.strokeDashoffset = ringTotal - ((remMs / tmTotalMs) * ringTotal);
+        }
+
+        function toggleTimer() {
+            if(!isTmRunning) {
+                const h = parseInt(document.getElementById('tSetH').value) || 0;
+                const m = parseInt(document.getElementById('tSetM').value) || 0;
+                const s = parseInt(document.getElementById('tSetS').value) || 0;
+                tmTotalMs = ((h * 3600) + (m * 60) + s) * 1000;
+                if(tmTotalMs <= 0) return;
+
+                isTmRunning = true;
+                tmEnd = Date.now() + tmTotalMs;
+                document.getElementById('timerSetup').classList.add('hidden');
+                document.getElementById('timerDisplay').classList.remove('hidden');
+                document.getElementById('timerRing').style.stroke = "#10b981";
+                
+                updateTimer();
+                tmInt = setInterval(updateTimer, 50);
+                
+                const btn = document.getElementById('btnTimer');
+                btn.textContent = "PAUSAR";
+                btn.classList.replace('bg-emerald-500', 'bg-amber-500');
+                btn.classList.replace('hover:bg-emerald-600', 'hover:bg-amber-600');
+            } else {
+                resetTimer(); // simpler UX
+            }
+        }
+
+        function resetTimer() {
+            isTmRunning = false; clearInterval(tmInt);
+            document.getElementById('timerSetup').classList.remove('hidden');
+            document.getElementById('timerDisplay').classList.add('hidden');
+            document.getElementById('timerRing').style.strokeDashoffset = 0;
+            document.getElementById('timerRing').style.stroke = "#10b981";
+            
+            const btn = document.getElementById('btnTimer');
+            btn.textContent = "INICIAR";
+            btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+            btn.classList.add('bg-emerald-500', 'hover:bg-emerald-600');
+        }
+
+        setNow();
+    </script>
+</body>
+</html>
