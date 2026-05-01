@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Probabilidade - DevLib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #334155; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .die-btn { transition: all 0.2s; border: 2px solid transparent; }
+        .die-btn.selected { border-color: #6366f1; background-color: #e0e7ff; transform: scale(1.05); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="bg-white shadow-sm border-b border-slate-200 h-16 flex items-center px-4 md:px-8 shrink-0 sticky top-0 z-20">
+        <a href="index.html" class="flex items-center gap-2 text-slate-500 hover:text-indigo-600 font-bold text-sm transition-colors mr-auto">
+            <i class="ri-arrow-left-line"></i> Voltar
+        </a>
+        <h1 class="text-xl font-extrabold text-indigo-600 flex items-center gap-2">
+            <i class="ri-dice-line"></i> Simulador de Probabilidade
+        </h1>
+        <div class="mr-auto"></div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex flex-col lg:flex-row gap-8">
+        
+        <div class="w-full lg:w-1/2 space-y-6">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="ri-add-box-line text-indigo-500"></i> Montar Rolagem
+                </h2>
+                
+                <!-- Modo Toggle -->
+                <div class="flex gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+                    <button id="mode1" onclick="setMode('add1')" class="flex-1 py-2 text-sm font-bold bg-white text-indigo-600 rounded-lg shadow-sm">Adicionar +1</button>
+                    <button id="modeCustom" onclick="setMode('custom')" class="flex-1 py-2 text-sm font-bold text-slate-500 hover:text-slate-700 rounded-lg transition-colors">Personalizado</button>
+                </div>
+
+                <div class="grid grid-cols-4 gap-3 mb-6" id="diceGrid">
+                    <!-- Gerado -->
+                </div>
+
+                <div id="customArea" class="hidden flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 animate-fade-in">
+                    <span class="font-bold text-slate-600" id="customDieLabel">D20</span>
+                    <span class="text-slate-400">×</span>
+                    <input type="number" id="customQty" value="1" min="1" max="100" class="w-20 bg-white border border-slate-300 rounded-lg px-3 py-2 text-center font-bold outline-none focus:border-indigo-500">
+                    <button onclick="addCustomDie()" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 ml-auto">Adicionar</button>
+                </div>
+
+                <div class="bg-slate-100 p-4 rounded-xl min-h-[60px] flex flex-wrap gap-2 items-center" id="poolDisp">
+                    <span class="text-slate-400 text-sm italic">Nenhum dado adicionado.</span>
+                </div>
+                
+                <div class="flex gap-4 mt-6">
+                    <button onclick="clearPool()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-xl transition-colors">Limpar</button>
+                    <button onclick="rollOnce()" class="flex-[2] bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl shadow-lg transition-transform active:scale-95">Rolar 1x</button>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4">Simulação em Massa</h2>
+                <p class="text-sm text-slate-500 mb-4">Veja a distribuição estatística de rolagens automáticas.</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="simulateMass(1000)" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold py-3 rounded-xl transition-colors active:scale-95 text-sm">1.000x</button>
+                    <button onclick="simulateMass(10000)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-xl shadow-md transition-transform active:scale-95 text-sm">10.000x</button>
+                    <button onclick="simulateMass(100000)" class="bg-emerald-700 hover:bg-emerald-800 text-white font-black py-3 rounded-xl shadow-md transition-transform active:scale-95 text-sm">100.000x</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full lg:w-1/2 space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 text-center relative overflow-hidden min-h-[200px] flex flex-col justify-center">
+                <div class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">Resultado da Rolagem</div>
+                <div class="text-7xl font-black text-indigo-600 font-mono" id="resDisp">-</div>
+                <div class="text-slate-500 text-sm mt-4 font-mono break-words" id="breakdownDisp"></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 relative">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-bold text-slate-500 uppercase">Distribuição</h3>
+                    <div class="text-xs font-bold text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1 rounded-full shadow-inner">
+                        Moda (Frequente): <span id="modaDisp" class="text-indigo-600 font-black ml-1">-</span>
+                    </div>
+                </div>
+                <div class="h-64 w-full relative">
+                    <canvas id="distChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const diceTypes = [4, 6, 8, 10, 12, 20, 100];
+        let pool = {};
+        let currentMode = 'add1';
+        let selectedDie = 20;
+        let chartInst = null;
+
+        function renderDice() {
+            const grid = document.getElementById('diceGrid');
+            grid.innerHTML = diceTypes.map(d => `
+                <button onclick="selectDie(${d})" id="btn-d${d}" class="die-btn flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50 hover:bg-slate-100 shadow-sm border border-slate-200 text-indigo-700 ${selectedDie === d ? 'selected' : ''}">
+                    <i class="ri-hexagon-line text-2xl mb-1 opacity-70"></i>
+                    <span class="font-black text-sm">D${d}</span>
+                </button>
+            `).join('');
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            if(mode === 'add1') {
+                document.getElementById('mode1').className = 'flex-1 py-2 text-sm font-bold bg-white text-indigo-600 rounded-lg shadow-sm';
+                document.getElementById('modeCustom').className = 'flex-1 py-2 text-sm font-bold text-slate-500 hover:text-slate-700 rounded-lg transition-colors';
+                document.getElementById('customArea').classList.add('hidden');
+            } else {
+                document.getElementById('modeCustom').className = 'flex-1 py-2 text-sm font-bold bg-white text-indigo-600 rounded-lg shadow-sm';
+                document.getElementById('mode1').className = 'flex-1 py-2 text-sm font-bold text-slate-500 hover:text-slate-700 rounded-lg transition-colors';
+                document.getElementById('customArea').classList.remove('hidden');
+                document.getElementById('customDieLabel').textContent = `D${selectedDie}`;
+            }
+        }
+
+        function selectDie(d) {
+            selectedDie = d;
+            renderDice(); // Update outlines
+            if(currentMode === 'add1') {
+                pool[d] = (pool[d] || 0) + 1;
+                updatePoolDisp();
+            } else {
+                document.getElementById('customDieLabel').textContent = `D${d}`;
+            }
+        }
+
+        function addCustomDie() {
+            const qty = parseInt(document.getElementById('customQty').value) || 1;
+            pool[selectedDie] = (pool[selectedDie] || 0) + qty;
+            updatePoolDisp();
+        }
+
+        function updatePoolDisp() {
+            const disp = document.getElementById('poolDisp');
+            let items = [];
+            for(let d in pool) {
+                if(pool[d] > 0) items.push(`<div class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full font-bold text-sm flex items-center gap-1">${pool[d]}d${d} <i class="ri-close-circle-fill cursor-pointer opacity-50 hover:opacity-100" onclick="remDie(${d}, event)"></i></div>`);
+            }
+            if(items.length === 0) disp.innerHTML = '<span class="text-slate-400 text-sm italic">Nenhum dado adicionado.</span>';
+            else disp.innerHTML = items.join('');
+        }
+
+        function remDie(d, e) {
+            e.stopPropagation();
+            delete pool[d];
+            updatePoolDisp();
+        }
+
+        function clearPool() {
+            pool = {};
+            updatePoolDisp();
+            document.getElementById('resDisp').textContent = '-';
+            document.getElementById('breakdownDisp').textContent = '';
+        }
+
+        function doRoll() {
+            let total = 0;
+            let breakStr = [];
+            for(let d in pool) {
+                const qty = pool[d];
+                let rolls = [];
+                for(let i=0; i<qty; i++) {
+                    const r = Math.floor(Math.random() * d) + 1;
+                    total += r;
+                    rolls.push(r);
+                }
+                breakStr.push(`${qty}d${d}: [${rolls.join(',')}]`);
+            }
+            return { total, breakdown: breakStr.join(' | ') };
+        }
+
+        function rollOnce() {
+            if(Object.keys(pool).length === 0) return alert("Adicione dados!");
+            const res = doRoll();
+            document.getElementById('resDisp').textContent = res.total;
+            document.getElementById('breakdownDisp').textContent = res.breakdown;
+        }
+
+        function simulateMass(count) {
+            if(Object.keys(pool).length === 0) return alert("Adicione dados!");
+            const counts = {};
+            let min = Infinity;
+            let max = -Infinity;
+
+            for(let i=0; i<count; i++) {
+                const res = doRoll().total;
+                counts[res] = (counts[res] || 0) + 1;
+                if(res < min) min = res;
+                if(res > max) max = res;
+            }
+
+            // Calculo da moda
+            let mode = [];
+            let maxCount = 0;
+            for(let res in counts) {
+                if(counts[res] > maxCount) {
+                    maxCount = counts[res];
+                    mode = [res];
+                } else if(counts[res] === maxCount) {
+                    mode.push(res);
+                }
+            }
+            document.getElementById('modaDisp').textContent = mode.join(', ');
+
+            const labels = [];
+            const data = [];
+            for(let i=min; i<=max; i++) {
+                labels.push(i);
+                data.push(counts[i] || 0);
+            }
+
+            const ctx = document.getElementById('distChart').getContext('2d');
+            if(chartInst) chartInst.destroy();
+            chartInst = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `Frequência (${count.toLocaleString('pt-BR')} rolagens)`,
+                        data: data,
+                        backgroundColor: '#6366f1',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        renderDice();
+    </script>
+</body>
+</html>
