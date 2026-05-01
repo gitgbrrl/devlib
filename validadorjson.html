@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validador JSON - DevLib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #334155; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .json-string { color: #16a34a; }
+        .json-number { color: #0284c7; }
+        .json-boolean { color: #ea580c; }
+        .json-null { color: #dc2626; font-weight: bold; }
+        .json-key { color: #7c3aed; font-weight: 600; }
+        
+        .tree-node { position: relative; padding-left: 20px; }
+        .tree-node::before {
+            content: ''; position: absolute; top: 0; bottom: 0; left: 6px;
+            width: 1px; background-color: #e2e8f0;
+        }
+        .tree-node:last-child::before { display: none; }
+        
+        .toggle-btn { cursor: pointer; transition: transform 0.2s; }
+        .toggle-btn.collapsed { transform: rotate(-90deg); }
+        
+        /* Highlight search */
+        .highlight { background-color: #fef08a; padding: 0 2px; border-radius: 2px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col h-screen overflow-hidden">
+    
+    <header class="h-14 bg-white shadow-sm border-b border-slate-200 flex items-center px-4 shrink-0 relative z-20">
+        <a href="index.html" class="flex items-center gap-2 text-slate-500 hover:text-indigo-600 font-bold text-sm transition-colors bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <i class="ri-arrow-left-line"></i> Voltar
+        </a>
+        <h1 class="ml-4 text-lg font-extrabold text-indigo-600 flex items-center gap-2">
+            <i class="ri-braces-line"></i> Validador JSON
+        </h1>
+        
+        <div class="ml-auto flex gap-2">
+            <button onclick="formatJSON()" class="bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-3 py-1.5 rounded text-sm font-bold border border-indigo-200 transition-colors">
+                <i class="ri-align-left"></i> Formatar
+            </button>
+            <button onclick="minifyJSON()" class="bg-slate-50 text-slate-600 hover:bg-slate-100 px-3 py-1.5 rounded text-sm font-bold border border-slate-200 transition-colors">
+                <i class="ri-text-spacing"></i> Minificar
+            </button>
+            <button onclick="clearAll()" class="bg-rose-50 text-rose-600 hover:bg-rose-100 px-3 py-1.5 rounded text-sm font-bold border border-rose-200 transition-colors">
+                <i class="ri-delete-bin-line"></i> Limpar
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 flex w-full overflow-hidden">
+        
+        <!-- Editor Lado Esquerdo -->
+        <div class="w-1/2 border-r border-slate-200 flex flex-col bg-slate-900 relative">
+            <div class="absolute top-4 right-4 z-10" id="statusBadge"></div>
+            <textarea id="jsonInput" spellcheck="false" class="flex-1 w-full bg-transparent text-slate-300 font-mono p-6 resize-none outline-none leading-relaxed" placeholder="Cole seu JSON aqui..." oninput="validateRealtime()"></textarea>
+        </div>
+
+        <!-- Tree Lado Direito -->
+        <div class="w-1/2 flex flex-col bg-white">
+            <div class="h-12 border-b border-slate-200 bg-slate-50 flex items-center px-4 gap-4">
+                <div class="font-bold text-sm text-slate-600 flex items-center gap-1"><i class="ri-node-tree"></i> Árvore Visual</div>
+                
+                <!-- Busca -->
+                <div class="ml-auto relative flex items-center">
+                    <i class="ri-search-line absolute left-2 text-slate-400 text-xs"></i>
+                    <input type="text" id="inpSearch" oninput="doSearch()" placeholder="Buscar chave/valor..." class="bg-white border border-slate-300 rounded text-xs py-1 pl-7 pr-2 outline-none focus:border-indigo-400 w-48">
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-auto p-4 font-mono text-sm leading-relaxed" id="treeView">
+                <div class="text-slate-400 italic text-center mt-10">O JSON válido aparecerá aqui.</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let parsedData = null;
+        let searchQuery = '';
+
+        function getStatusBadge(isValid, errorMsg = '') {
+            if(isValid) {
+                return `<div class="bg-emerald-500 text-white px-3 py-1 rounded shadow text-xs font-bold flex items-center gap-1"><i class="ri-check-line"></i> JSON Válido</div>`;
+            } else {
+                return `<div class="bg-rose-500 text-white px-3 py-2 rounded shadow text-xs font-bold max-w-xs flex flex-col gap-1">
+                    <div class="flex items-center gap-1"><i class="ri-error-warning-line"></i> JSON Inválido</div>
+                    <div class="font-normal opacity-90 truncate" title="${errorMsg}">${errorMsg}</div>
+                </div>`;
+            }
+        }
+
+        function validateRealtime() {
+            const raw = document.getElementById('jsonInput').value;
+            const badge = document.getElementById('statusBadge');
+            const tree = document.getElementById('treeView');
+            
+            if(!raw.trim()) {
+                badge.innerHTML = '';
+                tree.innerHTML = '<div class="text-slate-400 italic text-center mt-10">O JSON válido aparecerá aqui.</div>';
+                parsedData = null;
+                return;
+            }
+
+            try {
+                parsedData = JSON.parse(raw);
+                badge.innerHTML = getStatusBadge(true);
+                renderTree();
+            } catch(e) {
+                parsedData = null;
+                badge.innerHTML = getStatusBadge(false, e.message);
+                tree.innerHTML = `<div class="text-rose-500 bg-rose-50 p-4 rounded border border-rose-100 m-4 text-xs font-bold">${e.message}</div>`;
+            }
+        }
+
+        function formatJSON() {
+            if(parsedData) {
+                document.getElementById('jsonInput').value = JSON.stringify(parsedData, null, 4);
+                validateRealtime();
+            }
+        }
+
+        function minifyJSON() {
+            if(parsedData) {
+                document.getElementById('jsonInput').value = JSON.stringify(parsedData);
+                validateRealtime();
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('inpSearch').value = '';
+            searchQuery = '';
+            validateRealtime();
+        }
+
+        function doSearch() {
+            searchQuery = document.getElementById('inpSearch').value.toLowerCase();
+            renderTree();
+        }
+
+        function highlight(text) {
+            if(!searchQuery) return text;
+            const str = String(text);
+            const idx = str.toLowerCase().indexOf(searchQuery);
+            if(idx >= 0) {
+                return str.substring(0, idx) + `<span class="highlight">` + str.substring(idx, idx + searchQuery.length) + `</span>` + str.substring(idx + searchQuery.length);
+            }
+            return text;
+        }
+
+        // Tree rendering logic
+        function createTreeNode(key, value, isLast, path = '') {
+            const wrapper = document.createElement('div');
+            const isRoot = key === null;
+            
+            if (typeof value === 'object' && value !== null) {
+                const isArray = Array.isArray(value);
+                const keys = Object.keys(value);
+                const isEmpty = keys.length === 0;
+                
+                const openBracket = isArray ? '[' : '{';
+                const closeBracket = isArray ? ']' : '}';
+                
+                const header = document.createElement('div');
+                header.className = 'flex items-center gap-1';
+                
+                let headerHTML = '';
+                if(!isRoot) {
+                    headerHTML += `<span class="json-key">"${highlight(key)}"</span>: `;
+                }
+                
+                if (isEmpty) {
+                    header.innerHTML = headerHTML + `<span class="text-slate-500">${openBracket}${closeBracket}</span>`;
+                    wrapper.appendChild(header);
+                } else {
+                    const icon = document.createElement('i');
+                    icon.className = 'ri-arrow-down-s-fill toggle-btn text-slate-400 text-xs';
+                    
+                    header.innerHTML = `<div class="w-4 flex justify-center"></div>` + headerHTML + `<span class="text-slate-500">${openBracket} <span class="text-[10px] italic">(${keys.length} items)</span></span>`;
+                    header.insertBefore(icon, header.firstChild);
+                    
+                    const children = document.createElement('div');
+                    children.className = 'tree-node';
+                    
+                    keys.forEach((k, idx) => {
+                        const childPath = isArray ? `${path}[${k}]` : `${path}.${k}`;
+                        children.appendChild(createTreeNode(k, value[k], idx === keys.length - 1, childPath));
+                    });
+                    
+                    icon.onclick = () => {
+                        icon.classList.toggle('collapsed');
+                        children.style.display = children.style.display === 'none' ? 'block' : 'none';
+                    };
+                    
+                    const footer = document.createElement('div');
+                    footer.className = 'ml-4';
+                    footer.innerHTML = `<span class="text-slate-500">${closeBracket}</span>`;
+                    
+                    wrapper.appendChild(header);
+                    wrapper.appendChild(children);
+                    wrapper.appendChild(footer);
+                }
+            } else {
+                const div = document.createElement('div');
+                div.className = 'ml-4 flex items-start gap-1 py-0.5';
+                
+                let valHTML = '';
+                if (value === null) {
+                    valHTML = `<span class="json-null">null</span>`;
+                } else if (typeof value === 'string') {
+                    const safeStr = value.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    valHTML = `<span class="json-string">"${highlight(safeStr)}"</span>`;
+                } else if (typeof value === 'number') {
+                    valHTML = `<span class="json-number">${highlight(value)}</span>`;
+                } else if (typeof value === 'boolean') {
+                    valHTML = `<span class="json-boolean">${highlight(value)}</span>`;
+                }
+                
+                let html = '';
+                if(!isRoot) html += `<span class="json-key">"${highlight(key)}"</span>: `;
+                html += valHTML;
+                if(!isLast) html += '<span class="text-slate-400">,</span>';
+                
+                div.innerHTML = html;
+                wrapper.appendChild(div);
+            }
+            
+            return wrapper;
+        }
+
+        function renderTree() {
+            const tree = document.getElementById('treeView');
+            tree.innerHTML = '';
+            if(parsedData !== null) {
+                tree.appendChild(createTreeNode(null, parsedData, true, 'root'));
+            }
+        }
+    </script>
+</body>
+</html>
