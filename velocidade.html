@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Velocidade Média - DevLib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #334155; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .car-track { background: repeating-linear-gradient(90deg, #e2e8f0 0, #e2e8f0 10px, transparent 10px, transparent 20px); height: 4px; width: 100%; position: relative; margin-top: 40px; }
+        .car { position: absolute; bottom: 0; left: 0; transform: translateX(-100%) scaleX(-1); font-size: 2rem; line-height: 1; margin-bottom: -12px; }
+        
+        @keyframes drive {
+            0% { left: 0; transform: translateX(-100%) scaleX(-1); }
+            100% { left: 100%; transform: translateX(0) scaleX(-1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+    
+    <header class="w-full bg-white shadow-sm border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 text-slate-500 hover:text-blue-600 font-bold text-sm transition-colors">
+                <i class="ri-arrow-left-line"></i> Voltar
+            </a>
+            <h1 class="text-xl font-extrabold text-blue-600 flex items-center gap-2">
+                <i class="ri-speed-up-fill"></i> Velocidade Média
+            </h1>
+            <div class="w-20"></div>
+        </div>
+    </header>
+
+    <main class="w-full max-w-3xl flex-1 p-4 md:p-8">
+        
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-black text-slate-800">Cálculo de Cinemática (MRU)</h2>
+                <p class="text-slate-500 font-medium text-sm mt-2">Preencha dois campos para calcular o terceiro.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- V -->
+                <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 focus-within:border-blue-400 focus-within:bg-blue-50 transition-colors">
+                    <label class="block text-xs font-bold text-blue-600 uppercase mb-2 flex items-center gap-1"><i class="ri-dashboard-3-line"></i> Velocidade (V)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="inpV" class="w-full bg-transparent text-2xl font-black text-slate-800 outline-none placeholder-slate-300" placeholder="?" oninput="handleInput('V')">
+                        <span class="text-sm font-bold text-slate-400">km/h</span>
+                    </div>
+                </div>
+
+                <!-- D -->
+                <div class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100 focus-within:border-emerald-400 focus-within:bg-emerald-50 transition-colors">
+                    <label class="block text-xs font-bold text-emerald-600 uppercase mb-2 flex items-center gap-1"><i class="ri-ruler-line"></i> Distância (D)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="inpD" class="w-full bg-transparent text-2xl font-black text-slate-800 outline-none placeholder-slate-300" placeholder="?" oninput="handleInput('D')">
+                        <span class="text-sm font-bold text-slate-400">km</span>
+                    </div>
+                </div>
+
+                <!-- T -->
+                <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-100 focus-within:border-amber-400 focus-within:bg-amber-50 transition-colors">
+                    <label class="block text-xs font-bold text-amber-600 uppercase mb-2 flex items-center gap-1"><i class="ri-timer-line"></i> Tempo (T)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="inpT" class="w-full bg-transparent text-2xl font-black text-slate-800 outline-none placeholder-slate-300" placeholder="?" oninput="handleInput('T')">
+                        <span class="text-sm font-bold text-slate-400">horas</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-8 gap-4">
+                <button onclick="calculate()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-blue-500/30 transition-transform active:scale-95 text-lg">
+                    Calcular
+                </button>
+                <button onclick="clearFields()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-6 rounded-full transition-colors">
+                    Limpar
+                </button>
+            </div>
+
+            <!-- Formula Display -->
+            <div class="mt-8 text-center bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                <div class="font-mono text-lg font-bold text-slate-600" id="formulaDisp">V = D / T</div>
+                <div class="text-xs text-slate-400 mt-1" id="formulaSub">Preencha os valores para ver a resolução.</div>
+            </div>
+
+            <!-- Animação -->
+            <div class="mt-12 bg-white border border-slate-200 rounded-2xl p-6 overflow-hidden">
+                <div class="flex justify-between text-xs font-bold text-slate-400 mb-6">
+                    <span>Partida</span>
+                    <span>Chegada</span>
+                </div>
+                <div class="car-track" id="track">
+                    <div class="car" id="car">🚗</div>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <script>
+        const inps = { V: document.getElementById('inpV'), D: document.getElementById('inpD'), T: document.getElementById('inpT') };
+        let lastCalcType = null;
+        let animSpeed = 0; // km/h
+
+        function handleInput(src) {
+            // Conta preenchidos
+            let filled = 0;
+            if(inps.V.value) filled++;
+            if(inps.D.value) filled++;
+            if(inps.T.value) filled++;
+            
+            // Se preencheu 3, limpa o que nao foi editado agora (heurística basica)
+            if(filled === 3) {
+                if(src !== 'V' && lastCalcType === 'V') inps.V.value = '';
+                else if(src !== 'D' && lastCalcType === 'D') inps.D.value = '';
+                else if(src !== 'T' && lastCalcType === 'T') inps.T.value = '';
+                else inps.V.value = ''; // fallback
+            }
+            
+            // Reseta UI
+            Object.values(inps).forEach(i => i.classList.remove('text-blue-500', 'text-emerald-500', 'text-amber-500'));
+            document.getElementById('car').style.animation = 'none';
+        }
+
+        function clearFields() {
+            inps.V.value = ''; inps.D.value = ''; inps.T.value = '';
+            document.getElementById('formulaDisp').textContent = 'V = D / T';
+            document.getElementById('formulaSub').textContent = 'Preencha os valores para ver a resolução.';
+            Object.values(inps).forEach(i => i.classList.remove('text-blue-500', 'text-emerald-500', 'text-amber-500'));
+            document.getElementById('car').style.animation = 'none';
+        }
+
+        function calculate() {
+            const v = parseFloat(inps.V.value);
+            const d = parseFloat(inps.D.value);
+            const t = parseFloat(inps.T.value);
+            
+            let fDisp = "", fSub = "";
+
+            if(isNaN(v) && !isNaN(d) && !isNaN(t)) {
+                if(t === 0) return alert("Tempo não pode ser zero!");
+                const res = d / t;
+                inps.V.value = res.toFixed(2);
+                inps.V.classList.add('text-blue-500');
+                lastCalcType = 'V';
+                animSpeed = res;
+                fDisp = `V = ${d} / ${t}`;
+                fSub = `V = ${res.toFixed(2)} km/h`;
+            } 
+            else if(isNaN(d) && !isNaN(v) && !isNaN(t)) {
+                const res = v * t;
+                inps.D.value = res.toFixed(2);
+                inps.D.classList.add('text-emerald-500');
+                lastCalcType = 'D';
+                animSpeed = v;
+                fDisp = `D = ${v} × ${t}`;
+                fSub = `D = ${res.toFixed(2)} km`;
+            }
+            else if(isNaN(t) && !isNaN(v) && !isNaN(d)) {
+                if(v === 0) return alert("Velocidade não pode ser zero!");
+                const res = d / v;
+                inps.T.value = res.toFixed(2);
+                inps.T.classList.add('text-amber-500');
+                lastCalcType = 'T';
+                animSpeed = v;
+                fDisp = `T = ${d} / ${v}`;
+                fSub = `T = ${res.toFixed(2)} horas`;
+            }
+            else {
+                alert("Preencha exatamente dois campos para calcular o terceiro.");
+                return;
+            }
+
+            document.getElementById('formulaDisp').textContent = fDisp;
+            document.getElementById('formulaSub').textContent = fSub;
+            
+            if(animSpeed > 0) {
+                let dur = 200 / animSpeed;
+                if(dur < 0.5) dur = 0.5;
+                if(dur > 15) dur = 15;
+                document.getElementById('car').style.animation = `drive ${dur}s linear infinite`;
+            }
+        }
+    </script>
+</body>
+</html>
