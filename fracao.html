@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Frações - DevLib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fdf4ff; color: #4a044e; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .frac-btn { background: #f0abfc; color: #701a75; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .frac-btn:hover { background: #e879f9; transform: scale(1.1); }
+        .frac-btn:active { transform: scale(0.95); }
+        
+        .frac-val { width: 40px; text-align: center; font-size: 1.5rem; font-weight: 800; background: transparent; outline: none; }
+        
+        .pie-slice { stroke-dasharray: 0 1000; transition: stroke-dasharray 0.5s ease-out; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    
+    <header class="w-full bg-white shadow-sm border-b border-fuchsia-100 h-16 flex items-center px-4 md:px-8 shrink-0 sticky top-0 z-20">
+        <a href="index.html" class="flex items-center gap-2 text-fuchsia-600/60 hover:text-fuchsia-600 font-bold text-sm transition-colors">
+            <i class="ri-arrow-left-line"></i> Voltar
+        </a>
+        <h1 class="ml-4 text-xl font-extrabold text-fuchsia-600 flex items-center gap-2">
+            <i class="ri-pie-chart-line"></i> Calculadora de Frações
+        </h1>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-8">
+        
+        <div class="bg-white rounded-3xl shadow-lg shadow-fuchsia-500/10 border border-fuchsia-100 p-8 text-center">
+            
+            <div class="flex items-center justify-center gap-8 md:gap-12 flex-wrap">
+                <!-- Fracao 1 -->
+                <div class="flex flex-col items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="frac-btn" onclick="adj('n1', -1)"><i class="ri-subtract-line"></i></div>
+                        <input type="number" id="n1" value="1" class="frac-val" readonly>
+                        <div class="frac-btn" onclick="adj('n1', 1)"><i class="ri-add-line"></i></div>
+                    </div>
+                    <div class="w-24 h-1 bg-fuchsia-300 rounded-full my-1"></div>
+                    <div class="flex items-center gap-2">
+                        <div class="frac-btn" onclick="adj('d1', -1)"><i class="ri-subtract-line"></i></div>
+                        <input type="number" id="d1" value="2" class="frac-val" readonly>
+                        <div class="frac-btn" onclick="adj('d1', 1)"><i class="ri-add-line"></i></div>
+                    </div>
+                </div>
+
+                <!-- Operador -->
+                <div class="relative">
+                    <select id="op" class="appearance-none bg-fuchsia-100 border-2 border-fuchsia-300 text-fuchsia-800 text-3xl font-black rounded-2xl w-16 h-16 text-center outline-none cursor-pointer hover:bg-fuchsia-200 transition-colors">
+                        <option value="+">+</option>
+                        <option value="-">-</option>
+                        <option value="*">×</option>
+                        <option value="/">÷</option>
+                    </select>
+                </div>
+
+                <!-- Fracao 2 -->
+                <div class="flex flex-col items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="frac-btn" onclick="adj('n2', -1)"><i class="ri-subtract-line"></i></div>
+                        <input type="number" id="n2" value="1" class="frac-val" readonly>
+                        <div class="frac-btn" onclick="adj('n2', 1)"><i class="ri-add-line"></i></div>
+                    </div>
+                    <div class="w-24 h-1 bg-fuchsia-300 rounded-full my-1"></div>
+                    <div class="flex items-center gap-2">
+                        <div class="frac-btn" onclick="adj('d2', -1)"><i class="ri-subtract-line"></i></div>
+                        <input type="number" id="d2" value="4" class="frac-val" readonly>
+                        <div class="frac-btn" onclick="adj('d2', 1)"><i class="ri-add-line"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="calculate()" class="mt-10 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white font-bold text-lg px-10 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all">
+                Calcular Resultado
+            </button>
+        </div>
+
+        <!-- Resultado -->
+        <div id="resArea" class="mt-8 bg-white rounded-3xl shadow-lg shadow-fuchsia-500/10 border border-fuchsia-100 p-8 hidden animate-fade-in">
+            <h2 class="text-xl font-bold text-center text-fuchsia-800 mb-6">Resultado</h2>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-12">
+                <!-- Visualizacao SVG -->
+                <div id="resVisual" class="flex flex-wrap justify-center gap-4"></div>
+                
+                <!-- Fracao Escrita -->
+                <div class="flex items-center gap-4 text-4xl font-black text-fuchsia-900">
+                    <div class="text-slate-400">=</div>
+                    <div class="flex flex-col items-center gap-2" id="resFracUI">
+                        <!-- injected -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Logica -->
+            <div class="mt-8 bg-fuchsia-50/50 p-6 rounded-2xl border border-fuchsia-100 text-sm font-mono text-fuchsia-800" id="resSteps">
+                <!-- injected -->
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function adj(id, delta) {
+            const el = document.getElementById(id);
+            let v = parseInt(el.value) + delta;
+            if(id.startsWith('d') && v < 1) v = 1; // Denominador > 0
+            if(id.startsWith('n') && v < 0) v = 0; // Num >= 0
+            el.value = v;
+        }
+
+        function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+        function calculate() {
+            const n1 = parseInt(document.getElementById('n1').value);
+            const d1 = parseInt(document.getElementById('d1').value);
+            const n2 = parseInt(document.getElementById('n2').value);
+            const d2 = parseInt(document.getElementById('d2').value);
+            const op = document.getElementById('op').value;
+            
+            let resN = 0, resD = 1;
+            let steps = [];
+
+            if(op === '+') {
+                resD = d1 * d2;
+                resN = (n1 * d2) + (n2 * d1);
+                steps.push(`Múltiplo Comum: ${d1} × ${d2} = ${resD}`);
+                steps.push(`Equivalentes: ${n1*d2}/${resD} + ${n2*d1}/${resD}`);
+            } else if (op === '-') {
+                resD = d1 * d2;
+                resN = (n1 * d2) - (n2 * d1);
+                steps.push(`Múltiplo Comum: ${d1} × ${d2} = ${resD}`);
+                steps.push(`Equivalentes: ${n1*d2}/${resD} - ${n2*d1}/${resD}`);
+            } else if (op === '*') {
+                resN = n1 * n2;
+                resD = d1 * d2;
+                steps.push(`Multiplica numeradores: ${n1} × ${n2} = ${resN}`);
+                steps.push(`Multiplica denominadores: ${d1} × ${d2} = ${resD}`);
+            } else if (op === '/') {
+                if(n2 === 0) { alert("Não é possível dividir por zero!"); return; }
+                resN = n1 * d2;
+                resD = d1 * n2;
+                steps.push(`Inverte a segunda fração e multiplica:`);
+                steps.push(`${n1}/${d1} × ${d2}/${n2}`);
+            }
+
+            if(resN < 0) {
+                alert("Resultado negativo. Esta calculadora lida com frações positivas visuais.");
+                return;
+            }
+
+            // Simplificacao
+            const divisor = gcd(resN, resD);
+            let finalN = resN / divisor;
+            let finalD = resD / divisor;
+            
+            if(divisor > 1) {
+                steps.push(`Simplificando ${resN}/${resD} dividindo por ${divisor} = ${finalN}/${finalD}`);
+            }
+
+            document.getElementById('resArea').classList.remove('hidden');
+            
+            // Build UI
+            if(finalN === 0) {
+                document.getElementById('resFracUI').innerHTML = `<span>0</span>`;
+            } else if (finalD === 1) {
+                document.getElementById('resFracUI').innerHTML = `<span>${finalN}</span>`;
+            } else {
+                document.getElementById('resFracUI').innerHTML = `
+                    <div class="px-2">${finalN}</div>
+                    <div class="w-16 h-1.5 bg-fuchsia-400 rounded-full"></div>
+                    <div class="px-2">${finalD}</div>
+                `;
+            }
+
+            // Steps
+            document.getElementById('resSteps').innerHTML = steps.map(s => `<div>👉 ${s}</div>`).join('');
+
+            // Draw SVG Pies
+            document.getElementById('resVisual').innerHTML = drawPies(finalN, finalD);
+        }
+
+        function drawPies(n, d) {
+            if(n === 0) return '';
+            const size = 100; const r = 40; const cx = 50; const cy = 50;
+            const fullPies = Math.floor(n / d);
+            const remainder = n % d;
+            
+            let html = '';
+            
+            // Full pies
+            for(let i=0; i<fullPies; i++) {
+                html += `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+                    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#d946ef" stroke="#c026d3" stroke-width="2"/>
+                </svg>`;
+            }
+            
+            // Partial pie
+            if(remainder > 0) {
+                let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+                // BG
+                svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fdf4ff" stroke="#e879f9" stroke-width="4"/>`;
+                
+                // Fill
+                const pct = remainder / d;
+                const circ = 2 * Math.PI * (r/2);
+                const dashLen = pct * circ;
+                svg += `<circle cx="${cx}" cy="${cy}" r="${r/2}" fill="transparent" stroke="#d946ef" stroke-width="${r}" stroke-dasharray="${dashLen} ${circ}" transform="rotate(-90 ${cx} ${cy})"/>`;
+                
+                // Lines
+                for(let i=0; i<d; i++) {
+                    const angle = (i * 360 / d) - 90;
+                    const rad = angle * Math.PI / 180;
+                    const x2 = cx + r * Math.cos(rad);
+                    const y2 = cy + r * Math.sin(rad);
+                    svg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#fdf4ff" stroke-width="2"/>`;
+                }
+                svg += `</svg>`;
+                html += svg;
+            }
+            return html;
+        }
+    </script>
+</body>
+</html>
