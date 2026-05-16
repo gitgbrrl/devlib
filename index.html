@@ -9,9 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
-    rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap&font-display=optional"
+    rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"></noscript>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet"></noscript>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -24,80 +26,158 @@
           colors: {
             slate: { 850: '#151f32', 950: '#060B14' }, // Uma base ainda mais profunda que realça as cores
           },
-          animation: {
-            'gradient-x': 'gradient-x 15s ease infinite',
-            'float': 'float 6s ease-in-out infinite',
-          },
-          keyframes: {
-            'gradient-x': {
-              '0%, 100%': {
-                'background-size': '200% 200%',
-                'background-position': 'left center'
-              },
-              '50%': {
-                'background-size': '200% 200%',
-                'background-position': 'right center'
-              },
-            },
-            'float': {
-              '0%, 100%': { transform: 'translateY(0)' },
-              '50%': { transform: 'translateY(-5px)' },
-            }
-          }
+          animation: {},
+          keyframes: {}
         }
       }
     }
   </script>
   <style>
-    /* Base leve para customização de scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139,92,246,.3); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(139,92,246,.6); }
+
+    .transform-gpu-fast { transform: translateZ(0); backface-visibility: hidden; }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ── Entrada de página ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes glowPulse {
+      0%,100% { opacity: .10; }
+      50%      { opacity: .18; }
+    }
+    @keyframes floatY {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+    @keyframes shimmer {
+      from { background-position: -200% center; }
+      to   { background-position:  200% center; }
+    }
+    @keyframes popIn {
+      0%   { opacity:0; transform:scale(.85) translateY(8px); }
+      70%  { transform:scale(1.03) translateY(-2px); }
+      100% { opacity:1; transform:scale(1) translateY(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity:0; transform:translateX(-18px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+    @keyframes borderGlow {
+      0%,100% { box-shadow: 0 0 0 0 rgba(139,92,246,0); }
+      50%      { box-shadow: 0 0 12px 2px rgba(139,92,246,.18); }
     }
 
-    ::-webkit-scrollbar-track {
-      background: transparent;
+    /* Aplicados via JS ao renderizar views */
+    .anim-fadeUp   { animation: fadeUp .45s cubic-bezier(.22,1,.36,1) both; }
+    .anim-scaleIn  { animation: scaleIn .4s cubic-bezier(.22,1,.36,1) both; }
+    .anim-popIn    { animation: popIn .5s cubic-bezier(.22,1,.36,1) both; }
+    .anim-slideLeft{ animation: slideInLeft .4s cubic-bezier(.22,1,.36,1) both; }
+
+    /* Stagger helpers */
+    .d1{animation-delay:.05s}.d2{animation-delay:.10s}.d3{animation-delay:.15s}
+    .d4{animation-delay:.20s}.d5{animation-delay:.25s}.d6{animation-delay:.30s}
+
+    /* Glow nos orbs de fundo — CSS-only, sem JS */
+    .bg-orb { animation: glowPulse 8s ease-in-out infinite; }
+
+    /* Float no emoji do modal */
+    .modal-float { animation: floatY 5s ease-in-out infinite; }
+
+    /* Shimmer no hero gradient text */
+    .shimmer-text {
+      background: linear-gradient(90deg, #22d3ee 0%, #c084fc 40%, #f472b6 60%, #22d3ee 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
     }
 
-    ::-webkit-scrollbar-thumb {
-      background: rgba(139, 92, 246, 0.3);
-      border-radius: 10px;
-      border: 2px solid #060B14;
+    /* Botão de acesso no modal: glow sutil no hover */
+    .btn-access { transition: filter .2s, transform .15s; }
+    .btn-access:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-access:active { transform: translateY(0) scale(.98); }
+
+    /* Card hover: sem will-change estático (ativa só no hover via JS) */
+    .card-hover:hover { will-change: transform; }
+
+    /* Bottom nav: indicador ativo animado */
+    .bn-active-dot {
+      position: absolute;
+      top: -2px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: popIn .3s cubic-bezier(.22,1,.36,1) both;
     }
 
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(139, 92, 246, 0.6);
+    /* Toast animado */
+    #toast { transition: opacity .3s ease, transform .3s cubic-bezier(.22,1,.36,1); }
+
+    /* Modal: sheet mobile com rounded top */
+    @media (max-width: 767px) {
+      #modal {
+        border-radius: 1.5rem 1.5rem 0 0 !important;
+        max-height: 92dvh !important;
+        overflow-y: auto !important;
+      }
+      #modal .modal-content-body {
+        padding: 1.25rem !important;
+      }
+      #modal .modal-header { height: 10rem !important; }
+      #modal h2 { font-size: 1.6rem !important; }
     }
 
-    /* Otimização de performance */
-    .transform-gpu-fast {
-      transform: translateZ(0);
-      will-change: transform;
-      backface-visibility: hidden;
+    /* Cards na grade: menos colunas em telas pequenas */
+    @media (max-width: 480px) {
+      .grid-auto-cards { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: .75rem !important; }
+      .card-desc { display: none !important; }
+      .hero-text { font-size: 1.5rem !important; }
     }
 
-    .hide-scroll::-webkit-scrollbar {
-      display: none;
+    /* Search input focus ring mobile */
+    @media (max-width: 767px) {
+      #searchInput { font-size: 16px !important; } /* evita zoom iOS */
     }
 
-    .hide-scroll {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    /* Sidebar overlay fade */
+    #sidebarOverlay { transition: opacity .3s ease; opacity: 0; }
+    #sidebarOverlay:not(.hidden) { opacity: 1; }
+    /* Stagger para cards na grade */
+    .grid-auto-cards > *:nth-child(1){animation-delay:.04s}
+    .grid-auto-cards > *:nth-child(2){animation-delay:.08s}
+    .grid-auto-cards > *:nth-child(3){animation-delay:.12s}
+    .grid-auto-cards > *:nth-child(4){animation-delay:.16s}
+    .grid-auto-cards > *:nth-child(5){animation-delay:.20s}
+    .grid-auto-cards > *:nth-child(6){animation-delay:.24s}
+    .grid-auto-cards > *:nth-child(7){animation-delay:.28s}
+    .grid-auto-cards > *:nth-child(8){animation-delay:.32s}
+    .grid-auto-cards > *:nth-child(9){animation-delay:.36s}
+    .grid-auto-cards > *:nth-child(10){animation-delay:.40s}
+
+    /* Sidebar item stagger on open */
+    #sidebar nav > * { animation: slideInLeft .35s cubic-bezier(.22,1,.36,1) both; }
   </style>
 </head>
 <!-- FUNDO COM GRADIENTE VIBRANTE (mas pesado apenas na primeira renderização, leve depois) -->
 
 <body
-  class="bg-[#040811] text-slate-100 font-sans h-screen w-screen overflow-hidden antialiased selection:bg-fuchsia-500 selection:text-white">
+  class="bg-[#040811] text-slate-100 font-sans h-screen w-screen overflow-hidden antialiased selection:bg-fuchsia-500 selection:text-white"
+  style="opacity:0;transition:opacity .4s ease">
 
-  <!-- LUZEIROS VIBRANTES DE FUNDO -->
-  <div
-    class="fixed top-0 left-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none transform-gpu-fast">
-  </div>
-  <div
-    class="fixed bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-fuchsia-600/10 rounded-full blur-[120px] pointer-events-none transform-gpu-fast">
-  </div>
+  <!-- Orbs de fundo — blur reduzido para mobile, GPU-composited -->
+  <div class="bg-orb fixed top-0 left-[-8%] w-[35%] h-[35%] bg-blue-600/8 rounded-full blur-[80px] pointer-events-none" style="transform:translateZ(0)"></div>
+  <div class="bg-orb fixed bottom-[-8%] right-[-8%] w-[35%] h-[35%] bg-fuchsia-600/8 rounded-full blur-[80px] pointer-events-none" style="transform:translateZ(0);animation-delay:4s"></div>
 
   <div class="flex h-screen w-full relative z-10">
 
@@ -210,7 +290,7 @@
       </header>
 
       <!-- CONTENT -->
-      <div id="contentArea" class="flex-1 overflow-y-auto p-5 md:p-10 pb-32 md:pb-12 scroll-smooth"></div>
+      <div id="contentArea" class="flex-1 overflow-y-auto p-4 md:p-10 pb-24 md:pb-12 scroll-smooth" style="transition:opacity .3s ease,transform .35s cubic-bezier(.22,1,.36,1)"></div>
     </main>
   </div>
 
@@ -218,36 +298,30 @@
   <div
     class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 border-t border-slate-800/80 h-[72px] z-[60] flex items-center px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-15px_30px_rgba(0,0,0,0.5)]">
     <button id="bn-home" onclick="showView('home')"
-      class="flex-1 flex flex-col items-center justify-center gap-1.5 text-slate-500 transition-colors group">
-      <div class="relative">
-        <i
-          class="ri-home-5-line text-[1.4rem] group-[.active]:text-blue-400 group-[.active]:drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]"></i>
-      </div>
-      <span class="text-[0.65rem] font-bold group-[.active]:text-blue-400">Início</span>
+      class="flex-1 relative flex flex-col items-center justify-center gap-1 text-slate-500 transition-all duration-200 group active:scale-90">
+      <i class="ri-home-5-line text-[1.35rem] group-[.active]:text-blue-400 group-[.active]:drop-shadow-[0_0_8px_rgba(59,130,246,0.6)] transition-all"></i>
+      <span class="text-[0.6rem] font-bold group-[.active]:text-blue-400 transition-colors">Início</span>
+      <span class="hidden group-[.active]:block bn-active-dot text-blue-400"></span>
     </button>
     <button id="bn-all" onclick="showView('all')"
-      class="flex-1 flex flex-col items-center justify-center gap-1.5 text-slate-500 transition-colors group">
-      <div class="relative">
-        <i
-          class="ri-function-line text-[1.4rem] group-[.active]:text-purple-400 group-[.active]:drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]"></i>
-      </div>
-      <span class="text-[0.65rem] font-bold group-[.active]:text-purple-400">Biblioteca</span>
+      class="flex-1 relative flex flex-col items-center justify-center gap-1 text-slate-500 transition-all duration-200 group active:scale-90">
+      <i class="ri-function-line text-[1.35rem] group-[.active]:text-purple-400 group-[.active]:drop-shadow-[0_0_8px_rgba(168,85,247,0.6)] transition-all"></i>
+      <span class="text-[0.6rem] font-bold group-[.active]:text-purple-400 transition-colors">Biblioteca</span>
+      <span class="hidden group-[.active]:block bn-active-dot text-purple-400"></span>
     </button>
     <button id="bn-favs" onclick="showView('favs')"
-      class="flex-1 flex flex-col items-center justify-center gap-1.5 text-slate-500 transition-colors group">
-      <div class="relative">
-        <i
-          class="ri-heart-3-line text-[1.4rem] group-[.active]:text-pink-400 group-[.active]:drop-shadow-[0_0_8px_rgba(236,72,153,0.6)]"></i>
-      </div>
-      <span class="text-[0.65rem] font-bold group-[.active]:text-pink-400">Favoritos</span>
+      class="flex-1 relative flex flex-col items-center justify-center gap-1 text-slate-500 transition-all duration-200 group active:scale-90">
+      <i class="ri-heart-3-line text-[1.35rem] group-[.active]:text-pink-400 group-[.active]:drop-shadow-[0_0_8px_rgba(236,72,153,0.6)] transition-all"></i>
+      <span class="text-[0.6rem] font-bold group-[.active]:text-pink-400 transition-colors">Favoritos</span>
+      <span class="hidden group-[.active]:block bn-active-dot text-pink-400"></span>
     </button>
   </div>
 
   <!-- MODAL OVERLAY -->
   <div id="modalOverlay"
-    class="fixed inset-0 bg-[#060B14]/90 z-[1000] hidden items-end md:items-center justify-center p-0 md:p-6 transition-opacity">
+    class="fixed inset-0 bg-[#060B14]/90 z-[1000] hidden items-end md:items-center justify-center p-0 md:p-6 transition-opacity duration-300">
     <div id="modal"
-      class="bg-slate-900 border md:border-slate-700/50 border-b-0 w-full max-w-2xl md:rounded-3xl rounded-t-[2rem] overflow-hidden transform transition-transform shadow-[0_30px_60px_rgba(0,0,0,0.6)] max-h-[90vh] flex flex-col relative transform-gpu-fast">
+      class="bg-slate-900 border md:border-slate-700/50 border-b-0 w-full max-w-2xl md:rounded-3xl rounded-t-[2rem] overflow-hidden transition-all duration-300 shadow-[0_30px_60px_rgba(0,0,0,0.6)] max-h-[92dvh] flex flex-col relative" style="transform:translateY(28px) scale(.96);opacity:0">
     </div>
   </div>
 
@@ -355,7 +429,8 @@
       { id: 93, name: "Treinador de Tabuada", desc: "Escolha qual tabuada você quer treinar e responda os desafios matemáticos.", cat: "Educação", tags: ["Educação", "Matemática", "Tabuada", "Jogo"], date: "2026-05-01", emoji: "✖️", color: "jogo", url: "tabuada.html" },
       { id: 94, name: "Conversor de Tempo", desc: "Sincronização em tempo real entre Segundos, Formato HH:MM:SS e Timestamp.", cat: "Ferramentas", tags: ["Tempo", "Conversor", "Programação"], date: "2026-05-01", emoji: "⏱️", color: "tool", url: "conversortempo.html" },
       { id: 95, name: "Validador JSON", desc: "Formate, valide e aplique coloração sintática ao vivo no seu código JSON.", cat: "Ferramentas", tags: ["JSON", "Programação", "Validador"], date: "2026-05-01", emoji: "💻", color: "tool", url: "validadorjson.html" },
-      { id: 96, name: "CriptoLab", desc: "Codifique e decodifique textos utilizando algoritmos seguros como AES-256, TripleDES, RC4 e Base64.", cat: "Ferramentas", tags: ["Criptografia", "Segurança", "AES", "Encoder"], date: "2026-05-01", emoji: "🔐", color: "tool", url: "criptografia.html" }
+      { id: 96, name: "CriptoLab", desc: "Codifique e decodifique textos utilizando algoritmos seguros como AES-256, TripleDES, RC4 e Base64.", cat: "Ferramentas", tags: ["Criptografia", "Segurança", "AES", "Encoder"], date: "2026-05-01", emoji: "🔐", color: "tool", url: "criptografia.html" },
+      { id: 97, name: "Validador XML", desc: "Valide XML ao vivo, carregue ou arraste arquivos, formate, minifique e visualize a estrutura em árvore.", cat: "Ferramentas", tags: ["XML", "Programação", "Validador"], date: "2026-05-15", emoji: "📑", color: "tool", url: "validadorxml.html" }
     ];
 
     /* ─── CORES & GRADIENTES VIBRANTES ─── */
@@ -480,6 +555,14 @@
       if (currentView === 'all') a.innerHTML = viewGrid('Todos os Projetos', PROJECTS);
       if (currentView === 'favs') a.innerHTML = viewGrid('Favoritos', PROJECTS.filter(p => FAVS.has(p.id)), true);
       if (currentView === 'cat') a.innerHTML = viewGrid(`Categoria: ${currentCat}`, PROJECTS.filter(p => p.cat === currentCat));
+      // Animate content area in
+      a.style.opacity = '0';
+      a.style.transform = 'translateY(10px)';
+      requestAnimationFrame(() => {
+        a.style.transition = 'opacity .3s ease, transform .35s cubic-bezier(.22,1,.36,1)';
+        a.style.opacity = '1';
+        a.style.transform = 'translateY(0)';
+      });
     }
 
     function viewHome() {
@@ -488,37 +571,37 @@
       const recen = PROJECTS.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 6);
 
       return `
-    <!-- HERO SECTION VIBRANTE -->
-    <div class="mb-10 bg-gradient-to-r from-blue-900/30 via-purple-900/30 to-fuchsia-900/30 rounded-3xl p-8 border border-white/5 relative overflow-hidden transform-gpu-fast">
-      <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNykiLz48L3N2Zz4=')] opacity-50"></div>
-      <div class="relative z-10 flex flex-col items-start gap-3">
-        <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full border border-white/10 text-xs font-bold text-white shadow-xl backdrop-blur-sm">
+    <!-- HERO SECTION -->
+    <div class="mb-8 bg-gradient-to-r from-blue-900/30 via-purple-900/30 to-fuchsia-900/30 rounded-2xl md:rounded-3xl p-5 md:p-8 border border-white/5 relative overflow-hidden anim-fadeUp">
+      <div class="absolute inset-0 opacity-40" style="background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 0);background-size:20px 20px"></div>
+      <div class="relative z-10 flex flex-col items-start gap-2.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full border border-white/10 text-xs font-bold text-white backdrop-blur-sm anim-slideLeft">
           ✨ Coleção Atualizada
         </div>
-        <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight drop-shadow-lg">
-          Bem-vindo ao <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-fuchsia-400">DevLib</span>.
+        <h1 class="hero-text text-2xl md:text-4xl font-black text-white tracking-tight drop-shadow-lg anim-fadeUp d1">
+          Bem-vindo ao <span class="shimmer-text">DevLib</span>.
         </h1>
-        <p class="text-white/70 max-w-lg text-sm md:text-base font-medium">Explore um catálogo gigantesco de ${PROJECTS.length} projetos experimentais criados para demonstrar interfaces, lógicas de programação e utilitários úteis!</p>
+        <p class="text-white/70 max-w-lg text-sm md:text-base font-medium anim-fadeUp d2">Explore um catálogo com ${PROJECTS.length} projetos experimentais criados para demonstrar interfaces, lógicas e utilitários!</p>
       </div>
     </div>
 
-    <div class="mb-12">
-      <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-bold text-slate-100 flex items-center gap-2 drop-shadow-sm">
+    <div class="mb-10 anim-fadeUp d2">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl md:text-2xl font-bold text-slate-100 flex items-center gap-2">
           <i class="ri-fire-fill text-orange-500"></i> Em Destaque
         </h2>
       </div>
-      <div class="flex md:grid md:grid-cols-2 lg:grid-cols-4 overflow-x-auto hide-scroll -mx-5 px-5 md:mx-0 md:px-0 gap-5 snap-x">
+      <div class="flex md:grid md:grid-cols-2 lg:grid-cols-4 overflow-x-auto hide-scroll -mx-5 px-5 md:mx-0 md:px-0 gap-4 md:gap-5 snap-x snap-mandatory pb-2">
         ${rec.map(p => cardFull(p)).join('')}
       </div>
     </div>
 
-    <div>
-      <div class="flex items-center justify-between mb-6">
-        <h2 class="text-xl font-bold text-slate-100 flex items-center gap-2"><i class="ri-flashlight-fill text-yellow-400"></i> Adicionados Recentemente</h2>
+    <div class="anim-fadeUp d3">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg md:text-xl font-bold text-slate-100 flex items-center gap-2"><i class="ri-flashlight-fill text-yellow-400"></i> Adicionados Recentemente</h2>
         <button onclick="showView('all')" class="text-sm font-bold text-slate-400 hover:text-cyan-400 transition-colors flex items-center gap-1 group">Ver todos <i class="ri-arrow-right-line group-hover:translate-x-1 transition-transform"></i></button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
         ${recen.map(p => rowCompact(p)).join('')}
       </div>
     </div>
@@ -530,15 +613,15 @@
       if (isFav) icon = '<i class="ri-heart-3-fill text-pink-500"></i>';
       if (currentView === 'cat') icon = '<i class="ri-price-tag-3-fill text-cyan-400"></i>';
 
-      const cnt = list.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">${list.map(p => cardGrid(p)).join('')}</div>` :
-        `<div class="text-center py-20 text-slate-500"><div class="w-24 h-24 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-700/50"><i class="ri-ghost-line text-4xl opacity-50"></i></div> <span class="font-bold text-lg">Nenhum projeto encontrado.</span></div>`;
+      const cnt = list.length ? `<div class="grid-auto-cards grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5">${list.map(p => cardGrid(p)).join('')}</div>` :
+        `<div class="text-center py-16 text-slate-500 anim-scaleIn"><div class="w-20 h-20 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-700/50"><i class="ri-ghost-line text-3xl opacity-50"></i></div><span class="font-bold text-base">Nenhum projeto encontrado.</span></div>`;
 
       return `
-    <div class="mb-8 flex items-center justify-between bg-slate-900/40 p-4 rounded-2xl border border-white/5">
-      <h2 class="text-xl md:text-2xl font-black flex items-center gap-3">
-        ${currentView === 'cat' ? `<button onclick="showView('all')" class="mr-1 w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-colors"><i class="ri-arrow-left-s-line text-xl"></i></button>` : ''}
+    <div class="mb-6 flex items-center justify-between bg-slate-900/40 p-3.5 md:p-4 rounded-xl md:rounded-2xl border border-white/5 anim-fadeUp">
+      <h2 class="text-lg md:text-2xl font-black flex items-center gap-2 md:gap-3">
+        ${currentView === 'cat' ? `<button onclick="showView('all')" class="mr-1 w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 active:scale-90 transition-all"><i class="ri-arrow-left-s-line text-xl"></i></button>` : ''}
         <span class="flex items-center gap-2">${icon} ${title}</span>
-        <span class="text-xs font-black bg-slate-800 border border-slate-700 text-slate-300 px-3 py-1 rounded-full ml-1">${list.length}</span>
+        <span class="text-xs font-black bg-slate-800 border border-slate-700 text-slate-300 px-2.5 py-0.5 rounded-full">${list.length}</span>
       </h2>
     </div>
     ${cnt}
@@ -549,15 +632,15 @@
     function cardFull(p) {
       const c = getCol(p.color);
       return `
-    <div onclick="openModal(${p.id})" class="min-w-[280px] md:min-w-0 snap-start bg-slate-900 border ${c.border} rounded-3xl overflow-hidden cursor-pointer group hover:-translate-y-2 hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] hover:${c.borderHover} transition-all duration-300 relative flex flex-col justify-end transform-gpu-fast">
+    <div onclick="openModal(${p.id})" class="min-w-[75vw] sm:min-w-[280px] md:min-w-0 snap-start bg-slate-900 border ${c.border} rounded-2xl md:rounded-3xl overflow-hidden cursor-pointer group hover:-translate-y-2 hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] hover:${c.borderHover} active:scale-[.98] transition-all duration-300 relative flex flex-col justify-end card-hover">
       <div class="absolute inset-0 bg-gradient-to-br ${c.gradient} opacity-40 group-hover:opacity-80 transition-opacity"></div>
       
       <!-- Visibilidade melhorada do Emoji no fundo cortado na direita -->
-      <div class="absolute -right-6 -bottom-6 opacity-40 group-hover:opacity-90 group-hover:scale-110 group-hover:-rotate-[15deg] transition-all duration-500 flex items-center justify-center text-[8rem] pointer-events-none drop-shadow-xl z-0">
+      <div class="absolute -right-6 -bottom-6 opacity-30 group-hover:opacity-80 group-hover:scale-110 group-hover:-rotate-[12deg] transition-all duration-400 flex items-center justify-center text-[7rem] pointer-events-none z-0" style="transform:translateZ(0)">
         ${p.img ? `<img src="${p.img}" class="w-48 h-48 object-contain">` : p.emoji}
       </div>
       
-      <div class="p-6 relative z-10 bg-gradient-to-t from-slate-950/95 via-slate-900/80 to-transparent pt-24 mt-6">
+      <div class="p-4 md:p-6 relative z-10 bg-gradient-to-t from-slate-950/95 via-slate-900/80 to-transparent pt-20 md:pt-24 mt-6">
         <span class="inline-block text-[0.6rem] font-bold uppercase tracking-widest px-2.5 py-1 border rounded-lg ${c.text} ${c.bg} shadow-sm mb-3 border-white/10 backdrop-blur-md">
           <i class="ri-flashlight-fill"></i> ${p.cat}
         </span>
@@ -572,20 +655,20 @@
       const faved = FAVS.has(p.id);
       const c = getCol(p.color);
       return `
-    <div onclick="openModal(${p.id})" class="relative bg-slate-900/30 border border-slate-800/60 rounded-[1.5rem] overflow-hidden cursor-pointer group hover:-translate-y-2 hover:shadow-[0_15px_40px_-15px_rgba(0,0,0,0.6)] ${faved ? `shadow-[0_0_15px_rgba(236,72,153,0.1)] border-pink-500/20` : `hover:border-slate-700/80`} transition-all duration-500 flex flex-col p-5 transform-gpu-fast">
+    <div onclick="openModal(${p.id})" class="relative bg-slate-900/30 border border-slate-800/60 rounded-[1.2rem] md:rounded-[1.5rem] overflow-hidden cursor-pointer group hover:-translate-y-2 hover:shadow-[0_15px_40px_-15px_rgba(0,0,0,0.6)] ${faved ? `shadow-[0_0_15px_rgba(236,72,153,0.1)] border-pink-500/20` : `hover:border-slate-700/80`} active:scale-[.97] transition-all duration-300 flex flex-col p-3 md:p-5 card-hover">
       
       <!-- Fundo de glow difuso focado no emoji para quebrar a solidez -->
-      <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full blur-[50px] opacity-30 group-hover:opacity-60 transition-opacity bg-gradient-to-br ${c.gradient}"></div>
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full blur-[35px] opacity-0 group-hover:opacity-50 transition-opacity duration-300 bg-gradient-to-br ${c.gradient}"></div>
       
       <!-- Linha horizontal decorativa na base -->
-      <div class="absolute bottom-0 left-0 h-1 w-0 group-hover:w-full bg-gradient-to-r ${c.gradient} opacity-0 group-hover:opacity-100 transition-all duration-700 ease-out"></div>
+      <div class="absolute bottom-0 left-0 h-0.5 w-0 group-hover:w-full bg-gradient-to-r ${c.gradient} opacity-0 group-hover:opacity-100 transition-all duration-500 ease-out"></div>
       
       <div class="flex items-start justify-between relative z-10 mb-5">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-4xl shadow-inner border border-white/5 bg-slate-800/40 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 backdrop-blur-md overflow-hidden">
+        <div class="w-12 h-12 md:w-16 md:h-16 rounded-xl md:rounded-2xl flex items-center justify-center text-2xl md:text-4xl shadow-inner border border-white/5 bg-slate-800/40 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300 overflow-hidden" style="transform:translateZ(0)">
           ${p.img ? `<img src="${p.img}" class="w-full h-full object-cover">` : `<span class="drop-shadow-md">${p.emoji}</span>`}
         </div>
         
-        <button onclick="toggleFav(${p.id},event)" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-900/60 border border-white/5 text-lg transition-transform hover:scale-125 ${faved ? 'text-pink-500 drop-shadow-[0_0_8px_rgba(236,72,153,0.8)]' : 'text-slate-600 hover:text-pink-400'} backdrop-blur-sm">
+        <button onclick="toggleFav(${p.id},event)" class="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center rounded-full bg-slate-900/60 border border-white/5 text-base md:text-lg transition-transform active:scale-90 hover:scale-125 ${faved ? 'text-pink-500 drop-shadow-[0_0_8px_rgba(236,72,153,0.8)]' : 'text-slate-500 hover:text-pink-400'}">
           <i class="${faved ? 'ri-heart-3-fill' : 'ri-heart-3-line'}"></i>
         </button>
       </div>
@@ -597,7 +680,7 @@
           </span>
         </div>
         <h3 class="text-base font-bold text-white group-hover:${c.text} transition-colors leading-tight mb-2 drop-shadow-sm">${p.name}</h3>
-        <p class="text-[0.8rem] text-slate-400 line-clamp-3 leading-relaxed font-medium">${p.desc}</p>
+        <p class="card-desc text-[0.75rem] md:text-[0.8rem] text-slate-400 line-clamp-2 md:line-clamp-3 leading-relaxed font-medium">${p.desc}</p>
       </div>
       
       <div class="relative z-10 mt-4 flex items-center justify-between text-[0.65rem] text-slate-500 font-bold border-t border-white/5 pt-3">
@@ -611,7 +694,7 @@
       const c = getCol(p.color);
       const faved = FAVS.has(p.id);
       return `
-    <div onclick="openModal(${p.id})" class="bg-slate-900/60 border border-slate-800 rounded-2xl flex items-center p-3 gap-4 cursor-pointer hover:bg-slate-800 hover:-translate-y-1 hover:${c.borderHover} hover:shadow-lg transition-all duration-300 group">
+    <div onclick="openModal(${p.id})" class="bg-slate-900/60 border border-slate-800 rounded-xl md:rounded-2xl flex items-center p-3 gap-3 md:gap-4 cursor-pointer hover:bg-slate-800 hover:-translate-y-0.5 hover:${c.borderHover} hover:shadow-lg active:scale-[.98] transition-all duration-200 group">
       <div class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl shrink-0 ${c.bg} ${c.text} group-hover:scale-105 transition-transform border border-white/5 shadow-inner overflow-hidden">
         ${p.img ? `<img src="${p.img}" class="w-full h-full object-cover">` : p.emoji}
       </div>
@@ -630,43 +713,36 @@
       const p = PROJECTS.find(x => x.id == id); if (!p) return;
       const faved = FAVS.has(id);
       const c = getCol(p.color);
-
-      const tagsHtml = p.tags ? p.tags.map(t => `<span class="bg-slate-800/80 border border-slate-700/50 text-slate-300 text-[0.65rem] px-3 py-1 rounded-full font-bold uppercase tracking-wider drop-shadow-sm">${t}</span>`).join('') : '';
+      const tagsHtml = p.tags ? p.tags.map(t => `<span class="bg-slate-800/80 border border-slate-700/50 text-slate-300 text-[0.65rem] px-3 py-1 rounded-full font-bold uppercase tracking-wider">${t}</span>`).join('') : '';
 
       const m = document.getElementById('modal');
       m.innerHTML = `
-    <div class="h-48 md:h-60 relative flex items-center justify-center overflow-hidden bg-gradient-to-br ${c.gradient}">
-      <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] opacity-30"></div>
-      
-      <button onclick="closeModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-black/40 border border-white/20 text-white flex items-center justify-center hover:bg-black/60 transition-colors z-20 backdrop-blur-sm">
-        <i class="ri-close-line text-xl"></i>
+    <div class="modal-header h-40 md:h-56 relative flex items-center justify-center overflow-hidden bg-gradient-to-br ${c.gradient} shrink-0">
+      <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.15) 1px,transparent 0);background-size:20px 20px"></div>
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 border border-white/20 text-white flex items-center justify-center hover:bg-black/60 active:scale-95 transition-all z-20 backdrop-blur-sm">
+        <i class="ri-close-line text-lg"></i>
       </button>
-      <div class="w-32 h-32 md:w-40 md:h-40 relative z-10 transform-gpu-fast drop-shadow-[0_20px_30px_rgba(0,0,0,0.5)] transform animate-float flex items-center justify-center">
-        ${p.img ? `<img src="${p.img}" class="w-full h-full object-contain">` : `<span class="text-[5rem] md:text-[6rem]">${p.emoji}</span>`}
+      <div class="modal-float relative z-10 drop-shadow-[0_16px_24px_rgba(0,0,0,0.5)] flex items-center justify-center">
+        ${p.img ? `<img src="${p.img}" class="w-28 h-28 md:w-36 md:h-36 object-contain">` : `<span class="text-[4.5rem] md:text-[5.5rem]">${p.emoji}</span>`}
       </div>
     </div>
-    
-    <div class="p-6 md:p-10 bg-slate-900 border-t border-slate-800 flex-1 relative z-10 rounded-t-[2.5rem] md:rounded-none -mt-6 md:mt-0 shadow-[0_-20px_40px_rgba(0,0,0,0.5)] md:shadow-none">
-      
-      <div class="flex items-center justify-between mb-4">
-        <span class="inline-flex items-center gap-1.5 text-[0.65rem] font-bold uppercase tracking-widest px-3 py-1 rounded-md ${c.bg} ${c.text} border border-white/10">
-           <i class="ri-price-tag-3-fill"></i> ${p.cat}
+    <div class="modal-content-body p-5 md:p-9 bg-slate-900 border-t border-slate-800 flex-1 relative z-10 rounded-t-3xl md:rounded-none -mt-5 md:mt-0 overflow-y-auto">
+      <div class="flex items-center justify-between mb-3 anim-fadeUp">
+        <span class="inline-flex items-center gap-1.5 text-[0.6rem] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md ${c.bg} ${c.text} border border-white/10">
+          <i class="ri-price-tag-3-fill"></i> ${p.cat}
         </span>
-        <div class="flex items-center gap-2 text-[0.75rem] text-slate-500 font-bold bg-slate-800/50 px-3 py-1 rounded-full border border-slate-700/50">
+        <div class="flex items-center gap-1.5 text-[0.7rem] text-slate-500 font-bold bg-slate-800/50 px-2.5 py-1 rounded-full border border-slate-700/50">
           <i class="ri-calendar-event-fill ${c.text}"></i> ${formatDate(p.date)}
         </div>
       </div>
-      
-      <h2 class="text-3xl md:text-4xl font-black text-white leading-tight mb-4 drop-shadow-sm">${p.name}</h2>
-      <p class="text-[1rem] text-slate-300 leading-relaxed mb-8 font-medium">${p.desc}</p>
-      
-      ${tagsHtml ? `<div class="flex flex-wrap gap-2 mb-10">${tagsHtml}</div>` : '<div class="mb-8"></div>'}
-      
-      <div class="flex gap-4">
-        <a href="${p.url}" class="flex-1 bg-gradient-to-r ${c.gradient.replace('/20', '/100').replace('/20', '/100')} hover:brightness-110 active:brightness-90 text-white text-base font-bold flex items-center justify-center gap-2 rounded-2xl py-4 transition-all shadow-lg border border-white/20">
-          Acessar Teste <i class="ri-rocket-line text-xl"></i>
+      <h2 class="text-2xl md:text-3xl font-black text-white leading-tight mb-3 drop-shadow-sm anim-fadeUp d1">${p.name}</h2>
+      <p class="text-sm md:text-base text-slate-300 leading-relaxed mb-5 font-medium anim-fadeUp d2">${p.desc}</p>
+      ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mb-6 anim-fadeUp d3">${tagsHtml}</div>` : '<div class="mb-4"></div>'}
+      <div class="flex gap-3 anim-fadeUp d4">
+        <a href="${p.url}" class="btn-access flex-1 bg-gradient-to-r ${c.gradient.replace('/20','/90')} text-white text-sm md:text-base font-bold flex items-center justify-center gap-2 rounded-2xl py-3.5 shadow-lg border border-white/20">
+          Acessar Projeto <i class="ri-rocket-line text-lg"></i>
         </a>
-        <button id="modalFavBtn" data-id="${p.id}" onclick="toggleFav(${p.id},event)" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border transition-all ${faved ? 'bg-pink-500/10 text-pink-500 border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)] hover:bg-pink-500/20' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-pink-400 hover:bg-slate-700'}">
+        <button id="modalFavBtn" data-id="${p.id}" onclick="toggleFav(${p.id},event)" class="w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center text-xl border transition-all active:scale-90 ${faved ? 'bg-pink-500/10 text-pink-500 border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)]' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-pink-400'}">
           <i class="${faved ? 'ri-heart-3-fill' : 'ri-heart-3-line'}"></i>
         </button>
       </div>
@@ -674,21 +750,24 @@
   `;
       const bg = document.getElementById('modalOverlay');
       bg.classList.remove('hidden'); bg.classList.add('flex');
-      setTimeout(() => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
         bg.classList.add('opacity-100');
-        // Using a pop animation
-        m.classList.remove('translate-y-20', 'scale-90', 'opacity-0');
-        m.classList.add('translate-y-0', 'scale-100', 'opacity-100');
-      }, 10);
+        m.style.transform = 'translateY(0) scale(1)';
+        m.style.opacity = '1';
+      }));
     }
 
     function closeModal() {
       const bg = document.getElementById('modalOverlay');
       const m = document.getElementById('modal');
       bg.classList.remove('opacity-100');
-      m.classList.remove('translate-y-0', 'scale-100', 'opacity-100');
-      m.classList.add('translate-y-20', 'scale-90', 'opacity-0');
-      setTimeout(() => { bg.classList.remove('flex'); bg.classList.add('hidden'); m.innerHTML = ''; }, 300);
+      m.style.transform = 'translateY(24px) scale(.96)';
+      m.style.opacity = '0';
+      setTimeout(() => {
+        bg.classList.remove('flex'); bg.classList.add('hidden');
+        m.innerHTML = '';
+        m.style.transform = ''; m.style.opacity = '';
+      }, 280);
     }
     document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('modalOverlay')) closeModal(); });
 
@@ -755,6 +834,28 @@
     buildCatNav();
     updateBadges();
     showView('home');
+
+    // Page load fade-in
+    requestAnimationFrame(() => {
+      document.body.style.opacity = '1';
+    });
+
+    // Respect prefers-reduced-motion
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const style = document.createElement('style');
+      style.textContent = '*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}';
+      document.head.appendChild(style);
+    }
+
+    // Lazy will-change: only activate on hover intent, remove after
+    document.addEventListener('mouseover', e => {
+      const card = e.target.closest('.card-hover');
+      if (card) card.style.willChange = 'transform';
+    });
+    document.addEventListener('mouseout', e => {
+      const card = e.target.closest('.card-hover');
+      if (card) setTimeout(() => { card.style.willChange = 'auto'; }, 300);
+    });
   </script>
 </body>
 

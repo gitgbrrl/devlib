@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validador XML - DevLib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f0fdf4; color: #334155; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .xml-tag { color: #047857; font-weight: 600; }
+        .xml-attr-name { color: #7c3aed; }
+        .xml-attr-val { color: #0369a1; }
+        .xml-text { color: #475569; }
+        .xml-cdata { color: #b45309; font-style: italic; }
+        .xml-comment { color: #94a3b8; font-style: italic; }
+
+        .tree-node { position: relative; padding-left: 18px; margin-left: 4px; border-left: 1px solid #d1fae5; }
+        .tree-node:last-child { border-left-color: transparent; }
+
+        .toggle-btn { cursor: pointer; transition: transform 0.2s; flex-shrink: 0; }
+        .toggle-btn.collapsed { transform: rotate(-90deg); }
+
+        .highlight { background-color: #fef08a; padding: 0 2px; border-radius: 2px; }
+
+        #dropZone.drag-active {
+            border-color: #059669;
+            background: rgba(16, 185, 129, 0.12);
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col h-screen overflow-hidden">
+
+    <header class="h-14 bg-white shadow-sm border-b border-emerald-100 flex items-center px-3 sm:px-4 shrink-0 relative z-20 gap-2 flex-wrap">
+        <a href="index.html" class="flex items-center gap-2 text-slate-500 hover:text-emerald-600 font-bold text-sm transition-colors bg-emerald-50/80 px-3 py-1.5 rounded-lg border border-emerald-100">
+            <i class="ri-arrow-left-line"></i> Voltar
+        </a>
+        <h1 class="text-base sm:text-lg font-extrabold text-emerald-700 flex items-center gap-2">
+            <i class="ri-code-s-slash-line"></i> Validador XML
+        </h1>
+
+        <div class="ml-auto flex gap-1.5 sm:gap-2 flex-wrap justify-end">
+            <button type="button" onclick="formatXml()" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-emerald-200 transition-colors">
+                <i class="ri-align-left"></i> Formatar
+            </button>
+            <button type="button" onclick="minifyXml()" class="bg-slate-50 text-slate-600 hover:bg-slate-100 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-slate-200 transition-colors">
+                <i class="ri-text-spacing"></i> Minificar
+            </button>
+            <button type="button" onclick="clearAll()" class="bg-rose-50 text-rose-600 hover:bg-rose-100 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-rose-200 transition-colors">
+                <i class="ri-delete-bin-line"></i> Limpar
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col lg:flex-row w-full overflow-hidden min-h-0">
+
+        <!-- Painel esquerdo: área + editor -->
+        <div class="lg:w-1/2 flex flex-col border-b lg:border-b-0 lg:border-r border-emerald-100 bg-slate-900 min-h-[42vh] lg:min-h-0 relative">
+            <div class="absolute top-3 right-3 z-10 max-w-[85%]" id="statusBadge"></div>
+
+            <input type="file" id="fileInput" accept=".xml,text/xml,application/xml" class="hidden" />
+
+            <div id="dropZone"
+                class="mx-3 mt-3 mb-2 rounded-xl border-2 border-dashed border-emerald-600/40 bg-emerald-950/40 px-4 py-5 text-center cursor-pointer transition-all duration-200 hover:border-emerald-500/70 hover:bg-emerald-900/30">
+                <div class="flex flex-col items-center gap-2 text-emerald-100/90">
+                    <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                        <i class="ri-upload-cloud-2-line text-2xl"></i>
+                    </span>
+                    <p class="text-sm font-semibold">Solte um arquivo XML aqui</p>
+                    <p class="text-xs text-emerald-200/60">ou clique para escolher · também pode colar no campo abaixo</p>
+                </div>
+            </div>
+
+            <textarea id="xmlInput" spellcheck="false"
+                class="flex-1 w-full min-h-[180px] bg-transparent text-slate-300 font-mono px-4 pb-4 pt-1 resize-none outline-none leading-relaxed text-sm"
+                placeholder="<?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?>&#10;<root>&#10;  &lt;!-- Cole ou carregue seu XML --&gt;&#10;&lt;/root&gt;"
+                oninput="validateRealtime()"></textarea>
+        </div>
+
+        <!-- Painel direito: árvore -->
+        <div class="lg:w-1/2 flex flex-col bg-white min-h-0 flex-1">
+            <div class="h-11 sm:h-12 border-b border-emerald-100 bg-emerald-50/50 flex items-center px-3 sm:px-4 gap-3 shrink-0">
+                <div class="font-bold text-xs sm:text-sm text-slate-600 flex items-center gap-1.5 shrink-0">
+                    <i class="ri-node-tree text-emerald-600"></i> Visualização
+                </div>
+                <div class="ml-auto relative flex items-center min-w-0 flex-1 max-w-xs">
+                    <i class="ri-search-line absolute left-2.5 text-slate-400 text-sm pointer-events-none"></i>
+                    <input type="text" id="inpSearch" oninput="doSearch()" placeholder="Buscar tag, atributo ou texto..."
+                        class="bg-white border border-slate-200 rounded-lg text-xs py-1.5 pl-8 pr-2 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-200 w-full" />
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-auto p-3 sm:p-4 font-mono text-xs sm:text-sm leading-relaxed" id="treeView">
+                <div class="text-slate-400 italic text-center mt-12 px-4">O XML válido aparecerá aqui em forma de árvore.</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let parsedDoc = null;
+        let searchQuery = '';
+
+        function escapeHtml(s) {
+            if (s == null) return '';
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function escapeAttr(s) {
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/'/g, '&apos;');
+        }
+
+        function escapeXmlText(s) {
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function highlight(text) {
+            const str = String(text);
+            if (!searchQuery) return escapeHtml(str);
+            const lower = str.toLowerCase();
+            const q = searchQuery.toLowerCase();
+            let out = '';
+            let i = 0;
+            while (i < str.length) {
+                const idx = lower.indexOf(q, i);
+                if (idx === -1) {
+                    out += escapeHtml(str.slice(i));
+                    break;
+                }
+                out += escapeHtml(str.slice(i, idx));
+                out += '<span class="highlight">' + escapeHtml(str.slice(idx, idx + q.length)) + '</span>';
+                i = idx + q.length;
+            }
+            return out;
+        }
+
+        function getParseErrorMessage(doc) {
+            const pe = doc.querySelector('parsererror');
+            if (!pe) return '';
+            return pe.textContent.replace(/\s+/g, ' ').trim() || 'XML inválido.';
+        }
+
+        function parseXmlString(raw) {
+            const parser = new DOMParser();
+            return parser.parseFromString(raw, 'application/xml');
+        }
+
+        function getStatusBadge(isValid, errorMsg = '') {
+            if (isValid) {
+                return `<div class="bg-emerald-500 text-white px-3 py-1 rounded-lg shadow text-xs font-bold flex items-center gap-1"><i class="ri-check-line"></i> XML válido</div>`;
+            }
+            return `<div class="bg-rose-500 text-white px-3 py-2 rounded-lg shadow text-xs font-bold max-w-full flex flex-col gap-1">
+                <div class="flex items-center gap-1"><i class="ri-error-warning-line"></i> XML inválido</div>
+                <div class="font-normal opacity-95 text-[11px] leading-snug break-words" title="${escapeAttr(errorMsg)}">${escapeHtml(errorMsg)}</div>
+            </div>`;
+        }
+
+        function validateRealtime() {
+            const raw = document.getElementById('xmlInput').value;
+            const badge = document.getElementById('statusBadge');
+            const tree = document.getElementById('treeView');
+
+            if (!raw.trim()) {
+                badge.innerHTML = '';
+                tree.innerHTML = '<div class="text-slate-400 italic text-center mt-12 px-4">O XML válido aparecerá aqui em forma de árvore.</div>';
+                parsedDoc = null;
+                return;
+            }
+
+            const doc = parseXmlString(raw);
+            const errText = getParseErrorMessage(doc);
+
+            if (errText) {
+                parsedDoc = null;
+                badge.innerHTML = getStatusBadge(false, errText);
+                tree.innerHTML = `<div class="text-rose-700 bg-rose-50 p-4 rounded-xl border border-rose-100 m-2 text-xs font-medium whitespace-pre-wrap">${escapeHtml(errText)}</div>`;
+                return;
+            }
+
+            parsedDoc = doc;
+            badge.innerHTML = getStatusBadge(true);
+            renderTree();
+        }
+
+        function prettyPrintElement(el, level) {
+            const pad = '  '.repeat(level);
+            let open = pad + '<' + el.tagName;
+            for (let i = 0; i < el.attributes.length; i++) {
+                const a = el.attributes[i];
+                open += ' ' + a.name + '="' + escapeAttr(a.value) + '"';
+            }
+
+            const childNodes = [...el.childNodes];
+            const nonEmpty = childNodes.filter(n =>
+                n.nodeType !== Node.TEXT_NODE || n.textContent.trim() !== ''
+            );
+
+            if (nonEmpty.length === 0) {
+                return open + '/>\n';
+            }
+
+            open += '>\n';
+            let body = '';
+            for (const n of el.childNodes) {
+                body += prettyPrintNode(n, level + 1);
+            }
+            return open + body + pad + '</' + el.tagName + '>\n';
+        }
+
+        function prettyPrintNode(node, level) {
+            const pad = '  '.repeat(level);
+            if (node.nodeType === Node.TEXT_NODE) {
+                const t = node.textContent;
+                if (!t.trim()) return '';
+                return pad + escapeXmlText(t.trim()) + '\n';
+            }
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                return prettyPrintElement(node, level);
+            }
+            if (node.nodeType === Node.COMMENT_NODE) {
+                return pad + '<!--' + node.textContent.replace(/-->/g, '') + '-->\n';
+            }
+            if (node.nodeType === Node.CDATA_SECTION_NODE) {
+                return pad + '<![CDATA[' + node.textContent + ']]>\n';
+            }
+            return '';
+        }
+
+        function formatXml() {
+            const ta = document.getElementById('xmlInput');
+            const raw = ta.value.trim();
+            if (!raw) return;
+            const doc = parseXmlString(raw);
+            if (getParseErrorMessage(doc)) {
+                validateRealtime();
+                return;
+            }
+            const root = doc.documentElement;
+            if (!root) return;
+            let out = '';
+            const xmlDeclMatch = raw.match(/^<\?xml[\s\S]*?\?>/);
+            if (xmlDeclMatch) out += xmlDeclMatch[0].trim() + '\n';
+            out += prettyPrintElement(root, 0);
+            ta.value = out.trimEnd() + '\n';
+            validateRealtime();
+        }
+
+        function minifyXml() {
+            const ta = document.getElementById('xmlInput');
+            const raw = ta.value.trim();
+            if (!raw) return;
+            const doc = parseXmlString(raw);
+            if (getParseErrorMessage(doc)) {
+                validateRealtime();
+                return;
+            }
+            const ser = new XMLSerializer();
+            ta.value = ser.serializeToString(doc.documentElement);
+            validateRealtime();
+        }
+
+        function clearAll() {
+            document.getElementById('xmlInput').value = '';
+            document.getElementById('inpSearch').value = '';
+            searchQuery = '';
+            validateRealtime();
+        }
+
+        function doSearch() {
+            searchQuery = document.getElementById('inpSearch').value;
+            if (parsedDoc) renderTree();
+        }
+
+        function attrsHtml(el) {
+            const parts = [];
+            for (let i = 0; i < el.attributes.length; i++) {
+                const a = el.attributes[i];
+                parts.push(` <span class="xml-attr-name">${highlight(a.name)}</span>=<span class="text-slate-400">"</span><span class="xml-attr-val">${highlight(a.value)}</span><span class="text-slate-400">"</span>`);
+            }
+            return parts.join('');
+        }
+
+        function renderXmlNode(node) {
+            const wrap = document.createElement('div');
+
+            if (node.nodeType === Node.TEXT_NODE) {
+                const t = node.textContent;
+                if (!t.trim()) return null;
+                const line = document.createElement('div');
+                line.className = 'py-0.5 text-[13px] xml-text pl-1';
+                line.innerHTML = '<span class="text-slate-400">&lt;#text&gt;</span> ' + highlight(t.trim());
+                wrap.appendChild(line);
+                return wrap;
+            }
+
+            if (node.nodeType === Node.CDATA_SECTION_NODE) {
+                const line = document.createElement('div');
+                line.className = 'py-0.5 xml-cdata pl-1';
+                line.innerHTML = '<span class="text-slate-500">&lt;![CDATA[</span>' + highlight(node.textContent) + '<span class="text-slate-500">]]&gt;</span>';
+                wrap.appendChild(line);
+                return wrap;
+            }
+
+            if (node.nodeType === Node.COMMENT_NODE) {
+                const line = document.createElement('div');
+                line.className = 'py-0.5 xml-comment pl-1 text-[13px]';
+                line.innerHTML = '<span class="text-slate-400">&lt;!--</span> ' + highlight(node.textContent.trim()) + ' <span class="text-slate-400">--&gt;</span>';
+                wrap.appendChild(line);
+                return wrap;
+            }
+
+            if (node.nodeType !== Node.ELEMENT_NODE) return null;
+
+            const el = node;
+            const meaningfulChildren = [...el.childNodes].filter(n => {
+                if (n.nodeType === Node.TEXT_NODE) return n.textContent.trim() !== '';
+                return n.nodeType === Node.ELEMENT_NODE || n.nodeType === Node.CDATA_SECTION_NODE || n.nodeType === Node.COMMENT_NODE;
+            });
+
+            const header = document.createElement('div');
+            header.className = 'flex items-start gap-1 py-0.5 flex-wrap';
+
+            if (meaningfulChildren.length === 0) {
+                header.innerHTML =
+                    `<span class="text-emerald-600/80">&lt;</span><span class="xml-tag">${highlight(el.tagName)}</span>${attrsHtml(el)}<span class="text-emerald-600/80"> /&gt;</span>`;
+                wrap.appendChild(header);
+                return wrap;
+            }
+
+            const icon = document.createElement('i');
+            icon.className = 'ri-arrow-down-s-fill toggle-btn text-emerald-500 text-xs mt-0.5';
+
+            const openTag = document.createElement('span');
+            openTag.innerHTML =
+                `<span class="text-emerald-600/80">&lt;</span><span class="xml-tag">${highlight(el.tagName)}</span>${attrsHtml(el)}<span class="text-emerald-600/80">&gt;</span>`;
+
+            header.appendChild(icon);
+            header.appendChild(openTag);
+            wrap.appendChild(header);
+
+            const childrenBox = document.createElement('div');
+            childrenBox.className = 'tree-node mt-0.5';
+
+            el.childNodes.forEach(child => {
+                const sub = renderXmlNode(child);
+                if (sub) childrenBox.appendChild(sub);
+            });
+
+            icon.onclick = () => {
+                icon.classList.toggle('collapsed');
+                childrenBox.style.display = childrenBox.style.display === 'none' ? 'block' : 'none';
+            };
+
+            const closeLine = document.createElement('div');
+            closeLine.className = 'py-0.5 pl-5';
+            closeLine.innerHTML =
+                `<span class="text-emerald-600/80">&lt;/</span><span class="xml-tag">${highlight(el.tagName)}</span><span class="text-emerald-600/80">&gt;</span>`;
+
+            wrap.appendChild(childrenBox);
+            wrap.appendChild(closeLine);
+            return wrap;
+        }
+
+        function renderTree() {
+            const tree = document.getElementById('treeView');
+            tree.innerHTML = '';
+            if (!parsedDoc || !parsedDoc.documentElement) return;
+
+            const frag = document.createDocumentFragment();
+            const docLabel = document.createElement('div');
+            docLabel.className = 'text-[11px] uppercase tracking-wide text-slate-400 font-bold mb-2 flex items-center gap-2';
+            docLabel.innerHTML = '<i class="ri-file-code-line"></i> Documento';
+            frag.appendChild(docLabel);
+
+            const rootWrap = renderXmlNode(parsedDoc.documentElement);
+            if (rootWrap) frag.appendChild(rootWrap);
+
+            tree.appendChild(frag);
+        }
+
+        // Drag & drop + arquivo
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        function loadFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                document.getElementById('xmlInput').value = String(reader.result || '');
+                validateRealtime();
+            };
+            reader.readAsText(file);
+        }
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            loadFile(f);
+            e.target.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach(ev => {
+            dropZone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('drag-active');
+            });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+            dropZone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('drag-active');
+            });
+        });
+        dropZone.addEventListener('drop', (e) => {
+            const f = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) loadFile(f);
+        });
+    </script>
+</body>
+</html>
