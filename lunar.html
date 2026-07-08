@@ -1,282 +1,1544 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador de Fases da Lua</title>
+    <meta name="description" content="Calendário Lunar profissional — informações astronômicas precisas sobre a Lua baseadas na sua localização">
+    <title>Calendário Lunar — Astronomia & Observação</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <style>
+        /* ============================================
+           CALENDÁRIO LUNAR — FOLHA DE ESTILO
+           Tema: Céu Noturno Profundo
+           ============================================ */
+
         :root {
-            --bg-color: #05070a;
-            --card-bg: #1a1d23;
-            --text-color: #e0e0e0;
-            --accent-color: #f0e68c;
+            --azul-profundo: #0a0e27;
+            --azul-noite: #050810;
+            --azul-estrelado: #1a2342;
+            --azul-medio: #141b3a;
+            --azul-suave: #2a3458;
+            --dourado: #f0c75e;
+            --dourado-escuro: #d4a942;
+            --dourado-suave: rgba(240, 199, 94, 0.15);
+            --prata: #c5cad4;
+            --prata-suave: rgba(197, 202, 212, 0.1);
+            --branco: #ffffff;
+            --azul-claro: #6b8cc7;
+            --texto-primario: #e8eaf0;
+            --texto-secundario: #8a92a8;
+            --texto-terciario: #5a6278;
+            --vidro-bg: rgba(20, 27, 58, 0.35);
+            --vidro-bg-hover: rgba(30, 40, 80, 0.45);
+            --vidro-border: rgba(255, 255, 255, 0.08);
+            --vidro-border-hover: rgba(240, 199, 94, 0.3);
+            --sombra-suave: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --sombra-media: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --sombra-forte: 0 16px 48px rgba(0, 0, 0, 0.5);
+            --sombra-dourada: 0 0 40px rgba(240, 199, 94, 0.15);
+            --fonte-titulo: 'Cormorant Garamond', serif;
+            --fonte-corpo: 'Inter', sans-serif;
+            --transicao-rapida: 0.2s ease;
+            --transicao-media: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --transicao-lenta: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            --raio-pequeno: 12px;
+            --raio-medio: 16px;
+            --raio-grande: 24px;
+            --raio-completo: 9999px;
+        }
+
+        *, *::before, *::after {
+            margin: 0; padding: 0; box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 800px;
-            width: 100%;
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            text-align: center;
-        }
-
-        h1 {
-            color: var(--accent-color);
-            margin-bottom: 10px;
-        }
-
-        /* Estilo da Lua Atualizado - Via SVG Perfeito */
-        .moon-container {
+            font-family: var(--fonte-corpo);
+            background: var(--azul-noite);
+            color: var(--texto-primario);
+            min-height: 100vh;
+            overflow-x: hidden;
             position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 30px auto;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(26, 35, 66, 0.6) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(42, 52, 88, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(10, 14, 39, 0.8) 0%, var(--azul-noite) 100%);
+            z-index: -2;
+        }
+
+        /* Tela de Carregamento */
+        .tela-carregamento {
+            position: fixed; inset: 0;
+            background: var(--azul-noite);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .tela-carregamento.oculta { opacity: 0; visibility: hidden; }
+        .carregamento-lua { position: relative; width: 80px; height: 80px; margin-bottom: 24px; }
+        .lua-orbita {
+            position: absolute; inset: 0;
+            border: 2px solid transparent;
+            border-top-color: var(--dourado);
             border-radius: 50%;
-            box-shadow: 0 0 50px rgba(240, 230, 140, 0.25);
-            background: transparent;
+            animation: girar 1.5s linear infinite;
         }
-
-        .moon-svg {
-            width: 100%;
-            height: 100%;
+        .lua-nucleo {
+            position: absolute; inset: 15px;
+            background: radial-gradient(circle at 35% 35%, var(--prata), var(--azul-estrelado));
             border-radius: 50%;
-            transform: rotate(-15deg); /* Leve inclinação natural */
-            transition: all 0.5s ease-in-out;
+            box-shadow: 0 0 20px rgba(240, 199, 94, 0.3);
+            animation: pulsar 2s ease-in-out infinite;
+        }
+        .carregamento-texto {
+            font-family: var(--fonte-titulo);
+            font-size: 1.2rem;
+            color: var(--texto-secundario);
+            letter-spacing: 2px;
+            animation: pulsar-texto 2s ease-in-out infinite;
+        }
+        @keyframes girar { to { transform: rotate(360deg); } }
+        @keyframes pulsar { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.9); opacity: 0.7; } }
+        @keyframes pulsar-texto { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+        /* Céu Estrelado */
+        .ceu-estrelado { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .estrela {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: piscar var(--duracao, 3s) ease-in-out infinite;
+            animation-delay: var(--atraso, 0s);
+        }
+        @keyframes piscar { 0%, 100% { opacity: var(--opacidade-max, 1); transform: scale(1); } 50% { opacity: 0.2; transform: scale(0.8); } }
+        .nebulosa { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15; animation: flutuar-nebulosa 20s ease-in-out infinite; }
+        .nebulosa-1 { width: 500px; height: 500px; background: radial-gradient(circle, var(--azul-claro), transparent); top: -100px; right: -100px; }
+        .nebulosa-2 { width: 400px; height: 400px; background: radial-gradient(circle, var(--dourado), transparent); bottom: -100px; left: -100px; animation-delay: -10s; }
+        @keyframes flutuar-nebulosa { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, -30px); } }
+
+        /* Glassmorphism */
+        .glass {
+            background: var(--vidro-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--vidro-border);
+            box-shadow: var(--sombra-suave);
         }
 
-        /* Interface */
-        .controls {
-            margin: 20px 0;
+        /* Cabeçalho */
+        .cabecalho {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(5, 8, 16, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--vidro-border);
+            transition: var(--transicao-media);
+        }
+        .cabecalho-conteudo { max-width: 1400px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .cabecalho-esquerda { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .back-devlib {
+            display: inline-flex; align-items: center; gap: 4px;
+            text-decoration: none; color: var(--texto-secundario);
+            font-size: 0.8rem; font-weight: 500; padding: 6px 12px;
+            border: 1px solid var(--vidro-border); border-radius: var(--raio-completo);
+            background: var(--vidro-bg); transition: border-color var(--transicao-rapida), color var(--transicao-rapida);
+            flex-shrink: 0;
+        }
+        .back-devlib:hover { border-color: var(--dourado); color: var(--dourado); }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icone { width: 36px; height: 36px; filter: drop-shadow(0 0 8px rgba(240, 199, 94, 0.3)); animation: flutuar-logo 6s ease-in-out infinite; }
+        @keyframes flutuar-logo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        .logo-texto { font-family: var(--fonte-titulo); font-size: 1.6rem; font-weight: 600; color: var(--texto-primario); letter-spacing: 0.5px; }
+        .logo-destaque { color: var(--dourado); margin-left: 6px; }
+        .navegacao { display: flex; gap: 8px; }
+        .botao-nav { display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: transparent; border: 1px solid transparent; border-radius: var(--raio-completo); color: var(--texto-secundario); font-family: var(--fonte-corpo); font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: var(--transicao-rapida); }
+        .botao-nav:hover { background: var(--vidro-bg); border-color: var(--vidro-border); color: var(--dourado); }
+        .botao-nav svg { transition: var(--transicao-rapida); }
+        .botao-nav:hover svg { transform: scale(1.1); }
+
+        /* Main */
+        .principal { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+
+        /* Seção Hero */
+        .secao-hero { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; padding: 48px 0 32px; min-height: 70vh; }
+        .hero-info-local { display: flex; flex-direction: column; gap: 16px; }
+        .local-card { display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-radius: var(--raio-medio); transition: var(--transicao-media); }
+        .local-card:hover { border-color: var(--vidro-border-hover); box-shadow: var(--sombra-dourada); }
+        .local-icone { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--dourado-suave); border-radius: var(--raio-pequeno); color: var(--dourado); flex-shrink: 0; }
+        .local-detalhes { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .local-cidade { font-size: 1.1rem; font-weight: 600; color: var(--texto-primario); }
+        .local-coords { font-size: 0.8rem; color: var(--texto-secundario); font-variant-numeric: tabular-nums; }
+        .botao-icone { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: transparent; border: 1px solid var(--vidro-border); border-radius: var(--raio-completo); color: var(--texto-secundario); cursor: pointer; transition: var(--transicao-rapida); }
+        .botao-icone:hover { background: var(--dourado-suave); border-color: var(--dourado); color: var(--dourado); transform: rotate(180deg); }
+        .data-hora-card { display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; border-radius: var(--raio-medio); }
+        .data-atual { font-size: 1.1rem; font-weight: 600; color: var(--texto-primario); }
+        .hora-atual { font-size: 2rem; font-weight: 300; color: var(--dourado); font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+
+        /* Lua Visualização */
+        .hero-lua { position: relative; display: flex; align-items: center; justify-content: center; width: 340px; height: 340px; }
+        .lua-brilho { position: absolute; inset: -40px; background: radial-gradient(circle, rgba(240, 199, 94, 0.1) 0%, transparent 60%); border-radius: 50%; animation: brilho-pulsar 4s ease-in-out infinite; }
+        @keyframes brilho-pulsar { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+        .lua-orbita-animacao { position: relative; width: 100%; height: 100%; animation: flutuar-lua 8s ease-in-out infinite; }
+        @keyframes flutuar-lua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .lua-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 30px rgba(240, 199, 94, 0.15)); }
+
+        /* Hero Info Fase */
+        .hero-info-fase { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+        .fase-etiqueta { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 3px; color: var(--texto-secundario); font-weight: 500; }
+        .fase-nome { font-family: var(--fonte-titulo); font-size: 3rem; font-weight: 600; line-height: 1.1; background: linear-gradient(135deg, var(--branco) 0%, var(--dourado) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .iluminacao-barra { width: 100%; max-width: 280px; height: 6px; background: var(--prata-suave); border-radius: var(--raio-completo); overflow: hidden; margin-top: 8px; }
+        .iluminacao-preenchimento { height: 100%; background: linear-gradient(90deg, var(--dourado-escuro), var(--dourado)); border-radius: var(--raio-completo); transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 10px rgba(240, 199, 94, 0.5); }
+        .iluminacao-info { display: flex; align-items: baseline; gap: 12px; }
+        .iluminacao-rotulo { font-size: 0.9rem; color: var(--texto-secundario); }
+        .iluminacao-valor { font-size: 1.8rem; font-weight: 600; color: var(--dourado); font-variant-numeric: tabular-nums; }
+
+        /* Seletor de Data */
+        .secao-data { padding: 24px 0; }
+        .seletor-data { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 16px 24px; border-radius: var(--raio-medio); }
+        .botao-nav-data { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: var(--vidro-bg); border: 1px solid var(--vidro-border); border-radius: var(--raio-pequeno); color: var(--texto-primario); cursor: pointer; transition: var(--transicao-rapida); }
+        .botao-nav-data:hover { background: var(--dourado-suave); border-color: var(--dourado); color: var(--dourado); transform: scale(1.05); }
+        .data-selecionada-container { display: flex; align-items: center; gap: 12px; }
+        .seletor-data-input { padding: 12px 20px; background: var(--vidro-bg); border: 1px solid var(--vidro-border); border-radius: var(--raio-pequeno); color: var(--texto-primario); font-family: var(--fonte-corpo); font-size: 1rem; cursor: pointer; transition: var(--transicao-rapida); color-scheme: dark; }
+        .seletor-data-input:hover, .seletor-data-input:focus { border-color: var(--dourado); outline: none; }
+        .botao-hoje { padding: 12px 24px; background: var(--dourado-suave); border: 1px solid var(--dourado); border-radius: var(--raio-pequeno); color: var(--dourado); font-family: var(--fonte-corpo); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: var(--transicao-rapida); }
+        .botao-hoje:hover { background: var(--dourado); color: var(--azul-noite); }
+
+        /* Títulos de Seção */
+        .titulo-secao { font-family: var(--fonte-titulo); font-size: 2rem; font-weight: 600; color: var(--texto-primario); margin-bottom: 8px; }
+        .subtitulo-secao { font-size: 0.95rem; color: var(--texto-secundario); margin-bottom: 32px; }
+
+        /* Grade de Informações */
+        .secao-info { padding: 48px 0; }
+        .grade-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .card-info { padding: 24px; border-radius: var(--raio-grande); display: flex; flex-direction: column; gap: 12px; transition: var(--transicao-media); position: relative; overflow: hidden; }
+        .card-info::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--dourado), transparent); opacity: 0; transition: var(--transicao-media); }
+        .card-info:hover { transform: translateY(-4px); border-color: var(--vidro-border-hover); box-shadow: var(--sombra-media), var(--sombra-dourada); }
+        .card-info:hover::before { opacity: 1; }
+        .card-icone { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--dourado-suave); border-radius: var(--raio-pequeno); color: var(--dourado); margin-bottom: 4px; }
+        .card-rotulo { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-secundario); font-weight: 500; }
+        .card-valor { font-size: 2rem; font-weight: 600; color: var(--texto-primario); line-height: 1; font-variant-numeric: tabular-nums; }
+        .card-unidade { font-size: 0.85rem; color: var(--texto-terciario); }
+        .card-amplo { grid-column: span 2; }
+        .card-cabecalho { display: flex; align-items: center; gap: 12px; }
+        .card-conteudo-duplo { display: flex; align-items: center; gap: 24px; margin-top: 8px; }
+        .sub-info { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .sub-rotulo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-secundario); }
+        .sub-valor { font-size: 1.4rem; font-weight: 600; color: var(--texto-primario); font-variant-numeric: tabular-nums; }
+        .separador-vertical { width: 1px; height: 40px; background: var(--vidro-border); }
+
+        /* Lista de próximas fases */
+        .lista-proximas-fases { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+        .item-proxima-fase { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--vidro-border); }
+        .item-proxima-fase:last-child { border-bottom: none; }
+        .item-proxima-fase-info { display: flex; align-items: center; gap: 12px; }
+        .item-proxima-fase-icone { width: 28px; height: 28px; }
+        .item-proxima-fase-nome { font-size: 0.95rem; color: var(--texto-primario); font-weight: 500; }
+        .item-proxima-fase-data { font-size: 0.85rem; color: var(--texto-secundario); font-variant-numeric: tabular-nums; }
+        .item-proxima-fase-dias { font-size: 0.85rem; color: var(--dourado); font-weight: 600; text-align: right; }
+
+        /* Calendário Mensal */
+        .secao-calendario { padding: 48px 0; }
+        .calendario-cabecalho { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+        .calendario-navegacao { display: flex; align-items: center; gap: 16px; }
+        .calendario-mes-ano { font-family: var(--fonte-titulo); font-size: 1.5rem; font-weight: 600; color: var(--texto-primario); min-width: 200px; text-align: center; }
+        .calendario-grade { background: var(--vidro-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--vidro-border); border-radius: var(--raio-grande); padding: 24px; box-shadow: var(--sombra-suave); }
+        .calendario-dias-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 16px; }
+        .calendario-dias-semana span { text-align: center; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-secundario); padding: 8px 0; }
+        .calendario-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+        .dia-calendario { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(20, 27, 58, 0.3); border: 1px solid transparent; border-radius: var(--raio-pequeno); cursor: pointer; transition: var(--transicao-rapida); position: relative; padding: 8px 4px; }
+        .dia-calendario:hover { background: var(--vidro-bg-hover); border-color: var(--dourado); transform: scale(1.05); z-index: 1; }
+        .dia-calendario.vazio { background: transparent; cursor: default; }
+        .dia-calendario.vazio:hover { transform: none; border-color: transparent; }
+        .dia-calendario.hoje { border-color: var(--dourado); background: var(--dourado-suave); }
+        .dia-calendario.selecionado { background: var(--dourado); color: var(--azul-noite); }
+        .dia-calendario.selecionado .dia-numero { color: var(--azul-noite); }
+        .dia-numero { font-size: 0.95rem; font-weight: 600; color: var(--texto-primario); font-variant-numeric: tabular-nums; }
+        .dia-icone-fase { width: 24px; height: 24px; }
+        .dia-iluminacao { font-size: 0.65rem; color: var(--texto-secundario); font-variant-numeric: tabular-nums; }
+        .dia-calendario.selecionado .dia-iluminacao { color: var(--azul-noite); }
+        .calendario-legenda { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 24px; padding: 16px; }
+        .legenda-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--texto-secundario); }
+        .legenda-icone { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--vidro-border); }
+        .legenda-icone.lua-nova { background: #1a1f3a; }
+        .legenda-icone.lua-crescente { background: linear-gradient(90deg, #1a1f3a 50%, #d8d0b8 50%); }
+        .legenda-icone.lua-quarto-crescente { background: linear-gradient(90deg, #1a1f3a 50%, #d8d0b8 50%); }
+        .legenda-icone.lua-cheia { background: #d8d0b8; }
+        .legenda-icone.lua-quarto-minguante { background: linear-gradient(90deg, #d8d0b8 50%, #1a1f3a 50%); }
+        .legenda-icone.lua-minguante { background: linear-gradient(90deg, #d8d0b8 50%, #1a1f3a 50%); }
+
+        /* Fases Info */
+        .secao-fases-info { padding: 48px 0; }
+        .grade-fases-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .card-fase-info { padding: 32px; border-radius: var(--raio-grande); transition: var(--transicao-media); cursor: pointer; }
+        .card-fase-info:hover { transform: translateY(-4px); border-color: var(--vidro-border-hover); box-shadow: var(--sombra-media); }
+        .card-fase-icone { width: 64px; height: 64px; margin-bottom: 20px; }
+        .card-fase-nome { font-family: var(--fonte-titulo); font-size: 1.6rem; font-weight: 600; color: var(--texto-primario); margin-bottom: 12px; }
+        .card-fase-descricao { font-size: 0.95rem; line-height: 1.6; color: var(--texto-secundario); margin-bottom: 16px; }
+        .card-fase-curiosidade { padding: 12px 16px; background: var(--dourado-suave); border-left: 3px solid var(--dourado); border-radius: var(--raio-pequeno); font-size: 0.85rem; color: var(--texto-primario); line-height: 1.5; }
+        .card-fase-curiosidade strong { color: var(--dourado); }
+
+        /* Favoritos */
+        .secao-favoritos { padding: 48px 0; }
+        .grade-favoritos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .favorito-vazio { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px; color: var(--texto-terciario); text-align: center; }
+        .favorito-vazio svg { opacity: 0.3; }
+        .favorito-dica { font-size: 0.85rem; color: var(--texto-terciario); }
+        .card-favorito { padding: 24px; border-radius: var(--raio-grande); transition: var(--transicao-media); position: relative; }
+        .card-favorito:hover { transform: translateY(-4px); border-color: var(--vidro-border-hover); box-shadow: var(--sombra-media); }
+        .favorito-cabecalho { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+        .favorito-icone-fase { width: 48px; height: 48px; }
+        .favorito-data { flex: 1; }
+        .favorito-data-texto { font-size: 1.1rem; font-weight: 600; color: var(--texto-primario); }
+        .favorito-fase-nome { font-size: 0.85rem; color: var(--dourado); }
+        .favorito-nota { font-size: 0.9rem; color: var(--texto-secundario); line-height: 1.5; margin-bottom: 16px; padding: 12px; background: rgba(20, 27, 58, 0.3); border-radius: var(--raio-pequeno); }
+        .favorito-acoes { display: flex; gap: 8px; }
+        .botao-favorito-acao { padding: 8px 16px; background: transparent; border: 1px solid var(--vidro-border); border-radius: var(--raio-pequeno); color: var(--texto-secundario); font-size: 0.85rem; cursor: pointer; transition: var(--transicao-rapida); }
+        .botao-favorito-acao:hover { border-color: var(--dourado); color: var(--dourado); }
+        .botao-favorito-acao.excluir:hover { border-color: #e85d5d; color: #e85d5d; }
+
+        /* Botões */
+        .botao-primario { padding: 12px 28px; background: var(--dourado); border: none; border-radius: var(--raio-pequeno); color: var(--azul-noite); font-family: var(--fonte-corpo); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: var(--transicao-rapida); }
+        .botao-primario:hover { background: var(--dourado-escuro); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(240, 199, 94, 0.3); }
+        .botao-secundario { padding: 12px 28px; background: transparent; border: 1px solid var(--vidro-border); border-radius: var(--raio-pequeno); color: var(--texto-secundario); font-family: var(--fonte-corpo); font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: var(--transicao-rapida); width: 100%; }
+        .botao-secundario:hover { border-color: var(--dourado); color: var(--dourado); }
+
+        /* Modal */
+        .modal { position: fixed; inset: 0; background: rgba(5, 8, 16, 0.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: var(--transicao-media); padding: 24px; }
+        .modal.ativo { opacity: 1; visibility: visible; }
+        .modal-conteudo { width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; border-radius: var(--raio-grande); padding: 32px; transform: scale(0.9) translateY(20px); transition: var(--transicao-media); }
+        .modal.ativo .modal-conteudo { transform: scale(1) translateY(0); }
+        .modal-cabecalho { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+        .modal-cabecalho h3 { font-family: var(--fonte-titulo); font-size: 1.6rem; font-weight: 600; color: var(--texto-primario); }
+        .modal-fechar { width: 36px; height: 36px; background: transparent; border: 1px solid var(--vidro-border); border-radius: var(--raio-completo); color: var(--texto-secundario); font-size: 1.5rem; cursor: pointer; transition: var(--transicao-rapida); display: flex; align-items: center; justify-content: center; line-height: 1; }
+        .modal-fechar:hover { background: rgba(232, 93, 93, 0.15); border-color: #e85d5d; color: #e85d5d; }
+
+        /* Formulários */
+        .input-texto, .input-selecao { padding: 12px 16px; background: rgba(20, 27, 58, 0.5); border: 1px solid var(--vidro-border); border-radius: var(--raio-pequeno); color: var(--texto-primario); font-family: var(--fonte-corpo); font-size: 0.95rem; transition: var(--transicao-rapida); width: 100%; }
+        .input-texto:focus, .input-selecao:focus { border-color: var(--dourado); outline: none; box-shadow: 0 0 0 3px rgba(240, 199, 94, 0.1); }
+        .campo-busca { display: flex; gap: 8px; margin-bottom: 16px; }
+        .resultados-busca { max-height: 300px; overflow-y: auto; margin-bottom: 16px; }
+        .resultado-info { padding: 16px; text-align: center; color: var(--texto-secundario); font-size: 0.9rem; }
+        .resultado-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--raio-pequeno); cursor: pointer; transition: var(--transicao-rapida); }
+        .resultado-item:hover { background: var(--vidro-bg-hover); }
+        .resultado-item-icone { color: var(--dourado); }
+        .resultado-item-info { flex: 1; }
+        .resultado-item-nome { font-size: 0.95rem; color: var(--texto-primario); font-weight: 500; }
+        .resultado-item-detalhes { font-size: 0.8rem; color: var(--texto-secundario); }
+        .separador-ou { display: flex; align-items: center; gap: 16px; margin: 16px 0; color: var(--texto-terciario); font-size: 0.85rem; }
+        .separador-ou::before, .separador-ou::after { content: ''; flex: 1; height: 1px; background: var(--vidro-border); }
+        .campo-coords { display: flex; gap: 8px; flex-wrap: wrap; }
+        .campo-coords .input-texto { flex: 1; min-width: 120px; }
+
+        /* Configurações */
+        .config-grupo { margin-bottom: 20px; }
+        .config-rotulo { display: block; font-size: 0.9rem; color: var(--texto-secundario); margin-bottom: 8px; font-weight: 500; }
+        .toggle { position: relative; display: inline-block; width: 48px; height: 26px; cursor: pointer; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle-deslizador { position: absolute; inset: 0; background: var(--azul-suave); border-radius: var(--raio-completo); transition: var(--transicao-rapida); }
+        .toggle-deslizador::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; bottom: 3px; background: var(--texto-primario); border-radius: 50%; transition: var(--transicao-rapida); }
+        .toggle input:checked + .toggle-deslizador { background: var(--dourado); }
+        .toggle input:checked + .toggle-deslizador::before { transform: translateX(22px); background: var(--azul-noite); }
+        .lista-favoritos-modal { display: flex; flex-direction: column; gap: 12px; }
+        .favorito-modal-item { display: flex; align-items: center; gap: 16px; padding: 16px; background: rgba(20, 27, 58, 0.3); border-radius: var(--raio-pequeno); border: 1px solid var(--vidro-border); transition: var(--transicao-rapida); cursor: pointer; }
+        .favorito-modal-item:hover { border-color: var(--dourado); }
+
+        /* Toast */
+        .toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(100px); padding: 16px 32px; background: var(--vidro-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--dourado); border-radius: var(--raio-medio); color: var(--texto-primario); font-size: 0.95rem; font-weight: 500; box-shadow: var(--sombra-media); z-index: 2000; opacity: 0; transition: var(--transicao-media); pointer-events: none; }
+        .toast.mostrar { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* Rodapé */
+        .rodape { text-align: center; padding: 48px 32px; border-top: 1px solid var(--vidro-border); margin-top: 48px; }
+        .rodape p { font-size: 0.85rem; color: var(--texto-secundario); margin-bottom: 4px; }
+        .rodape-info { font-size: 0.8rem !important; color: var(--texto-terciario) !important; }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            .secao-hero { grid-template-columns: 1fr; text-align: center; gap: 32px; padding: 32px 0; }
+            .hero-info-local, .hero-info-fase { align-items: center; }
+            .hero-lua { width: 280px; height: 280px; order: -1; }
+            .card-amplo { grid-column: span 1; }
+            .fase-nome { font-size: 2.4rem; }
+        }
+        @media (max-width: 768px) {
+            .principal { padding: 0 20px; }
+            .cabecalho-conteudo { padding: 12px 20px; }
+            .logo-texto { font-size: 1.3rem; }
+            .botao-nav span { display: none; }
+            .botao-nav { padding: 10px; }
+            .navegacao { gap: 4px; }
+            .hero-lua { width: 240px; height: 240px; }
+            .fase-nome { font-size: 2rem; }
+            .titulo-secao { font-size: 1.5rem; }
+            .grade-info { grid-template-columns: 1fr 1fr; }
+            .card-info { padding: 16px; }
+            .card-valor { font-size: 1.5rem; }
+            .card-conteudo-duplo { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .separador-vertical { width: 100%; height: 1px; }
+            .calendario-dias-semana span { font-size: 0.7rem; }
+            .dia-calendario { padding: 4px 2px; }
+            .dia-numero { font-size: 0.8rem; }
+            .dia-icone-fase { width: 18px; height: 18px; }
+            .dia-iluminacao { font-size: 0.55rem; }
+            .data-hora-card .hora-atual { font-size: 1.6rem; }
+            .seletor-data { flex-wrap: wrap; }
+            .calendario-legenda { gap: 12px; }
+            .legenda-item { font-size: 0.75rem; }
+        }
+        @media (max-width: 480px) {
+            .grade-info { grid-template-columns: 1fr; }
+            .hero-lua { width: 200px; height: 200px; }
+            .fase-nome { font-size: 1.6rem; }
+            .modal-conteudo { padding: 20px; }
+            .calendario-dias-semana span { font-size: 0.65rem; }
+            .dia-icone-fase { width: 16px; height: 16px; }
         }
 
-        input[type="date"] {
-            background: #333;
-            border: 1px solid var(--accent-color);
-            color: white;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 1rem;
-            outline: none;
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
         }
 
-        .info-panel {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-        }
-
-        .phase-name {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--accent-color);
-            margin: 10px 0;
-        }
-
-        /* Explicação */
-        .explanation {
-            margin-top: 40px;
-            text-align: left;
-            line-height: 1.6;
-            border-top: 1px solid #444;
-            padding-top: 20px;
-        }
-
-        .explanation h2 {
-            color: var(--accent-color);
-        }
-
-        .phase-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-
-        .phase-item {
-            background: #252a33;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 600px) {
-            .info-panel {
-                grid-template-columns: 1fr;
-            }
-        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--azul-noite); }
+        ::-webkit-scrollbar-thumb { background: var(--azul-suave); border-radius: var(--raio-completo); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--dourado); }
+        ::selection { background: var(--dourado); color: var(--azul-noite); }
     </style>
 </head>
-
 <body>
-    <!-- BOTÃO DEVLIB UNIVERSAL (Adicionado compulsoriamente pela arquitetura) -->
-    <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
-        position: fixed; top: 16px; left: 16px; z-index: 99999;
-        display: inline-flex; align-items: center; gap: 8px;
-        background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.15);
-        color: #f8fafc; padding: 8px 16px; border-radius: 99px;
-        font-family: system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; text-decoration: none;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    " onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 18l-6-6 6-6"/>
-        </svg>
-        <span>DevLib</span>
-    </a>
-
-    <div class="container">
-        <h1>Simulador Lunar</h1>
-        <p>Selecione uma data para ver o estado da Lua</p>
-
-        <div class="controls">
-            <input type="date" id="dateInput">
+    <!-- Tela de carregamento elegante -->
+    <div class="tela-carregamento" id="telaCarregamento">
+        <div class="carregamento-lua">
+            <div class="lua-orbita"></div>
+            <div class="lua-nucleo"></div>
         </div>
+        <p class="carregamento-texto">Observando os céus...</p>
+    </div>
 
-        <div class="moon-container">
-            <!-- Representação geométrica exata do terminador usando vetores SVG -->
-            <svg class="moon-svg" id="moonSvg" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="50" fill="#111" />
-                <path id="moonLit" fill="var(--accent-color)" d="" />
-            </svg>
+    <!-- Fundo estrelado animado -->
+    <div class="ceu-estrelado" id="ceuEstrelado">
+        <div class="nebulosa nebulosa-1"></div>
+        <div class="nebulosa nebulosa-2"></div>
+    </div>
+
+    <!-- Cabeçalho -->
+    <header class="cabecalho" id="cabecalho">
+        <div class="cabecalho-conteudo">
+            <div class="cabecalho-esquerda">
+            <a href="/" class="back-devlib" aria-label="Voltar ao DevLib"><span aria-hidden="true">&#9670;</span> DevLib</a>
+            <div class="logo">
+                <svg class="logo-icone" viewBox="0 0 40 40" fill="none">
+                    <circle cx="20" cy="20" r="14" stroke="url(#gradLogo)" stroke-width="2"/>
+                    <path d="M20 6 A14 14 0 0 1 20 34 A10 14 0 0 0 20 6" fill="url(#gradLogoFill)"/>
+                    <defs>
+                        <linearGradient id="gradLogo" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#f0c75e"/>
+                            <stop offset="100%" stop-color="#c5cad4"/>
+                        </linearGradient>
+                        <linearGradient id="gradLogoFill" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#f0c75e" stop-opacity="0.8"/>
+                            <stop offset="100%" stop-color="#c5cad4" stop-opacity="0.3"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo-texto">Calendário<span class="logo-destaque">Lunar</span></span>
+            </div>
+            </div>
+            <nav class="navegacao">
+                <button class="botao-nav" id="btnBusca" aria-label="Buscar localização">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <span>Buscar</span>
+                </button>
+                <button class="botao-nav" id="btnFavoritos" aria-label="Datas favoritas">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.4-6.3-4.6-6.3 4.6 2.3-7.4-6-4.6h7.6z"/>
+                    </svg>
+                    <span>Favoritos</span>
+                </button>
+                <button class="botao-nav" id="btnConfig" aria-label="Configurações">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Config</span>
+                </button>
+            </nav>
         </div>
+    </header>
 
-        <div id="phaseName" class="phase-name">Carregando...</div>
-
-        <div class="info-panel">
-            <div>Iluminação: <span id="illumination">-</span>%</div>
-            <div>Idade da Lua: <span id="moonAge">-</span> dias</div>
-            <div id="distance">Próxima Lua Cheia: <span id="nextFull">-</span></div>
-            <div>Hemisfério: Norte/Sul (Média)</div>
-        </div>
-
-        <div class="explanation">
-            <h2>Como as fases funcionam?</h2>
-            <p>As fases da Lua são causadas pela posição relativa da Terra, do Sol e da Lua. Enquanto a Lua orbita a
-                Terra, diferentes partes da sua face iluminada pelo Sol tornam-se visíveis para nós.</p>
-
-            <div class="phase-grid">
-                <div class="phase-item">
-                    <strong>Nova:</strong> A Lua está entre a Terra e o Sol. A face voltada para nós está no escuro.
+    <main class="principal">
+        <!-- Seção Hero: visualização principal da Lua -->
+        <section class="secao-hero" id="secaoHero">
+            <div class="hero-info-local">
+                <div class="local-card glass">
+                    <div class="local-icone">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                    </div>
+                    <div class="local-detalhes">
+                        <span class="local-cidade" id="localCidade">Detectando localização...</span>
+                        <span class="local-coords" id="localCoords">—</span>
+                    </div>
+                    <button class="botao-icone" id="btnLocalizacao" title="Atualizar localização">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/>
+                            <path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/>
+                        </svg>
+                    </button>
                 </div>
-                <div class="phase-item">
-                    <strong>Crescente:</strong> Uma pequena parte iluminada começa a aparecer no lado direito (no
-                    Hemisfério Sul).
+                <div class="data-hora-card glass">
+                    <span class="data-atual" id="dataAtual">—</span>
+                    <span class="hora-atual" id="horaAtual">—</span>
                 </div>
-                <div class="phase-item">
-                    <strong>Cheia:</strong> A Terra está entre o Sol e a Lua. Vemos toda a face iluminada.
+            </div>
+
+            <div class="hero-lua">
+                <div class="lua-brilho" id="luaBrilho"></div>
+                <div class="lua-orbita-animacao">
+                    <svg class="lua-svg" id="luaSvg" viewBox="0 0 300 300">
+                        <defs>
+                            <radialGradient id="gradLuaSuperficie" cx="35%" cy="35%">
+                                <stop offset="0%" stop-color="#f5f0e0"/>
+                                <stop offset="40%" stop-color="#d8d0b8"/>
+                                <stop offset="70%" stop-color="#a8a088"/>
+                                <stop offset="100%" stop-color="#6a6248"/>
+                            </radialGradient>
+                            <radialGradient id="gradLuaEscura" cx="50%" cy="50%">
+                                <stop offset="0%" stop-color="#1a1f3a"/>
+                                <stop offset="100%" stop-color="#0a0e1f"/>
+                            </radialGradient>
+                            <filter id="filtroTerminador">
+                                <feGaussianBlur stdDeviation="1.5"/>
+                            </filter>
+                            <clipPath id="clipLua">
+                                <circle cx="150" cy="150" r="110"/>
+                            </clipPath>
+                        </defs>
+                        <circle cx="150" cy="150" r="130" fill="none" stroke="rgba(240,199,94,0.08)" stroke-width="40"/>
+                        <circle cx="150" cy="150" r="110" fill="url(#gradLuaEscura)" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                        <g clip-path="url(#clipLua)" opacity="0.15">
+                            <circle cx="120" cy="110" r="12" fill="#000"/>
+                            <circle cx="170" cy="140" r="8" fill="#000"/>
+                            <circle cx="140" cy="180" r="15" fill="#000"/>
+                            <circle cx="185" cy="195" r="6" fill="#000"/>
+                            <circle cx="115" cy="165" r="9" fill="#000"/>
+                            <circle cx="160" cy="100" r="5" fill="#000"/>
+                        </g>
+                        <path id="luaIluminada" d="" fill="url(#gradLuaSuperficie)" filter="url(#filtroTerminador)"/>
+                        <g id="craterasIluminadas" clip-path="url(#clipLua)" opacity="0.25">
+                            <circle cx="120" cy="110" r="12" fill="#5a5040"/>
+                            <circle cx="170" cy="140" r="8" fill="#5a5040"/>
+                            <circle cx="140" cy="180" r="15" fill="#5a5040"/>
+                            <circle cx="185" cy="195" r="6" fill="#5a5040"/>
+                            <circle cx="115" cy="165" r="9" fill="#5a5040"/>
+                            <circle cx="160" cy="100" r="5" fill="#5a5040"/>
+                        </g>
+                    </svg>
                 </div>
-                <div class="phase-item">
-                    <strong>Minguante:</strong> A iluminação diminui gradualmente até desaparecer novamente.
+            </div>
+
+            <div class="hero-info-fase">
+                <span class="fase-etiqueta">Fase Atual</span>
+                <h1 class="fase-nome" id="faseNome">—</h1>
+                <div class="iluminacao-barra">
+                    <div class="iluminacao-preenchimento" id="iluminacaoPreenchimento"></div>
+                </div>
+                <div class="iluminacao-info">
+                    <span class="iluminacao-rotulo">Iluminação</span>
+                    <span class="iluminacao-valor" id="iluminacaoValor">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seletor de data -->
+        <section class="secao-data">
+            <div class="seletor-data glass">
+                <button class="botao-nav-data" id="btnDiaAnterior" title="Dia anterior">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div class="data-selecionada-container">
+                    <input type="date" id="seletorData" class="seletor-data-input">
+                    <button class="botao-hoje" id="btnHoje">Hoje</button>
+                </div>
+                <button class="botao-nav-data" id="btnDiaSeguinte" title="Próximo dia">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Grade de informações detalhadas -->
+        <section class="secao-info">
+            <h2 class="titulo-secao">Informações Astronômicas</h2>
+            <div class="grade-info">
+                <div class="card-info glass" data-categoria="idade">
+                    <div class="card-icone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                    <span class="card-rotulo">Idade da Lua</span>
+                    <span class="card-valor" id="idadeLua">—</span>
+                    <span class="card-unidade">dias</span>
+                </div>
+                <div class="card-info glass" data-categoria="distancia">
+                    <div class="card-icone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                    <span class="card-rotulo">Distância da Terra</span>
+                    <span class="card-valor" id="distanciaLua">—</span>
+                    <span class="card-unidade" id="distanciaUnidade">km</span>
+                </div>
+                <div class="card-info glass" data-categoria="signo">
+                    <div class="card-icone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div>
+                    <span class="card-rotulo">Lua no Zodíaco</span>
+                    <span class="card-valor" id="signoLua">—</span>
+                    <span class="card-unidade" id="signoSimbolo">—</span>
+                </div>
+                <div class="card-info glass" data-categoria="hemisferio">
+                    <div class="card-icone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10M12 2a15 15 0 0 0-4 10 15 15 0 0 0 4 10"/></svg></div>
+                    <span class="card-rotulo">Hemisfério</span>
+                    <span class="card-valor" id="hemisferio">—</span>
+                    <span class="card-unidade">observado</span>
+                </div>
+                <div class="card-info glass card-amplo" data-categoria="nascer-por-lua">
+                    <div class="card-cabecalho">
+                        <div class="card-icone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+                        <span class="card-rotulo">Nascer e Pôr da Lua</span>
+                    </div>
+                    <div class="card-conteudo-duplo">
+                        <div class="sub-info"><span class="sub-rotulo">Nascer</span><span class="sub-valor" id="nascerLua">—</span></div>
+                        <div class="separador-vertical"></div>
+                        <div class="sub-info"><span class="sub-rotulo">Pôr</span><span class="sub-valor" id="porLua">—</span></div>
+                    </div>
+                </div>
+                <div class="card-info glass card-amplo" data-categoria="nascer-por-sol">
+                    <div class="card-cabecalho">
+                        <div class="card-icone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+                        <span class="card-rotulo">Nascer e Pôr do Sol</span>
+                    </div>
+                    <div class="card-conteudo-duplo">
+                        <div class="sub-info"><span class="sub-rotulo">Nascer</span><span class="sub-valor" id="nascerSol">—</span></div>
+                        <div class="separador-vertical"></div>
+                        <div class="sub-info"><span class="sub-rotulo">Pôr</span><span class="sub-valor" id="porSol">—</span></div>
+                    </div>
+                </div>
+                <div class="card-info glass card-amplo" data-categoria="clima">
+                    <div class="card-cabecalho">
+                        <div class="card-icone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.5 19a4.5 4.5 0 1 0 0-9h-1.8A7 7 0 1 0 4 15.3"/></svg></div>
+                        <span class="card-rotulo">Condições Climáticas</span>
+                    </div>
+                    <div class="card-conteudo-duplo">
+                        <div class="sub-info"><span class="sub-rotulo">Temperatura</span><span class="sub-valor" id="climaTemp">—</span></div>
+                        <div class="separador-vertical"></div>
+                        <div class="sub-info"><span class="sub-rotulo">Condição</span><span class="sub-valor" id="climaCond">—</span></div>
+                    </div>
+                </div>
+                <div class="card-info glass card-amplo card-proximas-fases" data-categoria="proximas-fases">
+                    <div class="card-cabecalho">
+                        <div class="card-icone"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20z" fill="currentColor"/></svg></div>
+                        <span class="card-rotulo">Próximas Fases</span>
+                    </div>
+                    <div class="lista-proximas-fases" id="listaProximasFases"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calendário mensal lunar -->
+        <section class="secao-calendario">
+            <div class="calendario-cabecalho">
+                <h2 class="titulo-secao">Calendário Lunar Mensal</h2>
+                <div class="calendario-navegacao">
+                    <button class="botao-nav-data" id="btnMesAnterior" title="Mês anterior"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+                    <span class="calendario-mes-ano" id="calendarioMesAno">—</span>
+                    <button class="botao-nav-data" id="btnMesSeguinte" title="Próximo mês"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+                </div>
+            </div>
+            <div class="calendario-grade">
+                <div class="calendario-dias-semana"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+                <div class="calendario-dias" id="calendarioDias"></div>
+            </div>
+            <div class="calendario-legenda">
+                <div class="legenda-item"><div class="legenda-icone lua-nova"></div><span>Nova</span></div>
+                <div class="legenda-item"><div class="legenda-icone lua-crescente"></div><span>Crescente</span></div>
+                <div class="legenda-item"><div class="legenda-icone lua-quarto-crescente"></div><span>Q. Crescente</span></div>
+                <div class="legenda-item"><div class="legenda-icone lua-cheia"></div><span>Cheia</span></div>
+                <div class="legenda-item"><div class="legenda-icone lua-quarto-minguante"></div><span>Q. Minguante</span></div>
+                <div class="legenda-item"><div class="legenda-icone lua-minguante"></div><span>Minguante</span></div>
+            </div>
+        </section>
+
+        <!-- Informações sobre as fases lunares -->
+        <section class="secao-fases-info">
+            <h2 class="titulo-secao">As Fases da Lua</h2>
+            <p class="subtitulo-secao">Entenda o ciclo lunar e suas características</p>
+            <div class="grade-fases-info" id="gradeFasesInfo"></div>
+        </section>
+
+        <!-- Seção de favoritos -->
+        <section class="secao-favoritos" id="secaoFavoritos">
+            <h2 class="titulo-secao">Datas Favoritas</h2>
+            <p class="subtitulo-secao">Suas observações salvas</p>
+            <div class="grade-favoritos" id="gradeFavoritos"></div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <p>Calendário Lunar — Cálculos astronômicos baseados em algoritmos de Jean Meeus</p>
+        <p class="rodape-info">Dados aproximados para fins educacionais e observacionais</p>
+    </footer>
+
+    <!-- Modais -->
+    <div class="modal" id="modalBusca">
+        <div class="modal-conteudo glass">
+            <div class="modal-cabecalho"><h3>Buscar Localização</h3><button class="modal-fechar" data-modal="modalBusca">&times;</button></div>
+            <div class="modal-corpo">
+                <div class="campo-busca">
+                    <input type="text" id="inputBuscaCidade" placeholder="Digite cidade, estado ou país..." class="input-texto">
+                    <button class="botao-primario" id="btnBuscarCidade">Buscar</button>
+                </div>
+                <div class="resultados-busca" id="resultadosBusca"><p class="resultado-info">Digite o nome de uma cidade para buscar.</p></div>
+                <div class="separador-ou"><span>ou</span></div>
+                <div class="campo-coords">
+                    <input type="number" id="inputLat" placeholder="Latitude" class="input-texto" step="0.0001">
+                    <input type="number" id="inputLng" placeholder="Longitude" class="input-texto" step="0.0001">
+                    <button class="botao-primario" id="btnBuscarCoords">Usar coordenadas</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <div class="modal" id="modalFavoritos">
+        <div class="modal-conteudo glass">
+            <div class="modal-cabecalho"><h3>Datas Favoritas</h3><button class="modal-fechar" data-modal="modalFavoritos">&times;</button></div>
+            <div class="modal-corpo"><div class="lista-favoritos-modal" id="listaFavoritosModal"></div></div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalConfig">
+        <div class="modal-conteudo glass">
+            <div class="modal-cabecalho"><h3>Configurações</h3><button class="modal-fechar" data-modal="modalConfig">&times;</button></div>
+            <div class="modal-corpo">
+                <div class="config-grupo">
+                    <label class="config-rotulo">Formato de Data</label>
+                    <select id="configFormatoData" class="input-selecao">
+                        <option value="dd/mm/aaaa">DD/MM/AAAA</option><option value="mm/dd/aaaa">MM/DD/AAAA</option><option value="aaaa-mm-dd">AAAA-MM-DD</option>
+                    </select>
+                </div>
+                <div class="config-grupo">
+                    <label class="config-rotulo">Unidade de Distância</label>
+                    <select id="configUnidadeDistancia" class="input-selecao">
+                        <option value="km">Quilômetros (km)</option><option value="mi">Milhas (mi)</option>
+                    </select>
+                </div>
+                <div class="config-grupo">
+                    <label class="config-rotulo">Permitir Localização Automática</label>
+                    <label class="toggle"><input type="checkbox" id="configLocalizacao"><span class="toggle-deslizador"></span></label>
+                </div>
+                <div class="config-grupo">
+                    <label class="config-rotulo">Atualização Automática</label>
+                    <label class="toggle"><input type="checkbox" id="configAutoAtualizar" checked><span class="toggle-deslizador"></span></label>
+                </div>
+                <div class="config-grupo">
+                    <label class="config-rotulo">Animações</label>
+                    <label class="toggle"><input type="checkbox" id="configAnimacoes" checked><span class="toggle-deslizador"></span></label>
+                </div>
+                <button class="botao-secundario" id="btnResetarConfig">Resetar Configurações</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- SVG global para ícones dinâmicos -->
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <radialGradient id="gradIconeLua" cx="35%" cy="35%">
+                <stop offset="0%" stop-color="#f5f0e0"/><stop offset="60%" stop-color="#c8c0a8"/><stop offset="100%" stop-color="#8a8268"/>
+            </radialGradient>
+        </defs>
+    </svg>
+
     <script>
-        const dateInput = document.getElementById('dateInput');
-        const moonLit = document.getElementById('moonLit');
-        const moonSvg = document.getElementById('moonSvg');
-        const phaseNameDisplay = document.getElementById('phaseName');
-        const illuminationDisplay = document.getElementById('illumination');
-        const moonAgeDisplay = document.getElementById('moonAge');
-        const nextFullDisplay = document.getElementById('nextFull');
+        /* ============================================
+         * CÁLCULOS ASTRONÔMICOS (calculos.js)
+         * Baseado em "Astronomical Algorithms" de Jean Meeus
+         * ============================================ */
 
-        // Referência: Lua Nova em 11 de Jan de 2024
-        const KNOWN_NEW_MOON = new Date('2024-01-11T11:57:00');
-        const LUNAR_MONTH = 29.530588853; // Ciclo Sinódico médio
+        function dataParaJuliano(data) { return data.getTime() / 86400000 + 2440587.5; }
 
-        // Inicializa com a data de hoje
-        const today = new Date();
-        dateInput.value = today.toISOString().split('T')[0];
+        function calcularFaseLua(dj) {
+            const novaLuaReferencia = 2451550.1;
+            const mesSinodico = 29.530588853;
+            let diasDesdeNova = (dj - novaLuaReferencia) % mesSinodico;
+            if (diasDesdeNova < 0) diasDesdeNova += mesSinodico;
+            return diasDesdeNova / mesSinodico;
+        }
 
-        function calculateMoonPhase(date) {
-            const diffTime = date - KNOWN_NEW_MOON;
-            const diffDays = diffTime / (1000 * 60 * 60 * 24);
-            let age = diffDays % LUNAR_MONTH;
-            if (age < 0) age += LUNAR_MONTH;
+        function calcularIluminacao(fase) {
+            if (isNaN(fase)) return 0;
+            const fracaoIluminada = (1 - Math.cos(fase * 2 * Math.PI)) / 2;
+            return fracaoIluminada * 100;
+        }
 
-            const phasePercent = age / LUNAR_MONTH;
+        function calcularIdadeLua(fase) { return (fase || 0) * 29.530588853; }
 
-            // Determinar o nome da fase
-            let phaseName = "";
-            if (age < 1) phaseName = "Lua Nova";
-            else if (age < 6.38) phaseName = "Crescente Côncava";
-            else if (age < 8.38) phaseName = "Quarto Crescente";
-            else if (age < 13.76) phaseName = "Crescente Gibosa";
-            else if (age < 15.76) phaseName = "Lua Cheia";
-            else if (age < 21.14) phaseName = "Minguante Gibosa";
-            else if (age < 23.14) phaseName = "Quarto Minguante";
-            else if (age < 28.53) phaseName = "Minguante Côncava";
-            else phaseName = "Lua Nova";
+        function calcularPosicaoLua(dj) {
+            const T = (dj - 2451545.0) / 36525;
+            const rad = Math.PI / 180;
+            const L = (218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + (T * T * T) / 538841) % 360;
+            const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T;
+            const Ms = 357.5291092 + 35999.0502909 * T;
+            const M = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T;
+            const F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T * T;
 
-            // Iluminação (aproximada por função cosseno)
-            const illumination = (1 - Math.cos(2 * Math.PI * phasePercent)) / 2 * 100;
+            let longitude = L + 6.289 * Math.sin(M * rad) - 1.274 * Math.sin((2 * D - M) * rad) + 0.658 * Math.sin(2 * D * rad) - 0.186 * Math.sin(Ms * rad) - 0.059 * Math.sin((2 * M - 2 * D) * rad) - 0.057 * Math.sin((M - 2 * D) * rad) + 0.053 * Math.sin((M + 2 * D) * rad) + 0.046 * Math.sin((2 * D - Ms) * rad) + 0.041 * Math.sin((M - Ms) * rad) - 0.035 * Math.sin(D * rad) - 0.031 * Math.sin((M + Ms) * rad) - 0.015 * Math.sin((2 * F - 2 * D) * rad) + 0.011 * Math.sin((M - 4 * D) * rad);
+            let latitude = 5.128 * Math.sin(F * rad) + 0.281 * Math.sin((M + F) * rad) + 0.278 * Math.sin((M - F) * rad) + 0.173 * Math.sin((2 * D - F) * rad) + 0.055 * Math.sin((2 * D + F - M) * rad) + 0.046 * Math.sin((2 * D - F - M) * rad) + 0.033 * Math.sin((2 * D + F) * rad);
+            let distancia = 385001 - 20905 * Math.cos(M * rad) - 3699 * Math.cos((2 * D - M) * rad) - 2956 * Math.cos(2 * D * rad) - 570 * Math.cos(2 * M * rad) + 246 * Math.cos((2 * M - 2 * D) * rad) - 205 * Math.cos((M - 2 * D) * rad) - 171 * Math.cos((M + 2 * D) * rad) - 136 * Math.cos((2 * D - Ms) * rad);
+
+            const eps = 23.439291 - 0.0130042 * T;
+            const longitudeRad = longitude * rad;
+            const latitudeRad = latitude * rad;
+            const epsRad = eps * rad;
+
+            const ra = Math.atan2(Math.sin(longitudeRad) * Math.cos(epsRad) - Math.tan(latitudeRad) * Math.sin(epsRad), Math.cos(longitudeRad)) / rad;
+            const argDec = Math.sin(latitudeRad) * Math.cos(epsRad) + Math.cos(latitudeRad) * Math.sin(epsRad) * Math.sin(longitudeRad);
+            const dec = Math.asin(Math.max(-1, Math.min(1, argDec))) / rad;
+
+            return { ra: ((ra + 360) % 360), dec: dec, distancia: distancia, longitude: ((longitude % 360) + 360) % 360, latitude: latitude };
+        }
+
+        function signoZodiacoLua(longitudeEcliptica) {
+            if (isNaN(longitudeEcliptica)) return { nome: '—', simbolo: '—' };
+            const signos = [{ nome: 'Áries', simbolo: '♈' }, { nome: 'Touro', simbolo: '♉' }, { nome: 'Gêmeos', simbolo: '♊' }, { nome: 'Câncer', simbolo: '♋' }, { nome: 'Leão', simbolo: '♌' }, { nome: 'Virgem', simbolo: '♍' }, { nome: 'Libra', simbolo: '♎' }, { nome: 'Escorpião', simbolo: '♏' }, { nome: 'Sagitário', simbolo: '♐' }, { nome: 'Capricórnio', simbolo: '♑' }, { nome: 'Aquário', simbolo: '♒' }, { nome: 'Peixes', simbolo: '♓' }];
+            let index = Math.floor(longitudeEcliptica / 30);
+            if (index < 0) index = 0;
+            if (index > 11) index = 11;
+            return signos[index];
+        }
+
+        function tempoSiderealGreenwich(dj) {
+            const T = (dj - 2451545.0) / 36525;
+            let gmst = 280.46061837 + 360.98564736629 * (dj - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000;
+            return ((gmst % 360) + 360) % 360;
+        }
+
+        function altitudeLua(data, lat, lng) {
+            const dj = dataParaJuliano(data);
+            const { ra, dec } = calcularPosicaoLua(dj);
+            const rad = Math.PI / 180;
+            const latRad = lat * rad, decRad = dec * rad;
+            const gmst = tempoSiderealGreenwich(dj);
+            const lmst = (gmst + lng) % 360;
+            const ha = (lmst - ra) * rad;
+            const arg = Math.sin(latRad) * Math.sin(decRad) + Math.cos(latRad) * Math.cos(decRad) * Math.cos(ha);
+            const alt = Math.asin(Math.max(-1, Math.min(1, arg))) / rad;
+            return alt;
+        }
+
+        function altitudeSol(data, lat, lng) {
+            const dj = dataParaJuliano(data);
+            const T = (dj - 2451545.0) / 36525;
+            const rad = Math.PI / 180;
+            const L0 = (280.46646 + 36000.76983 * T) % 360;
+            const M = 357.52911 + 35999.05029 * T;
+            const C = 1.914602 * Math.sin(M * rad) + 0.019994 * Math.sin(2 * M * rad) + 0.000289 * Math.sin(3 * M * rad);
+            const longitudeSol = L0 + C;
+            const eps = 23.439291 - 0.0130042 * T;
+            const longitudeRad = longitudeSol * rad, epsRad = eps * rad;
+            const ra = Math.atan2(Math.cos(epsRad) * Math.sin(longitudeRad), Math.cos(longitudeRad)) / rad;
+            const argDec = Math.sin(epsRad) * Math.sin(longitudeRad);
+            const dec = Math.asin(Math.max(-1, Math.min(1, argDec))) / rad;
+            const latRad = lat * rad, decRad = dec * rad;
+            const gmst = tempoSiderealGreenwich(dj);
+            const lmst = (gmst + lng) % 360;
+            const ha = (lmst - ((ra + 360) % 360)) * rad;
+            const arg = Math.sin(latRad) * Math.sin(decRad) + Math.cos(latRad) * Math.cos(decRad) * Math.cos(ha);
+            const alt = Math.asin(Math.max(-1, Math.min(1, arg))) / rad;
+            return alt;
+        }
+
+        function calcularNascerPor(data, lat, lng, funcaoAltitude, horizonte = -0.833) {
+            const inicioDia = new Date(data); inicioDia.setHours(0, 0, 0, 0);
+            let altitudeAnterior = null, nascer = null, por = null;
+            for (let min = 0; min <= 1440; min += 10) {
+                const t = new Date(inicioDia.getTime() + min * 60000);
+                const alt = funcaoAltitude(t, lat, lng) - horizonte;
+                if (altitudeAnterior !== null && !isNaN(alt) && !isNaN(altitudeAnterior)) {
+                    if (altitudeAnterior < 0 && alt >= 0 && !nascer) { const fracao = -altitudeAnterior / (alt - altitudeAnterior); nascer = new Date(inicioDia.getTime() + (min - 10 + fracao * 10) * 60000); }
+                    if (altitudeAnterior > 0 && alt <= 0 && !por) { const fracao = altitudeAnterior / (altitudeAnterior - alt); por = new Date(inicioDia.getTime() + (min - 10 + fracao * 10) * 60000); }
+                }
+                altitudeAnterior = alt;
+            }
+            return { nascer, por };
+        }
+
+        function calcularNascerPorLua(data, lat, lng) { return calcularNascerPor(data, lat, lng, altitudeLua, 0.125); }
+        function calcularNascerPorSol(data, lat, lng) { return calcularNascerPor(data, lat, lng, altitudeSol, -0.833); }
+
+        function encontrarProximaFase(dataAtual, faseAlvo) {
+            let data = new Date(dataAtual);
+            let dj = dataParaJuliano(data);
+            let fase = calcularFaseLua(dj);
+            let diff = (faseAlvo - fase + 1) % 1;
+            if (diff < 0.001) diff = 1;
+            data.setTime(data.getTime() + diff * 29.530588853 * 86400000);
+            for (let i = 0; i < 5; i++) {
+                dj = dataParaJuliano(data);
+                fase = calcularFaseLua(dj);
+                diff = (faseAlvo - fase + 1) % 1;
+                if (diff > 0.5) diff -= 1;
+                data.setTime(data.getTime() + diff * 29.530588853 * 86400000);
+            }
+            return data;
+        }
+
+        function nomeFaseLua(fase) {
+            if (isNaN(fase)) return 'Indisponível';
+            if (fase < 0.03 || fase > 0.97) return 'Lua Nova';
+            if (fase < 0.22) return 'Lua Crescente';
+            if (fase < 0.28) return 'Quarto Crescente';
+            if (fase < 0.47) return 'Gibosa Crescente';
+            if (fase < 0.53) return 'Lua Cheia';
+            if (fase < 0.72) return 'Gibosa Minguante';
+            if (fase < 0.78) return 'Quarto Minguante';
+            return 'Lua Minguante';
+        }
+
+        function calcularTudo(data, lat, lng) {
+            if (isNaN(lat) || isNaN(lng)) {
+                lat = -23.5505; lng = -46.6333;
+            }
+            const dj = dataParaJuliano(data);
+            const fase = calcularFaseLua(dj);
+            const posicao = calcularPosicaoLua(dj);
+            const luaNascerPor = calcularNascerPorLua(data, lat, lng);
+            const solNascerPor = calcularNascerPorSol(data, lat, lng);
 
             return {
-                age: age.toFixed(1),
-                phasePercent: phasePercent,
-                phaseName: phaseName,
-                illumination: Math.round(illumination)
+                fase: fase || 0,
+                nomeFase: nomeFaseLua(fase),
+                iluminacao: calcularIluminacao(fase),
+                idade: calcularIdadeLua(fase),
+                distancia: posicao.distancia || 0,
+                longitudeEcliptica: posicao.longitude || 0,
+                signo: signoZodiacoLua(posicao.longitude),
+                hemisferio: lat >= 0 ? 'Norte' : 'Sul',
+                nascerLua: luaNascerPor.nascer,
+                porLua: luaNascerPor.por,
+                nascerSol: solNascerPor.nascer,
+                porSol: solNascerPor.por,
+                proximaNova: encontrarProximaFase(data, 0),
+                proximaCrescente: encontrarProximaFase(data, 0.25),
+                proximaCheia: encontrarProximaFase(data, 0.5),
+                proximaMinguante: encontrarProximaFase(data, 0.75)
             };
         }
 
-        function getMoonPath(phase) {
-            // Desenha a elipse do terminador sobre a esfera
-            if (phase <= 0.5) {
-                // Nova -> Cheia (Crescente)
-                let terminator = 50 - (phase * 2) * 100;
-                let sweep = terminator > 0 ? 0 : 1;
-                return `M 50,0 A 50,50 0 0,1 50,100 A ${Math.abs(terminator)},50 0 0,${sweep} 50,0`;
+        function caminhoIluminacaoLua(fase, raio = 110, cx = 150, cy = 150) {
+            const anguloFase = fase * 2 * Math.PI;
+            const larguraTerminador = Math.abs(Math.cos(anguloFase)) * raio;
+            if (fase < 0.5) {
+                if (fase < 0.25) return `M ${cx} ${cy - raio} A ${raio} ${raio} 0 0 1 ${cx} ${cy + raio} A ${larguraTerminador} ${raio} 0 0 0 ${cx} ${cy - raio} Z`;
+                return `M ${cx} ${cy - raio} A ${raio} ${raio} 0 0 1 ${cx} ${cy + raio} A ${larguraTerminador} ${raio} 0 0 1 ${cx} ${cy - raio} Z`;
             } else {
-                // Cheia -> Nova (Minguante)
-                let phaseAdj = phase - 0.5;
-                let terminator = -50 + (phaseAdj * 2) * 100;
-                let sweep = terminator < 0 ? 0 : 1;
-                return `M 50,100 A 50,50 0 0,1 50,0 A ${Math.abs(terminator)},50 0 0,${sweep} 50,100`;
+                if (fase < 0.75) return `M ${cx} ${cy - raio} A ${raio} ${raio} 0 0 0 ${cx} ${cy + raio} A ${larguraTerminador} ${raio} 0 0 0 ${cx} ${cy - raio} Z`;
+                return `M ${cx} ${cy - raio} A ${raio} ${raio} 0 0 0 ${cx} ${cy + raio} A ${larguraTerminador} ${raio} 0 0 1 ${cx} ${cy - raio} Z`;
             }
         }
 
-        function updateVisuals() {
-            const selectedDate = new Date(dateInput.value + "T12:00:00");
-            const data = calculateMoonPhase(selectedDate);
-
-            phaseNameDisplay.innerText = data.phaseName;
-            illuminationDisplay.innerText = data.illumination;
-            moonAgeDisplay.innerText = data.age;
-
-            // Insere o path mágico recalculado em tempo real
-            moonLit.setAttribute('d', getMoonPath(data.phasePercent));
-
-            // Estimativa simples de próxima lua cheia
-            const daysToFull = (14.76 - data.age + LUNAR_MONTH) % LUNAR_MONTH;
-            const nextFullDate = new Date(selectedDate.getTime() + daysToFull * 86400000);
-            nextFullDisplay.innerText = nextFullDate.toLocaleDateString('pt-BR');
+        function iconeFaseMini(fase) {
+            const caminho = caminhoIluminacaoLua(fase, 12, 15, 15);
+            return `<svg class="dia-icone-fase" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1a1f3a" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/><path d="${caminho}" fill="url(#gradIconeLua)"/></svg>`;
         }
 
-        dateInput.addEventListener('change', updateVisuals);
+        /* ============================================
+         * API E PREFERÊNCIAS (api.js)
+         * ============================================ */
 
-        // Executa ao carregar
-        updateVisuals();
+        function obterLocalizacaoUsuario() {
+            return new Promise((resolver, rejeitar) => {
+                if (!navigator.geolocation) return rejeitar(new Error('Geolocalização não suportada.'));
+                navigator.geolocation.getCurrentPosition(
+                    pos => resolver({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+                    erro => {
+                        let msg = 'Não foi possível obter a localização.';
+                        if (erro.code === erro.PERMISSION_DENIED) msg = 'Permissão de localização negada.';
+                        if (erro.code === erro.POSITION_UNAVAILABLE) msg = 'Localização indisponível.';
+                        if (erro.code === erro.TIMEOUT) msg = 'Tempo limite excedido.';
+                        rejeitar(new Error(msg));
+                    },
+                    { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
+                );
+            });
+        }
+
+        // Utiliza BigDataCloud para Reverse Geocoding (gratuito e sem chave de API)
+        async function buscarLocalPorCoordenadas(lat, lng) {
+            try {
+                const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=pt`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Falha na API');
+                const r = await res.json();
+                return {
+                    cidade: r.city || r.locality || r.principalSubdivision || 'Local desconhecido',
+                    estado: r.principalSubdivision || '',
+                    pais: r.countryName || '',
+                    latitude: lat,
+                    longitude: lng
+                };
+            } catch (e) {
+                return { cidade: 'Local personalizado', estado: '', pais: '', latitude: lat, longitude: lng };
+            }
+        }
+
+        async function buscarGeocodingOpenMeteo(nome, countryCode) {
+            let url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nome)}&count=10&language=pt&format=json`;
+            if (countryCode) url += `&countryCode=${countryCode}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Falha na busca');
+            const dados = await res.json();
+            return dados.results ? dados.results.map(r => ({
+                cidade: r.name,
+                estado: r.admin1 || '',
+                pais: r.country || '',
+                latitude: r.latitude,
+                longitude: r.longitude,
+                detalhes: [r.admin1, r.country].filter(Boolean).join(', ')
+            })) : [];
+        }
+
+        async function buscarGeocodingNominatim(nome) {
+            const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(nome)}&format=json&limit=10&addressdetails=1&accept-language=pt-BR`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Falha na busca');
+            const dados = await res.json();
+            return dados.map(r => ({
+                cidade: r.address?.city || r.address?.town || r.address?.village || r.address?.municipality || r.display_name.split(',')[0].trim(),
+                estado: r.address?.state || r.address?.region || '',
+                pais: r.address?.country || '',
+                latitude: parseFloat(r.lat),
+                longitude: parseFloat(r.lon),
+                detalhes: [r.address?.state || r.address?.region, r.address?.country].filter(Boolean).join(', ')
+            }));
+        }
+
+        async function buscarCidadePorNome(nome) {
+            try {
+                let resultados = await buscarGeocodingOpenMeteo(nome);
+                if (resultados.length === 0) resultados = await buscarGeocodingOpenMeteo(nome, 'BR');
+                if (resultados.length === 0) resultados = await buscarGeocodingNominatim(nome);
+                return resultados;
+            } catch (e) {
+                console.warn('Erro na busca de cidade:', e);
+                return [];
+            }
+        }
+
+        async function obterClima(lat, lng) {
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code&timezone=auto`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Falha no clima');
+                const dados = await res.json();
+                if (dados.current) {
+                    const desc = { 0: 'Céu limpo', 1: 'Predominantemente limpo', 2: 'Parcialmente nublado', 3: 'Nublado', 45: 'Neblina', 48: 'Neblina com geada', 51: 'Garoa leve', 53: 'Garoa moderada', 55: 'Garoa intensa', 61: 'Chuva leve', 63: 'Chuva moderada', 65: 'Chuva intensa', 71: 'Neve leve', 73: 'Neve moderada', 75: 'Neve intensa', 80: 'Pancadas de chuva leve', 81: 'Pancadas de chuva moderada', 82: 'Pancadas de chuva violenta', 95: 'Tempestade', 96: 'Tempestade com granizo leve', 99: 'Tempestade com granizo intenso' };
+                    return { temperatura: Math.round(dados.current.temperature_2m), descricao: desc[dados.current.weather_code] || 'Condição desconhecida' };
+                }
+                return null;
+            } catch (e) { return null; }
+        }
+
+        function salvarPreferencia(chave, valor) { try { localStorage.setItem(`calendario_lunar_${chave}`, JSON.stringify(valor)); } catch (e) {} }
+        function carregarPreferencia(chave, padrao = null) { try { const v = localStorage.getItem(`calendario_lunar_${chave}`); return v ? JSON.parse(v) : padrao; } catch (e) { return padrao; } }
+        function resetarPreferencias() { try { Object.keys(localStorage).filter(k => k.startsWith('calendario_lunar_')).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+        function salvarFavorito(dataISO, nota, infoLua) { try { let f = obterFavoritos(); f[dataISO] = { data: dataISO, nota: nota, fase: infoLua.nomeFase, iluminacao: infoLua.iluminacao, salvoEm: new Date().toISOString() }; localStorage.setItem('calendario_lunar_favoritos', JSON.stringify(f)); } catch (e) {} }
+        function obterFavoritos() { try { const d = localStorage.getItem('calendario_lunar_favoritos'); return d ? JSON.parse(d) : {}; } catch (e) { return {}; } }
+        function removerFavorito(dataISO) { try { let f = obterFavoritos(); delete f[dataISO]; localStorage.setItem('calendario_lunar_favoritos', JSON.stringify(f)); } catch (e) {} }
+        function ehFavorito(dataISO) { return !!obterFavoritos()[dataISO]; }
+
+        /* ============================================
+         * LÓGICA PRINCIPAL (script.js)
+         * ============================================ */
+
+        const estado = {
+            dataSelecionada: new Date(),
+            localizacao: { latitude: 0, longitude: 0 },
+            dadosLocal: { cidade: '', estado: '', pais: '' },
+            infoLua: null,
+            mesCalendario: new Date().getMonth(),
+            anoCalendario: new Date().getFullYear(),
+            config: { formatoData: 'dd/mm/aaaa', unidadeDistancia: 'km', localizacao: true, autoAtualizar: true, animacoes: true }
+        };
+
+        const nomesMeses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+        const infoFases = [
+            { nome: 'Lua Nova', descricao: 'A Lua está posicionada entre a Terra e o Sol, com seu lado iluminado voltado para o Sol. Neste momento, a Lua não é visível da Terra.', curiosidade: 'É o melhor momento para observar estrelas e galáxias distantes, pois não há poluição luminosa lunar.', recomendacao: 'Observação de céu profundo e fotografia astronômica.' },
+            { nome: 'Lua Crescente', descricao: 'Um fino crescente de luz começa a aparecer no lado direito da Lua (no hemisfério norte). A Lua se torna visível após o pôr do Sol.', curiosidade: 'O fenômeno conhecido como "luz cinérea" permite ver a parte não iluminada da Lua, iluminada pela reflexão da Terra.', recomendacao: 'Ideal para fotografar a Lua junto ao horizonte durante o crepúsculo.' },
+            { nome: 'Quarto Crescente', descricao: 'Exatamente metade da Lua está iluminada, formando um semicírculo perfeito. A Lua se põe por volta da meia-noite.', curiosidade: 'Nesta fase, as sombras das crateras são mais longas, destacando os acidentes da superfície lunar.', recomendacao: 'Melhor fase para observação de crateras com telescópio.' },
+            { nome: 'Gibosa Crescente', descricao: 'Mais da metade da Lua está iluminada, crescendo em direção à Lua Cheia. A Lua brilha a maior parte da noite.', curiosidade: 'O termo "gibosa" vem do latim "gibbosus", que significa corcunda, referindo-se à forma convexa da sombra.', recomendacao: 'Boa fase para observação geral da superfície lunar.' },
+            { nome: 'Lua Cheia', descricao: 'A Lua está totalmente iluminada, posicionada no lado oposto ao Sol. Brilha durante toda a noite, do entardecer ao amanhecer.', curiosidade: 'A Lua Cheia recebe nomes especiais conforme o mês: Lua de Lobos (janeiro), Lua de Neve (fevereiro), entre outros.', recomendacao: 'Excelente para fotografia de paisagens noturnas, mas prejudica a observação de objetos fracos.' },
+            { nome: 'Gibosa Minguante', descricao: 'A Lua começa a diminuir após a plenitude. Mais da metade ainda está iluminada, mas a porção escura cresce gradualmente.', curiosidade: 'Durante esta fase, a Lua nasce cada vez mais tarde, após a meia-noite.', recomendacao: 'Continua boa para observação da superfície, com sombras aumentando gradualmente.' },
+            { nome: 'Quarto Minguante', descricao: 'Metade esquerda da Lua está iluminada. A Lua nasce por volta da meia-noite e se põe ao meio-dia.', curiosidade: 'Nesta fase, a Lua é visível durante a manhã, permitindo observação durante o dia com telescópio.', recomendacao: 'Excelente para observar crateras no terminador com detalhes nítidos.' },
+            { nome: 'Lua Minguante', descricao: 'Um fino crescente de luz aparece no lado esquerdo da Lua, visível pouco antes do amanhecer.', curiosidade: 'Esta fase é tradicionalmente associada à colheita e ao planejamento agrícola em diversas culturas.', recomendacao: 'Observação ao amanhecer, ideal para fotografias com o céu mudando de cor.' }
+        ];
+
+        async function inicializar() {
+            try {
+                carregarConfiguracoes();
+                criarCeuEstrelado();
+                renderizarInfoFases();
+                configurarEventListeners();
+                atualizarRelogio(); 
+                setInterval(atualizarRelogio, 1000);
+
+                if (estado.config.localizacao) {
+                    try {
+                        const coords = await obterLocalizacaoUsuario();
+                        estado.localizacao = coords;
+                        estado.dadosLocal = await buscarLocalPorCoordenadas(coords.latitude, coords.longitude);
+                        mostrarToast('Localização detectada com sucesso!');
+                    } catch (erro) {
+                        console.warn('Falha na geolocalização:', erro.message);
+                        mostrarToast(erro.message + ' Usando São Paulo como padrão.', 'aviso');
+                        estado.localizacao = { latitude: -23.5505, longitude: -46.6333 };
+                        estado.dadosLocal = { cidade: 'São Paulo', estado: 'SP', pais: 'Brasil' };
+                    }
+                } else {
+                    const lat = carregarPreferencia('latitude', -23.5505);
+                    const lng = carregarPreferencia('longitude', -46.6333);
+                    estado.localizacao = { latitude: lat, longitude: lng };
+                    estado.dadosLocal = carregarPreferencia('dadosLocal', null) || await buscarLocalPorCoordenadas(lat, lng);
+                }
+
+                const hoje = new Date();
+                estado.dataSelecionada = hoje;
+                
+                const offset = hoje.getTimezoneOffset();
+                const dataLocal = new Date(hoje.getTime() - (offset * 60 * 1000));
+                document.getElementById('seletorData').value = dataLocal.toISOString().split('T')[0];
+
+                await atualizarInterface();
+                
+            } catch (e) {
+                console.error("Erro durante a inicialização:", e);
+                mostrarToast('Ocorreu um erro ao carregar a aplicação.', 'erro');
+            } finally {
+                setTimeout(() => { 
+                    document.getElementById('telaCarregamento').classList.add('oculta'); 
+                }, 600);
+            }
+        }
+
+        async function atualizarInterface() {
+            try {
+                estado.infoLua = calcularTudo(estado.dataSelecionada, estado.localizacao.latitude, estado.localizacao.longitude);
+                atualizarInfoLocalizacao();
+                atualizarDataHora();
+                desenharLua(estado.infoLua.fase);
+                atualizarInfoFase();
+                atualizarGradeInfo();
+                atualizarProximasFases();
+                renderizarCalendario();
+                renderizarFavoritos();
+                obterClimaAtual();
+            } catch (e) {
+                console.error("Erro ao atualizar interface:", e);
+                mostrarToast("Erro ao calcular dados lunares.", "erro");
+            }
+        }
+
+        function atualizarInfoLocalizacao() {
+            const { cidade, estado: uf, pais } = estado.dadosLocal;
+            document.getElementById('localCidade').textContent = [cidade, uf, pais].filter(Boolean).join(', ') || 'Local desconhecido';
+            const { latitude, longitude } = estado.localizacao;
+            if (!isNaN(latitude) && !isNaN(longitude)) {
+                document.getElementById('localCoords').textContent = `${Math.abs(latitude).toFixed(4)}° ${latitude >= 0 ? 'N' : 'S'}, ${Math.abs(longitude).toFixed(4)}° ${longitude >= 0 ? 'L' : 'O'}`;
+            } else {
+                document.getElementById('localCoords').textContent = '—';
+            }
+        }
+
+        function atualizarDataHora() {
+            const data = estado.dataSelecionada;
+            const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+            document.getElementById('dataAtual').textContent = `${diasSemana[data.getDay()]}, ${data.getDate()} de ${nomesMeses[data.getMonth()]} de ${data.getFullYear()}`;
+        }
+
+        function atualizarRelogio() {
+            const agora = new Date();
+            document.getElementById('horaAtual').textContent = `${agora.getHours().toString().padStart(2, '0')}:${agora.getMinutes().toString().padStart(2, '0')}:${agora.getSeconds().toString().padStart(2, '0')}`;
+        }
+
+        function desenharLua(fase) {
+            document.getElementById('luaIluminada').setAttribute('d', caminhoIluminacaoLua(fase));
+            const iluminacao = calcularIluminacao(fase);
+            document.getElementById('luaBrilho').style.opacity = 0.3 + (iluminacao / 100) * 0.7;
+            document.getElementById('craterasIluminadas').style.opacity = 0.1 + (iluminacao / 100) * 0.2;
+        }
+
+        function atualizarInfoFase() {
+            document.getElementById('faseNome').textContent = estado.infoLua.nomeFase;
+            const iluminacao = Math.round(estado.infoLua.iluminacao);
+            document.getElementById('iluminacaoValor').textContent = `${iluminacao}%`;
+            document.getElementById('iluminacaoPreenchimento').style.width = `${iluminacao}%`;
+        }
+
+        function atualizarGradeInfo() {
+            document.getElementById('idadeLua').textContent = estado.infoLua.idade.toFixed(1);
+            let distancia = estado.infoLua.distancia, unidade = 'km';
+            if (estado.config.unidadeDistancia === 'mi') { distancia = distancia * 0.621371; unidade = 'mi'; }
+            document.getElementById('distanciaLua').textContent = Math.round(distancia).toLocaleString('pt-BR');
+            document.getElementById('distanciaUnidade').textContent = unidade;
+            
+            document.getElementById('signoLua').textContent = estado.infoLua.signo ? estado.infoLua.signo.nome : '—';
+            document.getElementById('signoSimbolo').textContent = estado.infoLua.signo ? estado.infoLua.signo.simbolo : '—';
+            
+            document.getElementById('hemisferio').textContent = estado.infoLua.hemisferio;
+            document.getElementById('nascerLua').textContent = formatarHora(estado.infoLua.nascerLua);
+            document.getElementById('porLua').textContent = formatarHora(estado.infoLua.porLua);
+            document.getElementById('nascerSol').textContent = formatarHora(estado.infoLua.nascerSol);
+            document.getElementById('porSol').textContent = formatarHora(estado.infoLua.porSol);
+        }
+
+        function atualizarProximasFases() {
+            const container = document.getElementById('listaProximasFases');
+            const hoje = new Date();
+            const fases = [
+                { nome: 'Lua Nova', data: estado.infoLua.proximaNova, faseValor: 0 },
+                { nome: 'Quarto Crescente', data: estado.infoLua.proximaCrescente, faseValor: 0.25 },
+                { nome: 'Lua Cheia', data: estado.infoLua.proximaCheia, faseValor: 0.5 },
+                { nome: 'Quarto Minguante', data: estado.infoLua.proximaMinguante, faseValor: 0.75 }
+            ];
+            fases.sort((a, b) => a.data - b.data);
+            container.innerHTML = fases.map(f => {
+                const diasRestantes = Math.ceil((f.data - hoje) / (1000 * 60 * 60 * 24));
+                return `<div class="item-proxima-fase"><div class="item-proxima-fase-info">${iconeFaseMini(f.faseValor)}<div><div class="item-proxima-fase-nome">${f.nome}</div><div class="item-proxima-fase-data">${f.data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</div></div></div><div class="item-proxima-fase-dias">${diasRestantes} ${diasRestantes === 1 ? 'dia' : 'dias'}</div></div>`;
+            }).join('');
+        }
+
+        async function obterClimaAtual() {
+            try {
+                const clima = await obterClima(estado.localizacao.latitude, estado.localizacao.longitude);
+                if (clima) {
+                    document.getElementById('climaTemp').textContent = `${clima.temperatura}°C`;
+                    document.getElementById('climaCond').textContent = clima.descricao;
+                } else { document.getElementById('climaTemp').textContent = '—'; document.getElementById('climaCond').textContent = 'Indisponível'; }
+            } catch (e) { document.getElementById('climaTemp').textContent = '—'; document.getElementById('climaCond').textContent = 'Indisponível'; }
+        }
+
+        function renderizarCalendario() {
+            const container = document.getElementById('calendarioDias');
+            const mes = estado.mesCalendario, ano = estado.anoCalendario;
+            document.getElementById('calendarioMesAno').textContent = `${nomesMeses[mes]} de ${ano}`;
+            const primeiroDia = new Date(ano, mes, 1);
+            const diaSemanaInicio = primeiroDia.getDay();
+            const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+            let html = '';
+            for (let i = 0; i < diaSemanaInicio; i++) html += '<div class="dia-calendario vazio"></div>';
+            const dataSelecionadaStr = estado.dataSelecionada.toDateString();
+            const hojeStr = new Date().toDateString();
+            for (let dia = 1; dia <= diasNoMes; dia++) {
+                const dataDia = new Date(ano, mes, dia, 12, 0, 0);
+                const fase = calcularFaseLua(dataParaJuliano(dataDia));
+                const iluminacao = Math.round(calcularIluminacao(fase));
+                let classes = 'dia-calendario';
+                if (dataDia.toDateString() === hojeStr) classes += ' hoje';
+                if (dataDia.toDateString() === dataSelecionadaStr) classes += ' selecionado';
+                html += `<div class="${classes}" data-dia="${dia}" data-mes="${mes}" data-ano="${ano}"><span class="dia-numero">${dia}</span>${iconeFaseMini(fase)}<span class="dia-iluminacao">${iluminacao}%</span></div>`;
+            }
+            container.innerHTML = html;
+            container.querySelectorAll('.dia-calendario:not(.vazio)').forEach(el => {
+                el.addEventListener('click', () => {
+                    estado.dataSelecionada = new Date(parseInt(el.dataset.ano), parseInt(el.dataset.mes), parseInt(el.dataset.dia), 12, 0, 0);
+                    const mesFormatado = (parseInt(el.dataset.mes) + 1).toString().padStart(2, '0');
+                    const diaFormatado = el.dataset.dia.padStart(2, '0');
+                    document.getElementById('seletorData').value = `${el.dataset.ano}-${mesFormatado}-${diaFormatado}`;
+                    atualizarInterface();
+                });
+            });
+        }
+
+        function renderizarInfoFases() {
+            const container = document.getElementById('gradeFasesInfo');
+            const valoresFase = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
+            container.innerHTML = infoFases.map((fase, i) => {
+                const caminho = caminhoIluminacaoLua(valoresFase[i], 28, 35, 35);
+                return `<div class="card-fase-info glass"><svg class="card-fase-icone" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" fill="#1a1f3a" stroke="rgba(255,255,255,0.05)" stroke-width="1"/><path d="${caminho}" fill="url(#gradIconeLua)"/></svg><h3 class="card-fase-nome">${fase.nome}</h3><p class="card-fase-descricao">${fase.descricao}</p><div class="card-fase-curiosidade"><strong>Curiosidade:</strong> ${fase.curiosidade}</div><div class="card-fase-curiosidade" style="margin-top: 8px;"><strong>Observação:</strong> ${fase.recomendacao}</div></div>`;
+            }).join('');
+        }
+
+        function renderizarFavoritos() {
+            const container = document.getElementById('gradeFavoritos');
+            const favoritos = obterFavoritos();
+            const chaves = Object.keys(favoritos).sort((a, b) => b.localeCompare(a));
+            if (chaves.length === 0) {
+                container.innerHTML = `<div class="favorito-vazio"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7.4-6.3-4.6-6.3 4.6 2.3-7.4-6-4.6h7.6z"/></svg><p>Nenhuma data favorita ainda.</p><p class="favorito-dica">Use o botão abaixo para salvar a data atual</p><button class="botao-primario" id="btnAdicionarFavorito">Adicionar data atual</button></div>`;
+                document.getElementById('btnAdicionarFavorito').addEventListener('click', adicionarFavoritoAtual);
+                return;
+            }
+            container.innerHTML = chaves.map(chave => {
+                const fav = favoritos[chave];
+                const data = new Date(chave + 'T12:00:00');
+                const fase = calcularFaseLua(dataParaJuliano(data));
+                return `<div class="card-favorito glass"><div class="favorito-cabecalho">${iconeFaseMini(fase)}<div class="favorito-data"><div class="favorito-data-texto">${data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</div><div class="favorito-fase-nome">${fav.fase} · ${Math.round(fav.iluminacao)}% iluminada</div></div></div>${fav.nota ? `<div class="favorito-nota">${fav.nota}</div>` : ''}<div class="favorito-acoes"><button class="botao-favorito-acao" data-data="${chave}" data-acao="ver">Ver detalhes</button><button class="botao-favorito-acao excluir" data-data="${chave}" data-acao="excluir">Excluir</button></div></div>`;
+            }).join('');
+            container.querySelectorAll('.botao-favorito-acao').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const data = btn.dataset.data;
+                    if (btn.dataset.acao === 'ver') {
+                        estado.dataSelecionada = new Date(data + 'T12:00:00');
+                        document.getElementById('seletorData').value = data;
+                        atualizarInterface();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    } else {
+                        removerFavorito(data);
+                        renderizarFavoritos();
+                        renderizarListaFavoritosModal();
+                        mostrarToast('Favorito removido.');
+                    }
+                });
+            });
+            const botaoAdd = document.createElement('div');
+            botaoAdd.className = 'card-favorito glass';
+            botaoAdd.style.display = 'flex'; botaoAdd.style.alignItems = 'center'; botaoAdd.style.justifyContent = 'center'; botaoAdd.style.cursor = 'pointer';
+            botaoAdd.innerHTML = `<div style="text-align: center; color: var(--texto-secundario);"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 8px;"><path d="M12 5v14M5 12h14"/></svg><p style="font-size: 0.9rem;">Adicionar data atual</p></div>`;
+            botaoAdd.addEventListener('click', adicionarFavoritoAtual);
+            container.appendChild(botaoAdd);
+        }
+
+        function adicionarFavoritoAtual() {
+            const dataISO = estado.dataSelecionada.toISOString().split('T')[0];
+            if (ehFavorito(dataISO)) return mostrarToast('Esta data já está nos favoritos.', 'aviso');
+            const nota = prompt('Adicione uma nota para esta data (opcional):') || '';
+            salvarFavorito(dataISO, nota, estado.infoLua);
+            renderizarFavoritos();
+            renderizarListaFavoritosModal();
+            mostrarToast('Data adicionada aos favoritos!');
+        }
+
+        function renderizarListaFavoritosModal() {
+            const container = document.getElementById('listaFavoritosModal');
+            const favoritos = obterFavoritos();
+            const chaves = Object.keys(favoritos).sort((a, b) => b.localeCompare(a));
+            if (chaves.length === 0) { container.innerHTML = '<p class="resultado-info">Nenhum favorito salvo ainda.</p>'; return; }
+            container.innerHTML = chaves.map(chave => {
+                const fav = favoritos[chave];
+                const data = new Date(chave + 'T12:00:00');
+                return `<div class="favorito-modal-item" data-data="${chave}"><div style="flex: 1;"><div style="font-weight: 600; color: var(--texto-primario);">${data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</div><div style="font-size: 0.85rem; color: var(--dourado);">${fav.fase}</div>${fav.nota ? `<div style="font-size: 0.85rem; color: var(--texto-secundario); margin-top: 4px;">${fav.nota}</div>` : ''}</div><button class="botao-icone" data-acao="excluir" data-data="${chave}" title="Remover"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div>`;
+            }).join('');
+            container.querySelectorAll('.favorito-modal-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    if (e.target.closest('[data-acao="excluir"]')) {
+                        removerFavorito(el.dataset.data);
+                        renderizarListaFavoritosModal();
+                        renderizarFavoritos();
+                        mostrarToast('Favorito removido.');
+                    } else {
+                        estado.dataSelecionada = new Date(el.dataset.data + 'T12:00:00');
+                        document.getElementById('seletorData').value = el.dataset.data;
+                        atualizarInterface();
+                        fecharModal('modalFavoritos');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+
+        function carregarConfiguracoes() {
+            estado.config.formatoData = carregarPreferencia('formatoData', 'dd/mm/aaaa');
+            estado.config.unidadeDistancia = carregarPreferencia('unidadeDistancia', 'km');
+            estado.config.localizacao = carregarPreferencia('localizacao', true);
+            estado.config.autoAtualizar = carregarPreferencia('autoAtualizar', true);
+            estado.config.animacoes = carregarPreferencia('animacoes', true);
+            if (!estado.config.animacoes) {
+                document.body.style.setProperty('--transicao-rapida', '0s');
+                document.body.style.setProperty('--transicao-media', '0s');
+                document.body.style.setProperty('--transicao-lenta', '0s');
+            }
+        }
+
+        function aplicarConfiguracoes() {
+            document.getElementById('configFormatoData').value = estado.config.formatoData;
+            document.getElementById('configUnidadeDistancia').value = estado.config.unidadeDistancia;
+            document.getElementById('configLocalizacao').checked = estado.config.localizacao;
+            document.getElementById('configAutoAtualizar').checked = estado.config.autoAtualizar;
+            document.getElementById('configAnimacoes').checked = estado.config.animacoes;
+        }
+
+        function salvarConfiguracoes() {
+            estado.config.formatoData = document.getElementById('configFormatoData').value;
+            estado.config.unidadeDistancia = document.getElementById('configUnidadeDistancia').value;
+            estado.config.localizacao = document.getElementById('configLocalizacao').checked;
+            estado.config.autoAtualizar = document.getElementById('configAutoAtualizar').checked;
+            estado.config.animacoes = document.getElementById('configAnimacoes').checked;
+            salvarPreferencia('formatoData', estado.config.formatoData);
+            salvarPreferencia('unidadeDistancia', estado.config.unidadeDistancia);
+            salvarPreferencia('localizacao', estado.config.localizacao);
+            salvarPreferencia('autoAtualizar', estado.config.autoAtualizar);
+            salvarPreferencia('animacoes', estado.config.animacoes);
+            salvarPreferencia('latitude', estado.localizacao.latitude);
+            salvarPreferencia('longitude', estado.localizacao.longitude);
+            mostrarToast('Configurações salvas com sucesso!');
+            atualizarInterface();
+        }
+
+        function formatarHora(data) { return data ? `${data.getHours().toString().padStart(2, '0')}:${data.getMinutes().toString().padStart(2, '0')}` : '—'; }
+
+        function criarCeuEstrelado() {
+            const container = document.getElementById('ceuEstrelado');
+            for (let i = 0; i < 150; i++) {
+                const estrela = document.createElement('div');
+                estrela.className = 'estrela';
+                const tamanho = Math.random() * 2 + 0.5;
+                estrela.style.width = `${tamanho}px`;
+                estrela.style.height = `${tamanho}px`;
+                estrela.style.left = `${Math.random() * 100}%`;
+                estrela.style.top = `${Math.random() * 100}%`;
+                estrela.style.setProperty('--duracao', `${Math.random() * 3 + 2}s`);
+                estrela.style.setProperty('--atraso', `${Math.random() * 3}s`);
+                estrela.style.setProperty('--opacidade-max', `${Math.random() * 0.5 + 0.5}`);
+                container.appendChild(estrela);
+            }
+        }
+
+        function mostrarToast(mensagem, tipo = 'sucesso') {
+            const toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.style.borderColor = tipo === 'erro' ? '#e85d5d' : '#f0c75e';
+            toast.classList.add('mostrar');
+            setTimeout(() => toast.classList.remove('mostrar'), 3000);
+        }
+
+        function abrirModal(id) {
+            document.getElementById(id).classList.add('ativo');
+            if (id === 'modalConfig') aplicarConfiguracoes();
+            if (id === 'modalFavoritos') renderizarListaFavoritosModal();
+        }
+
+        function fecharModal(id) { document.getElementById(id).classList.remove('ativo'); }
+
+        async function realizarBuscaCidade() {
+            const input = document.getElementById('inputBuscaCidade');
+            const termo = input.value.trim();
+            const container = document.getElementById('resultadosBusca');
+            if (termo.length < 2) { container.innerHTML = '<p class="resultado-info">Digite pelo menos 2 caracteres.</p>'; return; }
+            container.innerHTML = '<p class="resultado-info">Buscando...</p>';
+            try {
+                const resultados = await buscarCidadePorNome(termo);
+                if (resultados.length === 0) { container.innerHTML = '<p class="resultado-info">Nenhuma cidade encontrada.</p>'; return; }
+                container.innerHTML = resultados.map(r => `<div class="resultado-item" data-lat="${r.latitude}" data-lng="${r.longitude}" data-cidade="${r.cidade}" data-estado="${r.estado}" data-pais="${r.pais}"><div class="resultado-item-icone"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div class="resultado-item-info"><div class="resultado-item-nome">${r.cidade}</div><div class="resultado-item-detalhes">${r.detalhes}</div></div></div>`).join('');
+                container.querySelectorAll('.resultado-item').forEach(el => {
+                    el.addEventListener('click', async () => {
+                        estado.localizacao = { latitude: parseFloat(el.dataset.lat), longitude: parseFloat(el.dataset.lng) };
+                        estado.dadosLocal = { cidade: el.dataset.cidade, estado: el.dataset.estado, pais: el.dataset.pais };
+                        salvarPreferencia('latitude', estado.localizacao.latitude);
+                        salvarPreferencia('longitude', estado.localizacao.longitude);
+                        salvarPreferencia('dadosLocal', estado.dadosLocal);
+                        fecharModal('modalBusca');
+                        await atualizarInterface();
+                        mostrarToast(`Localização alterada para ${el.dataset.cidade}!`);
+                    });
+                });
+            } catch (erro) { container.innerHTML = '<p class="resultado-info">Erro ao buscar. Tente novamente.</p>'; }
+        }
+
+        async function buscarPorCoordenadas() {
+            const lat = parseFloat(document.getElementById('inputLat').value);
+            const lng = parseFloat(document.getElementById('inputLng').value);
+            if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return mostrarToast('Coordenadas inválidas.', 'erro');
+            estado.localizacao = { latitude: lat, longitude: lng };
+            salvarPreferencia('latitude', lat);
+            salvarPreferencia('longitude', lng);
+            fecharModal('modalBusca');
+            estado.dadosLocal = await buscarLocalPorCoordenadas(lat, lng);
+            salvarPreferencia('dadosLocal', estado.dadosLocal);
+            await atualizarInterface();
+            mostrarToast('Localização definida por coordenadas!');
+        }
+
+        function configurarEventListeners() {
+            document.getElementById('btnBusca').addEventListener('click', () => abrirModal('modalBusca'));
+            document.getElementById('btnFavoritos').addEventListener('click', () => abrirModal('modalFavoritos'));
+            document.getElementById('btnConfig').addEventListener('click', () => abrirModal('modalConfig'));
+            document.querySelectorAll('.modal-fechar').forEach(btn => btn.addEventListener('click', () => fecharModal(btn.dataset.modal)));
+            document.querySelectorAll('.modal').forEach(modal => modal.addEventListener('click', e => { if (e.target === modal) fecharModal(modal.id); }));
+            document.getElementById('seletorData').addEventListener('change', e => {
+                if (e.target.value) {
+                    const [ano, mes, dia] = e.target.value.split('-').map(Number);
+                    estado.dataSelecionada = new Date(ano, mes - 1, dia, 12, 0, 0);
+                    atualizarInterface();
+                }
+            });
+            document.getElementById('btnDiaAnterior').addEventListener('click', () => {
+                const data = new Date(estado.dataSelecionada); data.setDate(data.getDate() - 1);
+                estado.dataSelecionada = data;
+                const offset = data.getTimezoneOffset();
+                const dataLocal = new Date(data.getTime() - (offset * 60 * 1000));
+                document.getElementById('seletorData').value = dataLocal.toISOString().split('T')[0];
+                atualizarInterface();
+            });
+            document.getElementById('btnDiaSeguinte').addEventListener('click', () => {
+                const data = new Date(estado.dataSelecionada); data.setDate(data.getDate() + 1);
+                estado.dataSelecionada = data;
+                const offset = data.getTimezoneOffset();
+                const dataLocal = new Date(data.getTime() - (offset * 60 * 1000));
+                document.getElementById('seletorData').value = dataLocal.toISOString().split('T')[0];
+                atualizarInterface();
+            });
+            document.getElementById('btnHoje').addEventListener('click', () => {
+                const hoje = new Date();
+                estado.dataSelecionada = hoje;
+                const offset = hoje.getTimezoneOffset();
+                const dataLocal = new Date(hoje.getTime() - (offset * 60 * 1000));
+                document.getElementById('seletorData').value = dataLocal.toISOString().split('T')[0];
+                atualizarInterface();
+                mostrarToast('Data atualizada para hoje.');
+            });
+            document.getElementById('btnMesAnterior').addEventListener('click', () => { estado.mesCalendario--; if (estado.mesCalendario < 0) { estado.mesCalendario = 11; estado.anoCalendario--; } renderizarCalendario(); });
+            document.getElementById('btnMesSeguinte').addEventListener('click', () => { estado.mesCalendario++; if (estado.mesCalendario > 11) { estado.mesCalendario = 0; estado.anoCalendario++; } renderizarCalendario(); });
+            document.getElementById('btnLocalizacao').addEventListener('click', async () => {
+                try {
+                    mostrarToast('Obtendo localização...');
+                    const coords = await obterLocalizacaoUsuario();
+                    estado.localizacao = coords;
+                    estado.dadosLocal = await buscarLocalPorCoordenadas(coords.latitude, coords.longitude);
+                    salvarPreferencia('latitude', coords.latitude);
+                    salvarPreferencia('longitude', coords.longitude);
+                    salvarPreferencia('dadosLocal', estado.dadosLocal);
+                    await atualizarInterface();
+                    mostrarToast('Localização atualizada!');
+                } catch (erro) { 
+                    mostrarToast(erro.message + ' Use a busca manual.', 'erro'); 
+                }
+            });
+            document.getElementById('btnBuscarCidade').addEventListener('click', realizarBuscaCidade);
+            document.getElementById('inputBuscaCidade').addEventListener('keypress', e => { if (e.key === 'Enter') realizarBuscaCidade(); });
+            document.getElementById('btnBuscarCoords').addEventListener('click', buscarPorCoordenadas);
+            document.getElementById('btnResetarConfig').addEventListener('click', () => { if (confirm('Deseja realmente resetar todas as configurações? Isso também removerá seus favoritos.')) { resetarPreferencias(); location.reload(); } });
+            ['configFormatoData', 'configUnidadeDistancia', 'configLocalizacao', 'configAutoAtualizar', 'configAnimacoes'].forEach(id => document.getElementById(id).addEventListener('change', salvarConfiguracoes));
+            document.addEventListener('keydown', e => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (e.key === 'ArrowLeft') document.getElementById('btnDiaAnterior').click();
+                else if (e.key === 'ArrowRight') document.getElementById('btnDiaSeguinte').click();
+                else if (e.key === 'Escape') document.querySelectorAll('.modal.ativo').forEach(m => fecharModal(m.id));
+            });
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicializar);
+        else inicializar();
     </script>
 </body>
-
 </html>

@@ -332,6 +332,15 @@
   </div>
 
   <script>
+    /* URLs limpas (sem .html) — funciona com vercel.json / .htaccess */
+    function cleanProjectUrl(url) {
+      if (!url || url === 'index.html') return './';
+      return url.replace(/\.html(?=$|[?#])/, '');
+    }
+    if (/\/index\.html$/i.test(location.pathname)) {
+      history.replaceState(null, '', location.pathname.replace(/\/index\.html$/i, '/') + location.search + location.hash);
+    }
+
     /* ─── DADOS ─── */
     const PROJECTS = [
       { id: 1, name: "WarmOS", desc: "Sistema operacional simulado no navegador, com área de trabalho, apps, menu iniciar e muito mais.", cat: "Simulação", tags: ["Simulação", "Desktop"], date: "2026-03-02", emoji: "💻", color: "tool", url: "sistema.html" },
@@ -408,7 +417,7 @@
       { id: 69, name: "Lights Out", desc: "Puzzle clássico: apague todas as luzes clicando nos LEDs (cada clique inverte a cruz).", cat: "Jogos", tags: ["Puzzle", "LED", "Lógica"], date: "2026-04-10", emoji: "💡", color: "jogo", url: "light.html" },
       { id: 70, name: "BizEmpire - BETA", desc: "Simulador tycoon idle: 12 empresas, árvore de tecnologia em canvas, impostos, inflação, ações, prestígio e modo offline.", cat: "Jogos", tags: ["Tycoon", "Idle", "Estratégia"], date: "2026-04-10", emoji: "🏢", color: "jogo", url: "bizempire.html" },
       { id: 71, name: "Quiz de Programação", desc: "Quiz interativo de Frontend (HTML, CSS e JS) com dificuldades e explicações.", cat: "Educação", tags: ["Quiz", "Frontend", "Programação"], date: "2026-04-12", emoji: "💻", color: "educacao", url: "quizprograma.html" },
-      { id: 72, name: "Simulador Lunar", desc: "Simulador com fases da lua e geometria matemática para descobrir o formato real da iluminação lunar em qualquer data.", cat: "Educação", tags: ["Lua", "Astronomia", "Matemática"], date: "2026-04-12", emoji: "🌖", color: "educacao", url: "lunar.html" },
+      { id: 72, name: "Calendário Lunar", desc: "Fases da lua, iluminação, nascer e pôr do sol e da lua, calendário mensal e clima com base na sua localização.", cat: "Reflexão", tags: ["Lua", "Astronomia", "Calendário"], date: "2026-07-08", emoji: "🌙", color: "utilidade", url: "lunar.html" },
       { id: 76, name: "Medidor de BPM", desc: "Toque no ritmo para detectar o BPM, com metrônomo, subdivisão rítmica, timbre e visualizador de beats.", cat: "Música", tags: ["BPM", "Metrônomo", "Ritmo", "Tap"], date: "2026-04-15", emoji: "🎵", color: "utilidade", url: "medidorbpm.html" },
       { id: 77, name: "Simulador de Empréstimo", desc: "Calcule parcelas, juros e veja o gráfico de amortização nos sistemas SAC e PRICE.", cat: "Finanças", tags: ["Finanças", "Empréstimo", "Calculadora"], date: "2026-04-21", emoji: "🏦", color: "financas", url: "emprestimo.html" },
       { id: 78, name: "Gerador de UUID", desc: "Gere identificadores únicos (UUID v1, v4, v7) e Short IDs compactos para seus projetos.", cat: "Ferramentas", tags: ["UUID", "ID", "Desenvolvimento", "Gerador"], date: "2026-04-22", emoji: "🆔", color: "tool", url: "uuid.html" },
@@ -739,7 +748,7 @@
       <p class="text-sm md:text-base text-slate-300 leading-relaxed mb-5 font-medium anim-fadeUp d2">${p.desc}</p>
       ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mb-6 anim-fadeUp d3">${tagsHtml}</div>` : '<div class="mb-4"></div>'}
       <div class="flex gap-3 anim-fadeUp d4">
-        <a href="${p.url}" class="btn-access flex-1 bg-gradient-to-r ${c.gradient.replace('/20','/90')} text-white text-sm md:text-base font-bold flex items-center justify-center gap-2 rounded-2xl py-3.5 shadow-lg border border-white/20">
+        <a href="${cleanProjectUrl(p.url)}" class="btn-access flex-1 bg-gradient-to-r ${c.gradient.replace('/20','/90')} text-white text-sm md:text-base font-bold flex items-center justify-center gap-2 rounded-2xl py-3.5 shadow-lg border border-white/20">
           Acessar Projeto <i class="ri-rocket-line text-lg"></i>
         </a>
         <button id="modalFavBtn" data-id="${p.id}" onclick="toggleFav(${p.id},event)" class="w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center text-xl border transition-all active:scale-90 ${faved ? 'bg-pink-500/10 text-pink-500 border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)]' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-pink-400'}">
