@@ -748,7 +748,7 @@
       <p class="text-sm md:text-base text-slate-300 leading-relaxed mb-5 font-medium anim-fadeUp d2">${p.desc}</p>
       ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mb-6 anim-fadeUp d3">${tagsHtml}</div>` : '<div class="mb-4"></div>'}
       <div class="flex gap-3 anim-fadeUp d4">
-        <a href="${cleanProjectUrl(p.url)}" class="btn-access flex-1 bg-gradient-to-r ${c.gradient.replace('/20','/90')} text-white text-sm md:text-base font-bold flex items-center justify-center gap-2 rounded-2xl py-3.5 shadow-lg border border-white/20">
+        <a href="${p.url}" class="btn-access flex-1 bg-gradient-to-r ${c.gradient.replace('/20','/90')} text-white text-sm md:text-base font-bold flex items-center justify-center gap-2 rounded-2xl py-3.5 shadow-lg border border-white/20">
           Acessar Projeto <i class="ri-rocket-line text-lg"></i>
         </a>
         <button id="modalFavBtn" data-id="${p.id}" onclick="toggleFav(${p.id},event)" class="w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center text-xl border transition-all active:scale-90 ${faved ? 'bg-pink-500/10 text-pink-500 border-pink-500/30 shadow-[0_0_15px_rgba(236,72,153,0.3)]' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-pink-400'}">
