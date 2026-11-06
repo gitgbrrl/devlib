@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratório – DevLib</title>
+  <meta name="description" content="Bancada de física: projétil, pêndulo, plano inclinado, mola, colisão, queda livre e onda.">
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,520;6..72,650&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("devlib_lab_theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #12110f;
+      --surface: #1c1a17;
+      --surface2: #26231f;
+      --frame: #161411;
+      --frame-top: #221e19;
+      --border: rgba(244, 232, 214, 0.14);
+      --text: #f6f1e8;
+      --muted: #b7ab9e;
+      --accent: #e0a45c;
+      --on-accent: #1c140c;
+      --alt: #6ec8c0;
+      --warn: #e08a72;
+      --grid: rgba(246, 241, 232, 0.1);
+      --ground: #c8b49a;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3efe6;
+      --surface: #fffdf8;
+      --surface2: #f6f0e4;
+      --frame: #f7f1e6;
+      --frame-top: #fffaf2;
+      --border: rgba(48, 36, 22, 0.12);
+      --text: #241c14;
+      --muted: #5e564c;
+      --accent: #9a5412;
+      --on-accent: #fffdf8;
+      --alt: #0f6e68;
+      --warn: #b42318;
+      --grid: rgba(36, 28, 20, 0.1);
+      --ground: #7d6854;
+      --shadow: 0 14px 34px rgba(48, 36, 22, 0.08);
+    }
+    body {
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      background:
+        radial-gradient(880px 380px at 0% -8%, rgba(224, 164, 92, 0.1), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 72px 18px 32px;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .back, .theme {
+      position: fixed;
+      top: 14px;
+      z-index: 20;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+    }
+    .back {
+      left: 14px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
+    .theme {
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+    }
+    .back:hover, .theme:hover, .rail button:hover, .ghost:hover, .preset:hover { border-color: var(--accent); }
+    .app { max-width: 1180px; margin: 0 auto; }
+    .kicker {
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-family: Newsreader, Georgia, serif;
+      font-size: clamp(2rem, 4vw, 2.7rem);
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin: 4px 0 8px;
+    }
+    h2 {
+      font-family: Newsreader, Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    h3 {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .lead, .exp-lead, .formula, .note, .insight, .foot, .status { color: var(--muted); line-height: 1.45; }
+    .lead { max-width: 62ch; }
+    .bench {
+      display: grid;
+      grid-template-columns: 196px minmax(0, 1fr) 292px;
+      gap: 14px;
+      align-items: start;
+      margin-top: 18px;
+    }
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: sticky;
+      top: 16px;
+    }
+    .rail button {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .rail button[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--border);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+    .rail .idx { color: var(--accent); font-size: 0.72rem; font-weight: 700; width: 1.2rem; }
+    .stage-col, .side {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .stage-col { padding: 14px; min-width: 0; }
+    .stage-head { margin-bottom: 10px; }
+    .exp-lead { margin-top: 2px; font-size: 0.95rem; }
+    .frame {
+      height: clamp(280px, 46vh, 460px);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--frame);
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .transport {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .primary, .ghost, .preset {
+      border-radius: 999px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      font-weight: 650;
+    }
+    .primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+    .primary[aria-pressed="true"] { background: var(--surface2); color: var(--text); border-color: var(--accent); }
+    .scrub { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px; color: var(--muted); font-size: 0.86rem; }
+    .scrub input, .speed { flex: 1; }
+    .speed { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.86rem; }
+    select, .num {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+    }
+    input[type="range"] { accent-color: var(--accent); width: 100%; }
+    .status { min-height: 1.3em; margin-top: 8px; font-size: 0.92rem; }
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .meter {
+      background: var(--surface2);
+      border-radius: 14px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .meter span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .meter b {
+      display: block;
+      font-family: Newsreader, Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .insight { margin-top: 8px; font-size: 0.95rem; }
+    .graph-frame {
+      margin-top: 10px;
+      height: 112px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--frame);
+      overflow: hidden;
+    }
+    .graph-cap { margin-top: 6px; color: var(--muted); font-size: 0.8rem; }
+    .side { padding: 14px; }
+    fieldset { border: 0; }
+    legend {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .ctrl { display: block; margin-bottom: 12px; }
+    .ctrl-top, .unit-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .unit-field { justify-content: flex-end; color: var(--muted); }
+    .num { width: 5.4rem; text-align: right; }
+    .ctrl select { width: 100%; margin-top: 6px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+    .preset { padding: 6px 10px; font-size: 0.82rem; font-weight: 600; }
+    .formula, .note { font-size: 0.95rem; }
+    .side section + section { margin-top: 14px; }
+    .foot { margin-top: 14px; font-size: 0.82rem; }
+    input:disabled, select:disabled { opacity: 0.45; }
+    @media (max-width: 980px) {
+      .bench { grid-template-columns: 1fr; }
+      .rail { flex-direction: row; overflow: auto; position: static; padding-bottom: 2px; }
+      .rail button { width: auto; flex: none; white-space: nowrap; }
+      .rail button[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--accent); }
+      .meters { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← Biblioteca</a>
+  <button type="button" class="theme" id="themeBtn" aria-label="Usar tema claro">☀</button>
+  <div class="app">
+    <header>
+      <p class="kicker">Física</p>
+      <h1>Laboratório</h1>
+      <p class="lead">Sete bancadas no mesmo lugar. O trajeto aparece inteiro. Reproduzir faz o corpo percorrer a curva, e as contas mudam com os controles.</p>
+    </header>
+    <div class="bench">
+      <div class="rail" id="rail" role="tablist" aria-label="Experiências" aria-orientation="vertical"></div>
+      <section class="stage-col" id="panel" role="tabpanel">
+        <div class="stage-head">
+          <h2 id="expTitle">Projétil</h2>
+          <p class="exp-lead" id="expLead"></p>
+        </div>
+        <div class="frame"><canvas id="stage" role="img" aria-labelledby="stageDesc"></canvas></div>
+        <p id="stageDesc" class="sr"></p>
+        <div class="transport" role="group" aria-label="Reprodução">
+          <button type="button" class="primary" id="play" aria-pressed="false">Reproduzir</button>
+          <button type="button" class="ghost" id="step">Avançar</button>
+          <button type="button" class="ghost" id="reset">Reiniciar</button>
+          <label class="speed">Velocidade
+            <select id="speed" aria-label="Velocidade da reprodução">
+              <option value="0.25">0,25×</option>
+              <option value="0.5">0,5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+          <label class="scrub">Tempo
+            <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-valuetext="0 segundos">
+            <span id="scrubLabel">0,00 s</span>
+          </label>
+          <button type="button" class="ghost" id="vectors" aria-pressed="true">Vetores</button>
+          <button type="button" class="ghost" id="exportBtn">Baixar CSV</button>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+        <div class="meters" id="meters"></div>
+        <p class="insight" id="insight"></p>
+        <div class="graph-frame"><canvas id="graph" aria-hidden="true"></canvas></div>
+        <p class="graph-cap" id="graphCap"></p>
+      </section>
+      <aside class="side" aria-label="Controles e modelo">
+        <div id="controls"></div>
+        <p class="kicker" style="margin-bottom:8px">Exemplos</p>
+        <div class="presets" id="presets" role="group" aria-label="Exemplos"></div>
+        <section>
+          <h3>Modelo</h3>
+          <p class="formula" id="formula"></p>
+        </section>
+        <section>
+          <h3>O que observar</h3>
+          <p class="note" id="note"></p>
+        </section>
+      </aside>
+    </div>
+    <p class="foot">Espaço reproduz ou pausa. Com o foco na lista, as setas trocam a bancada. O último ajuste fica salvo neste navegador.</p>
+  </div>
+  <script>
+  (function () {
+    var stage = document.getElementById("stage");
+    var graph = document.getElementById("graph");
+    var rail = document.getElementById("rail");
+    var controls = document.getElementById("controls");
+    var presets = document.getElementById("presets");
+    var meters = document.getElementById("meters");
+    var playBtn = document.getElementById("play");
+    var scrub = document.getElementById("scrub");
+    var scrubLabel = document.getElementById("scrubLabel");
+    var statusEl = document.getElementById("status");
+    var insightEl = document.getElementById("insight");
+    var themeBtn = document.getElementById("themeBtn");
+    var current = "projetil";
+    var values = {};
+    var model = null;
+    var playT = 0;
+    var playing = false;
+    var lastNow = 0;
+    var showVec = true;
+    var speed = 1;
+    var meterKey = "";
+    var statusAt = 0;
+    var colorsCache = null;
+
+    function fmt(n, d) {
+      if (!isFinite(n)) return "—";
+      return n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+    function snap(v, step, min, max) {
+      var n = Math.round((v - min) / step) * step + min;
+      var d = (String(step).split(".")[1] || "").length;
+      n = Number(n.toFixed(d));
+      if (n < min) n = min;
+      if (n > max) n = max;
+      return n;
+    }
+    function rk4(y, dt, f) {
+      function add(a, b, s) { return a.map(function (v, i) { return v + b[i] * s; }); }
+      var k1 = f(y);
+      var k2 = f(add(y, k1, dt / 2));
+      var k3 = f(add(y, k2, dt / 2));
+      var k4 = f(add(y, k3, dt));
+      return y.map(function (v, i) { return v + (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) * dt / 6; });
+    }
+    function lerpSample(samples, t) {
+      if (!samples.length) return null;
+      if (t <= samples[0].t) return samples[0];
+      var n = samples.length - 1;
+      if (t >= samples[n].t) return samples[n];
+      var lo = 0, hi = n;
+      while (hi - lo > 1) {
+        var mid = (lo + hi) >> 1;
+        if (samples[mid].t < t) lo = mid; else hi = mid;
+      }
+      var a = samples[lo], b = samples[hi], f = (t - a.t) / (b.t - a.t || 1), o = {};
+      Object.keys(a).forEach(function (k) {
+        o[k] = typeof a[k] === "number" && typeof b[k] === "number" ? a[k] + (b[k] - a[k]) * f : a[k];
+      });
+      return o;
+    }
+    function until(samples, sample) {
+      var out = [];
+      for (var i = 0; i < samples.length; i++) {
+        if (samples[i].t > sample.t) break;
+        out.push(samples[i]);
+      }
+      if (!out.length || out[out.length - 1] !== sample) out.push(sample);
+      return out;
+    }
+    function colors() {
+      if (colorsCache) return colorsCache;
+      var s = getComputedStyle(document.documentElement);
+      function pick(name) { return s.getPropertyValue(name).trim(); }
+      colorsCache = {
+        text: pick("--text"), muted: pick("--muted"), accent: pick("--accent"), alt: pick("--alt"),
+        warn: pick("--warn"), grid: pick("--grid"), ground: pick("--ground"), frame: pick("--frame"),
+        top: pick("--frame-top"), on: pick("--on-accent")
+      };
+      return colorsCache;
+    }
+    function fitCanvas(canvas) {
+      var rect = canvas.getBoundingClientRect();
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = Math.max(10, rect.width), h = Math.max(10, rect.height);
+      var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx: ctx, w: w, h: h };
+    }
+    function camera(bounds, w, h, pad) {
+      var bw = Math.max(0.001, bounds.maxX - bounds.minX);
+      var bh = Math.max(0.001, bounds.maxY - bounds.minY);
+      var s = Math.min((w - pad * 2) / bw, (h - pad * 2) / bh);
+      var left = (w - bw * s) / 2;
+      var top = (h - bh * s) / 2;
+      return {
+        px: function (x) { return left + (x - bounds.minX) * s; },
+        py: function (y) { return top + (bounds.maxY - y) * s; },
+        s: s
+      };
+    }
+    function niceStep(span) {
+      var raw = Math.max(span, 1e-6) / 5;
+      var pow = Math.pow(10, Math.floor(Math.log10(raw)));
+      var n = raw / pow;
+      var f = n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10;
+      return f * pow;
+    }
+    function drawGrid(ctx, cam, bounds, col, w, h) {
+      var sx = niceStep(bounds.maxX - bounds.minX);
+      var sy = niceStep(bounds.maxY - bounds.minY);
+      ctx.save();
+      ctx.font = "11px Source Sans 3, sans-serif";
+      ctx.fillStyle = col.muted;
+      ctx.strokeStyle = col.grid;
+      ctx.lineWidth = 1;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      for (var x = Math.ceil(bounds.minX / sx) * sx; x <= bounds.maxX + 1e-6; x += sx) {
+        ctx.beginPath();
+        ctx.moveTo(cam.px(x), cam.py(bounds.minY));
+        ctx.lineTo(cam.px(x), cam.py(bounds.maxY));
+        ctx.stroke();
+        ctx.fillText(fmt(x, Math.abs(x) >= 100 || sx >= 1 ? 0 : 1), cam.px(x), h - 4);
+      }
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      for (var y = Math.ceil(bounds.minY / sy) * sy; y <= bounds.maxY + 1e-6; y += sy) {
+        ctx.beginPath();
+        ctx.moveTo(cam.px(bounds.minX), cam.py(y));
+        ctx.lineTo(cam.px(bounds.maxX), cam.py(y));
+        ctx.stroke();
+        ctx.fillText(fmt(y, Math.abs(y) >= 100 || sy >= 1 ? 0 : 1), 6, cam.py(y));
+      }
+      ctx.restore();
+    }
+    function strokePath(ctx, cam, samples, xk, yk, color, width, dash) {
+      if (!samples || samples.length < 2) return;
+      ctx.save();
+      ctx.beginPath();
+      samples.forEach(function (p, i) {
+        var x = cam.px(p[xk]), y = cam.py(p[yk]);
+        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash || []);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+    function arrow(ctx, x, y, dx, dy, color) {
+      var len = Math.hypot(dx, dy);
+      if (len < 3) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + dx, y + dy);
+      ctx.stroke();
+      var a = Math.atan2(dy, dx);
+      ctx.translate(x + dx, y + dy);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-9, 4.5);
+      ctx.lineTo(-9, -4.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    function arrowWorld(ctx, cam, x, y, vx, vy, color) {
+      arrow(ctx, cam.px(x), cam.py(y), cam.px(x + vx) - cam.px(x), cam.py(y + vy) - cam.py(y), color);
+    }
+    function disc(ctx, x, y, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) { ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke(); }
+    }
+    function sky(ctx, w, h, col) {
+      var g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, col.top);
+      g.addColorStop(1, col.frame);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+    function label(ctx, text, x, y, col) {
+      ctx.save();
+      ctx.font = "600 12px Source Sans 3, sans-serif";
+      ctx.fillStyle = col;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x + 6, y);
+      ctx.restore();
+    }
+
+    function runProjectile(v) {
+      var g = v.g, k = v.drag, ang = v.ang * Math.PI / 180;
+      var vx0 = v.v0 * Math.cos(ang), vy0 = v.v0 * Math.sin(ang);
+      var under = vy0 * vy0 + 2 * g * v.h0;
+      var Tvac = (vy0 + Math.sqrt(Math.max(0, under))) / g;
+      var vacuum = [];
+      for (var i = 0; i <= 120; i++) {
+        var t = Tvac * i / 120;
+        vacuum.push({ t: t, x: vx0 * t, y: Math.max(0, v.h0 + vy0 * t - 0.5 * g * t * t), vx: vx0, vy: vy0 - g * t });
+      }
+      var samples = vacuum;
+      if (k >= 0.0005) {
+        samples = [];
+        var x = 0, y = v.h0, vx = vx0, vy = vy0, t2 = 0, dt = 0.008;
+        while (t2 < 40 && samples.length < 5000) {
+          samples.push({ t: t2, x: x, y: y, vx: vx, vy: vy });
+          var sp = Math.hypot(vx, vy);
+          var ax = -k * sp * vx, ay = -g - k * sp * vy;
+          var nvx = vx + ax * dt, nvy = vy + ay * dt;
+          var nx = x + nvx * dt, ny = y + nvy * dt;
+          if (ny <= 0 && y > 0) {
+            var f = y / (y - ny);
+            samples.push({ t: t2 + dt * f, x: x + (nx - x) * f, y: 0, vx: vx + (nvx - vx) * f, vy: vy + (nvy - vy) * f });
+            break;
+          }
+          x = nx; y = ny; vx = nvx; vy = nvy; t2 += dt;
+        }
+      }
+      var land = samples[samples.length - 1];
+      var apex = samples[0];
+      samples.forEach(function (p) { if (p.y > apex.y) apex = p; });
+      return {
+        samples: samples, duration: land.t, vacuum: vacuum,
+        graph: [{ key: "y", name: "Altura", unit: "m" }, { key: "vy", name: "Velocidade vertical", unit: "m/s" }],
+        graphCap: "Altura e velocidade vertical ao longo do tempo.",
+        metrics: function (s) {
+          return [
+            { label: "Alcance", value: fmt(land.x, 2) + " m" },
+            { label: "Altura máxima", value: fmt(apex.y, 2) + " m" },
+            { label: "Tempo de voo", value: fmt(land.t, 2) + " s" },
+            { label: "Velocidade agora", value: fmt(Math.hypot(s.vx, s.vy), 2) + " m/s" }
+          ];
+        },
+        insight: function () {
+          if (k >= 0.0005) return "O tracejado é o vácuo (" + fmt(vacuum[vacuum.length - 1].x, 1) + " m). Com ar, o alcance fica " + fmt(land.x, 1) + " m.";
+          if (v.h0 < 0.05) return "No vácuo e partindo do chão, 45° é o ângulo de maior alcance. Este lançamento chega a " + fmt(land.x, 1) + " m.";
+          return "A boca está a " + fmt(v.h0, 1) + " m do chão, então o tempo de voo passa de um lançamento rente ao solo.";
+        },
+        voice: function (s) { return "Posição " + fmt(s.x, 1) + " m à frente e " + fmt(s.y, 1) + " m de altura."; },
+        draw: function (ctx, w, h, s, vec, col) {
+          var maxX = Math.max(land.x, vacuum[vacuum.length - 1].x, 1);
+          var maxY = Math.max(apex.y, v.h0, 1);
+          vacuum.forEach(function (p) { if (p.y > maxY) maxY = p.y; });
+          var bounds = { minX: -maxX * 0.04, minY: -maxY * 0.08, maxX: maxX * 1.06, maxY: maxY * 1.18 };
+          var cam = camera(bounds, w, h, 36);
+          sky(ctx, w, h, col);
+          drawGrid(ctx, cam, bounds, col, w, h);
+          ctx.strokeStyle = col.ground;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cam.px(bounds.minX), cam.py(0));
+          ctx.lineTo(cam.px(bounds.maxX), cam.py(0));
+          ctx.stroke();
+          if (k >= 0.0005) strokePath(ctx, cam, vacuum, "x", "y", col.alt, 1.6, [5, 5]);
+          strokePath(ctx, cam, samples, "x", "y", col.muted, 1.4, []);
+          strokePath(ctx, cam, until(samples, s), "x", "y", col.accent, 2.6, []);
+          ctx.save();
+          ctx.translate(cam.px(0), cam.py(v.h0));
+          ctx.rotate(-ang);
+          ctx.fillStyle = col.text;
+          ctx.fillRect(0, -5, 26, 10);
+          ctx.beginPath();
+          ctx.arc(0, 0, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          disc(ctx, cam.px(s.x), cam.py(s.y), 7, col.accent, col.on);
+          if (k >= 0.0005) label(ctx, "vácuo", cam.px(vacuum[vacuum.length - 1].x), cam.py(0), col.alt);
+          if (vec) arrowWorld(ctx, cam, s.x, s.y, s.vx * 0.15, s.vy * 0.15, col.warn);
+        }
+      };
+    }
+
+    function runPendulum(v) {
+      var L = v.L, g = v.g, b = v.b, m = v.m;
+      var theta = v.ang * Math.PI / 180, omega = 0, t = 0, dt = 0.004;
+      var samples = [], crosses = [], next = 0;
+      function f(s) { return [s[1], -(g / L) * Math.sin(s[0]) - b * s[1]]; }
+      function energy(th, w) { return 0.5 * m * L * L * w * w + m * g * L * (1 - Math.cos(th)); }
+      var e0 = energy(theta, 0);
+      while (t <= 12) {
+        if (t >= next) {
+          samples.push({ t: t, ang: theta * 180 / Math.PI, w: omega, e: energy(theta, omega) });
+          next += 0.02;
+        }
+        var prev = theta;
+        var s2 = rk4([theta, omega], dt, f);
+        theta = s2[0]; omega = s2[1]; t += dt;
+        if (prev > 0 && theta <= 0) crosses.push(t);
+      }
+      var measured = crosses.length >= 2 ? crosses[1] - crosses[0] : NaN;
+      var predicted = 2 * Math.PI * Math.sqrt(L / g);
+      return {
+        samples: samples, duration: 12,
+        graph: [{ key: "ang", name: "Ângulo", unit: "°" }, { key: "e", name: "Energia", unit: "J" }],
+        graphCap: "Ângulo e energia mecânica ao longo do tempo.",
+        metrics: function (s) {
+          return [
+            { label: "Período previsto", value: fmt(predicted, 2) + " s" },
+            { label: "Período medido", value: isFinite(measured) ? fmt(measured, 2) + " s" : "—" },
+            { label: "Ângulo agora", value: fmt(s.ang, 1) + "°" },
+            { label: "Energia", value: fmt(s.e, 2) + " J" }
+          ];
+        },
+        insight: function () {
+          var base = "Para ângulos pequenos o período fica perto de " + fmt(predicted, 2) + " s. A massa não entra nessa conta.";
+          if (!isFinite(measured)) return base;
+          if (measured > predicted * 1.03) return "Neste ângulo o período medido é " + fmt(measured, 2) + " s, acima dos " + fmt(predicted, 2) + " s do ângulo pequeno.";
+          if (b > 0) return "O amortecimento gasta energia. No começo havia " + fmt(e0, 2) + " J.";
+          return base;
+        },
+        voice: function (s) { return "Ângulo " + fmt(s.ang, 1) + " graus, energia " + fmt(s.e, 2) + " joules."; },
+        draw: function (ctx, w, h, s, vec, col) {
+          var th = s.ang * Math.PI / 180;
+          var bounds = { minX: -L * 1.25, minY: -L * 1.28, maxX: L * 1.25, maxY: L * 0.28 };
+          var cam = camera(bounds, w, h, 28);
+          sky(ctx, w, h, col);
+          ctx.save();
+          ctx.strokeStyle = col.grid;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          ctx.moveTo(cam.px(0), cam.py(0));
+          ctx.lineTo(cam.px(0), cam.py(-L));
+          ctx.stroke();
+          ctx.restore();
+          function bob(th) { return { x: L * Math.sin(th), y: -L * Math.cos(th) }; }
+          var arc = samples.map(function (p) { var b = bob(p.ang * Math.PI / 180); return { t: p.t, x: b.x, y: b.y }; });
+          var now = bob(th);
+          strokePath(ctx, cam, arc, "x", "y", col.muted, 1.3, []);
+          strokePath(ctx, cam, until(arc, { t: s.t, x: now.x, y: now.y }), "x", "y", col.accent, 2.4, []);
+          ctx.strokeStyle = col.text;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cam.px(0), cam.py(0));
+          ctx.lineTo(cam.px(now.x), cam.py(now.y));
+          ctx.stroke();
+          disc(ctx, cam.px(0), cam.py(0), 4, col.text);
+          disc(ctx, cam.px(now.x), cam.py(now.y), 12, col.accent, col.on);
+          if (vec) {
+            var px = cam.px(now.x), py = cam.py(now.y);
+            arrow(ctx, px, py, Math.cos(th) * s.w * L * 10, -Math.sin(th) * s.w * L * 10, col.warn);
+            arrowWorld(ctx, cam, now.x, now.y, 0, -0.28, col.text);
+          }
+        }
+      };
+    }
+
+    function runIncline(v) {
+      var th = v.ang * Math.PI / 180, L = v.L, g = v.g, m = v.m;
+      var a = g * (Math.sin(th) - v.mu * Math.cos(th));
+      if (a < 0) a = 0;
+      var stuck = a < 0.0001;
+      var samples = [];
+      if (stuck) samples = [{ t: 0, s: 0, v: 0 }, { t: 1, s: 0, v: 0 }];
+      else {
+        var T = Math.sqrt(2 * L / a);
+        var n = Math.max(40, Math.ceil(T / 0.02));
+        for (var i = 0; i <= n; i++) {
+          var t = T * i / n;
+          samples.push({ t: t, s: Math.min(L, 0.5 * a * t * t), v: a * t });
+        }
+      }
+      var crit = Math.tan(th);
+      var last = samples[samples.length - 1];
+      return {
+        samples: samples, duration: last.t,
+        graph: [{ key: "s", name: "Distância", unit: "m" }, { key: "v", name: "Velocidade", unit: "m/s" }],
+        graphCap: "Distância ao longo da rampa e velocidade.",
+        metrics: function () {
+          return [
+            { label: "Aceleração", value: fmt(a, 2) + " m/s²" },
+            { label: "Tempo", value: stuck ? "parado" : fmt(last.t, 2) + " s" },
+            { label: "μ para segurar", value: fmt(crit, 2) },
+            { label: "Situação", value: stuck ? "parado" : "desce" }
+          ];
+        },
+        insight: function () {
+          if (stuck) return "tan θ vale " + fmt(crit, 2) + " e o atrito está acima disso, então o bloco fica parado. A massa não muda esse limite.";
+          return "A aceleração é " + fmt(a, 2) + " m/s² e não depende da massa. O peso muda, a aceleração fica.";
+        },
+        voice: function (s) { return stuck ? "O bloco está parado no alto da rampa." : "Percorreu " + fmt(s.s, 2) + " m a " + fmt(s.v, 2) + " m/s."; },
+        draw: function (ctx, w, h, s, vec, col) {
+          var base = L * Math.cos(th), height = L * Math.sin(th);
+          var bounds = { minX: -0.7, minY: -0.35, maxX: base + 1, maxY: height + 1.1 };
+          var cam = camera(bounds, w, h, 32);
+          sky(ctx, w, h, col);
+          ctx.beginPath();
+          ctx.moveTo(cam.px(0), cam.py(0));
+          ctx.lineTo(cam.px(base), cam.py(0));
+          ctx.lineTo(cam.px(base), cam.py(height));
+          ctx.closePath();
+          ctx.fillStyle = col.grid;
+          ctx.fill();
+          ctx.strokeStyle = col.ground;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          var along = L - s.s;
+          var px = along * Math.cos(th), py = along * Math.sin(th);
+          var nx = -Math.sin(th), ny = Math.cos(th);
+          var R = 0.28;
+          var cx = px + nx * R, cy = py + ny * R;
+          disc(ctx, cam.px(cx), cam.py(cy), Math.max(8, R * cam.s), col.accent, col.on);
+          if (vec) {
+            var peso = m * g, N = peso * Math.cos(th), par = peso * Math.sin(th);
+            var fat = stuck ? par : v.mu * N;
+            var unit = 0.9 / peso;
+            arrowWorld(ctx, cam, cx, cy, 0, -peso * unit, col.text);
+            arrowWorld(ctx, cam, cx, cy, nx * N * unit, ny * N * unit, col.alt);
+            arrowWorld(ctx, cam, cx, cy, Math.cos(th) * fat * unit, Math.sin(th) * fat * unit, col.accent);
+            arrowWorld(ctx, cam, cx, cy, -Math.cos(th) * par * unit, -Math.sin(th) * par * unit, col.warn);
+          }
+        }
+      };
+    }
+
+    function runSpring(v) {
+      var m = v.m, k = v.k, c = v.c, A = v.A;
+      var x = A, vel = 0, t = 0, dt = 0.004, samples = [], next = 0, crosses = [];
+      function f(s) { return [s[1], -(k / m) * s[0] - (c / m) * s[1]]; }
+      while (t <= 8) {
+        if (t >= next) {
+          samples.push({ t: t, x: x, v: vel, e: 0.5 * k * x * x + 0.5 * m * vel * vel });
+          next += 0.02;
+        }
+        var prev = x;
+        var s2 = rk4([x, vel], dt, f);
+        x = s2[0]; vel = s2[1]; t += dt;
+        if (prev > 0 && x <= 0) crosses.push(t);
+      }
+      var predicted = 2 * Math.PI * Math.sqrt(m / k);
+      var measured = crosses.length >= 2 ? crosses[1] - crosses[0] : NaN;
+      var over = c * c >= 4 * k * m;
+      return {
+        samples: samples, duration: 8,
+        graph: [{ key: "x", name: "Posição", unit: "m" }, { key: "e", name: "Energia", unit: "J" }],
+        graphCap: "Posição em torno do equilíbrio e energia mecânica.",
+        metrics: function (s) {
+          return [
+            { label: "Período previsto", value: fmt(predicted, 2) + " s" },
+            { label: "Período medido", value: !over && isFinite(measured) ? fmt(measured, 2) + " s" : "—" },
+            { label: "Posição", value: fmt(s.x, 3) + " m" },
+            { label: "Energia", value: fmt(s.e, 3) + " J" }
+          ];
+        },
+        insight: function () {
+          if (over) return "O amortecimento passou do crítico. A massa volta ao equilíbrio sem completar uma oscilação.";
+          if (c > 0) return "Sem amortecimento o período seria " + fmt(predicted, 2) + " s. Com ele, a energia desce a cada ida e volta.";
+          return "T = 2π √(m/k) = " + fmt(predicted, 2) + " s. Uma mola mais rígida ou uma massa menor encurta o período.";
+        },
+        voice: function (s) { return "Posição " + fmt(s.x, 3) + " m em relação ao equilíbrio."; },
+        draw: function (ctx, w, h, s, vec, col) {
+          var span = Math.max(0.45, A * 2.1);
+          var wall = -span;
+          var bounds = { minX: wall - 0.08, minY: -0.55, maxX: span * 0.85, maxY: 0.55 };
+          var cam = camera(bounds, w, h, 28);
+          sky(ctx, w, h, col);
+          ctx.save();
+          ctx.strokeStyle = col.grid;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          ctx.moveTo(cam.px(0), cam.py(-0.4));
+          ctx.lineTo(cam.px(0), cam.py(0.4));
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = col.muted;
+          var wallTop = cam.py(0.32), wallBot = cam.py(-0.32);
+          ctx.fillRect(cam.px(wall) - 10, Math.min(wallTop, wallBot), 10, Math.abs(wallBot - wallTop));
+          ctx.beginPath();
+          ctx.moveTo(cam.px(wall), cam.py(0));
+          var turns = 14;
+          for (var i = 0; i <= turns; i++) {
+            var xx = wall + (s.x - wall) * (i / turns);
+            var yy = i === 0 || i === turns ? 0 : (i % 2 ? 0.16 : -0.16);
+            ctx.lineTo(cam.px(xx), cam.py(yy));
+          }
+          ctx.strokeStyle = col.text;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          var mx = cam.px(s.x), my = cam.py(0);
+          ctx.fillStyle = col.accent;
+          ctx.fillRect(mx - 16, my - 16, 32, 32);
+          if (vec) arrowWorld(ctx, cam, s.x, 0, -(k * s.x) / k * 0.45, 0, col.warn);
+        }
+      };
+    }
+
+    function runCollision(v) {
+      var m1 = v.m1, m2 = v.m2, e = v.e, w = 1.15;
+      var x1 = 1.1, x2 = 8.2, v1 = v.v1, v2 = v.v2, t = 0, dt = 0.016, hit = false;
+      var samples = [];
+      var beforeP = m1 * v.v1 + m2 * v.v2;
+      var beforeE = 0.5 * m1 * v.v1 * v.v1 + 0.5 * m2 * v.v2 * v.v2;
+      while (t <= 7 && samples.length < 2000) {
+        samples.push({ t: t, x1: x1, x2: x2, v1: v1, v2: v2 });
+        if (!hit && x1 + w >= x2 && v1 > v2 + 1e-8) {
+          var u1 = v1, u2 = v2;
+          v1 = (m1 * u1 + m2 * u2 + m2 * e * (u2 - u1)) / (m1 + m2);
+          v2 = (m1 * u1 + m2 * u2 + m1 * e * (u1 - u2)) / (m1 + m2);
+          x2 = x1 + w + 0.004;
+          hit = true;
+        }
+        x1 += v1 * dt;
+        x2 += v2 * dt;
+        t += dt;
+        if (x1 > 18 && x2 > 18) break;
+        if (x1 < -6 && x2 < -6) break;
+      }
+      var end = samples[samples.length - 1];
+      var afterP = m1 * end.v1 + m2 * end.v2;
+      var afterE = 0.5 * m1 * end.v1 * end.v1 + 0.5 * m2 * end.v2 * end.v2;
+      return {
+        samples: samples, duration: end.t, hit: hit,
+        graph: [{ key: "x1", name: "Carrinho 1", unit: "m" }, { key: "x2", name: "Carrinho 2", unit: "m" }],
+        graphCap: "Posição dos dois carrinhos. A unidade é a mesma, então a escala é compartilhada.",
+        metrics: function () {
+          return [
+            { label: "Momento antes", value: fmt(beforeP, 2) + " kg·m/s" },
+            { label: "Momento depois", value: fmt(afterP, 2) + " kg·m/s" },
+            { label: "Energia antes", value: fmt(beforeE, 2) + " J" },
+            { label: "Energia depois", value: fmt(afterE, 2) + " J" }
+          ];
+        },
+        insight: function () {
+          if (!hit) return "Com essas velocidades os carrinhos se afastam e não há colisão. O momento e a energia ficam como começaram.";
+          if (e > 0.98) return "A colisão é elástica: o momento se conserva e a energia cinética também.";
+          var loss = beforeE > 0 ? (1 - afterE / beforeE) * 100 : 0;
+          return "O momento se conserva. A energia cinética cai cerca de " + fmt(loss, 0) + "% porque e = " + fmt(e, 2) + ".";
+        },
+        voice: function (s) { return "Carrinho 1 a " + fmt(s.x1, 2) + " m, carrinho 2 a " + fmt(s.x2, 2) + " m."; },
+        draw: function (ctx, w, h, s, vec, col) {
+          var bounds = { minX: -0.4, minY: -0.15, maxX: 13.5, maxY: 2.1 };
+          var cam = camera(bounds, w, h, 28);
+          sky(ctx, w, h, col);
+          ctx.strokeStyle = col.ground;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cam.px(0), cam.py(0));
+          ctx.lineTo(cam.px(13), cam.py(0));
+          ctx.stroke();
+          ctx.fillStyle = col.muted;
+          ctx.font = "11px Source Sans 3, sans-serif";
+          ctx.textAlign = "center";
+          for (var m = 0; m <= 13; m += 1) {
+            ctx.fillRect(cam.px(m), cam.py(0), 1, 6);
+            ctx.fillText(String(m), cam.px(m), cam.py(0) + 16);
+          }
+          function cart(x, fill, name, vel) {
+            var bw = 1.15 * cam.s, bh = 0.72 * cam.s;
+            var left = cam.px(x), top = cam.py(0.9);
+            ctx.fillStyle = fill;
+            ctx.fillRect(left, top, bw, bh);
+            ctx.fillStyle = col.on;
+            ctx.font = "700 13px Source Sans 3, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(name, left + bw / 2, top + bh / 2);
+            if (vec) arrow(ctx, left + bw / 2, top - 8, vel * 18, 0, col.warn);
+          }
+          cart(s.x1, col.accent, "1", s.v1);
+          cart(s.x2, col.alt, "2", s.v2);
+        }
+      };
+    }
+
+    function runFall(v) {
+      var h = v.h, g = v.g, k = v.k, samples = [];
+      if (k < 0.0005) {
+        var T = Math.sqrt(2 * h / g);
+        for (var i = 0; i <= 90; i++) {
+          var t0 = T * i / 90;
+          var y0 = Math.max(0, h - 0.5 * g * t0 * t0);
+          samples.push({ t: t0, y: y0, vy: -g * t0, yVac: y0 });
+        }
+      } else {
+        var y = h, vy = 0, t = 0, dt = 0.008;
+        while (t < 40 && samples.length < 5000) {
+          var yVac = Math.max(0, h - 0.5 * g * t * t);
+          if (y <= 0 && t > 0) {
+            samples.push({ t: t, y: 0, vy: vy, yVac: yVac });
+            if (yVac <= 0) break;
+          } else samples.push({ t: t, y: y, vy: vy, yVac: yVac });
+          if (y <= 0 && yVac <= 0 && t > 0) break;
+          vy += (-g - k * Math.abs(vy) * vy) * dt;
+          y += vy * dt;
+          if (y < 0) y = 0;
+          t += dt;
+        }
+      }
+      var land = samples[samples.length - 1];
+      var vacT = Math.sqrt(2 * h / g);
+      var vacV = Math.sqrt(2 * g * h);
+      var term = k > 0.0005 ? Math.sqrt(g / k) : Infinity;
+      return {
+        samples: samples, duration: land.t,
+        graph: k > 0.0005
+          ? [{ key: "y", name: "Com ar", unit: "m" }, { key: "yVac", name: "Vácuo", unit: "m" }]
+          : [{ key: "y", name: "Altura", unit: "m" }, { key: "vy", name: "Velocidade", unit: "m/s" }],
+        graphCap: k > 0.0005 ? "Altura com ar e no vácuo." : "Altura e velocidade na queda.",
+        metrics: function (s) {
+          return [
+            { label: "Tempo até o chão", value: fmt(land.t, 2) + " s" },
+            { label: "Impacto", value: fmt(Math.abs(land.vy), 2) + " m/s" },
+            { label: "Terminal", value: isFinite(term) ? fmt(term, 2) + " m/s" : "sem limite" },
+            { label: "Altura agora", value: fmt(s.y, 2) + " m" }
+          ];
+        },
+        insight: function () {
+          if (k < 0.0005) return "No vácuo a queda de " + fmt(h, 1) + " m leva " + fmt(vacT, 2) + " s e chega a " + fmt(vacV, 1) + " m/s.";
+          return "No vácuo o impacto seria " + fmt(vacV, 1) + " m/s. Com ar, a velocidade se aproxima de " + fmt(term, 1) + " m/s.";
+        },
+        voice: function (s) { return "Altura " + fmt(s.y, 1) + " m, velocidade " + fmt(Math.abs(s.vy), 1) + " m/s para baixo."; },
+        draw: function (ctx, w, hgt, s, vec, col) {
+          var bounds = { minX: -0.8, minY: -h * 0.06, maxX: 3.4, maxY: h * 1.08 };
+          var cam = camera(bounds, w, hgt, 32);
+          sky(ctx, w, hgt, col);
+          drawGrid(ctx, cam, bounds, col, w, hgt);
+          ctx.fillStyle = col.muted;
+          ctx.fillRect(cam.px(-0.45), cam.py(h), 16, cam.py(0) - cam.py(h));
+          ctx.strokeStyle = col.ground;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cam.px(-0.6), cam.py(0));
+          ctx.lineTo(cam.px(3.2), cam.py(0));
+          ctx.stroke();
+          if (k > 0.0005) {
+            disc(ctx, cam.px(1.7), cam.py(s.yVac), 7, col.alt, null);
+            label(ctx, "vácuo", cam.px(1.7), cam.py(s.yVac), col.alt);
+          }
+          disc(ctx, cam.px(0.7), cam.py(s.y), 8, col.accent, col.on);
+          if (vec) arrowWorld(ctx, cam, 0.7, s.y, 0, s.vy * 0.08, col.warn);
+        }
+      };
+    }
+
+    function runWave(v) {
+      var tipo = v.tipo, A = v.A, lam = v.lambda, f = v.f, A2 = tipo === "est" ? 0 : v.A2, f2 = v.f2;
+      var speed1 = f * lam, speed2 = f2 * lam;
+      var samples = [], dur = 8;
+      function at(x, t) {
+        if (tipo === "est") return A * Math.sin(2 * Math.PI * x / lam) * Math.cos(2 * Math.PI * f * t);
+        var y = A * Math.sin(2 * Math.PI * x / lam - 2 * Math.PI * f * t);
+        if (A2 > 0) y += A2 * Math.sin(2 * Math.PI * x / lam - 2 * Math.PI * f2 * t);
+        return y;
+      }
+      var probe = Math.min(3.6, Math.max(0.25, lam / 4));
+      for (var i = 0; i <= 240; i++) {
+        var t = dur * i / 240;
+        samples.push({ t: t, y: at(probe, t) });
+      }
+      return {
+        samples: samples, duration: dur,
+        graph: [{ key: "y", name: "Ponto λ/4", unit: "m" }],
+        graphCap: "Deslocamento do ponto a um quarto do comprimento de onda.",
+        metrics: function () {
+          return [
+            { label: "Velocidade", value: fmt(speed1, 2) + " m/s" },
+            { label: "Período", value: fmt(1 / f, 2) + " s" },
+            { label: "Frequência", value: fmt(f, 2) + " Hz" },
+            { label: "Comprimento", value: fmt(lam, 2) + " m" }
+          ];
+        },
+        insight: function () {
+          if (tipo === "est") return "Na onda estacionária os nós ficam parados e os ventres oscilam. A velocidade da onda continua f · λ = " + fmt(speed1, 2) + " m/s.";
+          if (A2 > 0) return "A curva forte é a soma. A segunda onda tem velocidade " + fmt(speed2, 2) + " m/s no mesmo comprimento.";
+          return "A crista anda para a direita a " + fmt(speed1, 2) + " m/s, o produto da frequência pelo comprimento.";
+        },
+        voice: function (s) { return "No ponto observado o deslocamento é " + fmt(s.y, 3) + " m."; },
+        draw: function (ctx, w, h, s, vec, col) {
+          var amp = Math.max(0.4, A + A2 + 0.15);
+          var bounds = { minX: -0.1, minY: -amp, maxX: 4.15, maxY: amp };
+          var cam = camera(bounds, w, h, 28);
+          sky(ctx, w, h, col);
+          ctx.strokeStyle = col.grid;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          ctx.moveTo(cam.px(0), cam.py(0));
+          ctx.lineTo(cam.px(4), cam.py(0));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          function curve(fn, color, width, dash) {
+            ctx.save();
+            ctx.beginPath();
+            for (var i = 0; i <= 140; i++) {
+              var x = 4 * i / 140;
+              var y = fn(x);
+              var px = cam.px(x), py = cam.py(y);
+              if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+            }
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.setLineDash(dash);
+            ctx.stroke();
+            ctx.restore();
+          }
+          if (vec && tipo === "est") {
+            curve(function (x) { return A * Math.sin(2 * Math.PI * x / lam); }, col.alt, 1.2, [4, 4]);
+            curve(function (x) { return -A * Math.sin(2 * Math.PI * x / lam); }, col.alt, 1.2, [4, 4]);
+          }
+          if (vec && tipo === "via" && A2 > 0) {
+            curve(function (x) { return A * Math.sin(2 * Math.PI * x / lam - 2 * Math.PI * f * s.t); }, col.muted, 1.2, [3, 4]);
+            curve(function (x) { return A2 * Math.sin(2 * Math.PI * x / lam - 2 * Math.PI * f2 * s.t); }, col.alt, 1.2, [3, 4]);
+          }
+          curve(function (x) { return at(x, s.t); }, col.accent, 2.6, []);
+          disc(ctx, cam.px(probe), cam.py(at(probe, s.t)), 5, col.warn, null);
+        }
+      };
+    }
+
+    function rangeControl(key, label, min, max, step, value, unit) {
+      return { type: "range", key: key, label: label, min: min, max: max, step: step, value: value, unit: unit };
+    }
+
+    var LABS = [
+      {
+        id: "projetil", name: "Projétil",
+        lead: "Ângulo, velocidade, gravidade e arrasto mudam o alcance.",
+        formula: "Sem arrasto, x = v₀ cos θ · t e y = y₀ + v₀ sen θ · t − ½ g t². Com arrasto k, a aceleração ganha −k v⃗ |v| e a curva é integrada passo a passo. O tracejado continua sendo o vácuo.",
+        note: "No vácuo, partindo do chão, 45° chega mais longe. Com ar, o melhor ângulo fica um pouco abaixo disso, e a Lua — gravidade menor — estica o mesmo lançamento.",
+        run: runProjectile,
+        controls: [
+          rangeControl("ang", "Ângulo", 5, 85, 1, 45, "°"),
+          rangeControl("v0", "Velocidade", 5, 60, 1, 30, "m/s"),
+          rangeControl("g", "Gravidade", 0.5, 25, 0.1, 9.8, "m/s²"),
+          rangeControl("h0", "Altura inicial", 0, 40, 0.5, 0, "m"),
+          rangeControl("drag", "Arrasto k", 0, 0.05, 0.001, 0, "1/m")
+        ],
+        presets: [
+          { name: "45° na Terra", set: { ang: 45, v0: 30, g: 9.8, h0: 0, drag: 0 } },
+          { name: "Na Lua", set: { ang: 45, v0: 30, g: 1.6, h0: 0, drag: 0 } },
+          { name: "Do alto, com ar", set: { ang: 35, v0: 32, g: 9.8, h0: 12, drag: 0.012 } }
+        ]
+      },
+      {
+        id: "pendulo", name: "Pêndulo",
+        lead: "O período de ângulo pequeno ignora a massa e a amplitude.",
+        formula: "θ″ = −(g/L) sen θ − b θ′. Para ângulos pequenos, sen θ ≈ θ e o período é 2π √(L/g). A energia usa o ponto mais baixo como zero.",
+        note: "Abra o ângulo e compare o período medido com o previsto. Com amortecimento, a energia desce e a amplitude também.",
+        run: runPendulum,
+        controls: [
+          rangeControl("L", "Comprimento", 0.3, 3, 0.05, 1, "m"),
+          rangeControl("ang", "Ângulo inicial", 5, 80, 1, 12, "°"),
+          rangeControl("g", "Gravidade", 0.5, 25, 0.1, 9.8, "m/s²"),
+          rangeControl("b", "Amortecimento", 0, 1.2, 0.01, 0, "1/s"),
+          rangeControl("m", "Massa", 0.2, 5, 0.1, 1, "kg")
+        ],
+        presets: [
+          { name: "1 m, pequeno", set: { L: 1, ang: 12, g: 9.8, b: 0, m: 1 } },
+          { name: "Amplitude grande", set: { L: 1, ang: 70, g: 9.8, b: 0, m: 1 } },
+          { name: "Amortecido", set: { L: 0.8, ang: 50, g: 9.8, b: 0.12, m: 1 } }
+        ]
+      },
+      {
+        id: "plano", name: "Plano inclinado",
+        lead: "O bloco desce se o seno do ângulo vence o atrito.",
+        formula: "a = g (sen θ − μ cos θ), para baixo. Se sen θ ≤ μ cos θ, a aceleração é zero e o bloco fica parado. O μ mínimo para segurar é tan θ.",
+        note: "Aumente a massa: o peso cresce nas contas, a aceleração não. Os vetores são peso, normal, atrito e a componente paralela.",
+        run: runIncline,
+        controls: [
+          rangeControl("ang", "Ângulo", 5, 60, 1, 30, "°"),
+          rangeControl("mu", "Atrito μ", 0, 1.2, 0.01, 0, ""),
+          rangeControl("L", "Comprimento", 3, 16, 0.5, 8, "m"),
+          rangeControl("g", "Gravidade", 0.5, 25, 0.1, 9.8, "m/s²"),
+          rangeControl("m", "Massa", 0.2, 10, 0.1, 2, "kg")
+        ],
+        presets: [
+          { name: "Sem atrito", set: { ang: 30, mu: 0, L: 8, g: 9.8, m: 2 } },
+          { name: "Com atrito", set: { ang: 30, mu: 0.2, L: 8, g: 9.8, m: 2 } },
+          { name: "Não desce", set: { ang: 20, mu: 0.7, L: 8, g: 9.8, m: 2 } }
+        ]
+      },
+      {
+        id: "mola", name: "Mola",
+        lead: "A massa oscila em torno do equilíbrio.",
+        formula: "x″ = −(k/m) x − (c/m) v. Sem amortecimento, T = 2π √(m/k). Passou do crítico quando c² ≥ 4 k m: a massa volta sem oscilar.",
+        note: "A linha tracejada é o equilíbrio. Uma mola mais rígida ou uma massa menor encurta o vai e vem.",
+        run: runSpring,
+        controls: [
+          rangeControl("m", "Massa", 0.2, 4, 0.1, 0.5, "kg"),
+          rangeControl("k", "Constante k", 2, 40, 0.5, 8, "N/m"),
+          rangeControl("A", "Amplitude", 0.05, 0.6, 0.01, 0.25, "m"),
+          rangeControl("c", "Amortecimento", 0, 6, 0.1, 0, "N·s/m")
+        ],
+        presets: [
+          { name: "Leve", set: { m: 0.5, k: 8, A: 0.25, c: 0 } },
+          { name: "Rígida", set: { m: 0.5, k: 40, A: 0.15, c: 0 } },
+          { name: "Amortecida", set: { m: 1, k: 12, A: 0.3, c: 1.2 } }
+        ]
+      },
+      {
+        id: "colisao", name: "Colisão",
+        lead: "Dois carrinhos numa reta. O momento se conserva.",
+        formula: "v₁′ = (m₁v₁ + m₂v₂ + m₂ e (v₂ − v₁)) / (m₁ + m₂) e v₂′ = (m₁v₁ + m₂v₂ + m₁ e (v₁ − v₂)) / (m₁ + m₂). A energia cinética só se conserva quando e = 1.",
+        note: "Iguais e elásticos trocam a velocidade. Com e = 0 eles seguem juntos. Se já estão se afastando, não há colisão.",
+        run: runCollision,
+        controls: [
+          rangeControl("m1", "Massa 1", 0.2, 8, 0.1, 2, "kg"),
+          rangeControl("m2", "Massa 2", 0.2, 8, 0.1, 2, "kg"),
+          rangeControl("v1", "Velocidade 1", -6, 8, 0.1, 3, "m/s"),
+          rangeControl("v2", "Velocidade 2", -8, 6, 0.1, 0, "m/s"),
+          rangeControl("e", "Restituição e", 0, 1, 0.01, 1, "")
+        ],
+        presets: [
+          { name: "Elástica iguais", set: { m1: 2, m2: 2, v1: 3, v2: 0, e: 1 } },
+          { name: "Inelástica", set: { m1: 2, m2: 2, v1: 3, v2: 0, e: 0 } },
+          { name: "Alvo pesado", set: { m1: 1, m2: 5, v1: 4, v2: 0, e: 1 } }
+        ]
+      },
+      {
+        id: "queda", name: "Queda livre",
+        lead: "Sem ar, a velocidade cresce sem teto. Com ar, aparece um limite.",
+        formula: "No vácuo, y = h − ½ g t². Com arrasto, a aceleração para baixo é g − k v², e a velocidade se aproxima de √(g/k). A segunda bola é o vácuo quando o arrasto está ligado.",
+        note: "De uma altura grande, as duas bolas se separam: o vácuo chega primeiro e mais rápido.",
+        run: runFall,
+        controls: [
+          rangeControl("h", "Altura", 2, 120, 1, 20, "m"),
+          rangeControl("g", "Gravidade", 0.5, 25, 0.1, 9.8, "m/s²"),
+          rangeControl("k", "Arrasto k", 0, 0.2, 0.005, 0, "1/m")
+        ],
+        presets: [
+          { name: "Vácuo", set: { h: 20, g: 9.8, k: 0 } },
+          { name: "Com ar", set: { h: 40, g: 9.8, k: 0.08 } },
+          { name: "De um prédio", set: { h: 80, g: 9.8, k: 0.04 } }
+        ]
+      },
+      {
+        id: "onda", name: "Onda",
+        lead: "Uma crista que anda, uma onda parada, ou duas somadas.",
+        formula: "Viajante: y = A sen(2πx/λ − 2π f t). Estacionária: y = A sen(2πx/λ) cos(2π f t). A velocidade da onda é f · λ. A segunda onda, quando existe, usa o mesmo comprimento.",
+        note: "Vetores mostra o envelope da estacionária ou as duas ondas antes da soma. O ponto laranja marca λ/4, onde a estacionária tem um ventre.",
+        run: runWave,
+        controls: [
+          { type: "select", key: "tipo", label: "Tipo", value: "via", options: [{ value: "via", label: "Viajante" }, { value: "est", label: "Estacionária" }] },
+          rangeControl("A", "Amplitude", 0.05, 1, 0.01, 0.4, "m"),
+          rangeControl("lambda", "Comprimento", 0.4, 4, 0.05, 1.6, "m"),
+          rangeControl("f", "Frequência", 0.2, 2, 0.05, 0.8, "Hz"),
+          rangeControl("A2", "Amplitude 2", 0, 1, 0.01, 0, "m"),
+          rangeControl("f2", "Frequência 2", 0.2, 2, 0.05, 0.8, "Hz")
+        ],
+        presets: [
+          { name: "Viajante", set: { tipo: "via", A: 0.4, lambda: 1.6, f: 0.8, A2: 0, f2: 0.8 } },
+          { name: "Estacionária", set: { tipo: "est", A: 0.45, lambda: 2, f: 0.7, A2: 0, f2: 0.7 } },
+          { name: "Batimento", set: { tipo: "via", A: 0.3, lambda: 1.5, f: 0.9, A2: 0.3, f2: 0.7 } }
+        ]
+      }
+    ];
+    var byId = {};
+    LABS.forEach(function (lab) { byId[lab.id] = lab; });
+
+    function lab() { return byId[current]; }
+    function specOf(key) {
+      var found = null;
+      lab().controls.forEach(function (c) { if (c.key === key) found = c; });
+      return found;
+    }
+    function defaults(item) {
+      var o = {};
+      item.controls.forEach(function (c) { o[c.key] = c.value; });
+      return o;
+    }
+    function sanitize(item, saved) {
+      var o = {};
+      item.controls.forEach(function (c) {
+        var raw = saved && saved[c.key];
+        if (c.type === "select") {
+          var ok = c.options.some(function (opt) { return opt.value === raw; });
+          o[c.key] = ok ? raw : c.value;
+        } else {
+          o[c.key] = isFinite(Number(raw)) ? snap(Number(raw), c.step, c.min, c.max) : c.value;
+        }
+      });
+      return o;
+    }
+
+    function renderRail() {
+      rail.innerHTML = LABS.map(function (item, i) {
+        var on = item.id === current;
+        return '<button type="button" role="tab" id="tab-' + item.id + '" data-id="' + item.id + '" aria-selected="' + (on ? "true" : "false") + '" aria-controls="panel" tabindex="' + (on ? "0" : "-1") + '"><span class="idx">' + String(i + 1).padStart(2, "0") + '</span><span>' + item.name + '</span></button>';
+      }).join("");
+      document.getElementById("panel").setAttribute("aria-labelledby", "tab-" + current);
+    }
+    function fillControls() {
+      var html = '<fieldset><legend>Controles</legend>';
+      lab().controls.forEach(function (c) {
+        if (c.type === "select") {
+          html += '<label class="ctrl">' + c.label + '<select data-key="' + c.key + '">';
+          c.options.forEach(function (opt) {
+            html += '<option value="' + opt.value + '">' + opt.label + '</option>';
+          });
+          html += '</select></label>';
+        } else {
+          html += '<label class="ctrl"><span class="ctrl-top"><span>' + c.label + '</span><span class="unit-field"><input class="num" type="number" inputmode="decimal" data-key="' + c.key + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" aria-label="' + c.label + '"><span>' + c.unit + '</span></span></span><input type="range" data-key="' + c.key + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" aria-label="' + c.label + '"></label>';
+        }
+      });
+      controls.innerHTML = html + '</fieldset>';
+      presets.innerHTML = lab().controls ? lab().presets.map(function (p, i) {
+        return '<button type="button" class="preset" data-preset="' + i + '">' + p.name + '</button>';
+      }).join("") : "";
+      syncInputs();
+      refreshLocks();
+      document.getElementById("expTitle").textContent = lab().name;
+      document.getElementById("expLead").textContent = lab().lead;
+      document.getElementById("formula").textContent = lab().formula;
+      document.getElementById("note").textContent = lab().note;
+    }
+    function syncInputs() {
+      var vals = values[current];
+      controls.querySelectorAll("[data-key]").forEach(function (el) {
+        el.value = vals[el.getAttribute("data-key")];
+      });
+    }
+    function refreshLocks() {
+      var lock = current === "onda" && values.onda.tipo === "est";
+      ["A2", "f2"].forEach(function (key) {
+        document.querySelectorAll('[data-key="' + key + '"]').forEach(function (el) { el.disabled = lock; });
+      });
+    }
+    function rebuild(keepTime) {
+      model = lab().run(values[current]);
+      if (!keepTime) playT = 0;
+      if (playT > model.duration) playT = model.duration;
+      scrub.max = String(Math.max(model.duration, 0.001));
+      meterKey = "";
+      insightEl.textContent = model.insight();
+      document.getElementById("graphCap").textContent = model.graphCap;
+      drawFrame(true);
+      save();
+    }
+    function sampleNow() { return lerpSample(model.samples, playT) || model.samples[0]; }
+    function paintMeters(items) {
+      var key = items.map(function (item) { return item.value; }).join("|");
+      if (key === meterKey) return;
+      meterKey = key;
+      meters.innerHTML = "";
+      items.forEach(function (item) {
+        var box = document.createElement("div");
+        box.className = "meter";
+        var span = document.createElement("span");
+        span.textContent = item.label;
+        var strong = document.createElement("b");
+        strong.textContent = item.value;
+        box.appendChild(span);
+        box.appendChild(strong);
+        meters.appendChild(box);
+      });
+    }
+    function paintStatus(force, sample) {
+      var now = performance.now();
+      if (!force && now - statusAt < 700) return;
+      statusAt = now;
+      var text = lab().name + ", instante " + fmt(sample.t, 2) + " s. " + model.voice(sample);
+      if (statusEl.textContent !== text) statusEl.textContent = text;
+      var desc = lab().name + ". " + model.voice(sample) + " O trajeto completo permanece desenhado.";
+      var stageDesc = document.getElementById("stageDesc");
+      if (stageDesc.textContent !== desc) stageDesc.textContent = desc;
+      var scrubText = fmt(sample.t, 2) + " segundos";
+      scrub.setAttribute("aria-valuetext", scrubText);
+      scrubLabel.textContent = fmt(sample.t, 2) + " s";
+    }
+    function drawGraph(ctx, w, h, sample) {
+      var col = colors();
+      ctx.clearRect(0, 0, w, h);
+      sky(ctx, w, h, col);
+      var series = model.graph;
+      var samples = model.samples;
+      if (!samples.length) return;
+      function extent(key) {
+        var min = Infinity, max = -Infinity;
+        samples.forEach(function (p) { if (p[key] < min) min = p[key]; if (p[key] > max) max = p[key]; });
+        if (min === max) { min -= 1; max += 1; }
+        var pad = (max - min) * 0.12;
+        return { min: min - pad, max: max + pad };
+      }
+      var left = extent(series[0].key);
+      var right = series[1] ? extent(series[1].key) : left;
+      var same = !series[1] || series[0].unit === series[1].unit;
+      if (same && series[1]) {
+        left = { min: Math.min(left.min, right.min), max: Math.max(left.max, right.max) };
+        right = left;
+      }
+      var padL = 36, padR = series[1] && !same ? 36 : 12, padT = 16, padB = 8;
+      function xOf(t) { return padL + (w - padL - padR) * (t / (model.duration || 1)); }
+      function yOf(val, ext) { return padT + (h - padT - padB) * (1 - (val - ext.min) / (ext.max - ext.min)); }
+      ctx.font = "11px Source Sans 3, sans-serif";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = col.accent;
+      ctx.textAlign = "left";
+      ctx.fillText(series[0].name, padL, 2);
+      if (series[1]) {
+        ctx.fillStyle = col.alt;
+        ctx.textAlign = "right";
+        ctx.fillText(series[1].name, w - 8, 2);
+      }
+      function line(key, ext, color) {
+        ctx.beginPath();
+        samples.forEach(function (p, i) {
+          var x = xOf(p.t), y = yOf(p[key], ext);
+          if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+      line(series[0].key, left, col.accent);
+      if (series[1]) line(series[1].key, right, col.alt);
+      var cx = xOf(sample.t);
+      ctx.strokeStyle = col.muted;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, padT);
+      ctx.lineTo(cx, h - padB);
+      ctx.stroke();
+    }
+    function drawFrame(forceStatus) {
+      if (!model) return;
+      var sample = sampleNow();
+      var fitted = fitCanvas(stage);
+      var col = colors();
+      fitted.ctx.clearRect(0, 0, fitted.w, fitted.h);
+      fitted.ctx.textAlign = "left";
+      fitted.ctx.textBaseline = "alphabetic";
+      fitted.ctx.setLineDash([]);
+      model.draw(fitted.ctx, fitted.w, fitted.h, sample, showVec, col);
+      var g = fitCanvas(graph);
+      drawGraph(g.ctx, g.w, g.h, sample);
+      paintMeters(model.metrics(sample));
+      paintStatus(forceStatus, sample);
+      if (!scrub.matches(":active")) scrub.value = String(playT);
+    }
+    function syncPlay() {
+      playBtn.textContent = playing ? "Pausar" : "Reproduzir";
+      playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    }
+    function togglePlay() {
+      if (playing) playing = false;
+      else {
+        if (playT >= model.duration - 0.001) playT = 0;
+        playing = true;
+        lastNow = performance.now();
+      }
+      syncPlay();
+    }
+    function activate(id) {
+      if (!byId[id]) return;
+      current = id;
+      playing = false;
+      syncPlay();
+      renderRail();
+      fillControls();
+      rebuild(false);
+    }
+    function save() {
+      try {
+        localStorage.setItem("devlib_lab_bench", JSON.stringify({ id: current, values: values, vectors: showVec }));
+      } catch (e) {}
+    }
+    function load() {
+      LABS.forEach(function (item) { values[item.id] = defaults(item); });
+      try {
+        var saved = JSON.parse(localStorage.getItem("devlib_lab_bench") || "null");
+        if (saved && saved.values) {
+          LABS.forEach(function (item) { values[item.id] = sanitize(item, saved.values[item.id]); });
+        }
+        if (saved && byId[saved.id]) current = saved.id;
+        if (saved && typeof saved.vectors === "boolean") showVec = saved.vectors;
+      } catch (e) {}
+    }
+
+    rail.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-id]");
+      if (btn) activate(btn.getAttribute("data-id"));
+    });
+    rail.addEventListener("keydown", function (e) {
+      var tabs = Array.prototype.slice.call(rail.querySelectorAll("[role=tab]"));
+      var i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next = null;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === "Home") next = tabs[0];
+      else if (e.key === "End") next = tabs[tabs.length - 1];
+      if (!next) return;
+      e.preventDefault();
+      activate(next.getAttribute("data-id"));
+      next.focus();
+    });
+    controls.addEventListener("input", onControl);
+    controls.addEventListener("change", onControl);
+    function onControl(e) {
+      var key = e.target.getAttribute("data-key");
+      if (!key) return;
+      if (e.target.classList.contains("num")) { if (e.type !== "change") return; }
+      else if (e.type !== "input") return;
+      var spec = specOf(key);
+      if (!spec) return;
+      if (spec.type === "select") values[current][key] = e.target.value;
+      else {
+        var num = Number(String(e.target.value).replace(",", "."));
+        if (!isFinite(num)) return;
+        values[current][key] = snap(num, spec.step, spec.min, spec.max);
+        syncInputs();
+      }
+      refreshLocks();
+      rebuild(true);
+    }
+    presets.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-preset]");
+      if (!btn) return;
+      var set = lab().presets[btn.getAttribute("data-preset")].set;
+      Object.keys(set).forEach(function (key) { values[current][key] = set[key]; });
+      syncInputs();
+      refreshLocks();
+      playing = false;
+      syncPlay();
+      rebuild(false);
+    });
+    playBtn.addEventListener("click", togglePlay);
+    document.getElementById("step").addEventListener("click", function () {
+      playing = false;
+      syncPlay();
+      playT = Math.min(model.duration, playT + Math.max(0.04, model.duration / 80));
+      drawFrame(true);
+    });
+    document.getElementById("reset").addEventListener("click", function () {
+      playing = false;
+      syncPlay();
+      playT = 0;
+      drawFrame(true);
+    });
+    document.getElementById("speed").addEventListener("change", function (e) { speed = Number(e.target.value) || 1; });
+    scrub.addEventListener("input", function () {
+      playT = Math.min(model.duration, Number(scrub.value) || 0);
+      drawFrame(true);
+    });
+    document.getElementById("vectors").addEventListener("click", function (e) {
+      showVec = !showVec;
+      e.currentTarget.setAttribute("aria-pressed", showVec ? "true" : "false");
+      drawFrame(false);
+      save();
+    });
+    document.getElementById("exportBtn").addEventListener("click", function () {
+      var samples = model.samples;
+      if (!samples.length) return;
+      var keys = Object.keys(samples[0]);
+      var lines = [keys.join(";")];
+      samples.forEach(function (s) {
+        lines.push(keys.map(function (key) {
+          return typeof s[key] === "number" ? s[key].toFixed(5).replace(".", ",") : s[key];
+        }).join(";"));
+      });
+      var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "laboratorio-" + current + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === " " && !/INPUT|SELECT|TEXTAREA|BUTTON|A/.test(e.target.tagName)) {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === "Escape" && playing) {
+        playing = false;
+        syncPlay();
+      }
+    });
+    themeBtn.addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      colorsCache = null;
+      try { localStorage.setItem("devlib_lab_theme", next); } catch (e) {}
+      syncTheme();
+      drawFrame(false);
+    });
+    function syncTheme() {
+      var dark = document.documentElement.dataset.theme !== "light";
+      themeBtn.textContent = dark ? "☀" : "☾";
+      themeBtn.setAttribute("aria-label", dark ? "Usar tema claro" : "Usar tema escuro");
+    }
+    document.addEventListener("visibilitychange", function () { lastNow = performance.now(); });
+    window.addEventListener("resize", function () { colorsCache = null; drawFrame(false); });
+    if (window.ResizeObserver) new ResizeObserver(function () { drawFrame(false); }).observe(stage.parentElement);
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      if (document.hidden) { lastNow = now; return; }
+      if (!lastNow) lastNow = now;
+      if (playing) {
+        var dt = Math.min(0.05, (now - lastNow) / 1000) * speed;
+        playT += dt;
+        if (playT >= model.duration) {
+          playT = model.duration;
+          playing = false;
+          syncPlay();
+        }
+      }
+      lastNow = now;
+      drawFrame(false);
+    }
+
+    load();
+    document.getElementById("vectors").setAttribute("aria-pressed", showVec ? "true" : "false");
+    syncTheme();
+    renderRail();
+    fillControls();
+    rebuild(false);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawFrame(false); });
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

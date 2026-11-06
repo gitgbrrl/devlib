@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlas – DevLib</title>
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("devlib_atlas_theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    :root, [data-theme="dark"] {
+      --bg: #071018;
+      --surface: #101a27;
+      --surface2: #172333;
+      --border: rgba(186, 214, 236, 0.16);
+      --text: #e8f0f8;
+      --muted: #93a4b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --ocean: #08283c;
+      --ocean2: #0c4a6e;
+      --land-stroke: rgba(5, 16, 28, 0.72);
+      --pick: #f8fafc;
+      --pick-stroke: #082f49;
+      --eq: rgba(186, 230, 253, 0.45);
+      --ame: #2f8f68;
+      --eur: #d39a45;
+      --afr: #d36b48;
+      --asi: #7a86d8;
+      --oce: #2b9aaa;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] {
+      --bg: #e7eef5;
+      --surface: #ffffff;
+      --surface2: #f3f7fb;
+      --border: rgba(15, 40, 70, 0.12);
+      --text: #142033;
+      --muted: #5c6d82;
+      --accent: #0369a1;
+      --accent-soft: rgba(3, 105, 161, 0.1);
+      --ocean: #b9d7ee;
+      --ocean2: #8ebfe0;
+      --land-stroke: rgba(255, 255, 255, 0.92);
+      --pick: #fffbeb;
+      --pick-stroke: #0f172a;
+      --eq: rgba(12, 74, 110, 0.45);
+      --ame: #24946a;
+      --eur: #d4923c;
+      --afr: #d26545;
+      --asi: #6d78d4;
+      --oce: #1c94a6;
+      --shadow: 0 16px 40px rgba(20, 50, 80, 0.12);
+    }
+
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background:
+        radial-gradient(1200px 500px at 20% -10%, rgba(56, 189, 248, 0.08), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 60px 16px 12px;
+    }
+
+    .back-btn, .theme-btn, .tool, .chip, .row, .ghost, .zoom button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    .back-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+    .theme-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 1rem;
+    }
+    .back-btn:hover, .theme-btn:hover, .tool:hover, .chip:hover, .ghost:hover { border-color: var(--accent); }
+    .back-btn:focus-visible, .theme-btn:focus-visible, .tool:focus-visible, .chip:focus-visible, .row:focus-visible, .ghost:focus-visible, .zoom button:focus-visible, .search input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 10px; flex: none; }
+    h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 680;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .lead { margin-top: 6px; color: var(--muted); font-size: 0.92rem; max-width: 46ch; }
+
+    .tools { display: flex; gap: 8px; align-items: center; min-width: min(100%, 420px); }
+    .search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 8px 0 12px;
+      min-height: 42px;
+    }
+    .search input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      min-width: 0;
+      height: 40px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .search input::-webkit-search-cancel-button,
+    .search input::-webkit-search-decoration,
+    .search input::-webkit-search-results-button,
+    .search input::-ms-clear {
+      display: none;
+      width: 0;
+      height: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search input::placeholder { color: var(--muted); }
+    .search input:focus { outline: none; }
+    .x {
+      border: 0;
+      background: transparent;
+      color: #f8fafc;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    .x:hover { background: rgba(255, 255, 255, 0.08); }
+    [data-theme="light"] .x { color: var(--text); }
+    [data-theme="light"] .x:hover { background: rgba(15, 40, 70, 0.06); }
+    .tool, .ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 42px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; flex: none; }
+    .chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: transparent; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-left: auto; color: var(--muted); font-size: 0.75rem; }
+    .legend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      margin-right: 5px;
+      background: var(--ame);
+    }
+    .legend i[data-r="eur"] { background: var(--eur); }
+    .legend i[data-r="afr"] { background: var(--afr); }
+    .legend i[data-r="asi"] { background: var(--asi); }
+    .legend i[data-r="oce"] { background: var(--oce); }
+
+    .board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    .map-frame {
+      position: relative;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--ocean2), var(--ocean) 55%, var(--ocean));
+      box-shadow: var(--shadow);
+      user-select: none;
+    }
+    #a-map { width: 100%; height: 100%; display: block; touch-action: none; }
+    #land path {
+      stroke: var(--land-stroke);
+      stroke-width: 1.15;
+      vector-effect: non-scaling-stroke;
+      cursor: pointer;
+      fill: var(--muted);
+      transition: fill 0.15s ease, opacity 0.15s ease;
+    }
+    #land path[data-r="ame"] { fill: var(--ame); }
+    #land path[data-r="eur"] { fill: var(--eur); }
+    #land path[data-r="afr"] { fill: var(--afr); }
+    #land path[data-r="asi"] { fill: var(--asi); }
+    #land path[data-r="oce"] { fill: var(--oce); }
+    #land path:hover { filter: brightness(1.16); }
+    #land path.off { opacity: 0.2; pointer-events: none; filter: none; }
+    #land path.on { fill: var(--pick); stroke: var(--pick-stroke); stroke-width: 1.8; filter: none; }
+    .eq { stroke: var(--eq); stroke-width: 1.25; stroke-dasharray: 7 8; vector-effect: non-scaling-stroke; pointer-events: none; }
+    .eq-label {
+      position: absolute;
+      left: 12px;
+      transform: translateY(-50%);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--eq);
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .zoom {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .zoom button {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    #divs path {
+      fill: rgba(8, 47, 73, 0.16);
+      stroke: rgba(248, 250, 252, 0.88);
+      stroke-width: 1.15;
+      vector-effect: non-scaling-stroke;
+      fill-rule: evenodd;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    #divs path.on { fill: rgba(56, 189, 248, 0.48); stroke: #fff; stroke-width: 1.8; }
+    [data-theme="light"] #divs path { fill: rgba(3, 105, 161, 0.12); stroke: rgba(15, 23, 42, 0.62); }
+    [data-theme="light"] #divs path.on { fill: rgba(3, 105, 161, 0.34); stroke: #082f49; }
+    .pin {
+      position: absolute;
+      z-index: 5;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 99px;
+      background: #fff;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.35);
+      pointer-events: none;
+    }
+    .tip {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+    .float {
+      position: absolute;
+      z-index: 6;
+      width: 268px;
+      transform-origin: 0 0;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      pointer-events: none;
+    }
+    .float img { width: 64px; height: 44px; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px var(--border); flex: none; }
+    .float strong { font-family: Fraunces, Georgia, serif; font-size: 1.08rem; letter-spacing: -0.02em; }
+    .float em { color: var(--muted); font-style: normal; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; margin-left: 4px; }
+    .float p { color: var(--muted); font-size: 0.75rem; line-height: 1.35; margin-top: 3px; }
+    .float .here { color: var(--text); font-weight: 600; }
+    .float .extra:empty { display: none; }
+    .float .extra { color: var(--text); }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .panel { padding: 14px 14px 12px; border-bottom: 1px solid var(--border); overflow: auto; min-height: 0; flex: 1; }
+    .panel::-webkit-scrollbar, .cities::-webkit-scrollbar { width: 8px; }
+    .panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    .hero { display: flex; gap: 12px; align-items: center; }
+    .flag, img.flag {
+      width: 84px;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+      flex: none;
+      font-size: 2.4rem;
+      line-height: 1;
+      font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+    }
+    .panel h2 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .official { color: var(--muted); font-size: 0.78rem; line-height: 1.35; margin-top: 4px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .stat { background: var(--surface2); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+    .stat b { display: block; font-size: 0.9rem; line-height: 1.25; }
+    .stat span { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .section { margin-top: 14px; }
+    .section h3 { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .states { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .state, .more {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    .state {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+    .state small { color: var(--muted); margin-left: 4px; font-size: 0.68rem; }
+    .state.on, .state:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .cities-box {
+      margin-top: 8px;
+      padding: 8px 8px 6px;
+      border-radius: 12px;
+      background: var(--surface2);
+      max-height: 176px;
+      overflow: auto;
+    }
+    .cities-box > strong { display: block; font-size: 0.78rem; margin-bottom: 6px; }
+    .cities { display: flex; flex-wrap: wrap; gap: 4px; }
+    .cities span {
+      font-size: 0.74rem;
+      background: var(--surface2);
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+    .more { border: 0; background: transparent; color: var(--accent); font-size: 0.78rem; font-weight: 600; padding: 4px; }
+    .viz { display: flex; flex-wrap: wrap; gap: 4px; }
+    .viz button {
+      font: inherit;
+      font-size: 0.75rem;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+    .viz button:hover { border-color: var(--accent); }
+    .skel { color: var(--muted); }
+    .iso { color: var(--muted); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; margin-left: 6px; }
+    .empty-title { font-family: Fraunces, Georgia, serif; font-size: 1.35rem; letter-spacing: -0.03em; }
+    .empty p, .note, .credit, .count { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+    .picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .ghost { height: 34px; border-radius: 999px; }
+    dl { display: grid; gap: 7px; }
+    dl div { display: grid; grid-template-columns: 108px 1fr; gap: 8px; align-items: baseline; }
+    dt { color: var(--muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    dd { font-size: 0.95rem; }
+    .note { margin-top: 10px; }
+    .quiz {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .quiz:hover { text-decoration: underline; }
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 14px 0;
+      box-shadow: 0 -14px 18px rgba(0, 0, 0, 0.18);
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+    }
+    .list { position: relative; overflow: auto; padding: 6px; height: 168px; flex: none; }
+    .list::-webkit-scrollbar { width: 8px; }
+    .list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    .row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: 10px;
+      padding: 7px 8px;
+    }
+    .row .fl, .row img.fl {
+      width: 28px;
+      height: 20px;
+      object-fit: cover;
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px var(--border);
+      flex: none;
+      font-size: 0.95rem;
+      line-height: 20px;
+      text-align: center;
+      font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+      background: var(--surface2);
+    }
+    .row b { display: block; font-size: 0.9rem; font-weight: 600; }
+    .row small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .row.on, .row:hover { background: var(--accent-soft); }
+    .none { padding: 16px 10px; color: var(--muted); font-size: 0.86rem; }
+    .credit { padding: 8px 14px 12px; }
+
+    @media (max-width: 900px) {
+      body { height: auto; overflow: auto; }
+      .head, .tools { flex-direction: column; align-items: stretch; }
+      .legend { margin-left: 0; }
+      .board { grid-template-columns: 1fr; flex: none; }
+      .map-frame { height: 62vw; min-height: 260px; }
+      .panel { overflow: visible; flex: none; }
+      .list { height: 240px; }
+      .side { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #land path { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back-btn" href="index.html">← Biblioteca</a>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Alternar tema">☀</button>
+  <header class="head">
+    <div>
+      <h1>Atlas</h1>
+      <p class="lead">Busque um país, estado ou cidade. O mapa marca o lugar, desenha as divisões e a ficha abre ao lado.</p>
+    </div>
+    <div class="tools">
+      <label class="search">
+        <span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar</span>
+        <input id="q" type="search" placeholder="Buscar país, estado ou cidade" autocomplete="off" enterkeyhint="search">
+        <button class="x" id="clearQ" type="button" hidden aria-label="Limpar busca">×</button>
+      </label>
+      <button class="tool" id="random" type="button">Aleatório</button>
+    </div>
+  </header>
+
+  <div class="bar" id="chips">
+    <button class="chip" type="button" data-g="all" aria-pressed="true">Todos</button>
+    <button class="chip" type="button" data-g="ame" aria-pressed="false">Américas</button>
+    <button class="chip" type="button" data-g="eur" aria-pressed="false">Europa</button>
+    <button class="chip" type="button" data-g="afr" aria-pressed="false">África</button>
+    <button class="chip" type="button" data-g="asi" aria-pressed="false">Ásia</button>
+    <button class="chip" type="button" data-g="oce" aria-pressed="false">Oceania</button>
+    <p class="legend">
+      <span><i data-r="ame"></i>Américas</span>
+      <span><i data-r="eur"></i>Europa</span>
+      <span><i data-r="afr"></i>África</span>
+      <span><i data-r="asi"></i>Ásia</span>
+      <span><i data-r="oce"></i>Oceania</span>
+    </p>
+  </div>
+
+  <div class="board">
+    <div class="map-frame" id="stage">
+      <!-- Formas: world-map-country-shapes, MIT, Copyright (c) 2019 Luca Lischetti.
+           Derivadas do mapa Simplemaps, MIT, Copyright (c) 2015 Pareto Software, LLC. -->
+      <svg id="a-map" viewBox="0 0 2000 1001" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa do mundo">
+        <line class="eq" x1="0" y1="500.5" x2="2000" y2="500.5"></line>
+        <g id="land">
+<path id="AD" data-name="Andorra" d="M985.4 301.7l.1-.2.1-.2v-.1l-.2-.1-.7-.2-.3-.1-.2.1-.2.2-.1.3.1.1v.4l.1.2h.4l.3-.1.5-.3h.1z"/>
+<path id="AE" data-name="United Arab Emirates" d="M1283.9 408.6l-1.3-2.2-3 3.9-3.7 4.1-3.3 4.3-3.3-.2-4.6-.2-4.2 1-.3-1.7-1 .3.4 1.5 2.6 6.4 16.8 3.2 1-1.3-.1-2.6 1.4-2.6-.3-2.6 2.4-1.3-1.1-.8.1-4.2h2.8l-1.3-5z"/>
+<path id="AF" data-name="Afghanistan" d="M1369.9 333.8h-5.4l-3.8-.5-2.5 2.9-2.1.7-1.5 1.3-2.6-2.1-1-5.4-1.6-.3v-2l-3.2-1.5-1.7 2.3.2 2.6-.6.9-3.2-.1-.9 3-2.1-1.3-3.3 2.1-1.8-.8-4.3-1.4h-2.9l-1.6-.2-2.9-1.7-.3 2.3-4.1 1.2.1 5.2-2.5 2-4 .9-.4 3-3.9.8-5.9-2.4-.5 8-.5 4.7 2.5.9-1.6 3.5 2.7 5.1 1.1 4 4.3 1.1 1.1 4-3.9 5.8 9.6 3.2 5.3-.9 3.3.8.9-1.4 3.8.5 6.6-2.6-.8-5.4 2.3-3.6h4l.2-1.7 4-.9 2.1.6 1.7-1.8-1.1-3.8 1.5-3.8 3-1.6-3-4.2 5.1.2.9-2.3-.8-2.5 2-2.7-1.4-3.2-1.9-2.8 2.4-2.8 5.3-1.3 5.8-.8 2.4-1.2 2.8-.7-1.4-1.9z"/>
+<path id="AG" data-name="Antigua &amp; Barbuda" d="M634.3 463.8l.2-.1V463.4l-.1-.1-.1-.2-.4-.2-.5.5v.2l.1.3.6.1.2-.2zm.2-3.5v-.5l-.1-.2h-.3l-.1-.1h-.1l-.1.1.1.6.5.3.1-.2z"/>
+<path id="AI" data-name="Anguilla" d="M627.9 456.2l.1-.2-.2-.1-.8.5v.1l.9-.3z"/>
+<path id="AL" data-name="Albania" d="M1077.5 300.5l-2 3.1.5 1.9 1 1-.5 1.9-.1 4.3.7 3 3 2.1.2 1.4 1 .4 2.1-3 .1-2.1 1.6-.9V312l-2.3-1.6-.9-2.6.4-2.1-.5-2.3-1.3-.6-1.3-1.6-1.3.5-.4-1.2z"/>
+<path id="AM" data-name="Armenia" d="M1219 325.1l-.9-4.4-2.5-1.1-2.5-1.7 1-2-3.1-2.2.7-1.5-2.2-1.1-1.4-1.7-6.9 1 1.3 2.2v3.1l4.2 1.5 2.4 1.9 1-.2 1.8 1.7h2.3l.2 1 2.8 3.7 1.8-.2z"/>
+<path id="AO" data-name="Angola" d="M1068.3 609.6l-16.6-.1-1.9.7-1.7-.1-2.3.9-.5 1.2 2.8 4 1.1 4.3 1.6 6.1-1.7 2.6-.3 1.3 1.3 3.8 1.5 3.9 1.6 2.2.3 3.6-.7 4.8-1.8 2.8-3.3 4.2-1.3 2.6-1.9 5.7-.3 2.7-2 5.9-.9 5.5.5 4 2.7-1.2 3.3-1 3.6.1 3.2 2.9.9-.4 22.5-.3 3.7 3 13.4.9 10.3-2.5-3.5-4-3.6-5.2.8-20.3 11.6.1-.5-2.2.9-2.4-.9-3 .7-3-.5-2-2.6-.4-3.5 1-2.4-.2-1.4.6.5-7.6-1.9-2.3-.3-4 .9-3.8-1.2-2.4v-4h-6.8l.5-2.3h-2.9l-.3 1.1-3.4.3-1.5 3.7-.9 1.6-3-.9-1.9.9-3.7.5-2.1-3.3-1.3-2.1-1.6-3.8-1.3-4.7zm-21.8-1.3l.2-2.7.9-1.7 2-1.3-2-2.2-1.8 1.1-2.2 2.7 1.4 4.8 1.5-.7z"/>
+<path id="AR" data-name="Argentina" d="M669.8 920.7l.9-3-7.3-1.5-7.7-3.6-4.3-4.6-3-2.8 5.9 13.5h5l2.9.2 3.3 2.1 4.3-.3zm-50.4-208.1l-7.4-1.5-4 5.7.9 1.6-1.1 6.6-5.6 3.2 1.6 10.6-.9 2 2 2.5-3.2 4-2.6 5.9-.9 5.8 1.7 6.2-2.1 6.5 4.9 10.9 1.6 1.2 1.3 5.9-1.6 6.2 1.4 5.4-2.9 4.3 1.5 5.9 3.3 6.3-2.5 2.4.3 5.7.7 6.4 3.3 7.6-1.6 1.2 3.6 7.1 3.1 2.3-.8 2.6 2.8 1.3 1.3 2.3-1.8 1.1 1.8 3.7 1.1 8.2-.7 5.3 1.8 3.2-.1 3.9-2.7 2.7 3.1 6.6 2.6 2.2 3.1-.4 1.8 4.6 3.5 3.6 12 .8 4.8.9 2.2.4-4.7-3.6-4.1-6.3.9-2.9 3.5-2.5.5-7.2 4.7-3.5-.2-5.6-5.2-1.3-6.4-4.5-.1-4.7 2.9-3.1 4.7-.1.2-3.3-1.2-6.1 2.9-3.9 4.1-1.9-2.5-3.2-2.2 2-4-1.9-2.5-6.2 1.5-1.6 5.6 2.3 5-.9 2.5-2.2-1.8-3.1-.1-4.8-2-3.8 5.8.6 10.2-1.3 6.9-3.4 3.3-8.3-.3-3.2-3.9-2.8-.1-4.5-7.8-5.5-.3-3.3-.4-4.2.9-1.4-1.1-6.3.3-6.5.5-5.1 5.9-8.6 5.3-6.2 3.3-2.6 4.2-3.5-.5-5.1-3.1-3.7-2.6 1.2-.3 5.7-4.3 4.8-4.2 1.1-6.2-1-5.7-1.8 4.2-9.6-1.1-2.8-5.9-2.5-7.2-4.7-4.6-1-11.2-10.4-1-1.3-6.3-.3-1.6 5.1-3.7-4.6z"/>
+<path id="AT" data-name="Austria" d="M1060.2 264l-2.3-1.2-2.3.3-4-1.9-1.7.5-2.6 2.5-3.8-2-1.5 2.9-1.7.8 1 4-.4 1.1-1.7-1.3-2.4-.2-3.4 1.2-4.4-.3-.6 1.6-2.6-1.7-1.5.3.2 1.1-.7 1.6 2.3 1.1 2.6.2 3.1.9.5-1.2 4.8-1.1 1.3 2.2 7.2 1.6 4.2.4 2.4-1.4 4.3-.1.9-1.1 1.3-4-1.1-1.3h2.8l.2-2.6-.7-2.1.3-.8z"/>
+<path id="AU" data-name="Australia" d="M1726.7 832l-3-.5-1.9 2.9-.6 5.4-2.1 4-.5 5.3 3 .2.8.3 6.6-4.3.6 1.7 4-4.9 3.2-2.2 4.5-7.3-2.8-.5-4.8 1.2-3.4.9-3.6-2.2zm50.1-172.3l.5-2.3.1-3.6-1.6-3.2.1-2.7-1.3-.8.1-3.9-1.2-3.2-2.3 2.4-.4 1.8-1.5 3.5-1.8 3.4.6 2.1-1.2 1.3-1.5 4.8.1 3.7-.7 1.8.3 3.1-2.6 5-1.3 3.5-1.7 2.9-1.7 3.4-4.1 2.1-4.9-2.1-.5-2-2.5-1.6h-1.6l-3.3-3.8-2.5-2.2-3.9-2-3.9-3.5-.1-1.8 2.5-3.1 2.1-3.2-.3-2.6 1.9-.2 2.5-2.5 2-3.4-2.2-3.2-1.5 1.2-2-.5-3.5 1.8-3.2-2-1.7.7-4.5-1.6-2.7-2.7-3.5-1.5-3.1.9 3.9 2.1-.3 3.2-4.8 1.2-2.8-.7-3.6 2.2-2.9 3.7.6 1.5-2.7 1.7-3.4 5.1.6 3.5-3.4-.6h-3.5l-2.5-3.8-3.7-2.9-2.8.8-2.6.9-.3 1.6-2.4-.7-.3 1.8-3 1.1-1.7 2.5-3.5 3.1-1.4 4.8-2.3-1.3-2.2 3.1 1.5 3-2.6 1.2-1.4-5.5-4.8 5.4-.8 3.5-.7 2.5-3.8 3.3-2 3.4-3.5 2.8-6.1 1.9-3.1-.2-1.5.6-1.1 1.4-3.5.7-4.7 2.4-1.4-.8-2.6.5-4.6 2.3-3.2 2.7-4.8 2.1-3.1 4.4.4-4.8-3.1 4.6-.1 3.7-1.3 3.2-1.5 1.5-1.3 3.7.9 1.9.1 2 1.6 5-.7 3.3-1-2.5-2.3-1.8.4 5.9-1.7-2.8.1 2.8 1.8 5-.6 5 1.7 2.5-.4 1.9.9 4.1-1.3 3.6-.3 3.6.7 6.5-.7 3.7-2.2 4.4-.6 2.3-1.5 1.5-2.9.8-1.5 3.7 2.4 1.2 4 4.1h3.6l3.8.3 3.3-2.1 3.4-1.8 1.4.3 4.5-3.4 3.8-.3 4.1-.7 4.2 1.2 3.6-.6 4.6-.2 3-2.6 2.3-3.3 5.2-1.5 6.9-3.2 5 .4 6.9-2.1 7.8-2.3 9.8-.6 4 3.1 3.7.2 5.3 3.8-1.6 1.5 1.8 2.4 1.3 4.6-1.6 3.4 2.9 2.6 4.3-5.1 4.3-2.1 6.7-5.5-1.6 4.7-3.4 3.2-2.5 3.7-4.4 3.5 5.2-1.2 4.7-4.4-.9 4.8-3.2 3.1 4.7.8 1.3 2.6-.4 3.3-1.5 4.9 1.4 4 4 1.9 2.8.4 2.4 1 3.5 1.8 7.2-4.7 3.5-1.2-2.7 3.4 2.6 1.1 2.7 2.8 4.7-2.7 3.8-2.5 6.3-2.7 6-.2 4.2-2.3.9-2 3-4.5 3.9-4.8 3.6-3.2 4.4-5.6 3.3-3.1 4.4-5 5.4-3.1 5-5.8 3.1-4.5 1.4-3.6 3.8-5.7 2.1-2.9 2.5-5.7-.7-5.4 1.7-3.9 1.1-3.7v-5.1l-2.8-5.1-1.9-2.5-2.9-3.9.7-6.7-1.5 1-1.6-2.8-2.5 1.4-.6-6.9-2.2-4 1-1.5-3.1-2.8-3.2-3-5.3-3.3-.9-4.3 1.3-3.3-.4-5.5-1.3-.7-.2-3.2-.2-5.5 1.1-2.8-2.3-2.5-1.4-2.7-3.9 2.4-1.2-5z"/>
+<path id="AW" data-name="Aruba" d="M586.6 492.9l-.1-.1-.3-.6-.3-.3-.1.1-.1.3.3.3.3.4.3.1v-.2z"/>
+<path id="AZ" data-name="Azerbaijan" d="M1210.1 318.9l-1 .2 1.2 2.4 3.2 2.9 3.7.9-2.8-3.7-.2-1h-2.3l-1.8-1.7zm10.4-9.3l-4.3-3.8-1.5-.2-1.1.9 3.2 3.4-.6.7-2.8-.4-4.2-1.8-1.1 1 1.4 1.7 2.2 1.1-.7 1.5 3.1 2.2-1 2 2.5 1.7 2.5 1.1.9 4.4 5.3-4.7 1.9-.5 1.9 1.9-1.2 3.1 3.8 3.4 1.3-.3-.8-3.2 1.7-1.5.4-2.2-.1-5 4.2-.5-2-1.7-2.5-.2-3.5-4.5-3.4-3.2-2.6 2.5-.5 1.5-2.4-.4z"/>
+<path id="BA" data-name="Bosnia &amp; Herzegovina" d="M1062.2 284.9l-2.3.1-1 1.3-1.9-1.4-.9 2.5 2.7 2.9 1.3 1.9 2.5 2.3 2 1.4 2.2 2.5 4.7 2.4.4-3.4 1.5-1.4.9-.6 1.2-.3.5-2.9-2.7-2.3 1-2.7h-1.8l-2.4-1.4-3.5.1-4.4-1z"/>
+<path id="BB" data-name="Barbados" d="M644.9 488.9l.4-.4-.3-.3-.6-.8-.3.1v1l.1.3.5.3.2-.2z"/>
+<path id="BD" data-name="Bangladesh" d="M1486.5 431.9l-4.5-10.1-1.5.1-.2 4-3.5-3.3 1.1-3.6 2.4-.4 1.6-5.3-3.4-1.1-5 .1-5.4-.9-1.2-4.4-2.7-.4-4.8-2.7-1.2 4.3 4.6 3.4-3.1 2.4-.8 2.3 3.7 1.7-.4 3.8 2.6 4.8 1.6 5.2 2.2.6 1.7.7.6-1.2 2.5 1.3 1.3-3.5-.9-2.6 5.1.2 2.8 3.7 1.5 3.1.8 3.2 2 3.3-1.1-5.1 2.1 1-.5-4.6z"/>
+<path id="BE" data-name="Belgium" d="M1000.7 246.2l-4.4 1.3-3.6-.5-3.8 1.2.7 2.2 2.2.1 2.4 2.4 3.4 2.9 2.5-.4 4.4 2.8.4-3.5 1.3-.2.4-4.2-2.8-1.4-3.1-2.7z"/>
+<path id="BF" data-name="Burkina Faso" d="M978.8 477.2h-3.6l-1.4-1.2-3 .9-5.2 2.6-1.1 2-4.3 2.9-.8 1.6-2.3 1.3-2.7-.9-1.6 1.6-.8 4.4-4.5 5.2.2 2.2-1.6 2.7.4 3.7 2.5 1.4 1 2.1 2.5 1.3 1.9-1.6 2.7-.2 3.8 1.6-.8-4.8.2-3.6 9.7-.3 2.4.5 1.8-1 2.6.5 4.9.1 1.9-.7 1.2-2.8 2.7-.6 1.2-1.9.1-4.4-6.4-1.4-.2-3.1-3.1-4.1-.8-2.9.5-3.1z"/>
+<path id="BG" data-name="Bulgaria" d="M1121.6 294.3l-3-.7-4-2.2-5.8 1.4-2.3 1.6-7.5-.3-4-1-1.9.5-1.8-2.6-1.1 1.4.7 2.3 2.8 2.6-1.7 1.9-.7 2 .6.7-.7.9 2.8 2 .8 4.1 3.8.2 3.9-1.7 3.9 2.1 4.6-.6-.3-3 5-2 4.5.8-2.1-3.5 1.3-4.4 2.2-2.5z"/>
+<path id="BI" data-name="Burundi" d="M1148.2 590l-.3-2.5-3-.4-1.7 3.6-3.5-.5 1.4 2.9.1 1.1 2 6.1-.1.3.6-.1 2.1-2.3 2.2-3.3 1.4-1.4v-2l-1.2-1.5z"/>
+<path id="BJ" data-name="Benin" d="M996.9 498l-4.3-3.7h-2l-1.9 1.9-1.2 1.9-2.7.6-1.2 2.8-1.9.7-.7 3.3 1.7 1.9 2 2.3.2 3.1 1.1 1.3-.2 14.6 1.4 4.4 4.6-.8.3-10.2-.1-4.1 1-4 1.7-1.9 2.7-4-.6-1.7 1.1-2.5-1.2-3.8.2-2.1z"/>
+<path id="BM" data-name="Bermuda" d="M630.2 366.8l.4-.6h-.1l-.5.5-.6.2.1.1h.1l.6-.2z"/>
+<path id="BN" data-name="Brunei" d="M1617.8 543.4l2.7 3.3 1.1-2.2 2.7.2.1-4.1.1-3.1-4.6 3.5-2.1 2.4z"/>
+<path id="BO" data-name="Bolivia" d="M655.7 700.5l1.6-1.3-.8-3.6 1.3-2.8.5-5-1.6-4-3.2-1.7-.8-2.6.6-3.6-10.7-.3-2.7-7.4 1.6-.1-.3-2.8-1.2-1.8-.5-3.7-3.3-1.9-3.5.1-2.5-1.9-3.8-1.2-2.4-2.4-6.3-1-6.4-5.7.3-4.3-.9-2.5.4-4.7-7.3 1.1-2.8 2.3-4.8 2.6-1.1 1.9-2.9.2-4.2-.6 5.5 10.3-1.1 2.1.1 4.5.3 5.4-1.9 3.2 1.2 2.4-1.1 2.1 2.8 5.3-2.8 6.9 3.1 4.3 1.2 4.6 3.2 2.7-1.1 6.2 3.7 7.1 3.1 8.8 3.8-.9 4-5.7 7.4 1.5 3.7 4.6 1.6-5.1 6.3.3 1 1.3 1.5-7.6-.2-3.4 2.1-5.6 9.5-1.9 5.1.1 5.4 3.3.3 1.9z"/>
+<path id="BR" data-name="Brazil" d="M659 560.1l-1.4.2-3.1-.5-1.8 1.7-2.6 1.1-1.7.2-.7 1.3-2.7-.3-3.5-3-.3-2.9-1.4-3.3 1-5.4 1.6-2.2-1.2-3-1.9-.9.8-2.8-1.3-1.5-2.9.3.7 1.8-2.1 2.4-6.4 2.4-4 1-1.7 1.5-4.4-1.6-4.2-.8-1 .6 2.4 1.6-.3 4.3.7 4 4.8.5.3 1.4-4.1 1.8-.7 2.7-2.3 1-4.2 1.5-1.1 1.9-4.4.5-3-3.4-1.1.8-1-3.8-1.6-2-1.9 2.2-10.9-.1v3.9l3.3.7-.2 2.4-1.1-.6-3.2 1v4.6l2.5 2.4.9 3.6-.1 2.8-2.2 17.4-5.1-.3-.7 1-4.6 1.2-6.2 4.3-.4 3-1.3 2.2.7 3.4-3.3 1.9.1 2.7-1.5 1.1 2.6 5.8 3.3 3.8-1 2.8 3.7.3 2.3 3.4 4.9.2 4.4-3.8.2 9.7 2.6.7 3-1.1 4.2.6 2.9-.2 1.1-1.9 4.8-2.6 2.8-2.3 7.3-1.1-.4 4.7.9 2.5-.3 4.3 6.4 5.7 6.3 1 2.4 2.4 3.8 1.2 2.5 1.9 3.5-.1 3.3 1.9.5 3.7 1.2 1.8.3 2.8-1.6.1 2.7 7.4 10.7.3-.6 3.6.8 2.6 3.2 1.7 1.6 4-.5 5-1.3 2.8.8 3.6-1.6 1.3 1.9 3.6.4 8.6 6 1.2 2.1-1.2 3.9 1.7 1.2 1.9 1 5.8.9 2.5 2 .3 2-1.1 2.1 1.2.3 3.5-.3 3.8-.7 3.6 2.6-1.2 3.1 3.7.5 5.1-4.2 3.5-3.3 2.6-5.3 6.2-5.9 8.6 3.4-.7 6.2 4.9 1.9-.2 6.2 4.1 4.8 3.5 3.8 4.3-1.9 3 2.1 3.7 2.9-3.7 1.5-6 3.2-3 3.9-5 4.5-11.2 3.4-3.5.8-3.1.3-6.4-1.3-3.5.3-4.8 4.1-6.3 6-5.1 6-1.8 3.6-2.9 8.5-2.4h5.9l1.1-3.8 4.2-2.8.6-6.5 5.1-8.3.5-8.5 1.6-2.6.3-4.1 1.1-9.9-1-11.9 1.4-4.7 1.4-.1 3.9-5.5 3.3-7.2 7.7-8.8 2.7-4.2 2-10.5-1-3.9-2-8.1-2.1-2-4.8-.2-4.3-1.9-7.3-7.1-8.4-5.3-8.4.3-10.9-3.4-6.5 2 .8-3.5-2.7-3.8-9.4-3.8-7.1-2.3-4.2 4.1-.3-6.3-9.9-1-1.7-2 4.2-5.2-.1-4.4-3-1-3-11.2-1.3-3.5-1.9.3-3.5 5.8-1.8 4.7-2.1 2.4-2.7.5-.8-1.8-1.2-.3-1.8 1.8-2.4-1.3-3.2-1.4-2.7.7-2.3-.6-.5 1.8.9 1.3-.5 1.3-3.1-.5z"/>
+<path id="BS" data-name="Bahamas" d="M574.4 437.3l.2-.6-.3-.1-.5.7-.6.3h-.3l-.7-.3h-.5l-.4.5-.6.1.1.1v.2l-.2.3v.2l.1.3 1.5-.1 1.3-.2.7-.9.2-.5zm.8-2l-.4-.3-.4.3.1.3.7-.3zm0-5.8l-.4-.2-.3.5.3.1.7-.1.5.1.5.4.3-.2-.1-.1-.4-.3-.6-.1h-.2l-.3-.1zm-6.6 1.3l.7-.6.7-.3.9-1.1-.1-.9.2-.4-.6.1-.1.3-.1.3.3.4v.2l-.2.4-.3.1-.1.2-.3.1-.4.5-.8.6-.2.3.4-.2zm1.2-3.2l-.6-.2-.2-.4-.4-.1-.1.2v.2l.1.4.2-.1.8.4.4-.3-.2-.1zm-4.1-1.1v-.7l-.4-.5-.6-.4-.1-1.2-.3-.7-.2-.6-.4-.8v.5l.1.1.1.6.4.9.1.4-.1.4-.4.1-.1.2.5.3.8.3.5 1.3.1-.2zm-4.1-3.5l-.5-.3-.2-.3-.7-.7-.3-.1-.2.4.4.1.9.7.4.2h.2zm7.3-4l-.1-.3h-.1l-.3.1-.3.9h.3l.5-.7zm-17.6-1.1l-.2-.3-.3.2h-.5l-.2.1h-.4l-.3.2.4.8.3.3.1 1 .2.1-.1.7 1.1.1.4-.8V418.6l-.3-.5-.4.6-.4-.3.6-.4v-.1zm12.9.3l-1-1.4v-.2l-.5-1.5-.3-.1-.1.1-.1.2.4.4v.4l.3.2.4 1.1.4.4-.1.3-.4.3-.1.2h.1l.6-.1h.4v-.3zm-10.5-5.2l.5-.2-.3-.2h-.7l-.4.1-.2.2.1.1.4.1.6-.1zm-2.4 2l-.5-.6-.3-.9-.2-.4.1-.5-.3-.4-.6-.4-.3.1.1 1.1-.2.6-.8 1.1.1.4.1.2-.5.4v-.3l-.6.1.3.5.6.4.3.1.3-.2v.5l.3.4.1.4.3-.3.6-.2.2-.2.7-.4v-.2l.1-.6.1-.7zm6.7-5l-.3-.5-.1.1-.1.4-.3.4.5-.1.4.1.6.5.7.2.3.6.6.6v.6l-.4.6-.1.7-.6.1.1.1.3.3.1.4.2.2v-.7l.3-.8.4-1.3-.1-.3-.3-.3-.7-.9-.7-.3-.8-.7zm-8.8-7.9l-.5-.4-.2.4v.1l-.1.3-.5.4-.5.1-.7-.6-.2-.1.8 1.1.3.1h.4l.9-.3 1.6-.5 1.7-.2.1-.2-.1-.3-.8.2-1-.1-.2.2h-.4l-.6-.2zm6.1 5.2l.2-.3.4-1.8.8-.6.1-1.2-.5-.5-.4-.2-.1-.2.1-.2-.2-.1-.3-.2-.4-.6-.4-.4-.7-.1-.6-.1-.4-.1-.5.3h.8l1.5.3.7 1.5.5.4.1.4-.2.4v.4l-.3.5-.1.8-.3.4-.7.5.4.2.3.6.2-.1z"/>
+<path id="BT" data-name="Bhutan" d="M1474.7 395.5l-2.7-1.8-2.9-.1-4.2-1.5-2.6 1.6-2.6 4.8.3 1.2 5.5 2.5 3.2-1 4.7.4 4.4-.2-.4-3.9-2.7-2z"/>
+<path id="BW" data-name="Botswana" d="M1116.7 685l-1-.5-3.2 1.5h-1.6l-3.7 2.5-2-2.6-8.6 2.2-4.1.2-.9 22.7-5.4.2-.6 18.5 1.4 1 3 6.1-.7 3.8 1.1 2.3 4-.7 2.8-2.8 2.7-1.9 1.5-3.1 2.7-1.5 2.3.8 2.5 1.8 4.4.3 3.6-1.5.6-2 1.2-3 3-.5 1.7-2.4 2-4.3 5.2-4.7 8-4.7-3.4-2.9-4.2-.9-1.5-4.1.1-2.2-2.3-.7-6-7-1.6-3.7-1.1-1.1-1.9-5.1z"/>
+<path id="BY" data-name="Belarus" d="M1112.8 219.4l-5.2-1.5-4.6 2.3-2.6 1 .9 2.6-3.5 2-.5 3.4-4.8 2.2h-4.6l.6 2.7 1.7 2.3.3 2.4-2.7 1.2 1.9 2.9.5 2.7 2.2-.3 2.4-1.6 3.7-.2 5 .5 5.6 1.5 3.8.1 2 .9 1.6-1.1 1.5 1.5 4.3-.3 2 .6-.2-3.1 1.2-1.4 4.1-.3-2-3.9-1.5-2 .8-.6 3.9.2 1.6-1.3-1.7-1.6-3.4-1.1.1-1.1-2.2-1.1-3.7-3.9.6-1.6-1-2.9-4.8-1.4-2.3.7-1-1.4z"/>
+<path id="BZ" data-name="Belize" d="M482.5 471.1l1.4-2.2 1-.2 1.3-1.7 1-3.2-.3-.6.9-2.3-.4-1 1.3-2.7.3-1.8h-1.1l.1-.9h-1l-2.5 3.9-.9-.8-.7.3-.1 1-.7 5-1.2 7.2h1.6z"/>
+<path id="CA" data-name="Canada" d="M659 276.7l-.7-3-2.5 1.9.5 2.1 5.6 2.6 1.9-.4 3.3-2.5-4.7.1-3.4-.8zm14.4-15.9l.2-1.1-4.1-2.6-5.9-1.6-1.9.6 3.5 2.9 5.7 1.9 2.5-.1zm-305.3 3.7l.2-3.4-3.2-2.6-.4-2.9-.1-2.1-4.1-.7-2.4-.9-4.1-1.4-1.4 1.5-.6 3.3 4.3 1.1-.4 1.8 2.9 2.2v2.2l6.3 2.8 3-.9zM704.2 251l3.9-3.8 1.4-1.7-2.1-.3-4.9 2.2-4.2 3.5-8.1 9.8-5.3 3.7 1.6 1.7-3.8 2.2.2 1.9 9.6.1 5.4-.3 4.4 1.5-4.4 2.9 2.9.2 7.3-5.4 1.2.8-2.5 5.1 3 1.2 2.3-.2 3.5-5.5-.5-3.9.3-3.3-3.7 1.1 2.8-4.6-4.3-1.9-2.7 1.5-3.9-1.7 2.4-2.1-2.9-1.3-3.8 2 4.9-5.4zm-356.8-21.2l-1.9 2-1.4 2.6.9 1.9-.6 2.8.7 2.8h1.9l-.2-4.9 7.1-6.9-4.9.5-1.6-.8zm280.9-47l-.4-1.2-1.7-.1-2.8 1.7-.4.4.1 1.7 1.7.5 3.5-3zm-9.6-3.2l.8-1.1-6-.1-4.9 2.7v1.5l3 .2 7.1-3.2zm-3.1-16.6l-2.7-.5-5 5.2-3.6 4.4-5.7 2.8 6.3-.6-.8 3.4 8.2-3 6.2-3 .8 2.6 5.9 1.3 4.9-1.8-1.9-1.8-3.4.4 1.3-2.7-3.7-1.7-3.4-1.9-1.5-1.5-2.8.9.9-2.5zm44.6-8.2l3.7-1.7 1-.7 1.4-2.3-2.3-1.5-4.2.7-3.8 3.1-.7 2.6 4.9-.2zm-73.8-10.7l-.8-2-.3-1-1.6-1-3-1.5-4.9 2.3-5 1.7 3.5 2.4 3.8-.6 4.1 1.6 4.2-1.9zm22.4-2.1l-6.6-1 5.7-2.6-.4-6-1.9-2.3-4.5-.8-8.1 3.8-5.5 5.8 2.9 2.1 1.6 3.3-6.3 5.5-3.2-.2-6.2 4.4 4.2-5.2-4.8-1.8-4.5.9-2.4 3.4-5.9-.1-7.2.8-5.1-2.4-5 .4-1.5-2.9-2.1-1.3-3.8.5-5.2.3-4.4 1.8 2 2.3-7 2.8-1.4-3.3-4.4 1-11.8.6-6.4-1.2 8.5-2.6-2.8-2.8-4.4.4-4.7-1-7.5-1.9-3.8-2.3-4.5-.3-3.3 1.6-5.9.9 3.9-4.1-9.4 3.6-1.4-4.7-2.1-.6-3.8 2.5-4.5 1.2-.2-2.2-8.2 1.4-8.8 2.3-5.2-.6-7 1.6-6.2 2.3-3.7-.5-3.3-2.6-5.9-1.3-24.3 20.2-35.4 32.4 4.2.1 2.7 1.6.6 2.6.2 3.9 7.6-3.3 6.4-1.9-.5 3 .7 2.4 1.7 2.7-1.1 4.2-1.5 6.8 4.6 3.8-3.1 3.7-5.1 2.9-2.5 3.1 2.1 4.4-3.1 4.9 4.1 2.6-3.6 3.7-1.3 5.5 6.9 2.5 1.6 2.7 5.4 6.1h136.6l1.3-2.4h1.6l-.8 3.4 1 1 3.2.4 4.6 1 3.8 1.9 4.4-.8 5.3 1.6 3.2-2.4 3.2-1 1.8-1.5 1.5-.8 4 1.2 3.3.2.8.8.1 3.5 5.2 1-1.7 1.7 1.2 1.9-1.9 2.3 1.8.8-1.9 2.1 1.2.2 1.3-.9.5 1.4 3.4.7 3.8.1 3.8.6 4 1.2.8 2 1.4 4.7-2.4 2-3.8-.8-1-3.8-.9 3.9-3.8 3.4-.8 2.9-1.1 1.7-4.1 2-3.7 3.4-2 2.2 2.7.4 4.5-2 2.9-1.7 1.6-.3 2.6.6 1.7-.9 2.8-.8 4.7-.8.3-1.8-.3.1-1.7.3-1.8-.6 2.3-2.1 1.9-.7 3.9-.9 4.6-.9 1.8 1.2 1.9-1.4 1.9-.8.9.4.1.1 6.7-4.2 2.7-1.2h17l1-1.6 1.7-.3 2.5-.9 2.7-2.8 3.2-4.9 5.5-4.7 1.1 1.7 3.7-1.1 1.5 1.8-2.8 8.5 2.1 3.5 5.9-.8 8.1-.2-10.4 5.1-1.5 5.2 3.7.5 7.1-4.5 5.8-2.4 12.2-3.7 7.5-4.1-2.6-2.2 1-4.5-7.1 7-8.6.8-5.5-3.1-.1-4.6.6-6.8 6.1-4.1-3.3-3.1-7.6.6-12.1 5.2-10.9 8.2-4.6 1 7.8-5.7 10.1-8.3 7.2-2.7 5.7-4.4 5.2-.5 7.3.1 10 1.3 8.6-1 7.8-5.1 8.7-2.2 4.2-2.1 4.2-2.3 2-6.8-1.1-2.3-3.4-.8v-5.1l-2.3-1.9-6.9-1.6-2.8-3.4-4.8-3.4 3.4-3.7-2-7.1-2.6-7.5-1-5.2-4.3 2.7-7.4 6.5-8.1 3.2-1.6-3.4-3.7-1 2.2-7.3 2.6-4.9-7.7-.5-.1-2.2-3.6-3.3-3-2-4.5 1.5-4.2-.5-6.6-1.6-3.9 1.3-3.8 9-1 5.3-8.8 6.1 3.1 4.5.5 5-1.7 4-4.7 4.1-7.5 4.2-9 2.8 1.7 3.2-2.2 9.6-5.6 6.3-4.6 1.9-4.4-5.8-.1-6.8 1.7-6 3.6-5.2-4.8-.6-7.5-.4-3.6-2.5-4.8-1.6-1.7-2.9-3.3-2.2-7-2.6-7.1 1.2.7-4.5 1.5-5.5-6-1 4.9-6.8 4.9-4.6 9.4-6.5 8.6-4.6 5.6-.7 2.9-3.7 5.1-2.4 6.4-.4 7.7-3.8 2.9-2.4 7.4-4.7 3.2-2.8 3.2 1.7 6.5-.9L637 155l2.3-2.7-.8-2.9 5-2.9 1.7-2.7-3.5-2.6-5.4-.8-5.5-.4-4.6 5.9-6.5 4.6-7.2 4-1.3-3.7 4.2-4-2.2-3.5-8.7 4.2 4.3-5.5zm-75.5-18.9l-2.8-1-14.1 3.2-5.1 2-7.8 3.9 5.4 1.4 6.2-.1-11.5 2.1v1.9l5.6.1 9-.4 6.5 1.2-6.2 1-5.5-.3-7.1.9-3.3.6.6 4.2 4.2-.6 4.1 1.5-.3 2.5 7.8-.5 11.2-.8 9.4-1.8 5-.4 5.7 1.5 6.7.8 3.1-1.9-.7-2.1 7-.4 2.6-2.4-5-2.5-4.2-2.6 2.4-3.6 2.7-5.1-2.2-2-3-.9-4.2.8-2.8 5.3-4.3 2.1 2.2-5.1-1.7-1.7-7.3 2.7-2.6-2.6-10.4 1.5 4.7-2.4zm39.1-1.5l-1.7-1.1-5.4.2-2.1.7 2.2 3.6 7-3.4zm107.7 1.6l-4.4-2.8-8.4-.5-2.1.3-1.7 1.8 2 2.8.9.3 4.8-.7 4.1.1 4.1.1.7-1.4zm-39.4-.3l5.7-3.2-11.2 1.3-5.8 2.1-7.1 4.6-3.3 5.2 5.6.1-6.1 2.3 1.8 1.9 5.9.8 7.3 1.5 13.8 1.2 7.9-.6 3.2-1.6 2 1.8 3.3.3 2 3.3-3.5 1.4 7.1 1.8 4.6 2.6.5 1.9-.4 2.4-8.6 5.4-3.2 2.7.2 2-9.2.7-8 .1-5.4 4.2 2.4 1.9 13-.9.9-1.6 4.7 2.7 4.7 2.9-2.4 1.6 3.8 2.8 7.6 3.3 10.7 2.3.3-2-2.8-3.5-3.5-4.9 8.5 4.6 4.7 1.5 3.6-4.1v-5.6l-1-1.5-4.4-2.5-2.7-3.3 2.3-3.2 5.8-.7 3.8 5.4 4 2.4 10.7-6.5 3.3-3.9-6.4-.3-3.2-5.1-5.9-1.2-7.7-3.5 9-2.5-.8-5-2.2-2.1-8.3-2.1-1.9-3.3-8.2 1.2 1.1-2.3-3.6-2.5-6.8-2.6-5.2 2.1-9 1.5 3.3-3.4-2.3-5.3-11.6 2.1-7.1 4.1-.3-3.2zm-50-3.4l-7.1 2.4.9 3.4-7.4-.7-1.7 1.7 5.8 3.9.9 2 3.4.5 8.4-2 5.1-4.7-3.8-2.2 6-2.4.5-1.5-7.5.6-3.5-1zm22.3 5.4l5.6-1 10-4.5-6.1-1.2-7.8-.2-5.2 1.4-4.2 2.1-2.5 2.6-1.8 4.5 4.3.2 7.7-3.9zm-114.7 7.2l2.6-2.3 9.1-3.6 13.8-3.6 6.4-1.3-1.6-2.1-1.9-1.5-9.4-.2-4.1-1.1-14 .8-.3 3.1-7.6 3.3-7.4 3.8-4.3 2.2 5.9 2.7-.6 2.3 13.4-2.5zm124.1-18.3l.3-1.6-1.4-1.7-6.9 1.3-4.4 2.2 3.2 1.3 5.1.4 4.1-1.9zm-8.7-8.6l-1.1.7-4.8-.3-7.6 1.6-3.8-.1-4.3 3.8 6.6-.4-3.4 2.9 3.2.8 6.8-.5 5.8-3.7 2.8-2.5-.2-2.3zm-39.1 2.5l1.8-2.3-3.1-.5-5.7 1.7-.7 4.7-6.1-.4-2.8-2.9-8.2-1.6-5.4 1.4-11.6 4.8 4.1.8 17.8-.5-10.6 2.2-1.5 1.6 5.9-.1 12.2-2.2 13.8-.8 5.1-2.3 2.3-2.4-3.7-.2-4.3.8.7-1.8zm55.2-4.3l-7.1-.3-3.8 2 2.6 1.5 7 .6 1.4 2.1-2.2 2.4-1.5 2.8 8.5 1.6 5.5.6 8-.1 11.6-.8 4.3.6 6.7-1 3.5-1.4 1-2-2.3-1.9-5.8-.3-8 .4-7 1.1-5.1-.4-4.8-.3-1.2-1.1-3.1-1.1 2.8-1.9-1.4-1.6-7.3.1-2.3-1.6zm-75-2.6l-6 .7-5.5-.1-12.1 3.1-11.6 3.7 3.6 1 7-.7 9.8-2.1 3.8-.3 5.2-1.6 5.8-3.7zm80.5.6l1-.5-1.5-.9-7.2-.1-.6 1.3 6.4.3 1.9-.1zm-58.4-.8l3.2-1.4-4.1-.8-5.9.5-5.1 1.5 3.3 1.5 8.6-1.3zm7.8-4.2l-3.3-.9-1.6-.2-5.7 1.3-1 .7h6l5.6-.9zm46.4 2.5l3-1.7-2.3-1.6-1.7-.3-4.4-.1-2.1 1.8-.7 1.8 1.6 1.1 6.6-1zm-13.7-1.2l.1-2.2-7.4-1.7-6.1-.6-2.1 1.7 2.8 1.1-5.3 1.4 7.7.2 4 1.5 5.2.5 1.1-1.9zm53.7-6.1l.6-2.8-4.7-.8-4.7-.9-1.6-2.2-8.2.2.3.9-3.9.3-4.1 1.3-4.9 1.9-.3 1.9 2 1.5h6.5l-4.3 1.2-2.1 1.6 1.6 1.9 6.7.6 6.8-.4 10.5-3.4 6.4-1.3-2.6-1.5zm78.5-13.8l-7-.2-6.9-.3-10.2.6-1.4-.4-10.3.2-6.4.4-5.1.6-5 2-2.3-1-3.9-.2-6.7 1.4-7.4.6-4.1.1-6 .8-1.1 1.3 2.5 1.2.8 1.6 4.4 1.5 12.4-.3 7.2.5-7.2 1.5-2.2-.4-9.3-.2-1.1 2.2 3 1.7-2.8 1.6-7.5 1.1-4.9 1.7 4.8.9 1.7 3-7.5-2-2.5.3-2 3.4-8 1.1-2 2.3 6.7.3 4.9.6 11.7-.8 8.4 1.4 12.6-3 1-1.1-6.4.2.5-1.1 6.5-1.4 3.6-1.9 6.8-1.3 5-1.6-.8-2.2 3.3-.8-4.3-.6 11.1-.4 3.2-.9 7.9-.8 9.3-3.5 6.8-1.1 10.3-2.5h-7.4l3.9-.9 9-.8 9.7-1.6 1.1-1.1-5.2-1-6.7-.4-8.5-.3z"/>
+<path id="CD" data-name="Congo - Kinshasa" d="M1124.9 539.4l-4.3-.7-2 .6-.9 1.5-1.8.2-2.2-1.3-6.2 3.1-2.6-.6-.8.5-1.6 3.8-4.2-1.2-4.1-.6-3.6-2.4-4.6-2.1-3 2-2.2 3.2-.5 4.5-.3 3.8-1.6 3.4-1.1 4-.7 5.6.3 3.6-.9 2.2-.2 2.4-.6 2-3.7 3.1-2.6 3.2-2.5 6.2.2 5.3-1.4 2-3.3 3.1-3.4 4-2-1.1-.4-1.8-3.1-.1-1.9 2.4-1.5-.6-2 1.3-.9 1.7-.2 2.7-1.5.7.8 2 2.3-.9 1.7.1 1.9-.7 16.6.1 1.3 4.7 1.6 3.8 1.3 2.1 2.1 3.3 3.7-.5 1.9-.9 3 .9.9-1.6 1.5-3.7 3.4-.3.3-1.1h2.9l-.5 2.3h6.8v4l1.2 2.4-.9 3.8.3 4 1.9 2.3-.5 7.6 1.4-.6 2.4.2 3.5-1 2.6.4 1.9.1.3 2 2.6-.1 3.5.6 1.8 2.8 4.5.9 3.4-2 1.2 3.4 4.3.8 2 2.8 2.1 3.5h4.3l-.3-6.9-1.5 1.2-3.9-2.5-1.4-1.1.8-6.4 1.2-7.5-1.2-2.8 1.6-4.1 1.6-.7 7.5-1.1 1 .3.2-1.1-1.5-1.7-.7-3.5-3.4-3.5-1.8-4.5 1-2.7-1.5-3.6 1.1-10.2.1.1-.1-1.1-1.4-2.9.6-3.5.8-.4.2-3.8 1.6-1.8.1-4.8 1.3-2.4.3-5.1 1.2-3 2.1-3.3 2.2-1.7 1.8-2.3-2.3-.8.3-7.5-5-4.2-1.4-2.7-3.1 1.3-2.6-.4-1.5 1.1-2.5-.8-3.5-5.2-1.8.6-3.6-.1z"/>
+<path id="CF" data-name="Central African Republic" d="M1110.5 517.3l-.5-.3-2-1.8-.3-2 .8-2.6V508l-3.3-4-.7-2.7-3.5 1.1-2.8 2.5-4 7-5.2 2.9-5.4-.4-1.6.6.6 2.3-2.9 2.2-2.3 2.5-7.1 2.4-1.4-1.4-.9-.2-1 1.7-4.7.4-2.7 6.5-1.4 1.1-.4 5 .6 2.7-.4 1.9 2.6 3.3.5 2.3 2.1 3.2 2.6 2.1.3 2.9.6 1.8 2.9-5.9 3.3-3.4 3.8 1.1 3.6.4.5-4.5 2.2-3.2 3-2 4.6 2.1 3.6 2.4 4.1.6 4.2 1.2 1.6-3.8.8-.5 2.6.6 6.2-3.1 2.2 1.3 1.8-.2.9-1.5 2-.6 4.3.7 3.6.1 1.8-.6-.9-2.1-4.2-2.5-1.5-3.8-2.4-2.7-3.8-3.4-.1-2-3.1-2.6-3.8-2.5z"/>
+<path id="CG" data-name="Congo - Brazzaville" d="M1080.3 549.9l-3.6-.4-3.8-1.1-3.3 3.4-2.9 5.9-.4 3.5-4.5-1.5-4.5-1.7-7.1-.3-.4 2.8 1.5 3.3 4.2-.5 1.4 1.2-2.4 7.4 2.7 3.8.6 4.9-.8 4.3-1.7 3-4.9-.3-3-3-.5 2.8-3.8.8-1.9 1.6 2.1 4.2-4.3 3.5 4.6 6.7 2.2-2.7 1.8-1.1 2 2.2 1.5.6 1.9-2.4 3.1.1.4 1.8 2 1.1 3.4-4 3.3-3.1 1.4-2-.2-5.3 2.5-6.2 2.6-3.2 3.7-3.1.6-2 .2-2.4.9-2.2-.3-3.6.7-5.6 1.1-4 1.6-3.4.3-3.8z"/>
+<path id="CH" data-name="Switzerland" d="M1024.3 270.6l-5.4-1.9-1 1.4h-4.2l-1.3 1-2.3-.6.2 1.6-3.5 3.5v2.8l2.4-.9 1.8 2.7 2.2 1.3 2.4-.3 2.7-2.1.9 1 2.4-.2.9-2.5 3.8.8 2.1-1.1.3-2.5-2.6-.2-2.3-1.1.7-1.6-.2-1.1z"/>
+<path id="CI" data-name="Côte d’Ivoire" d="M946.5 506.2l-2.3.9-1.3.8-.9-2.7-1.6.7-1-.1-1 1.9-4.3-.1-1.6-1-.7.6-1.1.5-.5 2.2 1.3 2.6 1.3 5.1-2 .8-.6.9.4 1.2-.3 2.8h-.9l-.3 1.8.6 3.1-1.2 2.8 1.6 1.8 1.8.4 2.3 2.7.2 2.5-.5.8-.5 5.2 1.1.2 5.6-2.4 3.9-1.8 6.6-1.1 3.6-.1 3.9 1.3 2.6-.1.2-2.5-2.4-5.5 1.5-7.2 2.3-5.3-1.4-9.1-3.8-1.6-2.7.2-1.9 1.6-2.5-1.3-1-2.1-2.5-1.4z"/>
+<path id="CL" data-name="Chile" d="M648.4 905.2l-3.7-.7-3.3 2.5.2 4.1-1.2 2.8-7.2-2.2-8.6-4-4.5-1.3 9.7 6.8 6.3 3.2 7.5 3.4 5.3.9 4.3 1.8 3 .5 2.3.1 3.2-1.8.5-2.4-2.9-.2h-5l-5.9-13.5zm-47.3-196.3l-3.7-7.1 1.1-6.2-3.2-2.7-1.2-4.6-3.1-4.3-1.2 3.3-2.7 1.6 2.1 9 1.5 10.4-.1 14.2v13.2l.9 12.3-1.9 7.8 2.1 7.8-.5 5.3 3.2 9.5-.1 9.5-1.2 10.2-.6 10.5-2.1.2 2.4 7.3 3.3 6.3-1.1 4.3 1.9 11.6 1.5 8.8 3.5.9-1.1-7.7 4 1.6 1.8 12.7-6.4-2.1 2 10.2-2.7 5.5 8.2 1.8-3.4 4.8.2 6 5 10.6 4.2 4.1.2 3.6 3.3 3.8 7.5 3.5 7.4 4.2 6.2 2 2-.1-1.8-5.7 3.4-2.2 1.7-1.5h4.2l-4.8-.9-12-.8-3.5-3.6-1.8-4.6-3.1.4-2.6-2.2-3.1-6.6 2.7-2.7.1-3.9-1.8-3.2.7-5.3-1.1-8.2-1.8-3.7 1.8-1.1-1.3-2.3-2.8-1.3.8-2.6-3.1-2.3-3.6-7.1 1.6-1.2-3.3-7.6-.7-6.4-.3-5.7 2.5-2.4-3.3-6.3-1.5-5.9 2.9-4.3-1.4-5.4 1.6-6.2-1.3-5.9-1.6-1.2-4.9-10.9 2.1-6.5-1.7-6.2.9-5.8 2.6-5.9 3.2-4-2-2.5.9-2-1.6-10.6 5.6-3.2 1.1-6.6-.9-1.6-3.8.9-3.1-8.8z"/>
+<path id="CM" data-name="Cameroon" d="M1060.1 502.9l.2-4.3-.5-4.2-2.2-4.1-1.6.4-.2 2 2.3 2.6-.6 1.1-.3 2.1-4.6 5-1.5 4-.7 3.3-1.2 1.4-1.1 4.5-3 2.6-.8 3.2-1.2 2.6-.5 2.6-3.9 2.2-3.2-2.6-2.1.1-3.3 3.7-1.6.1-2.7 6.1-1.4 4.5v1.8l1.4.9 1.1 2.8 2.6 1.1 2.2 4.2-.8 5 9.2.2 2.6-.4 3.4.8 3.4-.8.7.3 7.1.3 4.5 1.7 4.5 1.5.4-3.5-.6-1.8-.3-2.9-2.6-2.1-2.1-3.2-.5-2.3-2.6-3.3.4-1.9-.6-2.7.4-5 1.4-1.1 2.7-6.5.9-1.7-1.8-4.4-.8-2.6-2.5-1.1-3.3-3.7 1.2-3 2.5.6 1.6-.4 3.1.1-3.1-5.8z"/>
+<path id="CN" data-name="China" d="M1587.2 453.3l.6-3.6 2-2.8-1.6-2.5-3.2-.1-5.8 1.8-2.2 2.8 1 5.5 4.9 2 4.3-3.1zm13.2-196.5l-6.1-6.1-4.4-3.7-3.8-2.7-7.7-6.1-5.9-2.3-8.5-1.8-6.2.2-5.1 1.1-1.7 3 3.7 1.5 2.5 3.3-1.2 2 .1 6.5 1.9 2.7-4.4 3.9-7.3-2.3.6 4.6.3 6.2 2.7 2.6 2.4-.8 5.4 1 2.5-2.3 5.1 2 7.2 4.3.7 2.2-4.3-.7-6.8.8-2.4 1.8-1.4 4.1-6.3 2.4-3.1 3.3-5.9-1.3-3.2-.5-.4 4 2.9 2.3 1.9 2.1-2.5 2-1.9 3.3-4.9 2.2-7.5.2-7.2 2.2-4.4 3.3-3.2-2-6.2.1-9.3-3.8-5.5-.9-6.4.8-11.2-1.3-5.5.1-4.7-3.6-4.9-5.7-3.4-.7-7.9-3.8-7.2-.9-6.4-1-3-2.7-1.3-7.3-5.8-5-8.1-2.3-5.7-3.3-3.3-4.4-1.7.5-1.8 4.2-3.8.6 2.5 6.2-1.6 2.8-10.7-2 1 11.1-2 1.4-9 2.4 8.7 10.7-2.9 1.6 1.7 3.5-.2 1.4-6.8 3.4-1 2.4-6.4.8-.6 4-5.7-.9-3.2 1.2-4 3 1.1 1.5-1 1.5 3 5.9 1.6-.6 3.5 1.4.6 2.5 1.8 3.7 1.4 1.9 4.7 3 2.9 5 9.4 2.6 7.6 7.5.8 5.2 3 3.3.6 3.3-4.1-.9 3.2 7 6.2 4 8.5 4.4 1.9-1.5 4.7 2 6.4 4.1 3.2.9 2.5 3.1 4.5 1.2 5 2.8 6.4 1.5 6.5.6 3-1.4 1.5 5.1 2.6-4.8 2.6-1.6 4.2 1.5 2.9.1 2.7 1.8 4.2-.8 3.9-4.8 5.3-4 4.9 1.5 3.2-2.6 3.5 3.9-1.2 2.7 6.1.9 3-.4 2.7 3.7 2.7 1.5 1.3 4.9.8 5.3-4.1 5.3.7 7.5 5.6-1 2.3 5.8 3.7 1.3-.8 5.2 4.5 2.4 2.5 1.2 3.8-1.8.6 2.6.7 1.5 2.9.1-1.9-7.2 2.7-1 2.7-1.5h4.3l5.3-.7 4.1-3.4 3 2.4 5.2 1.1-.2 3.7 3 2.6 5.9 1.6 2.4-1 7.7 2-.9 2.5 2.2 4.6 3-.4.8-6.7 5.6-.9 7.2-3.2 2.5-3.2 2.3 2.1 2.8-2.9 6.1-.7 6.6-5.3 6.3-5.9 3.3-7.6 2.3-8.4 2.1-6.9 2.8-.5-.1-5.1-.8-5.1-3.8-2-2.5-3.4 2.8-1.7-1.6-4.7-5.4-4.9-5.4-5.8-4.6-6.3-7.1-3.5.9-4.6 3.8-3.2 1-3.5 6.7-1.8-2.4-3.4-3.4-.2-5.8-2.5-3.9 4.6-4.9-1.9-1.5-2.9-4.7-1-4.7-4.4 1.2-3 5-.3 1.2-4.1 3.6-4.4 3.4-2.2 4.4 3.3-1.9 4.2 2.3 2.5-1.4 3 4.8-1.8 2.4-2.9 6.3-1.9 2.1-4 3.8-3.4 1-4.4 3.6 2 4.6.2-2.7-3.3 6.3-2.6-.1-3.5 5.5 3.6-1.9-3.1 2.5-.1-3.8-7.3-4.7-5.3 2.9-2.2 6.8 1.1-.6-6-2.8-6.8.4-2.3-1.3-5.6-6.9 1.8-2.6 2.5h-7.5l-6-5.8-8.9-4.5-9.9-1.9z"/>
+<path id="CO" data-name="Colombia" d="M578.3 497.2l1.2-2.1-1.3-1.7-2-.4-2.9 3.1-2.3 1.4-4.6 3.2-4.3-.5-.5 1.3-3.6.1-3.3 3-1.4 5.4-.1 2.1-2.4.7-4.4 4.4-2.9-.2-.7.9 1.1 3.8-1.1 1.9-1.8-.5-.9 3.1 2.2 3.4.6 5.4-1.2 1.6 1.1 5.9-1.2 3.7 2 1.5-2.2 3.3-2.5 4-2.8.4-1.4 2.3.2 3.2-2.1.5.8 2 5.6 3.6 1-.1 1.4 2.7 4.7.9 1.6-1 2.8 2.1 2.4 1.5 1.5-.6 3.7 3 1.8 3 2.7 1.7 3.4 6.7 4.2.8 3-1.7 2.1 1.1 3.3-.6 4.4 3-3.5 6.5 1.7.1 2.9 3.4 2.2-17.4.1-2.8-.9-3.6-2.5-2.4v-4.6l3.2-1 1.1.6.2-2.4-3.3-.7v-3.9l10.9.1 1.9-2.2 1.6 2 1 3.8 1.1-.8-1.7-6.4-1.4-2.2-2-1.4 2.9-3.1-.2-1.5-1.5-1.9-1-4.2.5-4.6 1.3-2.1 1.2-3.4-2-1.1-3.2.7-4-.3-2.3.7-3.8-5.5-3.2-.8-7.2.6-1.3-2.2-1.3-.6-.2-1.3.8-2.4-.4-2.5-1.1-1.4-.6-2.9-2.9-.5 1.8-3.7.9-4.5 1.8-2.4 2.2-1.8 1.6-3.2 3.7-1.1z"/>
+<path id="CR" data-name="Costa Rica" d="M509.1 502.6l-1.4 1.3-1.7-.4-.8-1.3-1.7-.5-1.4.8-3.5-1.7-.9.8-1.4 1.2 1.5.9-.9 2-.1 2 .7 1.3 1.7.6 1.2 1.8 1.2-1.6-.3-1.8 1.4 1.1.3 1.9 1.9.8 2.1 1.3 1.5 1.5.1 1.4-.7 1.1 1.1 1.3 2.9 1.4.4-1.2.5-1.3-.1-1.2.8-.7-1.1-1 .1-2.5 2.2-.6-2.4-2.7-2-2.6-1.2-3.4z"/>
+<path id="CU" data-name="Cuba" d="M539 427.3l-4.9-2.1-4.3-.1-4.7-.5-1.4.7-4.2.6-3 1.3-2.7 1.4-1.5 2.3-3.1 2 2.2.6 2.9-.7.9-1.6 2.3-.1 4.4-3.3 5.4.3-2.3 1.6 1.8 1.3 7 1 1.5 1.3 4.9 1.7 3.2-.2.8 3.6 1.7 1.8 3.5.4 2.1 1.7-4.1 3.5 7.9-.6 3.8.5 3.7-.3 3.8-.8.8-1.5-3.9-2.6-4-.3.6-1.7-3.1-1.3h-1.9l-3-2.8-4.2-4-1.8-1.5-5.2.8-1.9-2.4z"/>
+<path id="CV" data-name="Cape Verde" d="M841.4 477.6l.1-.4-.2-.6-.3-.1-.6.4-.1.3.1.3.3.3.3.1.4-.3zm6.3-1.7l.4-.2v-.7l-.1-.3h-.4l-.2.4v.5l.2.3h.1zm-1.4.8l-.5-.9-.3-.1-.6-.7v-.3l-.3-.1V475.2l-.2.5v.5l.4.8.4.2.7.1.4-.6zm3.1-7.8v.5l-.3.7.5.3.3.1.6-.4.2-.5-.1-.3-.3-.3-.3-.1-.1.1-.5-.1zm-6.4-2.5l-1-.1-.6-.2h-.1v.3l.4.8.2-.5.2-.1.8.2.4-.1-.1-.1-.2-.2zm6.7-.2l-.1-.5v-.7h-.2l-.3.2.1.7.1.1.2.5.2-.3zm-11.1-1v-.2l-.3-.5-.3.1-.4.2-.1.3.4.2h.2l.5-.1zm-1.5-.9l.8-.6.2-.3-.2-.5-.5-.1-1.2.6-.1.2.1.3.1.5.2.1.6-.2z"/>
+<path id="CW" data-name="Curaçao" d="M595.9 494.9v-.6l-.9-.4v.3l.1.2.3.1.1.2-.1.6.2.3.3-.7z"/>
+<path id="CY" data-name="Cyprus" d="M1149.9 348.4l-.3-.1-.5.2-.4.4-.4.3-.5-.3.2.9.6 1.1.2.3.3.2 1.1.3H1151.1l.2.1.2.4h.4v-.4l.2-.2.3-.2h.3l.6-.1.6-.2.5-.4.9-1h1.2l.6-.1-.2-.4-.1-.1-.4-.5-.2-.4.1-.6 2.5-1.9.5-.5-.8.2-.6.4-.4.2-.7.4-2.3.8-.8.1h-.8l-1-.1-.9-.2v.7l-.2.6-.6.2-.3-.1z"/>
+<path id="CZ" data-name="Czechia" d="M1049.4 248.5l-2.1.6-1.4-.7-1.1 1.2-3.4 1.2-1.7 1.5-3.4 1.3 1 1.9.7 2.6 2.6 1.5 2.9 2.6 3.8 2 2.6-2.5 1.7-.5 4 1.9 2.3-.3 2.3 1.2.6-1.4 2.2.1 1.6-.6.1-.6.9-.3.2-1.4 1.1-.3.6-1.1h1.5l-2.6-3.1-3.6-.3-.7-2-3.4-.6-.6 1.5-2.7-1.2.1-1.7-3.7-.6-2.4-1.9z"/>
+<path id="DE" data-name="Germany" d="M1043.6 232.3l-2.4-1.9-5.5-2.4-2.5 1.7-4.7 1.1-.1-2.1-4.9-1.4-.2-2.3-3 .9-3.6-.8.4 3.4 1.2 2.2-3 3-1-1.3-3.9.3-.9 1.3 1 2-1 5.6-1.1 2.3h-2.9l1.1 6.4-.4 4.2 1 1.4-.2 2.7 2.4 1.6 7.1 1.2-2.3 4.2-.5 4.5h4.2l1-1.4 5.4 1.9 1.5-.3 2.6 1.7.6-1.6 4.4.3 3.4-1.2 2.4.2 1.7 1.3.4-1.1-1-4 1.7-.8 1.5-2.9-2.9-2.6-2.6-1.5-.7-2.6-1-1.9 3.4-1.3 1.7-1.5 3.4-1.2 1.1-1.2 1.4.7 2.1-.6-2.3-3.9.1-2.1-1.4-3.3-2-2.2 1.2-1.6-1.4-3.1z"/>
+<path id="DJ" data-name="Djibouti" d="M1217.8 499.2l-2.5-1.7 3.1-1.5.1-2.7-1.4-1.9-1.6 1.5-2.4-.5-1.9 2.8-1.8 3 .5 1.7.2 2 3.1.1 1.3-.5 1.3 1.1 2-3.4z"/>
+<path id="DK" data-name="Denmark" d="M1035.9 221.2l-1.7-3-6.7 2 .9 2.5 5.1 3.4 2.4-4.9zm-8.6-5.1l-2.6-.9-.7-1.6 1.3-2-.1-3-3.6 1.6-1.5 1.7-4 .4-1.2 1.7-.7 1.6.4 6.1 2.1 3.4 3.6.8 3-.9-1.5-3 3.1-4.3 1.4.7 1-2.3z"/>
+<path id="DM" data-name="Dominica" d="M635.8 475.1l.3-.7-.1-1-.2-.4-.8-.3v.2l-.1.5.3.8.1 1.1.5-.2z"/>
+<path id="DO" data-name="Dominican Republic" d="M579.6 457.4v1.8l1.4 1 2.6-4.4 2-.9.6 1.6 2.2-.4 1.1-1.2 1.8.3 2.6-.2 2.5 1.3 2.3-2.6-2.5-2.3-2.4-.2.3-1.9-3 .1-.8-2.2-1.4.1-3.1-1.6-4.4-.1-.8 1.1.2 3.5-.7 2.4-1.5 1.1 1.2 1.9-.2 1.8z"/>
+<path id="DZ" data-name="Algeria" d="M1021 336.9l-3.6.4-2.2-1.5h-5.6l-4.9 2.6-2.7-1-8.7.5-8.9 1.2-5 2-3.4 2.6-5.7 1.2-5.1 3.5 2 4.1.3 3.9 1.8 6.7 1.4 1.4-1 2.5-7 1-2.5 2.4-3.1.5-.3 4.7-6.3 2.5-2.1 3.2-4.4 1.7-5.4 1-8.9 4.7-.1 7.5v.4l-.1 1.2 20.3 15.5 18.4 13.9 18.6 13.8 1.3 3 3.4 1.8 2.6 1.1.1 4 6.1-.6 7.8-2.8 15.8-12.5 18.6-12.2-2.5-4-4.3-2.9-2.6 1.2-2-3.6-.2-2.7-3.4-4.7 2.1-2.6-.5-4 .6-3.5-.5-2.9.9-5.2-.4-3-1.9-5.6-2.6-11.3-3.4-2.6v-1.5l-4.5-3.8-.6-4.8 3.2-3.6 1.1-5.3-1-6.2 1-3.3z"/>
+<path id="EC" data-name="Ecuador" d="M553.1 573.1l-2.4-1.5-2.8-2.1-1.6 1-4.7-.9-1.4-2.7-1 .1-5.6-3.6-3.9 2.5-3.1 1.4.4 2.6-2.2 4.1-1 3.9-1.9 1 1 5.8-1.1 1.8 3.4 2.7 2.1-2.9 1.3 2.8-2.9 4.7.7 2.7-1.5 1.5.2 2.3 2.3-.5 2.3.7 2.5 3.2 3.1-2.6.9-4.3 3.3-5.5 6.7-2.5 6-6.7 1.7-4.1-.8-4.9z"/>
+<path id="EE" data-name="Estonia" d="M1093.2 197.5l-5.5.9-5.4 1.6.9 3.4 3.3 2.1 1.5-.8.1 3.5 3.7-1 2.1.7 4.4 2.2h3.8l1.6-1.9-2.5-5.5 2.6-3.4-.9-1-4.6.2-5.1-1z"/>
+<path id="EG" data-name="Egypt" d="M1129.7 374.8l-5.5-1.9-5.3-1.7-7.1.2-1.8 3 1.1 2.7-1.2 3.9 2 5.1 1.3 22.7 1 23.4h65.3l-1-1.3-6.8-5.7-.4-4.2 1-1.1-5.3-7-2-3.6-2.3-3.5-4.8-9.9-3.9-6.4-2.8-6.7.5-.6 4.6 9.1 2.7 2.9 2 2 1.2-1.1 1.2-3.3.7-4.8 1.3-2.5-.7-1.7-3.9-9.2-2.5 1.6-4.2-.4-4.4-1.5-1.1 2.1-1.7-3.2-3.9-.8-4.7.6-2.1 1.8-3.9 2-2.6-1z"/>
+<path id="EH" data-name="Western Sahara" d="M929.6 396.2h-.8l.1 3.4-3.4.2-1.8 1.5h-2.5l-1.9-.9-4.6.7-1.9 5-1.7.4-2.8 8.1-7.8 6.8-2 8.8-2.3 2.9-.7 2.3-12.4.5h-.1l-.3 2.7 1.2-2.2 21.6.1-.9-9.2 1.4-3.3 5.2-.5.2-16.3 17.9.3.2-9.7.1-1.2v-.4z"/>
+<path id="ER" data-name="Eritrea" d="M1198.1 474l-3.2-3.1-1.8-5.9-3.7-7.3-2.6 3.6-4 1-1.6 2-.4 4.2-1.9 9.4.7 2.5 6.5 1.3 1.5-4.7 3.5 2.9 3.2-1.5 1.4 1.3 3.9.1 4.9 2.5 1.6 2.2 2.5 2.1 2.5 3.7 2 2.1 2.4.5 1.6-1.5-2.8-1.9-1.9-2.2-3.2-3.7-3.2-3.6-7.9-6z"/>
+<path id="ES" data-name="Spain" d="M985 325.7v-.2h-.5l-.3-.4-.1.2-.1.2v.2h.5l.4.1.1-.1zm-.8-1.6h.3l.6-.7v-.3l-.3-.2-1.1.2-.2.3v.3l-.3.1-.1.4.1.2.8.1.2-.4zM967 296l-8.2-.2-4.2.3-5.4-1h-6.8l-6.2-1.1-7.4 4.5 2 2.6-.4 4.4 1.9-1.6 2.1-.9 1.2 3.1h3l.9-.8 3 .2 1.3 3.1-2.4 1.7-.2 4.9-.9.9-.3 3-2.2.5 2 3.8-1.6 4.3 1.8 1.9-.8 1.7-2 2.5.4 2.1 4.8 1 1.4 3.7 2 2.2 2.5.6 2.1-2.5 3.3-2.3 5 .1h6.7l3.8-5 3.9-1.3 1.2-4.2 3-2.9-2-3.7 2-5.1 3.1-3.5.5-2.1 6.6-1.3 4.8-4.2-.3-3.5-6 .8-5.7-2.8-1.9 1.3-9.4-2.8-2-2.4zm26 22.6l.1-.3.1-.2.1-.1-.2-.2v-.1l.2-.2-.2-.1-1.3.4-.7.4-2.1 1.5v.3l.1.2h.4l.2.4.4-.4.3-.1.3.1.3.2.1.6.1.2.6.1.9.4.4-.2.5-.3.2-.6.3-.5.3-.5.3-.4-.1-.4-.3-.1-.3-.1-.5.2-.5-.2zm6-.3l.1-.4v-.1l-.5-.7-.9-.3-1 .1-.1.1v.4l.1.1.6.1 1.6.7h.1zM879.6 395.2l-.2-.2-.7.5h-.6l.1.2.1.2.7.4.6-1.1zm13.5-2.1v-.1h-.1l-.1.1-1.3-.1-.2.6-.5.4v.7l.5.7.3.1.5.1.7-.4.2-.4.1-.8-.1-.4v-.5zm-9.7.8l.5-.4v-.2l-.1-.3-.5-.3h-.2l-.2.2-.2.4.3.5.2.1h.2zm4.7-2.3l1.2-1v-.3l-1 .1-1.1 1-.3.1-1 .1h-.5l-.4.2.2.3.4 1 .7.9.6-.2.3-.2.4-.6.5-1.4zm11.6 1.3l1.5-.5.3-1 .3-1.1v-.7l-.2-.3h-.5l-.3.2-.1.6-.7 1.3-.5 1.2-.7.6-.7.2.1.1.7.1.8-.7zm-19.7-2l.5-.5.1-.3-.1-.5.2-.2-.1-.4-.3-.4h-.7l-.4.6.6 1.2.1.5h.1zm22.4-2.7l.9-.3.5-.3.1-.9.2-.3-.2-.3-.2.2-.2.4-.6.2-.8.4-.2.3-.2.9.4.1.3-.4z"/>
+<path id="ET" data-name="Ethiopia" d="M1187.6 477l-1.5 4.7-6.5-1.3-.7 5.5-2.1 6.2-3.2 3.2-2.3 4.8-.5 2.6-2.6 1.8-1.4 6.7v.7l.2 5-.8 2-3 .1-1.8 3.6 3.4.5 2.9 3.1 1 2.5 2.6 1.5 3.5 6.9 2.9 1.1v3.6l2 2.1h3.9l7.2 5.4h1.8l1.3-.1 1.2.7 3.8.5 1.6-2.7 5.1-2.6 2.3 2.1h3.8l1.5-2 3.6-.1 4.9-4.5 7.4-.3 15.4-19.1-4.8.1-18.5-7.6-2.2-2.2-2.1-3.1-2.2-3.5 1.1-2.3-1.3-1.1-1.3.5-3.1-.1-.2-2-.5-1.7 1.8-3 1.9-2.8-2-2.1-2.5-3.7-2.5-2.1-1.6-2.2-4.9-2.5-3.9-.1-1.4-1.3-3.2 1.5-3.5-2.9z"/>
+<path id="FI" data-name="Finland" d="M1093.4 144.4l.8-3.8-5.7-2.1-5.8 1.8-1.1 3.9-3.4 2.4-4.7-1.3-5.3.3-5.1-2.9-2.1 1.4 5.9 2.7 7.2 3.7 1.7 8.4 1.9 2.2 6.4 2.6.9 2.3-2.6 1.2-8.7 6.1-3.3 3.6-1.5 3.3 2.9 5.2-.1 5.7 4.7 1.9 3.1 3.1 7.1-1.2 7.5-2.1 8-.5 7.9-7.4 3.3-3.3.9-2.9-7.3-3.9.9-3.7-4.9-4.1 1.7-4.8-6.4-6.3 2.8-4.1-7.2-3.7-.4-3.7z"/>
+<path id="FJ" data-name="Fiji" d="M1976.7 674.4l-3.7 2-1.9.3-3.1 1.3.2 2.4 3.9-1.3 3.9-1.6.7-3.1zm-11 8.1l-1.6 1-2.3-.8-2.7 2.2-.2 2.8 2.9.8 3.6-.9 1.8-3.3-1.5-1.8z"/>
+<path id="FK" data-name="Falkland Islands" d="M690.3 902.7l-.1-.3-.4-.2-.2-.1.1.2.1.3.1.2.2.1.2-.2zm5.5-1.3l-.1-.1h-.2l-.1.2.2.3.4.1-.2-.5zm-12.9-1.4l-.1.2-.4.1.2.3.6.4h.4l.1-.3-.1-.6h-.3l-.4-.1zm2.8-2l-.9-.3-.4-.3h-.3l.4.4.1.2.1.2.6.3.6.3.4.3-.1.1-.8.3h-.3l-.2.1.4.2.6-.1.2-.1h.2l.3.1v.2l-.1.2-.2.2-.4.3-.6.4h-.8l-.7.7.9.5.7.3h.9v-.1l.2-.1h.3l.1-.1.2-.4v-.6h.2l.3.1.7-.1.3-.1.6-.9.4-.8.2-.4.3-.2.1-.2.1-.3.3-.2v-.3l-.4-.2-.3-.2-.3.3-.2-.1-.9.3h-.4l-.3-.2-.4-.1-.4.1-.5.5-.8-.2zm.7-.4l.1-.3-.1-.2-.5-.2h-.5l.2.5.2.2h.6zm5.9-.7h-.4l.4.5-.8.8.2.6.3.4.1.2-.1.1-.4.1-.3.1-.2.3-.9.9.2.2-.3.7.2.3.8.7.8.4v-.7l.4-.1.4.2.4-.2-.9-1h.3l2.5.5-.1-.4-.1-.2-.3-.4 1.5-.4.5-.3.2-.3.6-.1.8-.3-.1-.1.1-.3-.4-.2-.5-.1.1-.3.5-.1-.8-.7-.3-.1-1 .1-.3.1v.2l.1.3.3.3.1.2-.2-.1-1.1-.4-.2-.1-.2-.4.2-.1.3.1.1-.3-.4-.3-.4-.1-.9.1-.8-.3z"/>
+<path id="FO" data-name="Faroe Islands" d="M947 186.9v-.3l-.1-.3v-.2h-.1l-.5-.1-.1-.2h-.1v.2l.1.4.5.4.3.2h.1l-.1-.1zm.5-2.1v-.1l-.2-.2-.5-.2-.2-.1-.2.1v.2l.1.1.4.1.4.3h.1l.1-.2zm-2.4-1.9l-.2-.1-.5.1h-.3l.1.3.6.2h.6l.2-.1-.1-.2-.4-.2zm2.5-.5l-.8-.2-.6-.3-1 .1.7 1.1.8.7.4.2V183.7l-.4-.5-.1-.1v-.1l.1-.1h.2l.3.2h.2l.2-.7zm1-.2l-.3-.2-.4-.4v.9h.1l.3.1.3-.4z"/>
+<path id="FR" data-name="France" d="M1025.7 303.8l-1.1-5.2-3.2 2.3-1 2.3 1.4 4.2 2.4 1.2 1.5-4.8zm-31.5-50.9l-2.4-2.4-2.2-.1-.7-2.2-4.3 1.2-1.4 5.1-11.3 4.8-4.6-2.6 1.4 7-8.2-1.6-6.4 1.3.4 4.6 7.5 2.4 3.6 3.1 5.1 6.5-1 12.3-2.7 3.7 2 2.4 9.4 2.8 1.9-1.3 5.7 2.8 6-.8.5-3.7 7.4-2 10 1.6 4.5-3.4.5-2.7-2.7-.8-1.5-4.8 1.7-1.8-1.6-2.4.2-1.7-1.8-2.7-2.4.9v-2.8l3.5-3.5-.2-1.6 2.3.6 1.3-1 .5-4.5 2.3-4.2-7.1-1.2-2.4-1.6-1.4.1-1.1-.5-4.4-2.8-2.5.4-3.4-2.9z"/>
+<path id="GA" data-name="Gabon" d="M1050.2 557.7l-.7-.3-3.4.8-3.4-.8-2.6.4v7.6h-8.2l-1.9.3-1.1 4.8-1.3 4.6-1.3 2-.2 2.1 3.4 6.6 3.7 5.3 5.8 6.4 4.3-3.5-2.1-4.2 1.9-1.6 3.8-.8.5-2.8 3 3 4.9.3 1.7-3 .8-4.3-.6-4.9-2.7-3.8 2.4-7.4-1.4-1.2-4.2.5-1.5-3.3.4-2.8z"/>
+<path id="GB" data-name="United Kingdom" d="M950 227.5l-4.9-3.7-3.9.3.8 3.2-1.1 3.2 2.9-.1 3.5 1.3 2.7-4.2zm13-24.3l-5.5.5-3.6-.4-3.7 4.8-1.9 6.1 2.2 3 .1 5.8 2.6-2.8 1.4 1.6-1.7 2.7 1 1.6 5.7 1.1h.1l3.1 3.8-.8 3.5-7.1-.6-1 4 2.6 3.3-5.1 1.9 1.3 2.4 7.5 1-4.3 1.3-7.3 6.5 2.5 1.2 3.5-2.3 4.5.7 3.3-2.9 2.2 1.2 8.3-1.7 6.5.1 4.3-3.3-1.9-3.1 2.4-1.8.5-3.9-5.8-1.2-1.3-2.3-2.9-6.9-3.2-1-4.1-7.1-.4-.6-4.8-.4 4.2-5.3 1.3-4.9h-5l-4.7.8 5-6.4z"/>
+<path id="GD" data-name="Grenada" d="M632.1 495.7l.5-.2.2-1.1-.3-.1-.3.3-.3.5v.4l-.2.3.4-.1z"/>
+<path id="GE" data-name="Georgia" d="M1200 300.2l-7.5-2.9-7.7-1-4.5-1.1-.5.7 2.2 1.9 3 .7 3.4 2.3 2.1 4.2-.3 2.7 5.4-.3 5.6 3 6.9-1 1.1-1 4.2 1.8 2.8.4.6-.7-3.2-3.4 1.1-.9-3.5-1.4-2.1-2.5-5.1-1.3-2.9 1-1.1-1.2z"/>
+<path id="GF" data-name="French Guiana" d="M681.4 556.2l1.8-4.7 3.5-5.8-.9-2.6-5.8-5.4-4.1-1.5-1.9-.7-3.1 5.5.4 4.4 2.1 3.7-1 2.7-.6 2.9-1.4 2.8 2.4 1.3 1.8-1.8 1.2.3.8 1.8 2.7-.5 2.1-2.4z"/>
+<path id="GH" data-name="Ghana" d="M976.8 502.1l-2.6-.5-1.8 1-2.4-.5-9.7.3-.2 3.6.8 4.8 1.4 9.1-2.3 5.3-1.5 7.2 2.4 5.5-.2 2.5 5 1.8 5-1.9 3.2-2.1 8.7-3.8-1.2-2.2-1.5-4-.4-3.2 1.2-5.7-1.4-2.3-.6-5.1.1-4.6-2.4-3.3.4-1.9z"/>
+<path id="GL" data-name="Greenland" d="M887.4 76.3l-26-.4-11.8.3-5 1.3-11.5-.1-12.7 2.1-1.6 1.7 6.7 2.1-6.2-1.3-4.5-.3-7-1.4-10.6 2.1-2.7-1.2h-10.4l-10.9.6-8.9 1-.2 1.8-5.3.5-14.6 2.9-4.6 1.7 8.1 1.5-2.8 1.6L730 95l-15.5 2.2-2.2 1.7 6.4 2 14.5 1.2-7.5.2-10.9 1.5 3.8 3.1 3 1.5 9.4-.3 10.1-.2 7.6.3 8 2.9-1.4 2.1 3.6 1.9 1.4 5.3 1 3.6 1.4 1.9-7 4.8 2.6 1.3 4.4-.8 2.6 1.8 5.3 3.4-7.5-1.4h-3.8l-3 2.8-1.5 3.6 4.2 1.8 4-.8 2.6-.8 5.5-1.9-2.8 4.2-2.6 2.3-7.1 2-7 6.3 2 2-3.4 4 3.7 5.2-1.5 5 .7 3.7 4.8 7.1.8 5.6 3.1 3.2h8.9l5 4.7 6.5-.3 4.1-5.7 3.5-4.8-.3-4.4 8.6-4.6 3.3-3.7 1.4-3.9 4.7-3.5 6.5-1.3 6.1-1.4 3-.2 10.2-3.9 7.4-5.7 4.8-2.1 4.6-.1 12.5-1.8 12.1-4.3 11.9-4.6-5.5-.3-10.6-.2 5.3-2.8-.5-3.6 4.2 3 2.7 2.1 7.3-1-.6-4.3-4.5-3.1-5-1.3 2.4-1.4 7.2 2.1.5-2.3-4.1-3.4h5.4l5.6-.8 1.7-1.8-4-2.1 8.6-.3-4-4.3 4.1-.5.1-4.2-6.2-2.5 6.4-1.6 5.8-.1-3.6-3.2 1.1-5.1 3.6-2.9 4.9-3.2-8-.2 11.3-.7 2.2-1 14.6-2.9-1.6-1.7-10-.8-16.9 1.5-9.2 1.5 4.5-2.3-2.3-1.4-7 1.2-9.7-1.4-12.1.5-1.4-.7 18.3-.4 12.9-.2 6.6-1.4-19.7-2.9z"/>
+<path id="GM" data-name="Gambia" d="M882.8 488.5l5 .1 1.4-.9h1l2.1-1.5 2.4 1.4 2.4.1 2.4-1.5-1.1-1.8-1.8 1.1-1.8-.1-2.1-1.5-1.8.1-1.3 1.5-6.1.2-.7 2.8z"/>
+<path id="GN" data-name="Guinea" d="M912.4 493l-.8.4-3-.5-.4.7-1.3.1-4-1.5-2.7-.1-.1 2.1-.6.7.4 2.1-.8.9h-1.3l-1.4 1-1.7-.1-2.6 3.1 1.6 1.1.8 1.4.7 2.8 1.3 1.2 1.5.9 2.1 2.5 2.4 3.7 3-2.8.7-1.7 1-1.4 1.5-.2 1.3-1.2h4.5l1.5 2.3 1.2 2.7-.2 1.8.9 1.7v2.3l1.5-.3 1.2-.2 1.5-.7 2.3 3.9-.4 2.6 1.1 1.3 1.6.1 1.1-2.6 1.6.2h.9l.3-2.8-.4-1.2.6-.9 2-.8-1.3-5.1-1.3-2.6.5-2.2 1.1-.5-1.7-1.8.3-1.9-.7-.7-1.2.6.2-2.1 1.2-1.6-2.3-2.7-.6-1.7-1.3-1.4-1.1-.2-1.3.9-1.8.8-1.6 1.4-2.4-.5-1.5-1.6-.9-.2-1.5.8h-.9l-.3-2.3z"/>
+<path id="GP" data-name="Guadeloupe" d="M636.4 471.1l.2-.2v-.3l-.2-.3-.2.1-.2.3v.3l.1.1h.3zm-1.9-.8l.2-.2v-1.2l.1-.3-.2-.1-.2-.2-.6-.2-.1.1-.2.3.1 1.5.2.5.2.1.5-.3zm1.6-1.4l.8-.2-.9-.6-.2-.4v-.3l-.4-.3-.2.2-.1.3.1.5-.3.4.1.4.4.1.7-.1z"/>
+<path id="GQ" data-name="Equatorial Guinea" d="M1040.1 557.8l-9.2-.2-1.9 7.2 1 .9 1.9-.3h8.2v-7.6z"/>
+<path id="GR" data-name="Greece" d="M1101.9 344.9l-.8 2.8 6.6 1.2v1.1l7.6-.6.5-1.9-2.8.8v-1.1l-3.9-.5-4.1.4-3.1-2.2zm11.5-37.4l-2.7-1.6.3 3-4.6.6-3.9-2.1-3.9 1.7-3.8-.2-1 .2-.7 1.1-2.8-.1-1.9 1.3-3.3.6v1.6l-1.6.9-.1 2.1-2.1 3 .5 1.9 2.9 3.6 2.3 3 1.3 4.3 2.3 5.1 4.6 2.9 3.4-.1-2.4-5.7 3.3-.7-1.9-3.3 5 1.7-.4-3.7-2.7-1.8-3.2-3 1.8-1.4-2.8-3-1.6-3.8.9-1.3 3 3.2h2.9l2.5-1-3.9-3.6 6.1-1.6 2.7.6 3.2.2 1.1-.7 1.2-3.9z"/>
+<path id="GT" data-name="Guatemala" d="M482.8 458.9l-5.1-.1h-5.2l-.4 3.6h-2.6l1.8 2.1 1.9 1.5.5 1.4.8.4-.4 2.1H467l-3.3 5.2.7 1.2-.8 1.5-.4 1.9 2.7 2.6 2.5 1.3 3.4.1 2.8 1.1.2-1 2.1-1.6 1.1-.7-.2-.7 1.4-.4 1.3-1.6-.3-1.3.5-1.2 2.8-1.8 2.8-2.4-1.5-.8-.6.9-1.7-1.1h-1.6l1.2-7.2.7-5z"/>
+<path id="GW" data-name="Guinea-Bissau" d="M900.2 492.1l-10.3-.3-1.5.7-1.8-.2-3 1.1.3 1.3 1.7 1.4v.9l1.2 1.8 2.4.5 2.9 2.6 2.6-3.1 1.7.1 1.4-1h1.3l.8-.9-.4-2.1.6-.7.1-2.1z"/>
+<path id="GY" data-name="Guyana" d="M656.1 534.2l-2.1-2.3-2.9-3.1-2.1-.1-.1-3.3-3.3-4.1-3.6-2.4-4.6 3.8-.6 2.3 1.9 2.3-1.5 1.2-3.4 1.1v2.9l-1.6 1.8 3.7 4.8 2.9-.3 1.3 1.5-.8 2.8 1.9.9 1.2 3-1.6 2.2-1 5.4 1.4 3.3.3 2.9 3.5 3 2.7.3.7-1.3 1.7-.2 2.6-1.1 1.8-1.7 3.1.5 1.4-.2-3.3-5.6-.7-3.5-1.8-.1-2.4-4.6 1.1-3.3-.3-1.5 3.5-1.6 1-5.7z"/>
+<path id="HK" data-name="Hong Kong SAR China" d="M1604.9 430.9v-.4l-.4-.2h-.3l.1.2.4.5.2-.1zm-1.3 0l-.1-.5.2-.3-.9.3-.1.3v.1l.2.1h.7zm1.6-1.2l-.1-.3-.2-.1-.1-.3-.1-.2-.3-.1-.2-.1h-.4l-.1.1h-.2l-.2.2v.2l-.5.4v.2l.3.2.5-.1.6.2.8.3v-.5l.2-.1z"/>
+<path id="HN" data-name="Honduras" d="M514.1 476.8l-1.3-1.8-1.9-1-1.5-1.4-1.6-1.2-.8-.1-2.5-.9-1.1.5-1.5.2-1.3-.4-1.7-.4-.8.7-1.8.7-2.6.2-2.5-.6-.9.4-.5-.6-1.6.1-1.3 1.1-.6-.2-2.8 2.4-2.8 1.8-.5 1.2.3 1.3-1.3 1.6 1.5.5 1.1 1.3 1.6 1 .1.9 2.5-.8 1.1.5.7.7-.6 2.5 1.7.6.7 2 1.8-.3.8-1.5h.8l.2-3.1 1.3-.2h1.2l1.4-1.7 1.5 1.3.6-.8 1.1-.7 2.1-1.8.3-1.3.5.1.8-1.5.6-.2.9.9 1.1.3 1.3-.8h1.4l2-.8.9-.9 1.9.2z"/>
+<path id="HR" data-name="Croatia" d="M1065 280.4l-4-2.6-1.6-.8-3.9 1.7-.3 2.5-1.7.6.2 1.7-2-.1-1.8-1-.8 1-3.5-.2-.2.1v2.2l1.7 2 1.3-2.6 3.3 1 .3 2 2.5 2.6-1 .5 4.6 4.5 4.8 1.8 3.1 2.2 5 2.3.5-1-4.7-2.4-2.2-2.5-2-1.4-2.5-2.3-1.3-1.9-2.7-2.9.9-2.5 1.9 1.4 1-1.3 2.3-.1 4.4 1 3.5-.1 2.4 1.4 1.7-2.3-1.7-1.8-1.5-2.4-1.8.9-4.2-1.2z"/>
+<path id="HT" data-name="Haiti" d="M580.6 446.7l-4.6-1-3.4-.2-1.4 1.7 3.4 1-.3 2.4 2.2 2.8-2.1 1.4-4.2-.5-5-.9-.7 2.1 2.8 1.9 2.7-1.1 3.3.4 2.7-.4 3.6 1.1.2-1.8-1.2-1.9 1.5-1.1.7-2.4-.2-3.5z"/>
+<path id="HU" data-name="Hungary" d="M1079.1 263.8l-1.6.4-1 1.5-2.2.7-.6-.4-2.3 1-1.9.2-.3 1.2-4.1.8-1.9-.7-2.6-1.6-.2 2.6h-2.8l1.1 1.3-1.3 4 .8.1 1.2 2.1 1.6.8 4 2.6 4.2 1.2 1.8-.9 3.7-1.6 3.2.2 3.8-1.1 2.6-4.3 1.9-4.2 2.9-1.3-.6-1.6-2.9-1.7-1 .6-5.5-1.9z"/>
+<path id="ID" data-name="Indonesia" d="M1651.9 637.3l.5-1.7-1.8-1.9-2.8-2-5.3 1.3 7 4.4 2.4-.1zm20.9-.6l4-4.8.1-1.9-.5-1.3-5.7 2.6-2.8 3.9-.7 2.1.6.8 5-1.4zm-35.6-13l-1.6 2.2-3.1.1-2.2 3.6 3 .1 3.9-.9 6.6-1.2-1.2-2.8-3.5.6-1.9-1.7zm28.1 0l-5.2 2.3-3.8.5-3.4-1.9-4.5 1.3-.2 2.3 7.4.8 8.6-1.8 1.1-3.5zm-79.5-8.4l-.7-2.3-2.3-.5-4.4-2.4-6.8-.4-4.1 6.1 5.1.4.8 2.8 10 2.6 2.4-.8 4.1.6 6.3 2.4 5.2 1.2 5.8.5 5.1-.2 5.9 2.5 6.6-2.4-6.6-3.8-8.3-1.1-1.8-4.1-10.3-3.1-1.3 2.6-10.7-.6zm146.6-3.6l.2-3-1.2-1.9-1.3 2.2-1.2 2.2.3 4.8 3.2-4.3zm-41-17.5l-1.4-2.1-5.7.3 1 2.7 3.9 1.2 2.2-2.1zm18.1-2.4l-6.1-1.8-6.9.3-1.5 3.5 3.9.2 3.2-.4 4.6.5 4.7 2.6-1.9-4.9zm21-12.3l-.8-2.4-9-2.6-2.9 2.1-7.6 1.5 2.3 3.2 5 1.2 2.1 3.7 8.3.1.4 1.6-4-.1-6.2 2.3 4.2 3.1-.1 2.8 1.2 2.3 2.1-.5 1.8-3.1 8.2 5.9 4.6.5 10.6 5.4 2.3 5.3 1 6.9-3.7 1.8-2.8 5.2 7.1-.2 1.6-1.8 5.5 1.3 4.6 5.2 1.5-20.8 1-20.7-6-1.2-4.1-2.3-4.7-2.2h-5l-6.6 3.8-4.9 6.8-5.7-3.8-1.3-10.3zm-50-16.4l-1-1.4-5.5 4.6-6.5.3-7.1-.9-4.4-1.9-4.7 4.8-1.2 2.6-2.9 9.6-.9 5-2.4 4.2 1.6 4.3 2.3.1.6 6.1-1.9 5.9 2.3 1.9 3.6-1 .3-9.1-.2-7.4 3.8-1.9-.7 6.2 3.9 3.7-.8 2.5 1.3 1.7 5.6-2.4-3 5.2 2.1 2.2 3.1-1.9.3-4.1-4.7-7.4 1.1-2.2-5.1-8.1 5-2.5 2.6-3.7 2.4.9.5-2.9-10.5 2.1-3.1 2.9-5-5.6.9-4.8 4.9-1 9.3-.3 5.4 1.3 4.3-1.3 4.4-6.3zm19.4 1.9l-.6-2.6-3.3-.6-.5-3.5-1.8 2.3-1 5.1 1.7 8.2 2.2 4 1.6-.8-2.3-3.3.9-3.9 2.9.6.2-5.5zm-60.9-4.5l.9-2.9-4.3-6 3-5.8-5-1h-6.4l-1.7 7.2-2 2.2-2.7 8.9-4.5 1.3-5.4-1.8-2.7.6-3.2 3.2-3.6-.4-3.6 1.2-3.9-3.5-1-4.3-3.3 4.2-.6 5.9.8 5.6 2.6 5.4 2.8 1.8.7 8.5 4.6.8 3.6-.4 2 3.1 6.7-2.3 2.8 2 4 .4 2 3.9 6.5-2.9.8 2.3 2.5-9.7.3-6.4 5.5-4.3-.2-5.8 1.8-4.3 6.7-.8-6.5-5.9zm-68.7 48.9l.7-9.8 1.7-8-2.6-4-4.1-.5-1.9-3.6-.9-4.4-2-.2-3.2-2.2 2.3-5.2-4.3-2.9-3.3-5.3-4.8-4.4-5.7-.1-5.5-6.8-3.2-2.7-4.5-4.3-5.2-6.2-8.8-1.2-3.6-.3.6 3.2 6.1 7 4.4 3.6 3.1 5.5 5.1 4 2.2 4.9 1.7 5.5 4.9 5.3 4.1 8.9 2.7 4.8 4.1 5.2 2.2 3.8 7 5.2 4.5 5.3 6.2-.1z"/>
+<path id="IE" data-name="Ireland" d="M947.3 231.7l-3.5-1.3-2.9.1 1.1-3.2-.8-3.2-3.7 2.8-6.7 4.7 2.1 6.1-4.2 6.4 6.7.9 8.7-3.6 3.9-5.4-.7-4.3z"/>
+<path id="IL" data-name="Israel" d="M1167.8 360.5l-1.4.1-.4 1.1h-1.8l-.1.1-.6 1.6-.6 4.8-1.1 2.9.4.4-1.4 2.1 3.9 9.2.7 1.7 1.7-10.2-.4-2.4-2.4.8.1-1.7 1.2-.8-1.4-.7.7-4.3 2 .9.7-2h-.1l.6-1-.3-2.6z"/>
+<path id="IN" data-name="India" d="M1414.1 380.1l-8.5-4.4-6.2-4-3.2-7 4.1.9-.6-3.3-3-3.3-.8-5.2-7.6-7.5-3.7 5.4-5.7 1-8.5-1.6-1.9 2.8 3.2 5.6 2.9 4.3 5 3.1-3.7 3.7 1 4.5-3.9 6.3-2.1 6.5-4.5 6.7-6.4-.5-4.9 6.6 4 2.9 1.3 4.9 3.5 3.2 1.8 5.5h-12l-3.2 4.2 7.1 5.4 1.9 2.5-2.4 2.3 8 7.7 4 .8 7.6-3.8 1.7 5.9.8 7.8 2.5 8.1 3.6 12.3 5.8 8.8 1.3 3.9 2 8 3.4 6.1 2.2 3 2.5 6.4 3.1 8.9 5.5 6 2.2-1.8 1.7-4.4 5-1.8-1.8-2.1 2.2-4.8 2.9-.3-.7-10.8 1.9-6.1-.7-5.3-1.9-8.2 1.2-4.9 2.5-.3 4.8-2.3 2.6-1.6-.3-2.9 5-4.2 3.7-4 5.3-7.5 7.4-4.2 2.4-3.8-.9-4.8 6.6-1.3 3.7.1.5-2.4-1.6-5.2-2.6-4.8.4-3.8-3.7-1.7.8-2.3 3.1-2.4-4.6-3.4 1.2-4.3 4.8 2.7 2.7.4 1.2 4.4 5.4.9 5-.1 3.4 1.1-1.6 5.3-2.4.4-1.1 3.6 3.5 3.3.2-4 1.5-.1 4.5 10.1 2.4-1.5-.9-2.7.9-2.1-.9-6.6 4.6 1.4 1.5-5.2-.3-3.1 2.1-5.4-.9-3.6 6.1-4.4 4.1 1.1-1.3-3.9 1.6-1.2-.9-2.4-6.1-.9 1.2-2.7-3.5-3.9-3.2 2.6-4.9-1.5-5.3 4-3.9 4.8-4.2.8 2.7 2 .4 3.9-4.4.2-4.7-.4-3.2 1-5.5-2.5-.3-1.2-1.5-5.1-3 1.4.1 2.7 1.5 4.1-.1 2.5-4.6.1-6.8-1.5-4.3-.6-3.8-3.2-7.6-.9-7.7-3.5-5.8-3.1-5.7-2.5.9-5.9 2.8-2.9z"/>
+<path id="IQ" data-name="Iraq" d="M1207.3 334.9l-6.2-.9-2.1 1-2.1 4.1-2.7 1.6 1.2 4.7-.9 7.8-11 6.7 3.1 7.7 6.7 1.7 8.5 4.5 16.7 12.7 10.2.5 3.2-6.1 3.7.5 3.2.4-3.4-3.4-.5-3.3h-1.7l.2-4.6-3.5-4.9-7-3.4-4.6-6.1.5-5 2.3-2.2-1-3.8-3.7-1.9-4.7-7.8-2.3 1.1-2.1-1.6z"/>
+<path id="IR" data-name="Iran" d="M1213.5 324.4l-3.2-2.9-1.2-2.4-3.3 1.8 2.9 7.3-.7 2 3.7 5.2 4.7 7.8 3.7 1.9 1 3.8-2.3 2.2-.5 5 4.6 6.1 7 3.4 3.5 4.9-.2 4.6h1.7l.5 3.3 3.4 3.4 1.7-2.5 3.7 2.1 2.8-1 5.1 8.4 4.3 6.1 5.5 1.8 6.1 4.9 6.9 2.1 5.1-3.1 4-1.1 2.8 1.1 3.2 7.8 6.3.8 6.1 1.5 10.5 1.9 1.2-7.4 7.4-3.3-.9-2.9-2.7-1-1-5.7-5.6-2.7-2.8-3.9-3.2-3.3 3.9-5.8-1.1-4-4.3-1.1-1.1-4-2.7-5.1 1.6-3.5-2.5-.9.5-4.7.5-8-1.6-5.5-3.9-.2-7.3-5.7-4.3-.7-6.5-3.3-3.8-.6-2.1 1.2-3.5-.2-3 3.7-4.4 1.2-.2 1.6-7.9 1.7-7.6-1.1-4.3-3.3-5.2-1.3-2.5-4.8-1.3.3-3.8-3.4 1.2-3.1-1.9-1.9-1.9.5-5.3 4.7-1.8.2-3.7-.9z"/>
+<path id="IS" data-name="Iceland" d="M915.7 158.6l-6.9-.4-7.3 2.9-5.1-1.5-6.9 3-5.9-3.8-6.5.8-3.6 3.7 8.7 1.3-.1 1.6-7.8 1.1 8.8 2.7-4.6 2.5 11.7 1.8 5.6.8 3.9-1 12.9-3.9 6.1-4.2-4.4-3.8 1.4-3.6z"/>
+<path id="IT" data-name="Italy" d="M1057.8 328.6l-4 .5-5.2.7-6.2-.6-.6 3.4 7.5 3.3 2.7.7 4.2 2.4.9-3.3-.9-2 1.6-5.1zm-33.7-18.9l-2.5 1.9-2.8-.3 1.3 3.6.4 7.6 2.1 1.7 2-2.1 2.4.4.4-8.4-3.3-4.4zm14.3-34.3l-1.3-2.2-4.8 1.1-.5 1.2-3.1-.9-.3 2.5-2.1 1.1-3.8-.8-.9 2.5-2.4.2-.9-1-2.7 2.1-2.4.3-2.2-1.3-.2 1.7 1.6 2.4-1.7 1.8 1.5 4.8 2.7.8-.5 2.7 2.1-.5 2.8-2.8 2.3-.9 4.2 2.1 2.6.7 1.9 6 3.6 3.6 4.9 4 4.2 2.8 3.9.4 2.3 2.5 3.4 1.2 1.7 2.7 2.2.8 1.8 3.2 2.3 3.7-1.1 1.3-.8 3.5.1 2 2.1-.5 2.5-5.6 2.1-.4.4-3.3-3.9-2.3 1.9-4.1 4.5 1 3.1 3 .8-2.3-.6-1.2-4.7-3.2-3.9-1.9-4.8-2.3 1.4-1.2-1.4-1.4-4 .1-6-5-2.9-5.1-4.9-3.1-1.9-3.1.5-1.8-.4-3 3.9-2.2 4.1.9-1.4-2.7.3-3-7.2-1.6z"/>
+<path id="JM" data-name="Jamaica" d="M550.7 458.5l3.9-.1-.8-1.8-2.7-1.5-3.7-.6-1.2-.2-2.4.4-.8 1.5 2.9 2.3 3 1 1.8-1z"/>
+<path id="JO" data-name="Jordan" d="M1186.6 367.6l-3.1-7.7-9.6 6.7-6.3-2.5-.7 2 .4 3.9-.6 1.9.4 2.4-1.7 10.2.3.9 6.1 1 2.1-2 1.1-2.3 4-.8.7-2.2 1.7-1-6.1-6.4 10.4-3.1.9-1z"/>
+<path id="JP" data-name="Japan" d="M1692.5 354.9l-4.5-1.3-1.1 2.7-3.3-.8-1.3 3.8 1.2 3 4.2 1.8-.1-3.7 2.1-1.5 3.1 2.1 1.3-3.9-1.6-2.2zm24.4-19.3l-3.6-6.7 1.3-6.4-2.8-5.2-8.1-8.7-4.8 1.2.2 3.9 5.1 7.1 1 7.9-1.7 2.5-4.5 6.5-5-3.1v11.5l-6.3-1.3-9.6 1.9-1.9 4.4-3.9 3.3-1.1 4-4.3 2 4 4.3 4.1 1.9.9 5.7 3.5 2.5 2.5-2.7-.8-10.8-7.3-4.7 6.1-.1 5-3 8.6-1.4 2.4 4.8 4.6 2.4 4.4-7.3 9.1-.4 5.4-3 .6-4.6-2.5-3.2-.6-5.2zm-11.8-44.2l-5.3-2.1-10.4-6.4 1.9 4.8 4.3 8.5-5.2.4.6 4.7 4.6 6.1h5.7l-1.6-6.8 10.8 4.2.4-6.1 6.4-1.7-6-6.9-1.7 2.6-4.5-1.3z"/>
+<path id="KE" data-name="Kenya" d="M1211.7 547.2h-3.8l-2.3-2.1-5.1 2.6-1.6 2.7-3.8-.5-1.2-.7-1.3.1h-1.8l-7.2-5.4h-3.9l-2-2.1v-3.6l-2.9-1.1-3.8 4.2-3.4 3.8 2.7 4.4.7 3.2 2.6 7.3-2.1 4.7-2.7 4.2-1.6 2.6v.3l1.4 2.4-.4 4.7 20.2 13 .4 3.7 8 6.3 2.2-2.1 1.2-4.2 1.8-2.6.9-4.5 2.1-.4 1.4-2.7 4-2.5-3.3-5.3-.2-23.2 4.8-7.2z"/>
+<path id="KG" data-name="Kyrgyzstan" d="M1387.2 302.6l-3.5-.9-3.3-2.2-7.8-.6-8.6-.2-1.6.7-8.1-2.6-2.5 1.3.5 3.6-9.1-2.1-3.1.8-.3 2.7 1.8.6-3.1 4.1 4.6 2.3 3.2-1.6 7.1 3.3-5.2 4.5-4.1-.6-1.4 2-5.9-1.1.6 3.7 5.4-.5 7.1 2 9.5-.9 1-1.5-1.1-1.5 4-3 3.2-1.2 5.7.9.6-4 6.4-.8 1-2.4 6.8-3.4.2-1.4z"/>
+<path id="KH" data-name="Cambodia" d="M1574.8 481.8l-5.2-2.3-2 4.3-4.9-2.4-5.3-1-7.1 1.3-3 5.2 2.1 7.7 3.4 6.6 2.6 3.3 4.7.9 4.7-2.5 5.8-.5-2.8-3.8 8.9-4.9-.1-7.7-1.8-4.2z"/>
+<path id="KM" data-name="Comoros" d="M1221.1 650.5l-.4-.4h-.4v.2l.1.4 1.1.2-.4-.4zm3.9-1.5h-.1l-.2.1-.1.2-.1.3h-.9l.8.5.5.5.2.2.1-.2.1-.7-.3-.9zm-5.6-1.1l.2-.3-.2-.7-.4-.8.1-1.4-.2-.2h-.3l-.1.1-.1.3-.3 2 .4.6.3.1.5.4.1-.1z"/>
+<path id="KN" data-name="St. Kitts &amp; Nevis" d="M629.9 463.2v-.3l-.2-.2h-.3v.5l.2.2.3-.2zm-.5-.7l-.1-.2-.1-.1-.2-.4-.4-.4-.2.1-.1.2v.1l.3.3.4.1.2.4.2-.1z"/>
+<path id="KP" data-name="North Korea" d="M1644.7 302.3l-5.5-3.6.1 3.5-6.3 2.6 2.7 3.3-4.6-.2-3.6-2-1 4.4-3.8 3.4-2.1 4 3.3 1.7 3.4.7.8 1 .4 3.5 1.1 1.2-.9.7-.1 2.9 1.9 1 1.6.6.8 1.2 1.3-.5v-1.3l3.1 1.3.1-.6 2.4.2.7-2.9 3.5-.3 2.1-.4-.1-1.6-4.3-2.8-2.6-1 .2-.7-1.2-2.8 1.3-1.7 2.9-1 1-1.9.3-1.1 1.9-1.4-2.8-4.5.3-2.1.9-2 2.2.3-1.4-1.1z"/>
+<path id="KR" data-name="South Korea" d="M1637.3 331.7l6.2 5.5-3.4 1.1 5.2 6.8 1.1 4.8 2.1 3.5 4.5-.5 3.2-2.7 4.2-1.2.5-3.6-3.4-7.5-3.3-4.2-8.2-7.6.1 1.6-2.1.4-3.5.3-.7 2.9-2.4-.2-.1.6z"/>
+<path id="KW" data-name="Kuwait" d="M1235.6 381.4l-3.7-.5-3.2 6.1 4.9.6 1.7 3.1 3.8-.2-2.4-4.8.3-1.5-1.4-2.8z"/>
+<path id="KY" data-name="Cayman Islands" d="M527 449.1l-.1-.3-.1.1v.6h.7l.3-.2h.6l-.1-.2-.8-.1-.1.1-.2.1-.2-.1zm8-2.3l-.1-.1h-.1l-.3.1h-.2l-.1.1-.1.1h.2l.4-.2H535zm.8-.1l.5-.2-.1-.1h-.1l-.1.1h-.1l-.5.3h.2l.2-.1z"/>
+<path id="KZ" data-name="Kazakhstan" d="M1308.8 223.8l-9-1.3-3.1 2.5-10.8 2.2-1.7 1.5-16.8 2.1-1.4 2.1 5 4.1-3.9 1.6 1.5 1.7-3.6 2.9 9.4 4.2-.2 3-6.9-.3-.8 1.8-7.3-3.2-7.6.2-4.3 2.5-6.6-2.4-11.9-4.3-7.5.2-8.1 6.6.7 4.6-6-3.6-2.1 6.8 1.7 1.2-1.7 4.7 5.3 4.3 3.6-.2 4.2 4.1.2 3.2 2.8 1 4.4-1.3 5-2.7 4.7 1.5 4.9-.3 1.9 3.9.6 6-4.6-.9-4 1 .9 4.5-5-.6.6 2 3.2 1.6 3.7 5.5 6.4 2.1 1.5 2.1-.7 2.6.7 1.5 1.8-2 5.5-1.3 3.8 1.7 4.9 4.9 2.5-.3-6.2-22.8 11.9-3.6 1.1.5 9.1 4.5 4.8 2.3 6.5 5.5 5.7-.9 8.6-.5 7.5 4.5 1.5 6.2 2.5.1 2.6 5 6.6.2 2.3 3h1.9l.9-4.5 5.4-4.3 2.5-1.2.3-2.7 3.1-.8 9.1 2.1-.5-3.6 2.5-1.3 8.1 2.6 1.6-.7 8.6.2 7.8.6 3.3 2.2 3.5.9-1.7-3.5 2.9-1.6-8.7-10.7 9-2.4 2-1.4-1-11.1 10.7 2 1.6-2.8-2.5-6.2 3.8-.6 1.8-4.2-4.3-3.8-6 .9-3.3-2.6-3.9-1.2-4.1-3.6-3.2-1.1-6.2 1.6-8.3-3.6-1.1 3.3-18.1-15.5-8.3-4.7.8-1.9-9.1 5.7-4.4.4-1.2-3.3-7-2.1-4.3 1.5-4.3-6.3z"/>
+<path id="LA" data-name="Laos" d="M1574.8 481.8l.2-6.4-2-4.5-4.8-4.4-4.3-5.6-5.7-7.5-7.3-3.8 1.3-2.3 3.3-1.7-3-5.5-6.8-.1-3.4-5.7-4-5.1-2.7 1 1.9 7.2-2.9-.1-.7-1.5-4.1 4.1-.8 2.4 2.6 1.9.9 3.8 3.8.3-.4 6.7 1 5.7 5.3-3.8 1.8 1.2 3.2-.2.8-2.2 4.3.4 4.9 5.2 1.3 6.3 5.2 5.5.5 5.4-1.5 2.9 4.9 2.4 2-4.3 5.2 2.3z"/>
+<path id="LB" data-name="Lebanon" d="M1167.8 360.5l.9-3.5 2.6-2.4-1.2-2.5-2.4-.3-.1.2-2.1 4.5-1.3 5.2h1.8l.4-1.1 1.4-.1z"/>
+<path id="LC" data-name="St. Lucia" d="M637.4 484.2l.1-1.2-.1-.5-.2.1-.3.4-.4.6-.1.3v.6l.6.4.4-.7z"/>
+<path id="LI" data-name="Liechtenstein" d="M1024.4 273.6v-.2l.1-.2-.1-.1-.1-.2-.1-.1v-.2l-.1-.1v-.2l-.1-.1-.2.6v.5l.1.2h.1l.4.1z"/>
+<path id="LK" data-name="Sri Lanka" d="M1432.2 532.7l2.3-1.8.6-6.6-3-6.6-2.9-4.5-4.1-3.5-1.9 10.3 1.4 9.1 2.8 5.1 4.8-1.5z"/>
+<path id="LR" data-name="Liberia" d="M929.4 523.3l-1.6-.2-1.1 2.6-1.6-.1-1.1-1.3.4-2.6-2.3-3.9-1.5.7-1.2.2-2.6 3-2.6 3.4-.3 1.9-1.3 2 3.7 4.1 4.8 3.5 5.1 4.8 5.7 3.1 1.5-.1.5-5.2.5-.8-.2-2.5-2.3-2.7-1.8-.4-1.6-1.8 1.2-2.8-.6-3.1.3-1.8z"/>
+<path id="LS" data-name="Lesotho" d="M1128.1 766.5l1.1-2 3.1-1 1.1-2.1 1.9-3.1-1.7-1.9-2.3-2-2.6 1.3-3.1 2.5-3.2 4 3.7 4.9 2-.6z"/>
+<path id="LT" data-name="Lithuania" d="M1100.4 221.2l-5-2.9-2.5-.4-.9-1.3-4.4.6-7.9-.4-5 1.9 1.7 5 5 1.1 2.2.9-.2 1.7.6 1.5 2.5.6 1.4 1.9h4.6l4.8-2.2.5-3.4 3.5-2-.9-2.6z"/>
+<path id="LU" data-name="Luxembourg" d="M1007 258.6l.2-2.7-1-1.4-1.3.2-.4 3.5 1.1.5 1.4-.1z"/>
+<path id="LV" data-name="Latvia" d="M1102.1 210.1h-3.8l-4.4-2.2-2.1-.7-3.7 1-.2 4.6-3.6.1-4.4-4.5-4 2.1-1.7 3.7.5 4.5 5-1.9 7.9.4 4.4-.6.9 1.3 2.5.4 5 2.9 2.6-1 4.6-2.3-2.1-3.6-1-2.8-2.4-1.4z"/>
+<path id="LY" data-name="Libya" d="M1111.8 371.4l-1.5-2.1-5.4-.8-1.8-1.1h-2l-2-2.8-7.3-1.3-3.6.8-3.7 3-1.5 3.1 1.5 4.8-2.4 3-2.5 1.6-5.9-3.1-7.7-2.7-4.9-1.2-2.8-5.7-7.2-2.8-4.5-1.1-2.2.6-6.4-2.2-.1 4.9-2.6 1.8-1.5 2-3.7 2.5.7 2.6-.4 2.7-2.6 1.4 1.9 5.6.4 3-.9 5.2.5 2.9-.6 3.5.5 4-2.1 2.6 3.4 4.7.2 2.7 2 3.6 2.6-1.2 4.3 2.9 2.5 4 8.8 2.8 3.1 3.5 3.9-2.4 5.4-3.5 22.3 12.2 22.4 12.2v-2.7h6.3l-.5-12.7-1-23.4-1.3-22.7-2-5.1 1.2-3.9-1.1-2.7 1.8-3z"/>
+<path id="MA" data-name="Morocco" d="M965.2 348.4l-2.3-.1-5.5-1.4-5 .4-3.1-2.7h-3.9l-1.8 3.9-3.7 6.7-4 2.6-5.4 2.9-3.5 4.3-.9 3.4-2.1 5.4 1.1 7.9-4.7 5.3-2.7 1.7-4.4 4.4-5.1.7-2.8 2.4-.1.1-3.6 6.5-3.7 2.3-2.1 4-.2 3.3-1.6 3.8-1.9 1-3.1 4-2 4.5.3 2.2-1.9 3.3-2.2 1.7-.3 3h.1l12.4-.5.7-2.3 2.3-2.9 2-8.8 7.8-6.8 2.8-8.1 1.7-.4 1.9-5 4.6-.7 1.9.9h2.5l1.8-1.5 3.4-.2-.1-3.4h.8l.1-7.5 8.9-4.7 5.4-1 4.4-1.7 2.1-3.2 6.3-2.5.3-4.7 3.1-.5 2.5-2.4 7-1 1-2.5-1.4-1.4-1.8-6.7-.3-3.9-2-4.1z"/>
+<path id="MD" data-name="Moldova" d="M1118.5 283.3l1.2-.7.5-2.1 1.1-2-.5-1.1 1-.5.6.9 3 .2 1.2-.5-1-.6.2-1-2-1.5-1.1-2.6-1.9-1.1v-2.1l-2.5-1.6-2-.3-3.9-1.9-3.2.6-1.1.9 1.6.6 1.8 1.9 1.9 2.6 3.4 3.7.6 2.7-.2 2.7 1.3 2.8z"/>
+<path id="ME" data-name="Montenegro" d="M1080 299.8l.4-.6-2-1.2-1.8-.7-.8-.8-1.5-1.1-.9.6-1.5 1.4-.4 3.4-.5 1 2.3 1.2 1.6 2.1 1.1.4-.5-1.9 2-3.1.4 1.2 1.3-.5.8-1.4z"/>
+<path id="MG" data-name="Madagascar" d="M1255.7 658.4l-1.1-4.2-1.4-2.7-1.8-2.7-2 2.8-.3 3.8-3.3 4.5-2.3-.8.6 2.7-1.8 3.2-4.8 3.9-3.4 3.7h-2.4l-2.2 1.2-3.1 1.3-2.8.2-1 4.1-2.2 3.5.1 5.9.8 4 1.1 3-.8 4.1-2.9 4.8-.2 2.1-2.6 1.1-1.3 4.6.2 4.6 1.6 5-.1 5.7 1.2 3.3 4.2 2.3 3 1.7 5-2.7 4.6-1.5 3.1-7.4 2.8-8.9 4.3-12 3.3-8.8 2.7-7.4.8-5.4 1.6-1.5.7-2.7-.8-4.7 1.2-1.9 1.6 3.8 1.1-1.9.8-3.1-1.3-2.9-.5-7.7z"/>
+<path id="MK" data-name="North Macedonia" d="M1094 304.8l-2.8-2-2.4.1-1.7.4-1.1.2-2.9 1-.1 1.2h-.7l-.4 2.1.9 2.6 2.3 1.6 3.3-.6 1.9-1.3 2.8.1.7-1.1 1-.2-.8-4.1z"/>
+<path id="ML" data-name="Mali" d="M1000.3 450.3l-6.1.6-.1-4-2.6-1.1-3.4-1.8-1.3-3-18.6-13.8-18.4-13.9-8.4.1 2.4 27.4 2.4 27.5 1 .8-1.3 4.4-22.3.1-.9 1.4-2.1-.4-3.2 1.3-3.8-1.8-1.8.2-1 3.7-1.9 1.2.2 3.9 1.1 3.7 2.1 1.8.4 2.4-.3 2 .3 2.3h.9l1.5-.8.9.2 1.5 1.6 2.4.5 1.6-1.4 1.8-.8 1.3-.9 1.1.2 1.3 1.4.6 1.7 2.3 2.7-1.2 1.6-.2 2.1 1.2-.6.7.7-.3 1.9 1.7 1.8.7-.6 1.6 1 4.3.1 1-1.9 1 .1 1.6-.7.9 2.7 1.3-.8 2.3-.9-.4-3.7 1.6-2.7-.2-2.2 4.5-5.2.8-4.4 1.6-1.6 2.7.9 2.3-1.3.8-1.6 4.3-2.9 1.1-2 5.2-2.6 3-.9 1.4 1.2h3.6l3.6-.3 2-2.2 7.6-.6 4.9-1 .5-3.9 3-4.3-.1-14.6z"/>
+<path id="MM" data-name="Myanmar (Burma)" d="M1533.9 435.8l-.6-2.6-3.8 1.8-2.5-1.2-4.5-2.4.8-5.2-3.7-1.3-2.3-5.8-5.6 1-.7-7.5 4.1-5.3-.8-5.3-1.3-4.9-2.7-1.5-2.7-3.7-3 .4.9 2.4-1.6 1.2 1.3 3.9-4.1-1.1-6.1 4.4.9 3.6-2.1 5.4.3 3.1-1.5 5.2-4.6-1.4.9 6.6-.9 2.1.9 2.7-2.4 1.5.5 4.6-2.1-1 1.1 5.1 4.6 5.2 3.4.9-.4 2.2 5.4 7.4 1.9 5.9-.9 7.9 3.6 1.5 3.2.6 5.8-4.6 3.2-3.1 3.1 5.2 2 8.1 2.6 7.6 2.6 3.3.2 6.9 2.2 3.8-1.3 4.8.9 4.8 2.2-6.6 2.6-5.9-2.8-5.8-.2-3-1-3.5-4.2-5.1-1.7-3.2 1.7-1.1 1.4-5.6-2.9-4.2-4.1-4.6-3.5-5.6 2.2-1.1 1.5-6.9 3.9-.3 2.8-2.8 3-1.4.8-2.4 4.1-4.1z"/>
+<path id="MN" data-name="Mongolia" d="M1473.7 252.1l-3.7-4.6-6.6-1.5-4.8-.8-6.9-2.5-1.3 6.4 4 3.6-2.4 4.3-7.9-1.6-5-.2-4.7-2.9-5.1-.1-5.3-1.9-5.9 2.9-6.6 5.4-4.7 1 3.3 4.4 5.7 3.3 8.1 2.3 5.8 5 1.3 7.3 3 2.7 6.4 1 7.2.9 7.9 3.8 3.4.7 4.9 5.7 4.7 3.6 5.5-.1 11.2 1.3 6.4-.8 5.5.9 9.3 3.8 6.2-.1 3.2 2 4.4-3.3 7.2-2.2 7.5-.2 4.9-2.2 1.9-3.3 2.5-2-1.9-2.1-2.9-2.3.4-4 3.2.5 5.9 1.3 3.1-3.3 6.3-2.4 1.4-4.1 2.4-1.8 6.8-.8 4.3.7-.7-2.2-7.2-4.3-5.1-2-2.5 2.3-5.4-1-2.4.8-2.7-2.6-.3-6.2-.6-4.6-5.5.5-3.9-2.1-3.3-.7-4.5 4.4-5.8 1-3.6 1.6-6.7-1h-4.5l-4.9-3.1-6.5-3-5.4-.8-5.7.8-3.9 1.1-8.4-2.6z"/>
+<path id="MQ" data-name="Martinique" d="M638 479.9l-.2-.7-.1-.2-.2-.3.1-.3v-.1h-.2l-.3-.5-.6-.3h-.3l-.2.2v.3l.3.9.2.2.5.2-.4.4v.1l.1.3h.9l.2.3.1-.1.1-.4z"/>
+<path id="MR" data-name="Mauritania" d="M949.8 413.3l-20.3-15.5-.2 9.7-17.9-.3-.2 16.3-5.2.5-1.4 3.3.9 9.2-21.6-.1-1.2 2.2 2.8 2.7 1.4 3-.7 3.2.6 3.2.5 6.3-.8 5.9-1.7 3.2.4 3.4 2-2 2.7.5 2.8-1.4h3.1l2.6 1.8 3.7 1.7 3.2 4.7 3.6 4.4 1.9-1.2 1-3.7 1.8-.2 3.8 1.8 3.2-1.3 2.1.4.9-1.4 22.3-.1 1.3-4.4-1-.8-2.4-27.5-2.4-27.4 8.4-.1z"/>
+<path id="MS" data-name="Montserrat" d="M631.8 465.7l-.1-.5h-.1l-.2.4v.3l.3.1.1-.3z"/>
+<path id="MT" data-name="Malta" d="M1053.6 344l-.2-.2-.5-.5-.5-.1.1.6.4.4h.5l.2-.2zm-1.4-1.2v-.2l-.3-.1-.4.1.1.1.3.2.3-.1z"/>
+<path id="MU" data-name="Mauritius" d="M1294.7 702.5l.3-.3.2-.4.3-.3.1-.7-.2-.8-.4-.7-.5.1-.3.4-.2.5-.5.3-.1.3-.2.7-.1.4-.2.1v.2l.3.3.8.1.7-.2z"/>
+<path id="MV" data-name="Maldives" d="M1389.1 551.6l.1-.1v-.2l-.1-.1h-.1l-.1.2v.2h.2zm.3-5.9l.1-.2v-.4l-.1.1-.1.2v.1l-.1.1v.1h.2z"/>
+<path id="MW" data-name="Malawi" d="M1169.2 661.5l.1-2.3-1.2-1.9.1-2.8-1.5-4.7 1.7-3.5-.1-7.7-1.9-4.1.2-.7-1.1-1.7-5.4-1.2 2.6 2.8 1.2 5.4-1 1.8-1.2 5.1.9 5.3-1.8 2.2-1.9 5.9 2.9 1.7 3 3 1.6-.6 2.1 1.6.3 2.6-1.3 2.9.2 4.5 3.4 4 1.9-4.5 2.5-1.3-.1-8.2-2.2-4.6-1.9-2h-.3v.8l1.1.3 1 3.4-.2.8-1.9-2.5-1 1.6-.8-1.4z"/>
+<path id="MX" data-name="Mexico" d="M444.4 407.8l-3.6-1.4-3.9-2-.8-3-.2-4.5-2.4-3.6-1-3.7-1.6-4.4-3.1-2.5-4.4.1-4.8 5-4-1.9-2.2-1.9-.4-3.5-.8-3.3-2.4-2.8-2.1-2-1.3-2.2h-9.3l-.8 2.6h-15l-10.7-4.4-7.1-3.1 1-1.3-7 .7-6.3.5.2 5.7.7 5.1.7 4.1.8 4 2.6 1.8 2.9 4.5-1 2.9-2.7 2.3-2.1-.3-.6.5 2.3 3.7 2.9 1.5 1 1.7.9-.9 3.1 2.9 2.1 2 .1 3.4-1.2 4.7 2.5 1.6 3.3 3.1 2.9 3.6.7 3.9h1l2.7-2.3.4-1.2-1.5-2.8-1.6-2.9-2.6-.2.4-3.4-.9-3-1-2.8-.5-5.9-2.6-3.2-.6-2.3-1.2-1.6v-4.1l-1 .1-.1-2.2-.7-.5-.4-1.4-2.7-4.4-1.1-2.6 1-4.8.1-3 1.8-2.6 2.4 1.7 1.9-.2 3.1 2.5-.9 2.4.4 4.9 1.5 4.7-.4 2 1.7 3.1 2.3 3.4 2.7.5.3 4.4 2.4 3.1 2.5 1.5-1.8 4 .7 1.5 4.1 2.6 1.9 4 4.5 4.9 3.8 6.4 1.3 3.2v2.5l1.4 2.9-.3 2.2-1.6 1.6.3 1.8-1.9.7.8 3.1 2.2 4 5.3 3.6 1.9 2.9 5.4 2 3 .4 1.2 1.7 4.2 3 5.9 3 4 .9 4.8 2.9 4 1.2 3.7 1.7 2.9-.7 4.8-2.4 3.1-.4 4.4 1.6 2.6 2.1 5.5 6.9.4-1.9.8-1.5-.7-1.2 3.3-5.2h7.1l.4-2.1-.8-.4-.5-1.4-1.9-1.5-1.8-2.1h2.6l.4-3.6h5.2l5.1.1.1-1 .7-.3.9.8 2.5-3.9h1l1.2-.1 1.2 1.6 2-5 1.2-2.7-.9-1.1 1.8-3.9 3.5-3.8.6-3.1-1.2-1.3-3.4.5-4.8-.2-6 1.5-4 1.7-1.2 1.8-1.2 5.4-1.8 3.7-3.9 2.6-3.6 1.1-4.3 1.1-4.3.6-5.1 1.8-1.9-2.6-5.6-1.7-1.8-3.2-.7-3.6-3-4.7-.4-5-1.2-3.1-.5-3.4 1.1-3.1 1.8-8.6 1.8-4.5 3.1-5.6-2.1.2z"/>
+<path id="MY" data-name="Malaysia" d="M1543.6 532.7l-4.7-2.8-.9 1.1 1.4 2.7-.4 4.7 2.1 3.4 1 5.3 3.4 4.3.8 3.2 6.7 5 5.4 4.8 4-.5.1-2.1-2.3-5.6-2.1-1.8-.5-3.8-.6-2.1.5-2.9-.5-4.3-2.6-4.3-3.5-3.8-1.3-.6-1.7 2.6-3.7.8-.6-3.3zm99 11l-1.2-3.1 3.8-.4.3-2.4-4.8-2-3.8-1.7-.4-2.8-3.1-3.2h-2.3l-2.5 5-4.1 4.4-.1 3.1-.1 4.1-2.7-.2-1.1 2.2-2.7-3.3-2.6 4-3.8 5-6.7 1.4-2.4 1.2-.9 5.4-4.4 1.2-4.1-2.2 1 4.3 3.9 3.5 3.6-1.2 3.6.4 3.2-3.2 2.7-.6 5.4 1.8 4.5-1.3 2.7-8.9 2-2.2 1.7-7.2h6.4l5 1 4-2.1z"/>
+<path id="MZ" data-name="Mozambique" d="M1203 640.7l-.8-2.9-4.6 3.7-6.2 2.5-3.3-.1-2.1 1.9-3.9.1-1.4.8-6.7-1.8-2.1.3-1.6 6 .7 7.3h.3l1.9 2 2.2 4.6.1 8.2-2.5 1.3-1.9 4.5-3.4-4-.2-4.5 1.3-2.9-.3-2.6-2.1-1.6-1.6.6-3-3-17.1 5.2.3 4.5.3 2.4 4.6-.1 2.6 1.3 1.1 1.6 2.6.5 2.8 2-.3 8.1-1.3 4.4-.5 4.7.8 1.9-.8 3.7-.9.6-1.6 4.6-6.2 7.2 2.2 9 1.1 4.5-1.4 7.1.4 2.3.6 2.9.3 2.8h4.1l.7-3.3-1.4-.5-.3-2.6 2.6-2.4 6.8-3.4 4.6-2.2 2.5-2.3.9-2.6-1.2-1.1 1.1-3 .5-6.2-1 .3v-1.9l-.8-3.7-2.4-4.8.7-4.6 2.3-1.4 4.1-4.6 2.2-1.1 6.7-6.8 6.4-3.1 5.2-2.5 3.7-3.9 2.4-4.4 1.9-4.6-.9-3.1.2-9.9-.4-5.6.4-6.3z"/>
+<path id="NA" data-name="Namibia" d="M1105.4 683.7l-10.3 2.5-13.4-.9-3.7-3-22.5.3-.9.4-3.2-2.9-3.6-.1-3.3 1-2.7 1.2.2 4.9 4.4 6.2 1.1 4 2.8 7.7 2.7 5.2 2.1 2.6.6 3.5v7.6l1.6 9.8 1.2 4.6 1 6.2 1.9 4.7 3.9 4.8 2.7-3.2 2.1 1.8.8 2.7 2.4.5 3.3 1.2 2.9-.5 5-3.2 1.1-23.6.6-18.5 5.4-.2.9-22.7 4.1-.2 8.6-2.2 2 2.6 3.7-2.5h1.6l3.2-1.5v-.5l-2.1-1.4-3.6-.4-4.6 1.5z"/>
+<path id="NC" data-name="New Caledonia" d="M1897.3 716.1v-.3l-.4-.2-.2.5v.1l.2.1h.2l.2-.2zm4.6-7.6l-.1-.1v-.3l.1-.2-.4.2-.6.2.1.8-.1.4.3.1.1.3h.2l.7-.2.3-1.1h-.4l-.2-.1zm-3-1.7l.3-.5.1-.2-.2-.7-.3-.3.3-1-.1-.2-.4-.2-.9.3-.1.2.5.1.2.2-.5.7-.5.1.1.5.2.4.7.2.3.4h.3zm-3.9-2.9l.3-.3.3-.4-.1-.1v-.3l.2-.4.3-.1-.2-.2-.2-.1v.3l-.3.7-.1.3-.5.6h.3zm-12.3-2.9l-.6-.7-.1.2-.1.4v.3l.3.2.1.2-.1.5v.4l.6.9.1.7.3.6.5.5.4.5.8 1.4.2.5.4.3 1 1.2.4.4.4.2.9.7.6.3.3.5.6.3.8.4.1.2v.3l.1.3.5.4.6.3.1.2.1.2.3-.1.3.1.9.7.4-.1h.3l.5-.2.3-.4-.1-1.1-.5-.5-.7-.4-.4-.5-.4-.5-.8-1-1.1-1-.5-.2-.3-.4-.3-.1-.2-.3-.5-.3-.3-.6-.6-.6-.1-.3.1-.3-.1-.3-.4-.3-.2-.5-.2-.3-.4-.2-.7-.4-1.6-1.9-.7-.6-.7.2-.6-.4zm-22-6l.2-.4.1-.8-.2.4-.2 1 .1-.2z"/>
+<path id="NE" data-name="Niger" d="M1051.3 425.6l-8.8-2.8-18.6 12.2-15.8 12.5-7.8 2.8.1 14.6-3 4.3-.5 3.9-4.9 1-7.6.6-2 2.2-3.6.3-.5 3.1.8 2.9 3.1 4.1.2 3.1 6.4 1.4-.1 4.4 1.9-1.9h2l4.3 3.7.3-5.7 1.6-2.6.8-3.6 1.4-1.4 6-.8 5.6 2.4 2.1 2.4 2.9.1 2.6-1.5 6.8 3.3 2.8-.2 3.3-2.7 3.3.2 1.6-.9 3 .4 4.3 1.8 4.3-3.5 1.3.2 3.9 7 1-.2.2-2 1.6-.4.5-2.9-3.6-.2v-4.1l-2.4-2.3 2.3-8.4 6.9-6 .2-8.3 1.8-12.9 1.1-2.7-2.3-2.2-.2-2.1-2-1.6-1.6-9.9-3.9 2.4-3.1-3.5z"/>
+<path id="NG" data-name="Nigeria" d="M1055.8 492.7l-1 .2-3.9-7-1.3-.2-4.3 3.5-4.3-1.8-3-.4-1.6.9-3.3-.2-3.3 2.7-2.8.2-6.8-3.3-2.6 1.5-2.9-.1-2.1-2.4-5.6-2.4-6 .8-1.4 1.4-.8 3.6-1.6 2.6-.3 5.7-.2 2.1 1.2 3.8-1.1 2.5.6 1.7-2.7 4-1.7 1.9-1 4 .1 4.1-.3 10.2h9.2l3.9 4.2 1.9 4.6 3 3.9 4.5.2 2.2-1.4 2.1.3 5.8-2.3 1.4-4.5 2.7-6.1 1.6-.1 3.3-3.7 2.1-.1 3.2 2.6 3.9-2.2.5-2.6 1.2-2.6.8-3.2 3-2.6 1.1-4.5 1.2-1.4.7-3.3 1.5-4 4.6-5 .3-2.1.6-1.1-2.3-2.6z"/>
+<path id="NI" data-name="Nicaragua" d="M514.1 476.8l-1.9-.2-.9.9-2 .8h-1.4l-1.3.8-1.1-.3-.9-.9-.6.2-.8 1.5-.5-.1-.3 1.3-2.1 1.8-1.1.7-.6.8-1.5-1.3-1.4 1.7h-1.2l-1.3.2-.2 3.1h-.8l-.8 1.5-1.8.3-.4.4-.9-1-.7 1 2.6 2.9 2.2 2 1 2.1 2.5 2.6 1.8 2 .9-.8 3.5 1.7 1.4-.8 1.7.5.8 1.3 1.7.4 1.4-1.3-.8-1.1-.1-1.7 1.2-1.6-.2-1.7.7-2.7.9-.7.1-2.8-.2-1.7.4-2.8.9-2.5 1.4-2.2-.3-2.3.4-1.4.6-.6z"/>
+<path id="NL" data-name="Netherlands" d="M1005.5 243.9h2.9l1.1-2.3 1-5.6-1-2-3.9-.2-6.5 2.6-3.9 8.9-2.5 1.7 3.6.5 4.4-1.3 3.1 2.7 2.8 1.4-1.1-6.4z"/>
+<path id="NO" data-name="Norway" d="M1088.8 133.1l-6.9 1.1-7.3-.3-5.1 4.4-6.7-.3-8.5 2.3-10.1 6.8-6.4 4-8.8 10.7-7.1 7.8-8.1 5.8-11.2 4.8-3.9 3.6 1.9 13.4 1.9 6.3 6.4 3 6-1.4 8.5-6.8 3.3 3.6 1.7-3.3 3.4-4 .9-6.9-3.1-2.9-1-7.6 2.3-5.3 4.3.1 1.3-2.2-1.8-1.9 5.7-7.9 3.4-6.1 2.2-3.9 4 .1.6-3.1 7.9.9v-3.5l2.5-.3 2.1-1.4 5.1 2.9 5.3-.3 4.7 1.3 3.4-2.4 1.1-3.9 5.8-1.8 5.7 2.1-.8 3.8 3.2-.5 6.4-2.2-5.4-3.3 4.8-1.4-13.6-3.9zm-22.6-33.3l-5.6-1-1.9-1.7-7.2.9 2.6 1.5-2.2 1.2 6.7 1.1 7.6-2zm-25.4-8.3l-4.8-1.6-5.1.2-1 1.5h-5l-2.2-1.5-9.3 1.6 3.2 3.5 7.6 3.8 5.7 1.4-3 1.7 8.4 2.9 4.4-.2.9-3.9 3-.9 1.2-3.4 8.5-1.8-12.5-3.3zm24.2-3.1l-9.1-1-3.2 1.2-5.3-1-10.4 1.2 4.3 2h5.1l.9 1.3 10.6.7 10.1-.5 4.3-2.4-7.3-1.5z"/>
+<path id="NP" data-name="Nepal" d="M1455.2 394.8l-6.5-.6-6.4-1.5-5-2.8-4.5-1.2-2.5-3.1-3.2-.9-6.4-4.1-4.7-2-1.9 1.5-2.8 2.9-.9 5.9 5.7 2.5 5.8 3.1 7.7 3.5 7.6.9 3.8 3.2 4.3.6 6.8 1.5 4.6-.1.1-2.5-1.5-4.1-.1-2.7z"/>
+<path id="NR" data-name="Nauru" d="M1915 575.5v-.2h-.2l-.1.2.1.1.1.1.1-.2z"/>
+<path id="NZ" data-name="New Zealand" d="M1868.6 832.8l.9-2.6-5.8 2.9-3.4 3.4-3.2 1.6-5.9 4.6-5.6 3.2-7 3.2-5.5 2.4-4.3 1.1-11.3 6.1-6.4 4.6-1.1 2.3 5.1.4 1.5 2.1 4.5.1 4-1.8 6.3-2.8 8.1-6.2 4.7-4.1 6.2-2.3 4-.1.6-2.9 4.6-2.5 7-4.5 4.2-2.9 2.1-2.6.5-2.6-5.6 2.5.8-2.6zm28.8-30.5l1.9-5.7-3.1-1.7-.8-3.6-2.3.5-.4 4.6.8 5.7.9 2.7-.9 1.1-.6 4.4-2.4 4.1-4.2 5-5.3 2.2-1.7 2.4 3.7 2.5-.8 3.5-6.9 5.1 1.4.9-.4 1.6 5.9-2.5 5.9-4.2 4.5-3.4 1.6-1.2 1.5-2.7 2.8-2 3.8.2 4.2-3.8 5.1-5.7-2.1-.8-4.6 2.5-3.2-.5-2.9-2.1 2.3-4.9-1.2-1.8-2.9 4.4.4-6.8z"/>
+<path id="OM" data-name="Oman" d="M1301 437.8l2.1-2 .8-1.8 1.6-3.8-.1-1.4-2.1-.8-1.6-2.1-2.9-3.7-3.3-1.1-4.1-.9-3.3-2.3-2.9-4.3h-2.8l-.1 4.2 1.1.8-2.4 1.3.3 2.6-1.4 2.6.1 2.6 2.9 4.5-2.6 12.7-16.1 6.4 5.2 10.5 2.1 4.4 2.5-.3 3.6-2.2 3.1.6 2.5-1.8-.2-2.5 2.1-1.6h3.4l1.2-1.3.2-3.1 3.3-2.4h2.6l.4-.8-1-4.2.6-3.2 1-1.5 2.5.3 1.7-4.4zm-16.6-30.4l.2-2.6-.7-.6-1.3 2.2 1.3 2.2.5-1.2z"/>
+<path id="PA" data-name="Panama" d="M543.5 517l-2-1.8-1.7-1.9-2.5-1.1-3.1-.2.3-.6-3.1-.4-2 1.9-3.5 1.3-2.5 1.6-2.7.5-1.5-1.6-.5.5-2.3-.3.2-1.3-1.9-2.3-2.2.6-.1 2.5 1.1 1-.8.7.1 1.2-.5 1.3-.4 1.2.6 1 .3-1.4h2.4l1.4.7 2.3.5 1 2.5 1.8.4.8-1.1.8 3.8 2.6-.3.9-.9 1.5-.9-2.5-3.4.6-1.3 1.3-.3 2.3-1.6 1.2-2.2 2.5-.4 2.7 1.8 1 2.1 1.4.4-1.5 1.7 1 3.5 1.8 1.8.9-3.1 1.8.5 1.1-1.9-1.1-3.8.7-.9z"/>
+<path id="PE" data-name="Peru" d="M584.3 599.5l-2.9-3.4-1.7-.1 3.5-6.5-4.4-3-3.3.6-2.1-1.1-3 1.7-4.2-.8-3.4-6.7-2.7-1.7-1.8-3-3.7-3-1.5.6.8 4.9-1.7 4.1-6 6.7-6.7 2.5-3.3 5.5-.9 4.3-3.1 2.6-2.5-3.2-2.3-.7-2.3.5-.2-2.3 1.5-1.5-.7-2.7-4.4 4-1.6 4.5 3 6.1-1.7 2.8 4.1 2.6 4.5 4.1 2 4.7 2.4 2.9 6 12.7 6.2 11.7 5.4 8.4-.8 1.8 2.8 5.3 4.6 3.9 10.7 6.9 11.6 6.4.7 2.6 5.9 3.7 2.7-1.6 1.2-3.3 2.8-6.9-2.8-5.3 1.1-2.1-1.2-2.4 1.9-3.2-.3-5.4-.1-4.5 1.1-2.1-5.5-10.3-3 1.1-2.6-.7-.2-9.7-4.4 3.8-4.9-.2-2.3-3.4-3.7-.3 1-2.8-3.3-3.8-2.6-5.8 1.5-1.1-.1-2.7 3.3-1.9-.7-3.4 1.3-2.2.4-3 6.2-4.3 4.6-1.2.7-1 5.1.3z"/>
+<path id="PF" data-name="French Polynesia" d="M213.2 704.9l-.1-.3-.2-.3-.1.1.1.1.2.3v.2l.1-.1zm9.3-14.7l-.2-.2-.4-.2-.2-.1-.2-.1-.1.1.1.1h.1l.3.2.3.1.2.1v.1l.1-.1zm-24.5-1.1l-.6-.3.1.2.4.2.2.1-.1-.2zm20.5-.2l-.4-.5h-.3l.7.6v-.1zm-21.6-1l-.4-.4-.2-.3-.3-.1.1.1.4.4.3.4.2.1-.1-.2zm-.3-2.1l-.1-.1v-.3l.2-.3.6-.4v-.1l-.2.1-.4.2-.2.2-.1.2-.1.3.1.2.1.1h.2l-.1-.1zm-47.4-1.1l-.2-.6-.3-.5-.8-.1-.5.2-.1.2.1.4.5.7.5.1.8-.1.4.6.2.1.4.1.1-.3-.2-.5-.9-.3zm-2.9-.9l.1-.4-.2-.1h-.5v.2l.1.2.1.1.3.2.1-.2zm-9.7-4.3h.2l-.4-.6-.3-.2V679.5l.3.1.2-.1zm43.9-1.6h-.6l.5.1.4.2-.3-.3zm-.7.1l-.3-.1-.3-.2h-.3l.7.3h.2zm-43.8.1l.1-.2-.1-.1-.4-.2.1.3v.2l.2.1.1-.1zm32.8-2l-.3-.4-.2-.3-.2-.4-.4-.5.1.3.1.2.2.2.2.4.1.2.3.4h.1v-.1zm16.2-1.5l.1-.5h-.2v.5h.1zm-14.4-1.6l-.6-.6h-.1l.1.2.5.5.1.2v-.3zm30.8-33.9l.1-.2v-.2l-.1-.1-.3-.1.1.7.2-.1zm-2.7-3.7l-.1-.2h-.2l-.1.1v.5l.4-.4zm.1-1.6l-.8.5.2.4.4.1.2-.2.8-.1.3-.4-.3.1-.8-.4zm-6.1-1.7l.2-.5-.2-.1-.4.2v.2l.3.4.1-.2zm2.6-3.1l.3-.1v-.1l-.2-.2-.3-.1-.1.1-.1.2.1.3.3-.1zm-2.9-.1l.1-.3v-.2l-.1-.2-.9-.2-.1.1v.4l.2.5h.3l.5-.1z"/>
+<path id="PG" data-name="Papua New Guinea" d="M1850.7 615.6l.9-1.8-2.4-2.2-2.5-4-1.6-1.5-.5-1.9-.8.7.9 4.8 2.2 4 2.2 2.5 1.6-.6zm-21.2-8.6l2.1-3.9.4-3.5-1.1-1-3.4.1.4 3.7-3.3 2.3-1.7 2.2-3.2.5-.4-3.4-.8.1-1 3.1-3.1.5-5-.9-.6 1.9 3.1 1.8 4.5 1.9h2.9l3-1.5 3.2-1.6 1-1.8 3-.5zm-27.8 12.2l-.9-4.3 5.2-.7-1.1-3.3-9.1-4-.6-3.7-2.9-3.2-3.7-3.3-10.2-3.6-9.6-4.4-1 20.7-1.5 20.8 5.7.2 3.1 1.1 4.6-2.2-.3-4.7 3.6-2.1 4.9-1.8 7 2.8 2.4 5.6 2.9 3.5 3.9 4 5.5 1 4.8.7 1.1 1.6 3.8-.4.8-1.8-5.6-2.7 1.8-1.2-4.2-1.1.5-2.8-3.2.2-3-6.8-4.7-4.1zm34.7-18.4l-.5-3.3-2-2.1-2.1-2.6-2.3-1.5-1.9-1.4-2.9-1.8-1.6 1.5 3.9 1.9 3.1 2.7 2.4 2.1 1.2 2.4.8 3.8 1.9-1.7z"/>
+<path id="PH" data-name="Philippines" d="M1684.6 518.6l-.6-2.3-.8-3.2-4.8-3 .8 4.9-3.9.2-.7 2.8-4.2 1.7-2.2-2.8-2.8 2.4-3.4 1.7-1.9 5.4 1.1 1.9 3.9-3.6 2.7.3 1.5-2.7 3.8 3-1.5 3.1 1.9 4.6 6.8 3.7 1.4-3-2.1-4.7 2.4-3.2 2.5 6.4 1.5-5.8-.6-3.5-.8-4.3zm-14.5-11.8v-6.1l-3.6 6.1.5-4.2-3 .3-.3 4-1.2 1.8-1 1.7 3.8 4.4 1.6-1.9 1.4-4 1.8-2.1zm-30.1 6.1l2.6-4.4 3.4-3.5-1.5-5.2-2.4 6.3-2.9 4.4-3.8 4-2.4 4.4 7-6zm17.4-16.4l1.2 3-.1 3.3.5 2.9 3.3-1.9 2.4-2.7-.2-2.6h-3.6l-3.5-2zm20-1.7l-1.8-2.4-5.4-.1 4 4.8.3 2.4-3.3-.5 1.2 3.9 1.7.3.7 4.5 2.5-1.4-1.7-4-.4-2.1 4.5 1.7-2.3-7.1zm-22.9-5.8l-2.2-2.3-4.8-.2 3.4 4.8 2.8 3.2.8-5.5zm-6.4-34.6h-3.3l-.9 5.8 1.1 9.9-2.6-2 1.2 6 1.2 2.8 3.3 3.7.4-2.3 1.8 1.4-1.5 1.7.1 2.6 2.9 1.4 5-.9 4 3.8 1.1-2.4 2.5 3.4 4.8 3.1.2-2.9-2-1.6.1-3.4-7.5-3.6-2.3.8-3.1-.7-2-5.1.1-5.1 3-2.1.6-5.3-2.7-4.6.4-2.6-.7-1.6-1.5 1.6-3.7-1.8z"/>
+<path id="PK" data-name="Pakistan" d="M1388.3 346.3l-9.4-2.6-2.9-5-4.7-3-2.8.7-2.4 1.2-5.8.8-5.3 1.3-2.4 2.8 1.9 2.8 1.4 3.2-2 2.7.8 2.5-.9 2.3-5.1-.2 3 4.2-3 1.6-1.5 3.8 1.1 3.8-1.7 1.8-2.1-.6-4 .9-.2 1.7h-4l-2.3 3.6.8 5.4-6.6 2.6-3.8-.5-.9 1.4-3.3-.8-5.3.9-9.6-3.2 3.2 3.3 2.8 3.9 5.6 2.7 1 5.7 2.7 1 .9 2.9-7.4 3.3-1.2 7.4 7.6-.9 8.9-.1 9.9-1.2 4.9 4.8 2.1 4.6 4.2 1.6 3.2-4.2h12l-1.8-5.5-3.5-3.2-1.3-4.9-4-2.9 4.9-6.6 6.4.5 4.5-6.7 2.1-6.5 3.9-6.3-1-4.5 3.7-3.7-5-3.1-2.9-4.3-3.2-5.6 1.9-2.8 8.5 1.6 5.7-1 3.7-5.4z"/>
+<path id="PL" data-name="Poland" d="M1069.4 228.3l-4.6-.1-.5-1.4-4.8-1.1-5.7 2.1-7.1 2.8-3.1 1.7 1.4 3.1-1.2 1.6 2 2.2 1.4 3.3-.1 2.1 2.3 3.9 2.4 1.9 3.7.6-.1 1.7 2.7 1.2.6-1.5 3.4.6.7 2 3.6.3 2.6 3.1.3.4 1.9-.9 2.7 2.2 2.8-1.3 2.4.6 3.4-.8 4.9 2.3 1.1.4-1.6-2.8 3.8-5.1 2.3-.7.3-1.8-3.1-5.3-.5-2.7-1.9-2.9 2.7-1.2-.3-2.4-1.7-2.3-.6-2.7-1.4-1.9-2.5-.6-8.7.1-5.9-.7z"/>
+<path id="PN" data-name="Pitcairn Islands" d="M274.2 727.4v-.2l-.1-.2-.2-.1-.1.1.1.2.2.2.1.1v-.1z"/>
+<path id="PR" data-name="Puerto Rico" d="M600.8 457.3v-.1h.1v-.1l.1-.1v-.1h-.5v.2l.2.1v.1h.1zm13.6-.3l.7-.2v-.1l-.4-.1h-.6l-.5.2.1.2h.7zm-3.7-2.2l-.1-.2h-.2l-3.5-.1-1.3-.2-.3.1-.3.1-.1.4-.2.2-.3.2.1.3.1.2.2.4-.1.5-.2 1 .3.2.7-.1.3.1.3.1.4-.1.4-.2.9.1.5-.1.6.3.4-.1.2.1H610.4l.9-.2.8-.5.3-.5.4-.3.6-.4v-.9l-.7-.1-.6-.3-1.1-.1h-.1l.1.2h-.1l-.2-.1z"/>
+<path id="PS" data-name="Palestinian Territories" d="M1166.9 366.1l-2-.9-.7 4.3 1.4.7-1.2.8-.1 1.7 2.4-.8.6-1.9-.4-3.9z"/>
+<path id="PT" data-name="Portugal" d="M937.6 335.9l-.4-2.1 2-2.5.8-1.7-1.8-1.9 1.6-4.3-2-3.8 2.2-.5.3-3 .9-.9.2-4.9 2.4-1.7-1.3-3.1-3-.2-.9.8h-3l-1.2-3.1-2.1.9-1.9 1.6.1 2.1.9 2.2.1 2.7-1.3 3.8-.4 2.5-2.2 2.3-.6 4.2 1.2 2.4 2.3.6.4 4-1 5.1 2.8-.7 2.7.9 2.2-1.7z"/>
+<path id="PY" data-name="Paraguay" d="M655.7 700.5l-.3-1.9-5.4-3.3-5.1-.1-9.5 1.9-2.1 5.6.2 3.4-1.5 7.6 11.2 10.4 4.6 1 7.2 4.7 5.9 2.5 1.1 2.8-4.2 9.6 5.7 1.8 6.2 1 4.2-1.1 4.3-4.8.3-5.7.7-3.6.3-3.8-.3-3.5-2.1-1.2-2 1.1-2-.3-.9-2.5-1-5.8-1.2-1.9-3.9-1.7-2.1 1.2-6-1.2-.4-8.6-1.9-3.6z"/>
+<path id="QA" data-name="Qatar" d="M1258 415.5l.8-3.8-.5-3.7-1.9-2-1.4.7-1.1 3.3.8 4.7 1.8 1.2 1.5-.4z"/>
+<path id="RE" data-name="Réunion" d="M1284 707.9l.2-.4.1-.8-.4-.8-.4-.7-.4-.2-.8-.1-.7.3-.4.6-.2.3.4 1.1.2.3 1.1.6h.5l.8-.2z"/>
+<path id="RO" data-name="Romania" d="M1108.1 266.3h-2.1l-1 1.5-3.6.6-1.6.9-2.4-1.5h-3.2l-3.2-.7-1.9 1.3-2.9 1.3-1.9 4.2-2.6 4.3-3.8 1.1 2.9 2.5.8 1.9 3.2 1.5.7 2.5 3.1 1.8 1.4-1.3 1.4.7-1.1 1.1 1 1 1.8 2.6 1.9-.5 4 1 7.5.3 2.3-1.6 5.8-1.4 4 2.2 3 .7.4-7.4 1.6.5 2.3-1.3-.4-1.6-2.4-1.1-2.2 1-2.4-1.1-1.3-2.8.2-2.7-.6-2.7-3.4-3.7-1.9-2.6-1.8-1.9-1.6-.6z"/>
+<path id="RS" data-name="Serbia" d="M1084.8 285.2l-3.2-1.5-.8-1.9-2.9-2.5-3.2-.2-3.7 1.6 1.5 2.4 1.7 1.8-1.7 2.3h1.8l-1 2.7 2.7 2.3-.5 2.9-1.2.3 1.5 1.1.8.8 1.8.7 2 1.2-.4.6 1.2-.5.5-2 .9-.4.8.9 1 .4.8 1 .8.3 1.1 1.1h.8l-.5 1.5-.5.7.2.5 1.7-.4 2.4-.1.7-.9-.6-.7.7-2 1.7-1.9-2.8-2.6-.7-2.3 1.1-1.4-1-1 1.1-1.1-1.4-.7-1.4 1.3-3.1-1.8-.7-2.5z"/>
+<path id="RU" data-name="Russia" d="M1332.3 95.1l-4.5-4-13.6-4.1-9.4-2.1-6.2.9-5.3 2.9 5.8.8 6.6 3.2 8 1.7 11.5 1.3 7.1-.6zm-178.7-7.3l.9-.6-5.7-.9-2.8.7-1.3 1-1.5-1.2-5.2.1-6.2.8 7.7.1-1.1 1.3 4.4 1 3.6-.7.1-.7 2.9-.3 4.2-.6zm200.5 9.9l-1.5-1.8-12.5-2.6-3-.3-2.2.5 1.2 6 18-1.8zm15.2 6.3l-9.2-.7 3.4-1.2-8.2-1.5-6.1 1.9-1 2 1.5 2.1-6.9-.1-5.3 2.6-4.3-1.1-9.3.5.3 1.3-9.2.7-4.9 2.4-4.2.2-1.2 3.3 5.5 2.6-7.7.7-9.5-.3-5.8 1.1 4.8 5.4 6.9 4.3-9.6-3-7.9.3-5.1 2 4.5 3.8-4.9-1-2.1-5-4.2-2.8-1.8.1 3.6 3.7-4.6 3.5 8.1 4.2.4 5.4 2.9 2.9 4.7.5.4 3.5 4.4 3.1-1.9 2.6.5 2.7-3.7 1.4-.5 2-5.3-.8 3.5-7.8-.5-3.6-6.7-3.3-3.8-7.3-3.7-3.7-3.6-1.6.8-4.2-2.9-2.9-11.3-1.4-2.1 1 .5 4.7-4.3 4.7 1.2 1.7 4.7 4.1.1 2.6 5.3.5.8 1.1 5.8 2.9-1 2.8-18.5-6.1-6.6-1.7-12.8-1.6-1.2 1.7 5.9 3.1-2.7 3.6-6.4-3.2-5 2.2-7.6.1-2.1 1.9-5.3-.6 2.5-3.3-3.2-.2-12.3 4.6-7.6 2.6.4 3.5-6 1.2-4-1.9-1.2-3 5-.7-3.6-3-12.2-1.8 4.3 3.4-.8 3.2 4.7 3.3-1.1 3.8-4.6-1.9-4-.3-8 5.4 4.2 4.1-3.2 1.4-11.4-3.5-2.1 2.1 3.3 2.4.2 2.7-3.8-1.4-6-1.7-1.9-5.8-1-2.6-8-4 2.9-.7 20.1 4.2 6.4-1.5 3.7-2.9-1.6-3.6-4-2.6-17.6-6.1-11.6-1.3-7.6-3.2-3.6 1.8-6.4 2.2-3.2.5.4 3.7 7.2 3.7-2.8 4.1 6.4 6.3-1.7 4.8 4.9 4.1-.9 3.7 7.3 3.9-.9 2.9-3.3 3.3-7.9 7.4 5.3 2.8-4.5 3.2.9 1-2.6 3.4 2.5 5.5-1.6 1.9 2.4 1.4 1 2.8 2.1 3.6 5.2 1.5 1 1.4 2.3-.7 4.8 1.4 1 2.9-.6 1.6 3.7 3.9 2.2 1.1-.1 1.1 3.4 1.1 1.7 1.6-1.6 1.3-3.9-.2-.8.6 1.5 2 2 3.9 1.8.2 1-1.4 1.5.3 4.8-.5 3.8 3.4-.9 1.3.7 1.9 4 .2 2.2 2.7.2 1.2 6.6 2.2 3.5-1 3.6 2.9 2.9-.1 7.6 2 .4 1.9-1.3 3.2 1.8 3.4-.3 2.1-4.7.5-2.2 1.7.4 2.8 4.2-1 .4 1.3-6.8 2.6 3.2 2.4-3.2 5.2-3.4 1 5 3.6 6.2 2.4 7.4 5.1.5-.7 4.5 1.1 7.7 1 7.5 2.9 1.1 1.2 2.9-1 5.1 1.3 2.1 2.5 3.5 1.4 1.5.2 4.3 3.8 2.4.4.5-1.5 2.6-2.5-7.3-7.3-.4-4.1-5.9-5.9 3.5-6.3 4.6-1.1 1.4-3.7-2.8-1-.2-3.2-4.2-4.1-3.6.2-5.3-4.3 1.7-4.7-1.7-1.2 2.1-6.8 6 3.6-.7-4.6 8.1-6.6 7.5-.2 11.9 4.3 6.6 2.4 4.3-2.5 7.6-.2 7.3 3.2.8-1.8 6.9.3.2-3-9.4-4.2 3.6-2.9-1.5-1.7 3.9-1.6-5-4.1 1.4-2.1 16.8-2.1 1.7-1.5 10.8-2.2 3.1-2.5 9 1.3 4.3 6.3 4.3-1.5 7 2.1 1.2 3.3 4.4-.4 9.1-5.7-.8 1.9 8.3 4.7 18.1 15.5 1.1-3.3 8.3 3.6 6.2-1.6 3.2 1.1 4.1 3.6 3.9 1.2 3.3 2.6 6-.9 4.3 3.8 1.7-.5 4.7-1 6.6-5.4 5.9-2.9 5.3 1.9 5.1.1 4.7 2.9 5 .2 7.9 1.6 2.4-4.3-4-3.6 1.3-6.4 6.9 2.5 4.8.8 6.6 1.5 3.7 4.6 8.4 2.6 3.9-1.1 5.7-.8 5.4.8 6.5 3 4.9 3.1h4.5l6.7 1 3.6-1.6 5.8-1 4.5-4.4 3.3.7 3.9 2.1 5.5-.5 7.3 2.3 4.4-3.9-1.9-2.7-.1-6.5 1.2-2-2.5-3.3-3.7-1.5 1.7-3 5.1-1.1 6.2-.2 8.5 1.8 5.9 2.3 7.7 6.1 3.8 2.7 4.4 3.7 6.1 6.1 9.9 1.9 8.9 4.5 6 5.8h7.5l2.6-2.5 6.9-1.8 1.3 5.6-.4 2.3 2.8 6.8.6 6-6.8-1.1-2.9 2.2 4.7 5.3 3.8 7.3-2.5.1 1.9 3.1 1.4 1.1-.4-2 4-4.5 5.1 3 3.2-.1 4.4-3.6 1-3.7 2.1-7.1 1.9-7.2-1.3-4.3 1-9-5.2-9.9-5.5-7.3-1.3-6.2-4.7-5.1-12.7-6.7-5.6-.4-.3 3-5.8-1.3-5.7-3.8-8-.7 4.9-14.1 3.5-11.5 13.1-1.8 14.9 1 2.5-2.8 7.9.8 4.3 4.3 6.4-.6 8.4-1.6-7.7-3.5v-9.8l9.1-1.9 12.1 7.1 3.6-6.4-3.2-4.7 4.7-.5 6.5 8.1-2.4 4.6-.8 6 .3 7.5-5.7 1.3 2.8 2.7-.1 3.6 6.4 8.3 16 13.4 10.5 8.8 5.7 4.3 1.6-5.7-4.5-6.2 5.7-1.5-5.4-6.9 5-3.1-4.7-2.6-3.4-5 4.1-.2-9-8.6-6.7-1.4-2.9-2.4-1.1-5.6-3.1-3.9 7 .8 1.3-2.5 4.7 2.2 6.1-4.6 11.4 4-1.7-2.6 2-3.6 1.5-4 3.1-.7 6.5-4.3 9.8 1.2-.9-1.5-3.8-2.3-4.1-1.6-9.1-4.6-8.1-3 6.1.4 2-2.5-32.9-21.9-9.4-2.3-15.7-2.6-7.9.3-15.2-1.4 1.8 2.3 8.5 3.4-2.5 1.8-14.2-4.8-6.8.6-9.2-1.1-7 .2-3.9 1.1-7.2-1.6-5.1-3.8-6.5-2.2-9.2-.9-14.7 1-16.1-4-7.8-3-40.1-3.4-2.1 2.2 9.3 4.8-7.5-.7-1 1.5-9.7-1.6-5 1.4-9.3-2.4 3 5.5-8.9-2.1-10-4.1-.4-2.2-6-3.3-9.8-2.6h-6.1l-9.3-.9 4.7 3.9-17.2-.8-3.9-2.3-13.3-.9-5.3.8-.1 1.3-5.8-3.2-2.3.9-7.2-1.2-5.6-.7 1.1-1.5 6.6-2.8 2.3-1.5-2.4-2.5-5.5-1.9-11.5-2.3-10.8-.1-1.9 1.2-4.1-2.4zm-162.2 31.6l-9.9-4.3-3.1-4.3 3.3-4.9 2.8-5 8.6-4.7 9.8-2.4 11.3-2.4 1.3-1.5-4.2-1.9-6.6.6-4.9 1.8-11.7.9-10.1 3.1-6.8 2.7 2.5 2.2-6.6 4.4 3.9.7-5.4 4.3 1.6 2.8-3.4 1.1 1.9 2.8 7.9 1.4 2.2 2.3 13.4.7 2.2-.4zm314-24.7l-17.9-2.6-10.2-.2-3.4.9 3.4 3.4 12.4 3.2 4.5-1.2 14.2.2-3-3.7zm25.2 2.3l-11.7-1.3-8.2-.7 1.7 1.6 10.3 2 6.8.4 1.1-2zm-12.5 9.5l-2.5-1.4-8.3-1.9-4.1.5-.8 2 1.1.2 8.8.6h5.8zm162.6 12.3l-6-3.6-1.4 2.2 3.5 1.6 3.9-.2zM1084 228.9l-.6-1.5.2-1.7-2.2-.9-5-1.1-6.3 2-.7 2.6 5.9.7 8.7-.1zm589.7 21.8l-7.2-6.2-5.1-6-6.8-5.8-4.9-4-1.3.8 4.4 2.8-1.9 2.8 6.8 8.3 7.8 6 6.4 8.3 2.4 4.6 5.5 6.8 3.8 6 4.6 5.2-.1-4.8 6.5 3.8-3-4.4-9.5-6.3-3.7-9 8.9 2-13.6-10.9z"/>
+<path id="RW" data-name="Rwanda" d="M1147.6 579.4l-3.3 1.9-1.4-.6-1.6 1.8-.2 3.8-.8.4-.6 3.5 3.5.5 1.7-3.6 3 .4 1.6-.8.4-3.7-2.3-3.6z"/>
+<path id="SA" data-name="Saudi Arabia" d="M1228.7 387l-10.2-.5-16.7-12.7-8.5-4.5-6.7-1.7-.9 1-10.4 3.1 6.1 6.4-1.7 1-.7 2.2-4 .8-1.1 2.3-2.1 2-6.1-1-.5 2.5v2.2l-.6 3.5h2.7l3.2 4.4 3.7 5.1 2.5 4.7 1.7 1.5 1.7 3.3-.2 1.4 2.1 3.7 3 1.3 2.8 2.5 3.6 7v3.8l.9 4.4 4 6.1 2.5 1 4.1 4.4 1.9 5.2 3.2 5.3 3 2.3.6 2.5 1.8 1.9.9 2.8 2.3-2.1-.7-2.7 1.2-3.1 2.4 1.7 1.5-.6 6.4-.2 1 .7 5.4.6 2.1-.3 1.6 2.1 2.5-1 3.5-6.7 5-2.9 15.7-2.4 16.1-6.4 2.6-12.7-2.9-4.5-1 1.3-16.8-3.2-2.6-6.4-.4-1.5-1.2-2.4-1.5.4-1.8-1.2-1-1.6-.9-2.1-1.7-1.8-1-2.1.4-2.1-.6-2.7-4-2.6-1.2-2.3-2.9-1.4-2.7-5.5-3.8.2-1.7-3.1-4.9-.6z"/>
+<path id="SB" data-name="Solomon Islands" d="M1909.1 646.4l-.2-.2-.1-.4h-.3l-.3.1.2.6h.2l.5-.1zm-35.6.8l-.1-.2-.5-.4-1.9-1.3-.4-.1-.1.1-.1.3.1.2.5.1v.1l.3.2.7.2.4.3.1.5.3.1.3.1.4-.2zm32-6.6v-.1l.2-.3-.2-.1-.5-.1-.7.1-.3.2-.2.3h-.2v.2l.1.4.2-.1.2.1.5-.5h.4l.5-.1zm-24.4-2.3l-.1-.2-.2-.1-.9-.7-.5-.2h-.5l-.1.5v.3h.6l.4.2v.6l.2.2v.5l1.2.9.7.4.7.1.4.2.5-.1.5.2.4-.1-.4-.3v-.4l-.5-1.3-.3-.3-.5.1-.5-.2h-.4l-.7-.3zm-.4-4.9l-.6-1.6-.2-.1.1.6.1.4-.1.5-.1.6.2.2.2-.2.4.5V633.4zm-9.8-2.2l-.3-.1-.4.3-.1.3-.1.7v.4l.3.7.3.5.3.3.2.2.9.1 1.7.1.9.4.9.2.4-.1.5-.2.1-.1-.1-.6-.2-.3-.4-.2-.2-.6-.5-.4-.9-.7h-1.6l-.6.1-1.1-1zm2.6-1.8l-.5.2v.3l.4.1.4.2.1.3.2-.1.4.2.2-.3-.4-.5-.4-.3h-.1l-.3-.1zm-5.6.8l.3-.2v-.4h-.3l-.1-.2h-.2l-.3.2-.2.3.1.2h.4l.2.1h.1zm-8.4-2.3l-.1-.2-.3-.2h-.2l-.5.1.1.1.6.3.3.1.1-.2zm3.1.4l.3-.2-.1-.2-.1-.5-.4.7.1.2h.2zm-.5-.9v-.4l-.2-.1.4-.3-.1-.1-.6-.2-.2.2-.2.1-.1.1-.1.1-.1.5.2.4.4.2.6-.5zm-4 .2l-.3-.4.1-.5.2-.1.2-.5-.1-.4-.2.1-.7.6-.1.3.6.8.3.2v-.1zm13-1.3l-.2-.4v-.2l-.3-.2-.2.1-.1.3.1.2.4.3.3-.1zm6-1.2h-.2l-.1.1h-.5l-.1.2.6 1.1-.3.5.4 2.2.4 1.2.8.8v.2l.8.5.6 1.3.2.1.1-.2v-.6l-.5-1.1.1-.8-.2-.3v-.3l-.2-.8-.6-.7-.3-.1-.2-.3.2-.6.2-.2.1-.3-1.3-1.9zm-16.6-.5l-.6-.2-.2-.3v-1l-.6-.3-.3.2-.6.7-.2.4-.5.3-.1.3v.4l.4.1.3-.4.9-.1.3.1v.4l.1.7.3.3.5.2.4.6.1-.3h.2l.2-.4-.3-1.2-.3-.5zm-6.5-.4l.1-.5-.1-.9-.2.1v.2l-.1.4.2.8.1-.1zm3.2-.4l.2-.2v-.9l-.2-.4-.2-.2-.5.1-.4.5v.5l.4.6h.7zm-2.6-1.2l.2-.3.5-.7.1-.3-.5-.2-.4-.5-.4-.2-.3.4v.4l.5.6-.1.4.2.1.1.4.1-.1zm17.5 3.9l-.1-.5-.3-.4.4-.5-2.2-1.9-.3-.2-.4-.1-.5-.4-.5-.1-.5-.4-.2-.3-.6-.4-.6-.8-1.5-.3.1.2.4.4.1.7.5.4.5.6.2.1.2.2.4.5.8.4.8.6.3.1.3.3 1.5.7.5.7.7.5v-.1zm-21.8-9.2l.2-.3-.7-.5-.2.3-.2.5.4.2.5-.2zm9.1 1.5l-.1-.1h-.3l-.4-.2-.7-.8-.2-.3-.2-1-.4-.4-1.4-.8-.8-.8-.7-.2-.2.2v.5l.2.3 1 .9 1.1 1.7 1 1 .8.1h.4v.1l.1.2.5.2.5-.4-.2-.2z"/>
+<path id="SC" data-name="Seychelles" d="M1288.5 602l-.5-.8-.4.3.2.3.3.2.1.4.3.2v-.6z"/>
+<path id="SD" data-name="Sudan" d="M1180.8 468.5l.4-4.2 1.6-2 4-1 2.6-3.6-3.1-2.4-2.2-1.6-2.5-7.6-1.1-6.5 1.1-1.2-2.1-6.2H1114.2l.5 12.7h-6.3v2.7l1.1 25.2-4.8-.4-2.4 4.7-1.4 3.9 1.2 1.5-1.8 1.9.7 2.7-1.4 2.6-.5 2.4 2-.4 1.2 2.5.1 3.7 2.1 1.8v1.6l.7 2.7 3.3 4v2.6l-.8 2.6.3 2 2 1.8.5.3 1.7-.7 1.9-1.2 1.3-5.7 1.5-2.9 4-.9 1 1.8 3 3.7 1.5.5 2-1.1 4.1.3.8 1.3h5.5l.2-1.3 2.9-1.2.5-1.9 2.1-1.3 4.8 3.7 2.8-.7 2.7-4.5 3-3.5-.6-3.9-1.4-1.8 3.4-.3.3-1.5 2.6.5-.5 4.7.8 4.6 2.9 2.5.7 2.2v3.1l.8.1v-.7l1.4-6.7 2.6-1.8.5-2.6 2.3-4.8 3.2-3.2 2.1-6.2.7-5.5-.7-2.5 1.9-9.4z"/>
+<path id="SE" data-name="Sweden" d="M1077.7 161.1l-1.9-2.2-1.7-8.4-7.2-3.7-5.9-2.7-2.5.3v3.5l-7.9-.9-.6 3.1-4-.1-2.2 3.9-3.4 6.1-5.7 7.9 1.8 1.9-1.3 2.2-4.3-.1-2.3 5.3 1 7.6 3.1 2.9-.9 6.9-3.4 4-1.7 3.3 4.2 8.4 4.4 6.7 2 5.7 5.3-.3 2.2-4.7 5.7.5 2-5.5.6-10 4.6-1.3 3.3-6.6-4.8-3.3-3.6-4 2.1-8.1 7.7-4.9 6.1-4.5-1.2-3.5 3.4-3.9 7-1.5z"/>
+<path id="SG" data-name="Singapore" d="M1561 563.7l.1-.2-.2-.2-.3-.1-.5-.2-.6.1-.3.6.9.4.9-.4z"/>
+<path id="SI" data-name="Slovenia" d="M1059.4 277l-1.2-2.1-.8-.1-.9 1.1-4.3.1-2.4 1.4-4.2-.4-.3 3 1.4 2.7-1.1.5 3.5.2.8-1 1.8 1 2 .1-.2-1.7 1.7-.6.3-2.5 3.9-1.7z"/>
+<path id="SK" data-name="Slovakia" d="M1087.4 260.9l-4.9-2.3-3.4.8-2.4-.6-2.8 1.3-2.7-2.2-1.9.9-.3-.4h-1.5l-.6 1.1-1.1.3-.2 1.4-.9.3-.1.6-1.6.6-2.2-.1-.6 1.4-.3.8.7 2.1 2.6 1.6 1.9.7 4.1-.8.3-1.2 1.9-.2 2.3-1 .6.4 2.2-.7 1-1.5 1.6-.4 5.5 1.9 1-.6.7-2.5 1.1-1.7z"/>
+<path id="SL" data-name="Sierra Leone" d="M919.4 518.7l-1.5.3v-2.3l-.9-1.7.2-1.8-1.2-2.7-1.5-2.3H910l-1.3 1.2-1.5.2-1 1.4-.7 1.7-3 2.8.7 4.7.9 2.3 2.9 3.5 4.1 2.5 1.5.5 1.3-2 .3-1.9 2.6-3.4 2.6-3z"/>
+<path id="SN" data-name="Senegal" d="M908.9 479.2l-3.6-4.4-3.2-4.7-3.7-1.7-2.6-1.8h-3.1l-2.8 1.4-2.7-.5-2 2-1.3 3.3-2.8 4.4-2.5 1.2 2.7 2.3 2.2 5 6.1-.2 1.3-1.5 1.8-.1 2.1 1.5 1.8.1 1.8-1.1 1.1 1.8-2.4 1.5-2.4-.1-2.4-1.4-2.1 1.5h-1l-1.4.9-5-.1.8 4.9 3-1.1 1.8.2 1.5-.7 10.3.3 2.7.1 4 1.5 1.3-.1.4-.7 3 .5.8-.4.3-2-.4-2.4-2.1-1.8-1.1-3.7-.2-3.9z"/>
+<path id="SO" data-name="Somalia" d="M1223.4 505.7l-2.6-2.7-1.2-2.6-1.8-1.2-2 3.4-1.1 2.3 2.2 3.5 2.1 3.1 2.2 2.2 18.5 7.6 4.8-.1-15.4 19.1-7.4.3-4.9 4.5-3.6.1-1.5 2-4.8 7.2.2 23.2 3.3 5.3 1.3-1.5 1.3-3.4 6.1-7.7 5.3-4.8 8.3-6.4 5.6-5.1 6.4-8.7 4.7-7.1 4.6-9.3 3.2-8.2 2.5-7.1 1.3-6.8 1.1-2.3-.2-3.4.4-3.7-.2-1.7h-2.1l-2.6 2.2-2.9.6-2.5.9-1.8.2-3.2.2-1.9 1.1-2.8.5-4.8 1.9-6.1.8-5.2 1.6h-2.8z"/>
+<path id="SR" data-name="Suriname" d="M668 533.8l-4.6.5-.6 1.1-6.7-1.2-1 5.7-3.5 1.6.3 1.5-1.1 3.3 2.4 4.6 1.8.1.7 3.5 3.3 5.6 3.1.5.5-1.3-.9-1.3.5-1.8 2.3.6 2.7-.7 3.2 1.4 1.4-2.7.6-2.9 1-2.8-2.1-3.7-.4-4.4 3.1-5.5-6-1.7z"/>
+<path id="SS" data-name="South Sudan" d="M1166 508.7l-.7-2.2-2.9-2.5-.8-4.6.5-4.7-2.6-.5-.3 1.5-3.4.3 1.4 1.8.6 3.9-3 3.5-2.7 4.5-2.8.7-4.8-3.7-2.1 1.3-.5 1.9-2.9 1.2-.2 1.3h-5.5l-.8-1.3-4.1-.3-2 1.1-1.5-.5-3-3.7-1-1.8-4 .9-1.5 2.9-1.3 5.7-1.9 1.2-1.7.7 3.8 2.5 3.1 2.6.1 2 3.8 3.4 2.4 2.7 1.5 3.8 4.2 2.5.9 2.1 3.5 5.2 2.5.8 1.5-1.1 2.6.4 3.1-1.3 1.4 2.7 5 4.2 2.3-1.7 3.5 1.4 4.5-1.5 4 .1 3.4-3 3.4-3.8 3.8-4.2-3.5-6.9-2.6-1.5-1-2.5-2.9-3.1-3.4-.5 1.8-3.6 3-.1.8-2-.2-5-.8-.1v-3.1z"/>
+<path id="ST" data-name="São Tomé &amp; Príncipe" d="M1014.1 571.4l.5-.8v-.5l-.3-.5h-.4l-.5.4-.3.4v.3l.1.7.1.3.3.2.5-.5zm4.3-9.2l.2-.4v-.2l-.1-.1-.1-.1-.2.1-.3.5.1.2.2.2.2-.2z"/>
+<path id="SV" data-name="El Salvador" d="M487.2 487l.6-2.5-.7-.7-1.1-.5-2.5.8-.1-.9-1.6-1-1.1-1.3-1.5-.5-1.4.4.2.7-1.1.7-2.1 1.6-.2 1 1.4 1.3 3.1.4 2.2 1.3 1.9.6 3.3.1.7-1.5z"/>
+<path id="SX" data-name="Sint Maarten" d="M627.1 457.2l.2.2.3.1.1-.1v-.2h-.6z"/>
+<path id="SY" data-name="Syria" d="M1183.5 359.9l11-6.7.9-7.8-1.2-4.7 2.7-1.6 2.1-4.1-5.9 1.1-2.8-.2-5.7 2.5h-4.3l-3-1.2-5.5 1.8-1.9-1.3.1 3.6-1.2 1.5-1.2 1.4-1 2.6 1.1 5 2.4.3 1.2 2.5-2.6 2.4-.9 3.5.3 2.6-.6 1h.1l6.3 2.5 9.6-6.7z"/>
+<path id="SZ" data-name="Eswatini" d="M1150.5 736.6l-2.7-1.2-1.6.5-.7 1.8-1.6 2.4-.1 2.2 3 3.5 3.3-.7 1.3-2.8-.3-2.8-.6-2.9z"/>
+<path id="TC" data-name="Turks &amp; Caicos Islands" d="M578.7 433.1l-.1.4v.2l.2.1.6-.1.1-.1.2-.1v-.1l-.4.1-.6-.4zm3.6.6l.2-.2-.2-.2-.7-.2-.2.1v.3h.6l.3.3v-.1zm-1.1-.5l-.1-.1-.1-.6h-.5v.2l.1.2h.1l.1.2.3.2.1-.1z"/>
+<path id="TD" data-name="Chad" d="M1108.4 447.6l-22.4-12.2-22.3-12.2-5.4 3.5 1.6 9.9 2 1.6.2 2.1 2.3 2.2-1.1 2.7-1.8 12.9-.2 8.3-6.9 6-2.3 8.4 2.4 2.3v4.1l3.6.2-.5 2.9 2.2 4.1.5 4.2-.2 4.3 3.1 5.8-3.1-.1-1.6.4-2.5-.6-1.2 3 3.3 3.7 2.5 1.1.8 2.6 1.8 4.4-.9 1.7 4.7-.4 1-1.7.9.2 1.4 1.4 7.1-2.4 2.3-2.5 2.9-2.2-.6-2.3 1.6-.6 5.4.4 5.2-2.9 4-7 2.8-2.5 3.5-1.1v-1.6l-2.1-1.8-.1-3.7-1.2-2.5-2 .4.5-2.4 1.4-2.6-.7-2.7 1.8-1.9-1.2-1.5 1.4-3.9 2.4-4.7 4.8.4-1.1-25.2z"/>
+<path id="TG" data-name="Togo" d="M981.7 502.2l-4.9-.1-.4 1.9 2.4 3.3-.1 4.6.6 5.1 1.4 2.3-1.2 5.7.4 3.2 1.5 4 1.2 2.2 4.6-1.3-1.4-4.4.2-14.6-1.1-1.3-.2-3.1-2-2.3-1.7-1.9.7-3.3z"/>
+<path id="TH" data-name="Thailand" d="M1562.7 481.4l1.5-2.9-.5-5.4-5.2-5.5-1.3-6.3-4.9-5.2-4.3-.4-.8 2.2-3.2.2-1.8-1.2-5.3 3.8-1-5.7.4-6.7-3.8-.3-.9-3.8-2.6-1.9-3 1.4-2.8 2.8-3.9.3-1.5 6.9-2.2 1.1 3.5 5.6 4.1 4.6 2.9 4.2-1.4 5.6-1.7 1.1 1.7 3.2 4.2 5.1 1 3.5.2 3 2.8 5.8-2.6 5.9-2.2 6.6-1.3 6.1-.3 3.9 1.2 3.6.7-3.8 2.9 3.1 3.2 3.5 1.1 3.2 2.4 2.4.9-1.1 4.7 2.8.6 3.3 3.7-.8 1.7-2.6-3.1-3.3-3.4-.8-3.3-3.6-1.4-5.5-2.6-5.8-3.7-.2-.7-4.6 1.4-5.6 2.2-9.3-.2-7 4.9-.1-.3 5 4.7-.1 5.3 2.9-2.1-7.7 3-5.2 7.1-1.3 5.3 1z"/>
+<path id="TJ" data-name="Tajikistan" d="M1344.1 315.7l-2.1.2-1.3-1.8.2-2.9-6.4 1.5-.5 4-1.5 3.5-4.4-.3-.6 2.8 4.2 1.6 2.4 4.7-1.3 6.6 1.8.8 3.3-2.1 2.1 1.3.9-3 3.2.1.6-.9-.2-2.6 1.7-2.3 3.2 1.5v2l1.6.3 1 5.4 2.6 2.1 1.5-1.3 2.1-.7 2.5-2.9 3.8.5h5.4l-1.8-3.7-.6-2.5-3.5-1.4-1.6.6-3-5.9-9.5.9-7.1-2-5.4.5-.6-3.7 5.9 1.1 1.4-2z"/>
+<path id="TL" data-name="Timor-Leste" d="M1676.8 631.9l4.9-1.8 6-2.8 2.2-1.7-2-.8-1.8.8-4 .2-4.9 1.4-.8 1.5.5 1.3-.1 1.9z"/>
+<path id="TM" data-name="Turkmenistan" d="M1325.6 334.2l-.8-4-7.7-2.7-6.2-3.2-4.2-3-7-4.4-4.3-6.4-2-1.2-5.5.3-2.3-1.3-1.9-4.9-7.8-3.3-3.3 3.6-3.8 2.2 1.6 3.1-5.8.1-2.5.3-4.9-4.9-3.8-1.7-5.5 1.3-1.8 2 2.5 4-.5-4.5 3.7-1.6 2.4 3.6 4.6 3.7-4 2-5.3-1.5.1 5.2 3.5.4-.4 4.4 4.5 2.1.7 6.8 1.8 4.5 4.4-1.2 3-3.7 3.5.2 2.1-1.2 3.8.6 6.5 3.3 4.3.7 7.3 5.7 3.9.2 1.6 5.5 5.9 2.4 3.9-.8.4-3 4-.9 2.5-2-.1-5.2 4.1-1.2.3-2.3 2.9 1.7 1.6.2z"/>
+<path id="TN" data-name="Tunisia" d="M1038 361.4l-2-1-1.5-3-2.8-.1-1.1-3.5 3.4-3.2.5-5.6-1.9-1.6-.1-3 2.5-3.2-.4-1.3-4.4 2.4.1-3.3-3.7-.7-5.6 2.6-1 3.3 1 6.2-1.1 5.3-3.2 3.6.6 4.8 4.5 3.8v1.5l3.4 2.6 2.6 11.3 2.6-1.4.4-2.7-.7-2.6 3.7-2.5 1.5-2 2.6-1.8.1-4.9z"/>
+<path id="TO" data-name="Tonga" d="M13.3 707.7l-.2.3v.2l.4.4-.2-.9zm-1.6-.9h-.2l.2-.1-.4-.2h-.4l-.2-.1v-.2l-.2.3.2.3.9.4.3.2.2-.6v-.2l-.3.1v.1h-.1zm2.5-16l.1-.2v-.2l-.3-.1h-.1l-.3.5.1.1.3.2h.1l.1-.3z"/>
+<path id="TR" data-name="Türkiye" d="M1166.6 308.9l-9.7-4.4-8.5.2-5.7 1.7-5.6 4-9.9-.8-1.6 4.8-7.9.2-5.1 6.1 3.6 3-2 5 4.2 3.6 3.7 6.4 5.8-.1 5.4 3.5 3.6-.8.9-2.7 5.7.2 4.6 3.5 8-.7 3.1-3.7 4.6 1.5 3.2-.6-1.7 2.4 2.3 3 1.2-1.4 1.2-1.5-.1-3.6 1.9 1.3 5.5-1.8 3 1.2h4.3l5.7-2.5 2.8.2 5.9-1.1 2.1-1 6.2.9 2.1 1.6 2.3-1.1-3.7-5.2.7-2-2.9-7.3 3.3-1.8-2.4-1.9-4.2-1.5v-3.1l-1.3-2.2-5.6-3-5.4.3-5.5 3.2-4.5-.6-5.8 1-7.8-2.4zm-49.6 4l2-1.9 6.1-.4.7-1.5-4.7-2-.9-2.4-4.5-.8-5 2 2.7 1.6-1.2 3.9-1.1.7.1 1.3 1.9 2.9 3.9-3.4z"/>
+<path id="TT" data-name="Trinidad &amp; Tobago" d="M635.4 507.7l.1-.2v-.6l.2-.4-.2-.4-.1-.6.1-.5v-.7l.2-.3.5-.8h-.9l-.6.2-1.1.1-.5.2-.7.1-.4.2.1.1.5.2.2.2.1.2.1.4-.3 1.7-.1.1-.6.1-.2.3-1.4.8.8-.1.9.1 2.4-.1.9-.3zm1.8-6.7l1.2-.5.1-.4h-.2l-.8.3-.6.5v.2l.3-.1z"/>
+<path id="TW" data-name="Taiwan" d="M1642.3 427.2l1.2-10.2.1-3.9-2.9-1.9-3.3 4.8-1.9 6.3 1.5 4.7 4 5.4 1.3-5.2z"/>
+<path id="TZ" data-name="Tanzania" d="M1149.6 578.6l-2 .8 2.3 3.6-.4 3.7-1.6.8.3 2.5 1.2 1.5v2l-1.4 1.4-2.2 3.3-2.1 2.3-.6.1-.3 2.7 1.1.9-.2 2.7 1 2.6-1.3 2.4 4.5 4.3.3 3.9 2.7 6.5.3.2 2.2 1.1 3.5 1.1 3.2 1.9 5.4 1.2 1.1 1.7.4-1.2 2.8 3.4.3 6.7 1.8 2.4v.1l2.1-.3 6.7 1.8 1.4-.8 3.9-.1 2.1-1.9 3.3.1 6.2-2.5 4.6-3.7-2-1.4-2.2-6.3-1.8-3.9.4-3.1-.3-1.9 1.7-3.9-.2-1.6-3.5-2.3-.3-3.6 2.8-7.9-8-6.3-.4-3.7-20.2-13-2.8 2.8-1.9 2.9 2.2 2.2-3.2 1.6-.7-.8-3.2.4-2.5 1.4-1.6-2.4 1.1-4.5.2-3.8-6.2-.1z"/>
+<path id="UA" data-name="Ukraine" d="M1138.5 241l-4.8.5-1.5-.3-1 1.4-1.8-.2-4.1.3-1.2 1.4.2 3.1-2-.6-4.3.3-1.5-1.5-1.6 1.1-2-.9-3.8-.1-5.6-1.5-5-.5-3.7.2-2.4 1.6-2.2.3 3.1 5.3-.3 1.8-2.3.7-3.8 5.1 1.6 2.8-1.1-.4-1.1 1.7-.7 2.5 2.9 1.7.6 1.6 1.9-1.3 3.2.7h3.2l2.4 1.5 1.6-.9 3.6-.6 1-1.5h2.1l1.1-.9 3.2-.6 3.9 1.9 2 .3 2.5 1.6v2.1l1.9 1.1 1.1 2.6 2 1.5-.2 1 1 .6-1.2.5-3-.2-.6-.9-1 .5.5 1.1-1.1 2-.5 2.1-1.2.7 2.4 1.1 2.2-1 2.4 1.1 3.3-4.6 1.3-3.4 4.5-.8.7 2.4 8 1.5 1.7 1.4-4.5 2.1-.7 1.2 5.8 1.8-.6 2.9 3 1.3 6.3-3.6 5.3-1.1.6-2.2-5.1.4-2.7-1.5-1-3.9 3.9-2.3 4.6-.3 3-2 3.9-.5-.4-2.8 2.2-1.7 4.7-.5.3-2.1-1.8-3.4 1.3-3.2-.4-1.9-7.6-2-2.9.1-3.6-2.9-3.5 1-6.6-2.2-.2-1.2-2.2-2.7-4-.2-.7-1.9.9-1.3-3.8-3.4z"/>
+<path id="UG" data-name="Uganda" d="M1167.6 545.1l-3.4 3-4-.1-4.5 1.5-3.5-1.4-2.3 1.7-.3 7.5 2.3.8-1.8 2.3-2.2 1.7-2.1 3.3-1.2 3-.3 5.1-1.3 2.4-.1 4.8 1.4.6 3.3-1.9 2-.8 6.2.1-.3-2.5 2.6-3.7 3.5-.9 2.4-1.5 2.9 1.2.3.5v-.3l1.6-2.6 2.7-4.2 2.1-4.7-2.6-7.3-.7-3.2-2.7-4.4z"/>
+<path id="US" data-name="United States" d="M116.7 450.7l2-.9 2.5-1.4.2-.4-.9-2.2-.7-.8-.8-.6-1.9-1.1-.4-.1-.4.6v1.3l-1.2 1-.4.7.4 2.3-.6 1.8 1.2.9 1-1.1zm-.6-9.9l.6-.7-1.2-1-1.8-.6-.7.5v.4l.5.5.6 1.4 2-.5zm-3-3.4l-2.6-.2-.6.7 2.9.2.3-.7zm-4.7-.9l-1.1-2.1-.3-.4-1.7.9.1.2.4 1.5 1.8.2.4.1.4-.4zm-8.3-4.2l.3-1.5-1.3-.1-1 .6-.4.5 1.6 1.1.8-.6zm412.1-173.2h-1.6l-1.3 2.4H373.4l-1.6 5.1-2.4 5.1-2.3 1.6 1.1-5.9-5.8-2.1-1.4 1.2-.4 2.9-1.8 5.4-4.2 8.3-4 5.6-4 5.6-5.4 5.8-1.1 4.7-2.8 5.3-3.9 5.2 1 3.4-1.9 5.2 1.5 5.4 1.3 2.2-.8 1.5.4 9 2.5 6.5-.8 3.5 1 1 4.6.7 1.3 1.7 2.8.3-.1 1.9 2.2.7 2.1 3.7-.3 3.2 6.3-.5 7-.7-1 1.3 7.1 3.1 10.7 4.4h15l.8-2.6h9.3l1.3 2.2 2.1 2 2.4 2.8.8 3.3.4 3.5 2.2 1.9 4 1.9 4.8-5 4.4-.1 3.1 2.5 1.6 4.4 1 3.7 2.4 3.6.2 4.5.8 3 3.9 2 3.6 1.4 2.1-.2-.6-2.2.4-3.1 1-4.4 1.9-2.8 3.7-3.1 6-2.7 6.1-4.7 4.9-1.5 3.5-.4 3.5 1.4 4.9-.8 3.3 3.4 3.8.2 2.4-1.2 1.7.9 1.3-.8-.9-1.3.7-2.5-.5-1.7 2.4-1 4.2-.4 4.7.7 6.2-.8 3 1.5 2 3 .9.3 6.1-2.9 1.9 1 3 5.3.8 3.5-2 4.2.4 2.5 1.6 4.9 2 5.5 1.8 1.4.4 2.8 2.6.8 1.7-.8 2-3.9.7-2.5.9-4.3-1.2-7.4.5-2.7-1.5-4.5-.7-5.4.1-4.4 1.8-4.5 3.5-3.8 3.7-3 6.9-4.1 1.3-2.2 3.3-2.3 2.8-.4 4.4-3.8 6-1.9 4.6-4.8.9-6.5.1-2.2-1.4-.4 1.5-6.2-3-2.1 3.2 1v-4.1l1.9-2.7-1 5.3 2 2.5-2.9 4.4.4.2 4.4-5.1 2.4-2.5.6-2.5-.9-1.1-.1-3.5 1.2 1.6 1.1.4-.1 1.6 5.2-4.9 2.5-4.5-1.4-.3 2.1-1.8-.4.8h3.3l7.8-1.9-1.1-1.2-7.9 1.2 4.8-1.8 3.1-.3 2.4-.3 4.1-1.1 2.4.1 3.8-1 1-1.7-1.1-1.4-.2 2.2-2.1-.1-.6-3.3 1.1-3.3 1.4-1.3 3.9-3.7 5.9-1.8 6-2.1 6.3-3-.2-2-2.1-3.5 2.8-8.5-1.5-1.8-3.7 1.1-1.1-1.7-5.5 4.7-3.2 4.9-2.7 2.8-2.5.9-1.7.3-1 1.6h-17l-2.7 1.2-6.7 4.2.2.9-.6 2.4-4.6 2-3.9-.5-4-.2-2.6.7-.3 1.8-.1.6-5.8 3.7-4.5 1.8-2.9.8-3.7 1.7-4 .9-2.5-.3-2.7-1.3 2.7-2.4 2-2.2 3.7-3.4.7-2.5.5-3.5-1.6-.7-4.3 2.8-.9-.1.3-1.5 3.8-2.5 1.6-2.8.7-2.8-2.7-2.4-3.7-1.3-1.7 2.4-1.4.6-2.2 3.1.4-2.1-2.6 1.5-2.1 2-2.6 3.1-1.3 2.6.1 3.8-1.8 4-3.3 3-1.4.9-1.6.7h-1.8l-.3-.4-.1-3.3.7-1.6.7-1.5.6-3 2.5-3.5 2.9-4.3 4.6-4.7h-.7l-5.4 4-.4-.7 2.9-2.3 4.7-4 3.7-.5 4.4-1.3 3.7.7h.1l4.7-.5-1.5-2.5-1.2-.2-1.4-.3-.4-1.7-5.1.5-5 1.4-2.5-2.3-2.5-.8 3.1-3.3-5.3 2-4.9 2.1-4.6 1.5-2.1-2.1-5.5 1.3.4-.9 4.6-2.6 4.7-2.5 5.9-2.1-5.3-1.6-4.4.8-3.8-1.9-4.6-1-3.2-.4-1-1 .8-3.4zm-240.6-46.9l6.9-2.8v-1.8l-2.6-.4-3.4.9-6.4 2.1-2.2 2.7.7 1.6 7-2.3zm-38.7-16.4l2.3-2.3-2.9-.5-5.7 1 .8 1.6 1.6 1.1 3.9-.9zm1.2-22.3l-3.1 2.2.4.5 4.2-.4.3 1.1 1.7 1.2 4.9-1.2 1.2-.6-3.3-.8-1.6-1.5-3.4.6-1.3-1.1zM359 133.3l-4.4-1.1-10.2 2.8-3.2-.3-11 2.3-4.8.6-7.8 2.5-4.8 2.6-8.6 2.5-7.6.1-6.3 2.9 3.2 1.7.7 2.3-.8 2.7 2.3 2.1-1.2 3.5-9.2.2 4.3-2.8h-3.4l-13.1 2.7-9.1 2.3 1 3.3-1.2 2.2 4.5 1.4 6.9-.7 1.8 1.3 2.9-1.3 6.1-1.2h2.7l-5.9 2.1 1.1 1-2.5 2.6-5.5 1.8-2.5-.5-7 2.7-1.8-.9-4.1.4-5.3 3-7.6 3.1-5.8 3.4.3 2.4-4 3.3 1.4 1.4.5 2.7 7.2-1.1.4 2.1-3.3 2.1-3.6 3.5h2.8l7.2-2.3-1.6 2.9 3.6-2.1-.4 3 4.8-2.2.4 1.1 7.2-1.8-6.2 3.4-5.7 4.5-5.7 2.1-2.3 1.2-10.3 3.6-4.9 2.4-6.5.7-8.5 3.3-6.6 1.8-8.1 2.8-.4 1 10-1.7 6-2 6.9-2 6.1-1.7 2.8.5 8.1-2.6 4.5-2.8 10.5-3.1 3.9-2.6 6.6-1.8 7.6-2.5 8.9-4.2-.2-2.9 11.1-4.1 7.4-3.9 9.2-3.2-.4 1.4-6.7 1.8-8.3 5.7-3.2 3.5 6.4-1.3 6.1-1.9 6.5-1.3 2.9-.3 3.5-4.1 6.3-1.2 2.6 2.5 6 2.7 6.7-.5 5.7 2 3.2 1.1 3.3 6.1 3.7 1.7 7.1.2 4.1.4-2.7 5.5 1.6 4.9-3.3 5.2 2.5 1.9.6 2.2 5.1-2.9 3.1-3.7-4.6-3.8 1.5-6.8 1.1-4.2-1.7-2.7-.7-2.4.5-3-6.4 1.9-7.6 3.3-.2-3.9-.6-2.6-2.7-1.6-4.2-.1 35.4-32.4 24.3-20.2-3.5-.7-4.1-1.6-6.5.8-2.2-.7-7.1-.5-6.2-1.6-4.8.5-4.9-.9 2-1.2-6.3-.3-3.3 1 .5-2.4z"/>
+<path id="UY" data-name="Uruguay" d="M692.5 787l-2.1-3.7 1.9-3-3.8-4.3-4.8-3.5-6.2-4.1-1.9.2-6.2-4.9-3.4.7-.5 5.1-.3 6.5 1.1 6.3-.9 1.4.4 4.2 3.9 3.5 3.6-.2 5.4 2.7 2.7-.6 4.2 1.2 5.3-3.5 1.6-4z"/>
+<path id="UZ" data-name="Uzbekistan" d="M1339.8 303.1l-2.5 1.2-5.4 4.3-.9 4.5h-1.9l-2.3-3-6.6-.2-2.6-5-2.5-.1-1.5-6.2-7.5-4.5-8.6.5-5.7.9-6.5-5.5-4.8-2.3-9.1-4.5-1.1-.5-11.9 3.6 6.2 22.8 5.8-.1-1.6-3.1 3.8-2.2 3.3-3.6 7.8 3.3 1.9 4.9 2.3 1.3 5.5-.3 2 1.2 4.3 6.4 7 4.4 4.2 3 6.2 3.2 7.7 2.7.8 4h2.9l4.3 1.4 1.3-6.6-2.4-4.7-4.2-1.6.6-2.8 4.4.3 1.5-3.5.5-4 6.4-1.5-.2 2.9 1.3 1.8 2.1-.2 4.1.6 5.2-4.5-7.1-3.3-3.2 1.6-4.6-2.3 3.1-4.1-1.8-.6z"/>
+<path id="VC" data-name="St. Vincent &amp; Grenadines" d="M634.5 491.4v-.1h.1v-.2h-.1v.2h-.1v.1h.1zm.7-1.9l.1-.2.1-.1-.1-.1v.1l-.2.1v.2h-.2.1l.1.1.1-.1zm.3-1.1l.3-.2.1-.6-.1-.4h-.2l-.3.1-.2.3-.1.5.4.4.1-.1z"/>
+<path id="VE" data-name="Venezuela" d="M642 518.9l-2.2-1.5-2.9.2-.7-5.1-4.1-3.2-4.4-.4-1.8-3 4.8-1.9-6.7.1-6.9.4-.2 1.6-3.2 1.9-4.2-.7-3.1-2.9-6 .7-5-.1-.1-2.1-3.5-3.5-3.9-.1-1.7-4.5-2.1 2 .6 3-7.1 2.6v4.8l1.6 2.2-1.5 4.6-2.4.4-1.9-5 2.7-3.7.3-3.3-1.7-2.9 3.3-.8.3-1.5-3.7 1.1-1.6 3.2-2.2 1.8-1.8 2.4-.9 4.5-1.8 3.7 2.9.5.6 2.9 1.1 1.4.4 2.5-.8 2.4.2 1.3 1.3.6 1.3 2.2 7.2-.6 3.2.8 3.8 5.5 2.3-.7 4 .3 3.2-.7 2 1.1-1.2 3.4-1.3 2.1-.5 4.6 1 4.2 1.5 1.9.2 1.5-2.9 3.1 2 1.4 1.4 2.2 1.7 6.4 3 3.4 4.4-.5 1.1-1.9 4.2-1.5 2.3-1 .7-2.7 4.1-1.8-.3-1.4-4.8-.5-.7-4 .3-4.3-2.4-1.6 1-.6 4.2.8 4.4 1.6 1.7-1.5 4-1 6.4-2.4 2.1-2.4-.7-1.8-3.7-4.8 1.6-1.8v-2.9l3.4-1.1 1.5-1.2-1.9-2.3.6-2.3 4.6-3.8z"/>
+<path id="VG" data-name="British Virgin Islands" d="M619.2 455.1l.3-.2-.2-.1h-.4l-.3.2.1.1h.5zm1.1-.4l.4-.4-.5.1-.2.2.1.1h.2zm.8-1.8h-.7l.1.1h.3l.3.1v-.2z"/>
+<path id="VI" data-name="U.S. Virgin Islands" d="M617.9 458.9l-.7.2-.1.4h1.1l.7-.3h-.6l-.4-.3zm.9-3.5l-.5-.1-.2.2.3.1.4-.2zm-1.1.1l-.2-.2-.3-.1-.4.1.5.3.4-.1z"/>
+<path id="VN" data-name="Vietnam" d="M1571.6 435l-5.9-1.6-3-2.6.2-3.7-5.2-1.1-3-2.4-4.1 3.4-5.3.7h-4.3l-2.7 1.5 4 5.1 3.4 5.7 6.8.1 3 5.5-3.3 1.7-1.3 2.3 7.3 3.8 5.7 7.5 4.3 5.6 4.8 4.4 2 4.5-.2 6.4 1.8 4.2.1 7.7-8.9 4.9 2.8 3.8-5.8.5-4.7 2.5 4.5 3.7-1.3 4.3 2.3 4 6.6-5.9 4.1-5.3 6.1-4.1 4.3-4.2-.4-11.2-4-11.7-4.1-5.1-5.6-4-6.4-8.3-5.3-6.7.5-4.4 3.7-6 6.5-5.5z"/>
+<path id="VU" data-name="Vanuatu" d="M1908.6 676.9l-2.7-3.6-.6 1.7 1.3 2.8 2-.9zm-2-9.7l-2.3-2-.9 4.9.5 1.8 1.2-.4 1.3.8.2-5.1z"/>
+<path id="YE" data-name="Yemen" d="M1271.5 466.2l-2.1-4.4-5.2-10.5-15.7 2.4-5 2.9-3.5 6.7-2.5 1-1.6-2.1-2.1.3-5.4-.6-1-.7-6.4.2-1.5.6-2.4-1.7-1.2 3.1.7 2.7-2.3 2.1.4 2.7-.6 1.3.7 2.9-1.1.3 1.7 2.6 1.3 4.7 1 1.9v3.4l1.6 3.8 3.9.3 1.8-.9 2.7.2.8-1.7 1.5-.4 1.1-1.7 1.4-.4 4.7-.3 3.5-1.2 3.1-2.7 1.7.4 2.4-.3 4.7-4.5 8.8-3 5.3-2.7v-2.1l.9-2.9 3.9-1.7z"/>
+<path id="YT" data-name="Mayotte" d="M1228.7 654.7v-.3l.2-.5v-.1l.1-.5-.3-.3h-.2l-.2-.3-.3.3.3.5-.1.3-.1.4.1.4.2.2.3-.1z"/>
+<path id="ZA" data-name="South Africa" d="M1148.2 713.7l-2.9-.6-1.9.8-2.6-1.1-2.2-.1-8 4.7-5.2 4.7-2 4.3-1.7 2.4-3 .5-1.2 3-.6 2-3.6 1.5-4.4-.3-2.5-1.8-2.3-.8-2.7 1.5-1.5 3.1-2.7 1.9-2.8 2.8-4 .7-1.1-2.3.7-3.8-3-6.1-1.4-1-1.1 23.6-5 3.2-2.9.5-3.3-1.2-2.4-.5-.8-2.7-2.1-1.8-2.7 3.2 3.5 8.2v.1l2.5 5.3 3.2 6-.2 4.8-1.7 1.2 1.4 4.2-.2 3.8.6 1.7.3-.9 2.1 2.9 1.8.1 2.1 2.3 2.4-.2 3.5-2.4 4.6-1 5.6-2.5 2.2.3 3.3-.8 5.7 1.2 2.7-1.2 3.2 1 .8-1.8 2.7-.3 5.8-2.5 4.3-2.9 4.1-3.8 6.7-6.5 3.4-4.6 1.8-3.2 2.5-3.3 1.2-.9 3.9-3.2 1.6-2.9 1.1-5.2 1.7-4.7h-4.1l-1.3 2.8-3.3.7-3-3.5.1-2.2 1.6-2.4.7-1.8 1.6-.5 2.7 1.2-.4-2.3 1.4-7.1-1.1-4.5-2.2-9zm-20.1 52.8l-2 .6-3.7-4.9 3.2-4 3.1-2.5 2.6-1.3 2.3 2 1.7 1.9-1.9 3.1-1.1 2.1-3.1 1-1.1 2z"/>
+<path id="ZM" data-name="Zambia" d="M1149.2 626.7l-1.9-.5.4-1.3-1-.3-7.5 1.1-1.6.7-1.6 4.1 1.2 2.8-1.2 7.5-.8 6.4 1.4 1.1 3.9 2.5 1.5-1.2.3 6.9h-4.3l-2.1-3.5-2-2.8-4.3-.8-1.2-3.4-3.4 2-4.5-.9-1.8-2.8-3.5-.6-2.6.1-.3-2-1.9-.1.5 2-.7 3 .9 3-.9 2.4.5 2.2-11.6-.1-.8 20.3 3.6 5.2 3.5 4 4.6-1.5 3.6.4 2.1 1.4v.5l1 .5 6.2.7 1.7.7 1.9-.1 3.2-4.1 5.1-5.3 2-.5.7-2.2 3.3-2.5 4.2-.9-.3-4.5 17.1-5.2-2.9-1.7 1.9-5.9 1.8-2.2-.9-5.3 1.2-5.1 1-1.8-1.2-5.4-2.6-2.8-3.2-1.9-3.5-1.1-2.2-1.1-.3-.2.5 1.1-1 .4-1.2-1.4z"/>
+<path id="ZW" data-name="Zimbabwe" d="M1148.2 713.7l6.2-7.2 1.6-4.6.9-.6.8-3.7-.8-1.9.5-4.7 1.3-4.4.3-8.1-2.8-2-2.6-.5-1.1-1.6-2.6-1.3-4.6.1-.3-2.4-4.2.9-3.3 2.5-.7 2.2-2 .5-5.1 5.3-3.2 4.1-1.9.1-1.7-.7-6.2-.7 1.9 5.1 1.1 1.1 1.6 3.7 6 7 2.3.7-.1 2.2 1.5 4.1 4.2.9 3.4 2.9 2.2.1 2.6 1.1 1.9-.8 2.9.6z"/>
+        </g>
+        <g id="divs"></g>
+      </svg>
+      <div class="pin" id="pin" hidden></div>
+      <div class="float" id="float" hidden></div>
+      <span class="eq-label" id="eqLabel">equador</span>
+      <div class="tip" id="tip" hidden></div>
+      <div class="zoom">
+        <button type="button" id="zin" aria-label="Aumentar">+</button>
+        <button type="button" id="zout" aria-label="Diminuir">−</button>
+        <button type="button" id="zhome" aria-label="Ver o mundo">⌂</button>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="panel" id="panel" aria-live="polite"></div>
+      <div class="list-head"><strong>Lugares</strong><span class="count" id="count"></span></div>
+      <div class="list" id="list"></div>
+      <p class="credit">Formas do mapa sob licença MIT. Divisões: Natural Earth. Lugares: OpenStreetMap. A população é aproximada.</p>
+    </aside>
+  </div>
+
+  <script>
+(function () {
+  // nome, capital, idioma, região, população, grupos, nota
+  var FACTS = {
+    "AD": ["Andorra", "Andorra-a-Velha", "catalão", "Europa", "80 mil", "eur"],
+    "AE": ["Emirados Árabes Unidos", "Abu Dhabi", "árabe", "Ásia", "10 milhões", "asi"],
+    "AF": ["Afeganistão", "Cabul", "dari e pashto", "Ásia", "42 milhões", "asi"],
+    "AG": ["Antígua e Barbuda", "São João", "inglês", "Caribe", "95 mil", "ame"],
+    "AI": ["Anguila", "The Valley", "inglês", "Caribe", "16 mil", "ame", "território do Reino Unido"],
+    "AL": ["Albânia", "Tirana", "albanês", "Europa", "2,8 milhões", "eur"],
+    "AM": ["Armênia", "Erevan", "armênio", "Ásia", "3 milhões", "asi"],
+    "AO": ["Angola", "Luanda", "português", "África", "37 milhões", "afr"],
+    "AQ": ["Antártida", "", "", "Antártida", "sem população permanente", "ant", "continente sem país, regido por tratado internacional"],
+    "AR": ["Argentina", "Buenos Aires", "espanhol", "América do Sul", "46 milhões", "ame"],
+    "AT": ["Áustria", "Viena", "alemão", "Europa", "9,1 milhões", "eur"],
+    "AU": ["Austrália", "Camberra", "inglês", "Oceania", "27 milhões", "oce"],
+    "AW": ["Aruba", "Oranjestad", "papiamento e neerlandês", "Caribe", "108 mil", "ame", "país do Reino dos Países Baixos"],
+    "AZ": ["Azerbaijão", "Baku", "azeri", "Ásia", "10 milhões", "asi"],
+    "BA": ["Bósnia e Herzegovina", "Saraievo", "bósnio, croata e sérvio", "Europa", "3,2 milhões", "eur"],
+    "BB": ["Barbados", "Bridgetown", "inglês", "Caribe", "280 mil", "ame"],
+    "BD": ["Bangladesh", "Daca", "bengali", "Ásia", "173 milhões", "asi"],
+    "BE": ["Bélgica", "Bruxelas", "neerlandês, francês e alemão", "Europa", "11,8 milhões", "eur"],
+    "BF": ["Burkina Faso", "Uagadugu", "francês", "África", "23 milhões", "afr"],
+    "BG": ["Bulgária", "Sófia", "búlgaro", "Europa", "6,4 milhões", "eur"],
+    "BH": ["Bahrein", "Manama", "árabe", "Ásia", "1,6 milhão", "asi"],
+    "BI": ["Burundi", "Gitega", "kirundi e francês", "África", "14 milhões", "afr"],
+    "BJ": ["Benim", "Porto Novo", "francês", "África", "14 milhões", "afr", "o governo funciona em Cotonu"],
+    "BM": ["Bermudas", "Hamilton", "inglês", "América do Norte", "64 mil", "ame", "território do Reino Unido"],
+    "BN": ["Brunei", "Bandar Seri Begawan", "malaio", "Ásia", "450 mil", "asi"],
+    "BO": ["Bolívia", "Sucre", "espanhol, quíchua e aimará", "América do Sul", "12 milhões", "ame", "a sede do governo fica em La Paz"],
+    "BR": ["Brasil", "Brasília", "português", "América do Sul", "213 milhões", "ame"],
+    "BS": ["Bahamas", "Nassau", "inglês", "Caribe", "400 mil", "ame"],
+    "BT": ["Butão", "Timbu", "dzonga", "Ásia", "790 mil", "asi"],
+    "BW": ["Botsuana", "Gaborone", "inglês e tswana", "África", "2,5 milhões", "afr"],
+    "BY": ["Belarus", "Minsque", "bielorrusso e russo", "Europa", "9,2 milhões", "eur"],
+    "BZ": ["Belize", "Belmopan", "inglês", "América Central", "420 mil", "ame"],
+    "CA": ["Canadá", "Ottawa", "inglês e francês", "América do Norte", "41 milhões", "ame"],
+    "CD": ["República Democrática do Congo", "Quinxassa", "francês", "África", "105 milhões", "afr"],
+    "CF": ["República Centro-Africana", "Bangui", "francês e sango", "África", "5,6 milhões", "afr"],
+    "CG": ["República do Congo", "Brazzaville", "francês", "África", "6,2 milhões", "afr"],
+    "CH": ["Suíça", "Berna", "alemão, francês, italiano e romanche", "Europa", "8,9 milhões", "eur"],
+    "CI": ["Costa do Marfim", "Iamussucro", "francês", "África", "29 milhões", "afr", "o governo funciona em Abidjã"],
+    "CL": ["Chile", "Santiago", "espanhol", "América do Sul", "20 milhões", "ame"],
+    "CM": ["Camarões", "Iaundé", "francês e inglês", "África", "29 milhões", "afr"],
+    "CN": ["China", "Pequim", "mandarim", "Ásia", "1,4 bilhão", "asi"],
+    "CO": ["Colômbia", "Bogotá", "espanhol", "América do Sul", "52 milhões", "ame"],
+    "CR": ["Costa Rica", "San José", "espanhol", "América Central", "5,2 milhões", "ame"],
+    "CU": ["Cuba", "Havana", "espanhol", "Caribe", "11 milhões", "ame"],
+    "CV": ["Cabo Verde", "Praia", "português", "África", "600 mil", "afr"],
+    "CW": ["Curaçao", "Willemstad", "papiamento e neerlandês", "Caribe", "150 mil", "ame", "país do Reino dos Países Baixos"],
+    "CY": ["Chipre", "Nicósia", "grego e turco", "Europa", "1,3 milhão", "eur"],
+    "CZ": ["Tchéquia", "Praga", "tcheco", "Europa", "10,9 milhões", "eur"],
+    "DE": ["Alemanha", "Berlim", "alemão", "Europa", "84 milhões", "eur"],
+    "DJ": ["Djibuti", "Djibuti", "francês e árabe", "África", "1,2 milhão", "afr"],
+    "DK": ["Dinamarca", "Copenhague", "dinamarquês", "Europa", "6 milhões", "eur"],
+    "DM": ["Dominica", "Roseau", "inglês", "Caribe", "73 mil", "ame"],
+    "DO": ["República Dominicana", "Santo Domingo", "espanhol", "Caribe", "11 milhões", "ame"],
+    "DZ": ["Argélia", "Argel", "árabe e berbere", "África", "46 milhões", "afr"],
+    "EC": ["Equador", "Quito", "espanhol", "América do Sul", "18 milhões", "ame"],
+    "EE": ["Estônia", "Tallinn", "estoniano", "Europa", "1,4 milhão", "eur"],
+    "EG": ["Egito", "Cairo", "árabe", "África", "114 milhões", "afr"],
+    "EH": ["Saara Ocidental", "El Aaiún", "árabe", "África", "600 mil", "afr", "território disputado, em grande parte administrado pelo Marrocos"],
+    "ER": ["Eritreia", "Asmara", "tigrínia e árabe", "África", "3,6 milhões", "afr"],
+    "ES": ["Espanha", "Madri", "espanhol", "Europa", "48 milhões", "eur"],
+    "ET": ["Etiópia", "Adis Abeba", "amárico", "África", "129 milhões", "afr"],
+    "FI": ["Finlândia", "Helsinque", "finlandês e sueco", "Europa", "5,6 milhões", "eur"],
+    "FJ": ["Fiji", "Suva", "inglês, fijiano e hindi", "Oceania", "930 mil", "oce"],
+    "FK": ["Ilhas Malvinas", "Stanley", "inglês", "América do Sul", "3,5 mil", "ame", "território do Reino Unido; a Argentina também reivindica"],
+    "FM": ["Micronésia", "Palikir", "inglês", "Oceania", "115 mil", "oce"],
+    "FO": ["Ilhas Faroé", "Tórshavn", "feroês e dinamarquês", "Europa", "55 mil", "eur", "território da Dinamarca"],
+    "FR": ["França", "Paris", "francês", "Europa", "68 milhões", "eur"],
+    "GA": ["Gabão", "Libreville", "francês", "África", "2,5 milhões", "afr"],
+    "GB": ["Reino Unido", "Londres", "inglês", "Europa", "68 milhões", "eur"],
+    "GD": ["Granada", "São Jorge", "inglês", "Caribe", "115 mil", "ame"],
+    "GE": ["Geórgia", "Tbilisi", "georgiano", "Ásia", "3,7 milhões", "asi"],
+    "GF": ["Guiana Francesa", "Caiena", "francês", "América do Sul", "300 mil", "ame", "departamento da França"],
+    "GH": ["Gana", "Acra", "inglês", "África", "34 milhões", "afr"],
+    "GL": ["Groenlândia", "Nuuk", "groenlandês e dinamarquês", "América do Norte", "57 mil", "ame", "território da Dinamarca"],
+    "GM": ["Gâmbia", "Banjul", "inglês", "África", "2,7 milhões", "afr"],
+    "GN": ["Guiné", "Conacri", "francês", "África", "14 milhões", "afr"],
+    "GP": ["Guadalupe", "Basse-Terre", "francês", "Caribe", "380 mil", "ame", "departamento da França"],
+    "GQ": ["Guiné Equatorial", "Malabo", "espanhol, francês e português", "África", "1,8 milhão", "afr"],
+    "GR": ["Grécia", "Atenas", "grego", "Europa", "10,4 milhões", "eur"],
+    "GT": ["Guatemala", "Cidade da Guatemala", "espanhol", "América Central", "18 milhões", "ame"],
+    "GW": ["Guiné-Bissau", "Bissau", "português", "África", "2,2 milhões", "afr"],
+    "GY": ["Guiana", "Georgetown", "inglês", "América do Sul", "820 mil", "ame"],
+    "HK": ["Hong Kong", "Hong Kong", "chinês e inglês", "Ásia", "7,5 milhões", "asi", "região administrativa da China"],
+    "HN": ["Honduras", "Tegucigalpa", "espanhol", "América Central", "10,6 milhões", "ame"],
+    "HR": ["Croácia", "Zagreb", "croata", "Europa", "3,9 milhões", "eur"],
+    "HT": ["Haiti", "Porto Príncipe", "crioulo haitiano e francês", "Caribe", "11,7 milhões", "ame"],
+    "HU": ["Hungria", "Budapeste", "húngaro", "Europa", "9,6 milhões", "eur"],
+    "ID": ["Indonésia", "Jacarta", "indonésio", "Ásia", "281 milhões", "asi"],
+    "IE": ["Irlanda", "Dublin", "irlandês e inglês", "Europa", "5,3 milhões", "eur"],
+    "IL": ["Israel", "Jerusalém", "hebraico", "Ásia", "9,8 milhões", "asi"],
+    "IN": ["Índia", "Nova Délhi", "hindi e inglês", "Ásia", "1,4 bilhão", "asi"],
+    "IQ": ["Iraque", "Bagdá", "árabe e curdo", "Ásia", "46 milhões", "asi"],
+    "IR": ["Irã", "Teerã", "persa", "Ásia", "90 milhões", "asi"],
+    "IS": ["Islândia", "Reiquiavique", "islandês", "Europa", "390 mil", "eur"],
+    "IT": ["Itália", "Roma", "italiano", "Europa", "59 milhões", "eur"],
+    "JM": ["Jamaica", "Kingston", "inglês", "Caribe", "2,8 milhões", "ame"],
+    "JO": ["Jordânia", "Amã", "árabe", "Ásia", "11 milhões", "asi"],
+    "JP": ["Japão", "Tóquio", "japonês", "Ásia", "124 milhões", "asi"],
+    "KE": ["Quênia", "Nairóbi", "suaíli e inglês", "África", "56 milhões", "afr"],
+    "KG": ["Quirguistão", "Bishkek", "quirguiz", "Ásia", "7 milhões", "asi"],
+    "KH": ["Camboja", "Phnom Penh", "khmer", "Ásia", "17 milhões", "asi"],
+    "KI": ["Quiribáti", "Tarawa do Sul", "inglês e gilbertês", "Oceania", "130 mil", "oce"],
+    "KM": ["Comores", "Moroni", "comoriano, árabe e francês", "África", "860 mil", "afr"],
+    "KN": ["São Cristóvão e Névis", "Basseterre", "inglês", "Caribe", "47 mil", "ame"],
+    "KP": ["Coreia do Norte", "Pyongyang", "coreano", "Ásia", "26 milhões", "asi"],
+    "KR": ["Coreia do Sul", "Seul", "coreano", "Ásia", "52 milhões", "asi"],
+    "KW": ["Kuwait", "Cidade do Kuwait", "árabe", "Ásia", "4,9 milhões", "asi"],
+    "KY": ["Ilhas Cayman", "George Town", "inglês", "Caribe", "70 mil", "ame", "território do Reino Unido"],
+    "KZ": ["Cazaquistão", "Astana", "cazaque e russo", "Ásia", "20 milhões", "asi"],
+    "LA": ["Laos", "Vientiane", "laosiano", "Ásia", "7,7 milhões", "asi"],
+    "LB": ["Líbano", "Beirute", "árabe", "Ásia", "5,8 milhões", "asi"],
+    "LC": ["Santa Lúcia", "Castries", "inglês", "Caribe", "180 mil", "ame"],
+    "LI": ["Liechtenstein", "Vaduz", "alemão", "Europa", "40 mil", "eur"],
+    "LK": ["Sri Lanka", "Sri Jayawardenepura Kotte", "cingalês e tâmil", "Ásia", "22 milhões", "asi", "a maior cidade é Colombo"],
+    "LR": ["Libéria", "Monróvia", "inglês", "África", "5,5 milhões", "afr"],
+    "LS": ["Lesoto", "Maseru", "inglês e soto", "África", "2,3 milhões", "afr"],
+    "LT": ["Lituânia", "Vilnius", "lituano", "Europa", "2,9 milhões", "eur"],
+    "LU": ["Luxemburgo", "Luxemburgo", "luxemburguês, francês e alemão", "Europa", "670 mil", "eur"],
+    "LV": ["Letônia", "Riga", "letão", "Europa", "1,9 milhão", "eur"],
+    "LY": ["Líbia", "Trípoli", "árabe", "África", "7 milhões", "afr"],
+    "MA": ["Marrocos", "Rabat", "árabe e berbere", "África", "38 milhões", "afr"],
+    "MC": ["Mônaco", "Mônaco", "francês", "Europa", "39 mil", "eur"],
+    "MD": ["Moldávia", "Quixinau", "romeno", "Europa", "2,4 milhões", "eur"],
+    "ME": ["Montenegro", "Podgorica", "montenegrino", "Europa", "620 mil", "eur"],
+    "MG": ["Madagascar", "Antananarivo", "malgaxe e francês", "África", "31 milhões", "afr"],
+    "MH": ["Ilhas Marshall", "Majuro", "marshalês e inglês", "Oceania", "42 mil", "oce"],
+    "MK": ["Macedônia do Norte", "Skopje", "macedônio", "Europa", "1,8 milhão", "eur"],
+    "ML": ["Mali", "Bamaco", "francês", "África", "23 milhões", "afr"],
+    "MM": ["Mianmar", "Nepiedó", "birmanês", "Ásia", "55 milhões", "asi"],
+    "MN": ["Mongólia", "Ulan Bator", "mongol", "Ásia", "3,5 milhões", "asi"],
+    "MO": ["Macau", "Macau", "chinês e português", "Ásia", "700 mil", "asi", "região administrativa da China"],
+    "MQ": ["Martinica", "Fort-de-France", "francês", "Caribe", "360 mil", "ame", "departamento da França"],
+    "MR": ["Mauritânia", "Nuaquexote", "árabe", "África", "4,9 milhões", "afr"],
+    "MS": ["Montserrat", "Brades", "inglês", "Caribe", "4,4 mil", "ame", "território do Reino Unido; a capital antiga, Plymouth, foi evacuada"],
+    "MT": ["Malta", "Valeta", "maltês e inglês", "Europa", "540 mil", "eur"],
+    "MU": ["Maurício", "Porto Luís", "inglês e francês", "África", "1,3 milhão", "afr"],
+    "MV": ["Maldivas", "Malé", "divehi", "Ásia", "520 mil", "asi"],
+    "MW": ["Malaui", "Lilongué", "inglês e chichewa", "África", "21 milhões", "afr"],
+    "MX": ["México", "Cidade do México", "espanhol", "América do Norte", "130 milhões", "ame"],
+    "MY": ["Malásia", "Kuala Lumpur", "malaio", "Ásia", "34 milhões", "asi", "a sede do governo fica em Putrajaya"],
+    "MZ": ["Moçambique", "Maputo", "português", "África", "34 milhões", "afr"],
+    "NA": ["Namíbia", "Windhoek", "inglês", "África", "2,6 milhões", "afr"],
+    "NC": ["Nova Caledônia", "Numeá", "francês", "Oceania", "290 mil", "oce", "território da França"],
+    "NE": ["Níger", "Niamey", "francês", "África", "27 milhões", "afr"],
+    "NG": ["Nigéria", "Abuja", "inglês", "África", "228 milhões", "afr"],
+    "NI": ["Nicarágua", "Manágua", "espanhol", "América Central", "7 milhões", "ame"],
+    "NL": ["Países Baixos", "Amsterdã", "neerlandês", "Europa", "18 milhões", "eur", "o governo funciona em Haia"],
+    "NO": ["Noruega", "Oslo", "norueguês", "Europa", "5,6 milhões", "eur"],
+    "NP": ["Nepal", "Catmandu", "nepalês", "Ásia", "30 milhões", "asi"],
+    "NR": ["Nauru", "Yaren", "nauruano e inglês", "Oceania", "12 mil", "oce", "Yaren é o distrito da sede; não há capital oficial"],
+    "NZ": ["Nova Zelândia", "Wellington", "inglês e maori", "Oceania", "5,3 milhões", "oce"],
+    "OM": ["Omã", "Mascate", "árabe", "Ásia", "5,4 milhões", "asi"],
+    "PA": ["Panamá", "Cidade do Panamá", "espanhol", "América Central", "4,5 milhões", "ame"],
+    "PE": ["Peru", "Lima", "espanhol, quíchua e aimará", "América do Sul", "34 milhões", "ame"],
+    "PF": ["Polinésia Francesa", "Papeete", "francês", "Oceania", "280 mil", "oce", "território da França"],
+    "PG": ["Papua-Nova Guiné", "Porto Moresby", "inglês, tok pisin e hiri motu", "Oceania", "10 milhões", "oce"],
+    "PH": ["Filipinas", "Manila", "filipino e inglês", "Ásia", "115 milhões", "asi"],
+    "PK": ["Paquistão", "Islamabad", "urdu e inglês", "Ásia", "240 milhões", "asi"],
+    "PL": ["Polônia", "Varsóvia", "polonês", "Europa", "38 milhões", "eur"],
+    "PN": ["Ilhas Pitcairn", "Adamstown", "inglês", "Oceania", "50 pessoas", "oce", "território do Reino Unido"],
+    "PR": ["Porto Rico", "San Juan", "espanhol e inglês", "Caribe", "3,2 milhões", "ame", "território dos Estados Unidos"],
+    "PS": ["Palestina", "Ramalá", "árabe", "Ásia", "5,5 milhões", "asi", "sede administrativa; Jerusalém Oriental é reivindicada como capital"],
+    "PT": ["Portugal", "Lisboa", "português", "Europa", "10,6 milhões", "eur"],
+    "PW": ["Palau", "Ngerulmud", "palauano e inglês", "Oceania", "18 mil", "oce"],
+    "PY": ["Paraguai", "Assunção", "espanhol e guarani", "América do Sul", "6,9 milhões", "ame"],
+    "QA": ["Catar", "Doha", "árabe", "Ásia", "2,9 milhões", "asi"],
+    "RE": ["Reunião", "Saint-Denis", "francês", "África", "870 mil", "afr", "departamento da França"],
+    "RO": ["Romênia", "Bucareste", "romeno", "Europa", "19 milhões", "eur"],
+    "RS": ["Sérvia", "Belgrado", "sérvio", "Europa", "6,6 milhões", "eur"],
+    "RU": ["Rússia", "Moscou", "russo", "Europa e Ásia", "144 milhões", "asi,eur"],
+    "RW": ["Ruanda", "Kigali", "quiniaruanda, francês e inglês", "África", "14 milhões", "afr"],
+    "SA": ["Arábia Saudita", "Riade", "árabe", "Ásia", "36 milhões", "asi"],
+    "SB": ["Ilhas Salomão", "Honiara", "inglês", "Oceania", "750 mil", "oce"],
+    "SC": ["Seicheles", "Vitória", "inglês, francês e crioulo", "África", "120 mil", "afr"],
+    "SD": ["Sudão", "Cartum", "árabe e inglês", "África", "50 milhões", "afr"],
+    "SE": ["Suécia", "Estocolmo", "sueco", "Europa", "10,6 milhões", "eur"],
+    "SG": ["Singapura", "Singapura", "inglês, malaio, mandarim e tâmil", "Ásia", "6 milhões", "asi"],
+    "SI": ["Eslovênia", "Liubliana", "esloveno", "Europa", "2,1 milhões", "eur"],
+    "SK": ["Eslováquia", "Bratislava", "eslovaco", "Europa", "5,4 milhões", "eur"],
+    "SL": ["Serra Leoa", "Freetown", "inglês", "África", "8,6 milhões", "afr"],
+    "SM": ["San Marino", "San Marino", "italiano", "Europa", "34 mil", "eur"],
+    "SN": ["Senegal", "Dacar", "francês", "África", "18 milhões", "afr"],
+    "SO": ["Somália", "Mogadíscio", "somali e árabe", "África", "18 milhões", "afr"],
+    "SR": ["Suriname", "Paramaribo", "neerlandês", "América do Sul", "630 mil", "ame"],
+    "SS": ["Sudão do Sul", "Juba", "inglês", "África", "12 milhões", "afr"],
+    "ST": ["São Tomé e Príncipe", "São Tomé", "português", "África", "230 mil", "afr"],
+    "SV": ["El Salvador", "San Salvador", "espanhol", "América Central", "6,4 milhões", "ame"],
+    "SX": ["São Martinho", "Philipsburg", "neerlandês e inglês", "Caribe", "43 mil", "ame", "país do Reino dos Países Baixos"],
+    "SY": ["Síria", "Damasco", "árabe", "Ásia", "23 milhões", "asi"],
+    "SZ": ["Essuatíni", "Mbabane", "inglês e suázi", "África", "1,2 milhão", "afr", "Lobamba é a capital real e legislativa"],
+    "TC": ["Ilhas Turcas e Caicos", "Cockburn Town", "inglês", "Caribe", "46 mil", "ame", "território do Reino Unido"],
+    "TD": ["Chade", "N'Djamena", "francês e árabe", "África", "18 milhões", "afr"],
+    "TG": ["Togo", "Lomé", "francês", "África", "9 milhões", "afr"],
+    "TH": ["Tailândia", "Banguecoque", "tailandês", "Ásia", "72 milhões", "asi"],
+    "TJ": ["Tajiquistão", "Duchambé", "tajique", "Ásia", "10 milhões", "asi"],
+    "TL": ["Timor-Leste", "Díli", "tétum e português", "Ásia", "1,4 milhão", "asi"],
+    "TM": ["Turcomenistão", "Asgabate", "turcomeno", "Ásia", "6,5 milhões", "asi"],
+    "TN": ["Tunísia", "Túnis", "árabe", "África", "12 milhões", "afr"],
+    "TO": ["Tonga", "Nucualofa", "tonganês e inglês", "Oceania", "107 mil", "oce"],
+    "TR": ["Turquia", "Ancara", "turco", "Europa e Ásia", "86 milhões", "eur,asi"],
+    "TT": ["Trinidad e Tobago", "Porto de Espanha", "inglês", "Caribe", "1,4 milhão", "ame"],
+    "TV": ["Tuvalu", "Funafuti", "tuvaluano e inglês", "Oceania", "11 mil", "oce"],
+    "TW": ["Taiwan", "Taipé", "mandarim", "Ásia", "23 milhões", "asi", "governo próprio; a China reivindica a ilha"],
+    "TZ": ["Tanzânia", "Dodoma", "suaíli e inglês", "África", "67 milhões", "afr"],
+    "UA": ["Ucrânia", "Kiev", "ucraniano", "Europa", "38 milhões", "eur"],
+    "UG": ["Uganda", "Campala", "inglês e suaíli", "África", "49 milhões", "afr"],
+    "US": ["Estados Unidos", "Washington", "inglês", "América do Norte", "340 milhões", "ame"],
+    "UY": ["Uruguai", "Montevidéu", "espanhol", "América do Sul", "3,4 milhões", "ame"],
+    "UZ": ["Uzbequistão", "Tashkent", "uzbeque", "Ásia", "36 milhões", "asi"],
+    "VA": ["Vaticano", "Cidade do Vaticano", "italiano e latim", "Europa", "800 pessoas", "eur"],
+    "VC": ["São Vicente e Granadinas", "Kingstown", "inglês", "Caribe", "103 mil", "ame"],
+    "VE": ["Venezuela", "Caracas", "espanhol", "América do Sul", "28 milhões", "ame"],
+    "VG": ["Ilhas Virgens Britânicas", "Road Town", "inglês", "Caribe", "31 mil", "ame", "território do Reino Unido"],
+    "VI": ["Ilhas Virgens Americanas", "Charlotte Amalie", "inglês", "Caribe", "105 mil", "ame", "território dos Estados Unidos"],
+    "VN": ["Vietnã", "Hanói", "vietnamita", "Ásia", "100 milhões", "asi"],
+    "VU": ["Vanuatu", "Porto Vila", "bislamá, inglês e francês", "Oceania", "330 mil", "oce"],
+    "WS": ["Samoa", "Apia", "samoano e inglês", "Oceania", "220 mil", "oce"],
+    "XK": ["Kosovo", "Pristina", "albanês e sérvio", "Europa", "1,8 milhão", "eur", "independência reconhecida por parte dos países"],
+    "YE": ["Iêmen", "Sana", "árabe", "Ásia", "34 milhões", "asi"],
+    "YT": ["Mayotte", "Mamoudzou", "francês", "África", "320 mil", "afr", "departamento da França"],
+    "ZA": ["África do Sul", "Pretória", "zulu, xossa, africâner e inglês, entre outras", "África", "63 milhões", "afr", "Cidade do Cabo é a capital legislativa e Bloemfontein, a judiciária"],
+    "ZM": ["Zâmbia", "Lusaca", "inglês", "África", "21 milhões", "afr"],
+    "ZW": ["Zimbábue", "Harare", "inglês, xona e andebele", "África", "17 milhões", "afr"]
+  };
+
+  var HOME = { x: 0, y: 0, w: 2000, h: 1001 };
+  var view = { x: 0, y: 0, w: 2000, h: 1001 };
+  var filter = "all";
+  var query = "";
+  var selected = null;
+  var ptr = null;
+
+  var svg = document.getElementById("a-map");
+  var stage = document.getElementById("stage");
+  var land = document.getElementById("land");
+  var panel = document.getElementById("panel");
+  var list = document.getElementById("list");
+  var count = document.getElementById("count");
+  var tip = document.getElementById("tip");
+  var floatCard = document.getElementById("float");
+  var search = document.getElementById("q");
+  var clearQ = document.getElementById("clearQ");
+  var eqLabel = document.getElementById("eqLabel");
+  var themeBtn = document.getElementById("themeBtn");
+
+  function norm(s) {
+    return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+  function groupsOf(f) { return (f[5] || "ame").split(","); }
+  var ALIAS = {
+    BF: "burquina", BY: "bielorrussia", CD: "zaire", CG: "congo brazzaville",
+    CI: "cote divoire", CV: "cape verde", CZ: "republica tcheca chequia",
+    GB: "inglaterra gra bretanha uk", MK: "macedonia", MM: "myanmar birmania",
+    NL: "holanda", SZ: "suazilandia eswatini", TL: "timor",
+    TR: "turkiye", US: "eua usa america", VN: "vietname"
+  };
+  function flag(code) {
+    if (code === "AQ" || !/^[A-Z]{2}$/.test(code)) return "🌐";
+    return code.replace(/[A-Z]/g, function (c) {
+      return String.fromCodePoint(127397 + c.charCodeAt(0));
+    });
+  }
+  function flagTag(code, big) {
+    var src = "https://flagcdn.com/" + (big ? "w160" : "w40") + "/" + code.toLowerCase() + ".png";
+    return '<img class="' + (big ? "flag" : "fl") + '" alt="" data-code="' + code + '" src="' + src + '" decoding="async"' + (big ? "" : " loading=\"lazy\"") + ' referrerpolicy="no-referrer">';
+  }
+  function match(id) {
+    var f = FACTS[id];
+    if (!f) return false;
+    if (filter !== "all" && groupsOf(f).indexOf(filter) < 0) return false;
+    if (!query) return true;
+    return norm([f[0], f[1], f[2], f[3], id, ALIAS[id] || ""].join(" ")).indexOf(query) >= 0;
+  }
+  function idsMatching() {
+    return Object.keys(FACTS).filter(match).sort(function (a, b) {
+      return FACTS[a][0].localeCompare(FACTS[b][0], "pt");
+    });
+  }
+
+  function contentRect() {
+    var rect = svg.getBoundingClientRect();
+    var scale = Math.min(rect.width / view.w, rect.height / view.h);
+    var w = view.w * scale;
+    var h = view.h * scale;
+    return {
+      left: rect.left + (rect.width - w) / 2,
+      top: rect.top + (rect.height - h) / 2,
+      width: w,
+      height: h
+    };
+  }
+  function setView(x, y, w, h) {
+    var cx = x + w / 2;
+    var cy = y + h / 2;
+    var s = 1;
+    if (w < 90) s = Math.max(s, 90 / w);
+    if (h * s < 56) s = Math.max(s, 56 / h);
+    w *= s;
+    h *= s;
+    x = cx - w / 2;
+    y = cy - h / 2;
+    if (w > HOME.w) { w = HOME.w; x = 0; }
+    if (h > HOME.h) { h = HOME.h; y = 0; }
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x + w > HOME.w) x = HOME.w - w;
+    if (y + h > HOME.h) y = HOME.h - h;
+    view.x = x; view.y = y; view.w = w; view.h = h;
+    svg.setAttribute("viewBox", view.x + " " + view.y + " " + view.w + " " + view.h);
+    var rect = svg.getBoundingClientRect();
+    var scale = Math.min(rect.width / view.w, rect.height / view.h) || 1;
+    var drawnH = view.h * scale;
+    var top = (rect.height - drawnH) / 2;
+    var t = (500.5 - view.y) / view.h;
+    var yPx = top + t * drawnH;
+    eqLabel.hidden = t <= 0.02 || t >= 0.98;
+    eqLabel.style.top = yPx + "px";
+    placePin();
+    placeFloat();
+  }
+  function fitBox(b, padRatio) {
+    var pad = Math.max(b.width, b.height, 16) * (padRatio == null ? 0.42 : padRatio);
+    setView(b.x - pad, b.y - pad, b.width + pad * 2, b.height + pad * 2);
+  }
+  function fitGroup(g) {
+    var box = null;
+    land.querySelectorAll("path").forEach(function (p) {
+      var f = FACTS[p.id];
+      if (!f || groupsOf(f).indexOf(g) < 0) return;
+      if (p.id === "RU" && g === "eur") return;
+      var b = p.getBBox();
+      if (!box) box = { x: b.x, y: b.y, x2: b.x + b.width, y2: b.y + b.height };
+      else {
+        box.x = Math.min(box.x, b.x);
+        box.y = Math.min(box.y, b.y);
+        box.x2 = Math.max(box.x2, b.x + b.width);
+        box.y2 = Math.max(box.y2, b.y + b.height);
+      }
+    });
+    if (box) fitBox({ x: box.x, y: box.y, width: box.x2 - box.x, height: box.y2 - box.y }, 0.12);
+  }
+  function zoomAt(factor) {
+    var cx = view.x + view.w / 2;
+    var cy = view.y + view.h / 2;
+    var nw = view.w * factor;
+    var nh = view.h * factor;
+    setView(cx - nw / 2, cy - nh / 2, nw, nh);
+  }
+
+  var extraByCode = null;
+  var extraPromise = null;
+  var by3 = {};
+  var stateCache = {};
+  var cityCache = {};
+  var cityShown = {};
+  var gen = 0;
+  var PAGE = 36;
+  var placeHits = [];
+  var placeBusy = false;
+  var placeGen = 0;
+  var placeTimer = 0;
+  var placeAbort = null;
+  var pendingPlace = null;
+  var pinLL = null;
+  var floatAnchor = null;
+  var divCache = {};
+  var skipZoom = false;
+  var zoomDivName = "";
+  var KIND = {
+    city: "cidade", town: "cidade", village: "vila", hamlet: "vila", municipality: "município",
+    state: "estado", county: "região", locality: "localidade", district: "distrito"
+  };
+  var NOW = {
+    AE: "United Arab Emirates", BO: "Bolivia", BN: "Brunei", CD: "Democratic Republic of the Congo",
+    CG: "Republic of the Congo", CI: "Ivory Coast", CV: "Cape Verde", CZ: "Czech Republic",
+    EH: "Western Sahara", FK: "Falkland Islands", FM: "Micronesia", GB: "United Kingdom",
+    HK: "Hong Kong", IR: "Iran", KP: "North Korea", KR: "South Korea", LA: "Laos",
+    MK: "North Macedonia", MM: "Myanmar", MO: "Macau", PS: "Palestine", RU: "Russia",
+    SY: "Syria", SZ: "Eswatini", TL: "Timor-Leste", TR: "Turkey", TW: "Taiwan",
+    TZ: "Tanzania", US: "United States", VE: "Venezuela", VN: "Vietnam"
+  };
+  var SUB = {
+    "South America": "América do Sul", "Caribbean": "Caribe", "Central America": "América Central",
+    "North America": "América do Norte", "Western Europe": "Europa Ocidental", "Northern Europe": "Europa Setentrional",
+    "Southern Europe": "Europa Meridional", "Eastern Europe": "Europa Oriental", "Southeast Europe": "Sudeste da Europa",
+    "Central Europe": "Europa Central", "Western Africa": "África Ocidental", "Eastern Africa": "África Oriental",
+    "Middle Africa": "África Central", "Southern Africa": "África Austral", "Northern Africa": "África Setentrional",
+    "Western Asia": "Ásia Ocidental", "Central Asia": "Ásia Central", "Southern Asia": "Ásia Meridional",
+    "Eastern Asia": "Ásia Oriental", "South-Eastern Asia": "Sudeste Asiático",
+    "Australia and New Zealand": "Austrália e Nova Zelândia", "Melanesia": "Melanésia",
+    "Micronesia": "Micronésia", "Polynesia": "Polinésia"
+  };
+  var CUR = {
+    BRL: "real", USD: "dólar", EUR: "euro", GBP: "libra esterlina", JPY: "iene", CNY: "yuan",
+    INR: "rúpia indiana", RUB: "rublo", CHF: "franco suíço", CAD: "dólar canadense", AUD: "dólar australiano",
+    NZD: "dólar neozelandês", MXN: "peso mexicano", ARS: "peso argentino", CLP: "peso chileno",
+    COP: "peso colombiano", PEN: "sol", UYU: "peso uruguaio", PYG: "guarani", BOB: "boliviano",
+    CRC: "colón", DOP: "peso dominicano", CUP: "peso cubano", GTQ: "quetzal", HNL: "lempira",
+    NIO: "córdoba", PAB: "balboa", ZAR: "rand", NGN: "naira", EGP: "libra egípcia", MAD: "dirham marroquino",
+    DZD: "dinar argelino", TND: "dinar tunisino", KES: "xelim queniano", GHS: "cedi", XOF: "franco CFA",
+    XAF: "franco CFA", KRW: "won", KPW: "won", THB: "baht", VND: "dong", IDR: "rupia", MYR: "ringgit",
+    PHP: "peso filipino", SGD: "dólar de Singapura", HKD: "dólar de Hong Kong", TWD: "dólar taiwanês",
+    PKR: "rúpia paquistanesa", BDT: "taka", LKR: "rúpia cingalesa", NPR: "rúpia nepalesa", AED: "dirham",
+    SAR: "rial saudita", QAR: "rial catariano", KWD: "dinar kuwaitiano", ILS: "shekel", TRY: "lira turca",
+    PLN: "zloty", CZK: "coroa tcheca", HUF: "florim", RON: "leu", SEK: "coroa sueca", NOK: "coroa norueguesa",
+    DKK: "coroa dinamarquesa", ISK: "coroa islandesa", UAH: "hryvnia", GEL: "lari", AMD: "dram",
+    AZN: "manat", KZT: "tenge", UZS: "som", MNT: "tugrik", MMK: "kyat", LAK: "kip", KHR: "riel",
+    MZN: "metical", AOA: "kwanza", CVE: "escudo cabo-verdiano", XCD: "dólar do Caribe", JMD: "dólar jamaicano",
+    ETB: "birr", MAD: "dirham", AFN: "afegani", IQD: "dinar iraquiano", IRR: "rial iraniano",
+    SYP: "libra síria", LBP: "libra libanesa", JOD: "dinar jordaniano", YER: "rial iemenita",
+    MDL: "leu moldavo", BYN: "rublo bielorrusso", CDF: "franco congolês", RWF: "franco ruandês"
+  };
+  var TZ = {
+    AD: "UTC+1", AE: "UTC+4", AF: "UTC+4:30", AG: "UTC−4", AI: "UTC−4", AL: "UTC+1", AM: "UTC+4",
+    AO: "UTC+1", AQ: "vários fusos", AR: "UTC−3", AT: "UTC+1", AU: "UTC+8 a UTC+11", AW: "UTC−4",
+    AZ: "UTC+4", BA: "UTC+1", BB: "UTC−4", BD: "UTC+6", BE: "UTC+1", BF: "UTC+0", BG: "UTC+2",
+    BH: "UTC+3", BI: "UTC+2", BJ: "UTC+1", BM: "UTC−4", BN: "UTC+8", BO: "UTC−4", BR: "UTC−2 a UTC−5",
+    BS: "UTC−5", BT: "UTC+6", BW: "UTC+2", BY: "UTC+3", BZ: "UTC−6", CA: "UTC−3:30 a UTC−8",
+    CD: "UTC+1 a UTC+2", CF: "UTC+1", CG: "UTC+1", CH: "UTC+1", CI: "UTC+0", CL: "UTC−3 a UTC−5",
+    CM: "UTC+1", CN: "UTC+8", CO: "UTC−5", CR: "UTC−6", CU: "UTC−5", CV: "UTC−1", CW: "UTC−4",
+    CY: "UTC+2", CZ: "UTC+1", DE: "UTC+1", DJ: "UTC+3", DK: "UTC+1", DM: "UTC−4", DO: "UTC−4",
+    DZ: "UTC+1", EC: "UTC−5", EE: "UTC+2", EG: "UTC+2", EH: "UTC+1", ER: "UTC+3", ES: "UTC+0 a UTC+1",
+    ET: "UTC+3", FI: "UTC+2", FJ: "UTC+12", FK: "UTC−3", FM: "UTC+10 a UTC+11", FO: "UTC+0",
+    FR: "UTC+1", GA: "UTC+1", GB: "UTC+0", GD: "UTC−4", GE: "UTC+4", GF: "UTC−3", GH: "UTC+0",
+    GL: "UTC−2 a UTC−4", GM: "UTC+0", GN: "UTC+0", GP: "UTC−4", GQ: "UTC+1", GR: "UTC+2",
+    GT: "UTC−6", GW: "UTC+0", GY: "UTC−4", HK: "UTC+8", HN: "UTC−6", HR: "UTC+1", HT: "UTC−5",
+    HU: "UTC+1", ID: "UTC+7 a UTC+9", IE: "UTC+0", IL: "UTC+2", IN: "UTC+5:30", IQ: "UTC+3",
+    IR: "UTC+3:30", IS: "UTC+0", IT: "UTC+1", JM: "UTC−5", JO: "UTC+3", JP: "UTC+9", KE: "UTC+3",
+    KG: "UTC+6", KH: "UTC+7", KI: "UTC+12 a UTC+14", KM: "UTC+3", KN: "UTC−4", KP: "UTC+9",
+    KR: "UTC+9", KW: "UTC+3", KY: "UTC−5", KZ: "UTC+5 a UTC+6", LA: "UTC+7", LB: "UTC+2",
+    LC: "UTC−4", LI: "UTC+1", LK: "UTC+5:30", LR: "UTC+0", LS: "UTC+2", LT: "UTC+2", LU: "UTC+1",
+    LV: "UTC+2", LY: "UTC+2", MA: "UTC+1", MC: "UTC+1", MD: "UTC+2", ME: "UTC+1", MG: "UTC+3",
+    MH: "UTC+12", MK: "UTC+1", ML: "UTC+0", MM: "UTC+6:30", MN: "UTC+7 a UTC+8", MO: "UTC+8",
+    MQ: "UTC−4", MR: "UTC+0", MS: "UTC−4", MT: "UTC+1", MU: "UTC+4", MV: "UTC+5", MW: "UTC+2",
+    MX: "UTC−5 a UTC−8", MY: "UTC+8", MZ: "UTC+2", NA: "UTC+2", NC: "UTC+11", NE: "UTC+1",
+    NG: "UTC+1", NI: "UTC−6", NL: "UTC+1", NO: "UTC+1", NP: "UTC+5:45", NR: "UTC+12", NZ: "UTC+12",
+    OM: "UTC+4", PA: "UTC−5", PE: "UTC−5", PF: "UTC−10", PG: "UTC+10", PH: "UTC+8", PK: "UTC+5",
+    PL: "UTC+1", PN: "UTC−8", PR: "UTC−4", PS: "UTC+2", PT: "UTC+0", PW: "UTC+9", PY: "UTC−4",
+    QA: "UTC+3", RE: "UTC+4", RO: "UTC+2", RS: "UTC+1", RU: "UTC+2 a UTC+12", RW: "UTC+2",
+    SA: "UTC+3", SB: "UTC+11", SC: "UTC+4", SD: "UTC+2", SE: "UTC+1", SG: "UTC+8", SI: "UTC+1",
+    SK: "UTC+1", SL: "UTC+0", SM: "UTC+1", SN: "UTC+0", SO: "UTC+3", SR: "UTC−3", SS: "UTC+2",
+    ST: "UTC+0", SV: "UTC−6", SX: "UTC−4", SY: "UTC+3", SZ: "UTC+2", TC: "UTC−5", TD: "UTC+1",
+    TG: "UTC+0", TH: "UTC+7", TJ: "UTC+5", TL: "UTC+9", TM: "UTC+5", TN: "UTC+1", TO: "UTC+13",
+    TR: "UTC+3", TT: "UTC−4", TV: "UTC+12", TW: "UTC+8", TZ: "UTC+3", UA: "UTC+2", UG: "UTC+3",
+    US: "UTC−5 a UTC−10", UY: "UTC−3", UZ: "UTC+5", VA: "UTC+1", VC: "UTC−4", VE: "UTC−4",
+    VG: "UTC−4", VI: "UTC−4", VN: "UTC+7", VU: "UTC+11", WS: "UTC+13", XK: "UTC+1", YE: "UTC+3",
+    YT: "UTC+3", ZA: "UTC+2", ZM: "UTC+2", ZW: "UTC+2"
+  };
+  var LEFT = { AG:1, AI:1, AU:1, BD:1, BN:1, BS:1, BT:1, BW:1, CY:1, DM:1, FJ:1, FK:1, GB:1, GD:1, GY:1, HK:1, ID:1, IE:1, IN:1, JM:1, JP:1, KE:1, KN:1, KY:1, LC:1, LK:1, LS:1, MT:1, MU:1, MV:1, MW:1, MY:1, MZ:1, NA:1, NP:1, NR:1, NZ:1, PG:1, PK:1, SB:1, SC:1, SG:1, SR:1, SZ:1, TH:1, TL:1, TT:1, TZ:1, UG:1, VC:1, VG:1, VI:1, VU:1, ZA:1, ZM:1, ZW:1, WS:1, TO:1, KI:1, TV:1, MH:1, FM:1, PW:1 };
+  var SAT = { AE:1, AF:1, BH:1, DJ:1, DZ:1, EG:1, IQ:1, IR:1, JO:1, KW:1, LY:1, OM:1, QA:1, SA:1, SD:1, SY:1, YE:1 };
+  var SUN = { US:1, CA:1, MX:1, BR:1, JP:1, IL:1, PH:1, KR:1, TW:1, AU:1, NZ:1, IN:1, PK:1, BD:1, ZA:1, AR:1, CO:1, PE:1, NG:1, KE:1 };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c];
+    });
+  }
+  function peopleText(s) {
+    if (!s) return "";
+    if (s.indexOf("sem ") === 0) return s;
+    return "cerca de " + s;
+  }
+  function popNumber(s) {
+    if (!s || s.indexOf("sem ") === 0) return null;
+    var m = String(s).replace(/\./g, "").replace(",", ".").match(/[\d.]+/);
+    if (!m) return null;
+    var n = parseFloat(m[0]);
+    if (/bilh/.test(s)) n *= 1e9;
+    else if (/milh/.test(s)) n *= 1e6;
+    else if (/\bmil\b/.test(s)) n *= 1e3;
+    return n;
+  }
+  function fmtInt(n) {
+    return Math.round(n).toLocaleString("pt-BR");
+  }
+  function row(label, value, slot) {
+    if (slot) return '<div data-row="' + slot + '"><dt>' + label + '</dt><dd data-slot="' + slot + '">' + (value || "…") + "</dd></div>";
+    if (!value) return "";
+    return "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>";
+  }
+  function setSlot(name, value, asHtml) {
+    var el = panel.querySelector('[data-slot="' + name + '"]');
+    if (!el) return;
+    var line = el.closest("[data-row]");
+    if (!value) {
+      if (line) line.hidden = true;
+      else el.textContent = "";
+      return;
+    }
+    if (line) line.hidden = false;
+    if (asHtml) el.innerHTML = value;
+    else el.textContent = value;
+  }
+  function weekDay(id) {
+    if (SAT[id]) return "sábado";
+    if (SUN[id]) return "domingo";
+    return "segunda-feira";
+  }
+  function renderPanel() {
+    var f = selected && FACTS[selected];
+    panel.dataset.iso = selected || "";
+    if (!f) {
+      panel.innerHTML = '<p class="empty-title">Escolha um país</p><p>Toque no mapa ou na lista. O resumo fica junto do mouse e o restante nesta ficha.</p><div class="picks"><button class="ghost" type="button" data-pick="BR">Brasil</button><button class="ghost" type="button" data-pick="JP">Japão</button><button class="ghost" type="button" data-pick="EG">Egito</button></div>';
+      return;
+    }
+    var shape = document.getElementById(selected);
+    var noteText = f[6] ? (f[6].replace(/\.$/, "") + ".") : "";
+    var people = peopleText(f[4]);
+    panel.innerHTML =
+      '<div class="hero"><div aria-hidden="true">' + flagTag(selected, true) + '</div><div><h2>' + esc(f[0]) + '<span class="iso">' + selected + '</span></h2><p class="official" data-slot="oficial">Buscando o nome oficial…</p></div></div>' +
+      '<div class="stats">' +
+        '<div class="stat"><b>' + esc(people || "—") + '</b><span>População</span></div>' +
+        '<div class="stat"><b data-slot="area-num">…</b><span>Área</span></div>' +
+        '<div class="stat"><b>' + esc(f[1] || "—") + '</b><span>Capital</span></div>' +
+        '<div class="stat"><b data-slot="moeda-num">…</b><span>Moeda</span></div>' +
+      '</div>' +
+      '<section class="section" id="geo"><h3>Estados e cidades</h3><p class="skel">Buscando divisões…</p></section>' +
+      '<section class="section"><h3>Ficha</h3><dl>' +
+        row("Capital", esc(f[1])) +
+        row("Idioma", esc(f[2])) +
+        row("Região", esc(f[3])) +
+        row("População", esc(people)) +
+        row("Código", selected, "codigo") +
+        row("Nome oficial", "", "oficial2") +
+        row("Moeda", "", "moeda") +
+        row("Telefone", "", "telefone") +
+        row("Internet", "", "internet") +
+        row("Fuso", esc(TZ[selected] || "")) +
+        row("Trânsito", LEFT[selected] ? "mão esquerda" : "mão direita") +
+        row("Semana", "começa " + weekDay(selected)) +
+        row("Área", "", "area") +
+        row("Densidade", "", "dens") +
+        row("Coordenadas", "", "coords") +
+        row("Costa", "", "costa") +
+        row("ONU", "", "onu") +
+        row("Sub-região", "", "sub") +
+        row("Vizinhos", "", "viz") +
+      '</dl></section>' +
+      (noteText ? '<p class="note">' + esc(noteText) + '</p>' : "") +
+      (shape ? "" : '<p class="note">Este lugar não tem desenho neste mapa. A ficha continua aqui.</p>') +
+      '<a class="quiz" href="quizbandeira.html">Praticar no quiz de bandeiras</a>';
+  }
+  function showFloat(id, svgPoint, label) {
+    var f = FACTS[id];
+    if (!f) { floatCard.hidden = true; floatAnchor = null; return; }
+    tip.hidden = true;
+    floatCard.dataset.iso = id;
+    floatCard.innerHTML =
+      '<img alt="" src="https://flagcdn.com/w80/' + id.toLowerCase() + '.png" referrerpolicy="no-referrer">' +
+      '<div><strong>' + esc(f[0]) + '</strong><em>' + id + '</em>' +
+      (f[1] ? '<p class="here">Capital ' + esc(f[1]) + '</p>' : '') +
+      '<p class="here" data-float-place hidden></p>' +
+      '<p>' + esc([peopleText(f[4]), f[2], f[3]].filter(Boolean).join(" · ")) + '</p>' +
+      '<p class="extra" data-float-extra></p>' +
+      '<p>Fuso ' + esc(TZ[id] || "—") + ' · ' + (LEFT[id] ? "mão esquerda" : "mão direita") + '. O restante está na ficha.</p></div>';
+    fillFloatExtra(id);
+    floatCard.hidden = false;
+    if (label) {
+      var placeEl = floatCard.querySelector("[data-float-place]");
+      if (placeEl) { placeEl.hidden = false; placeEl.textContent = label; }
+    } else fillFloatPlace();
+    var p = svgPoint;
+    if (!p && pinLL) p = project(pinLL[0], pinLL[1]);
+    if (!p) p = countryPoint(id);
+    if (!p) { floatCard.hidden = true; floatAnchor = null; return; }
+    var scr = screenOf(p[0], p[1]);
+    var h = floatCard.offsetHeight || 120;
+    floatAnchor = {
+      x: p[0],
+      y: p[1],
+      w: view.w,
+      side: scr.x + 16 + 268 > stage.clientWidth - 8 ? -1 : 1,
+      vside: scr.y + 16 + h > stage.clientHeight - 8 ? -1 : 1
+    };
+    placeFloat();
+    placePin();
+  }
+  function screenOf(svgX, svgY) {
+    var rect = contentRect();
+    var stageBox = stage.getBoundingClientRect();
+    return {
+      x: (rect.left - stageBox.left) + ((svgX - view.x) / view.w) * rect.width,
+      y: (rect.top - stageBox.top) + ((svgY - view.y) / view.h) * rect.height
+    };
+  }
+  function anchorFromClient(clientX, clientY) {
+    if (clientX == null || clientY == null) return null;
+    var rect = contentRect();
+    if (!rect.width || !rect.height) return null;
+    if (clientX < rect.left - 2 || clientY < rect.top - 2 || clientX > rect.left + rect.width + 2 || clientY > rect.top + rect.height + 2) return null;
+    return [
+      view.x + ((clientX - rect.left) / rect.width) * view.w,
+      view.y + ((clientY - rect.top) / rect.height) * view.h
+    ];
+  }
+  function countryPoint(id) {
+    var path = document.getElementById(id);
+    if (!path) return null;
+    var b = path.getBBox();
+    if (!b.width && !b.height) return null;
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  }
+  function divisionPoint(name) {
+    var feats = divCache[selected] || [];
+    var box = null;
+    feats.forEach(function (item) {
+      if (!name || !item || !namesMatch(item.name, name)) return;
+      if (!box) box = { x: item.box.x, y: item.box.y, x2: item.box.x + item.box.width, y2: item.box.y + item.box.height };
+      else {
+        box.x = Math.min(box.x, item.box.x);
+        box.y = Math.min(box.y, item.box.y);
+        box.x2 = Math.max(box.x2, item.box.x + item.box.width);
+        box.y2 = Math.max(box.y2, item.box.y + item.box.height);
+      }
+    });
+    if (!box) return null;
+    return [(box.x + box.x2) / 2, (box.y + box.y2) / 2];
+  }
+  function placeFloat() {
+    if (!floatAnchor || floatCard.hidden) return;
+    var scale = floatAnchor.w / view.w;
+    if (scale < 0.12) scale = 0.12;
+    if (scale > 2.2) scale = 2.2;
+    var scr = screenOf(floatAnchor.x, floatAnchor.y);
+    var w = 268 * scale;
+    var h = (floatCard.offsetHeight || 120) * scale;
+    var gap = 12 * scale;
+    var left = floatAnchor.side < 0 ? scr.x - gap - w : scr.x + gap;
+    var top = floatAnchor.vside < 0 ? scr.y - gap - h : scr.y + gap;
+    floatCard.style.transform = "scale(" + scale + ")";
+    floatCard.style.left = left + "px";
+    floatCard.style.top = top + "px";
+  }
+  function fillFloatExtra(id) {
+    var el = floatCard.querySelector("[data-float-extra]");
+    var c = extraByCode && extraByCode[id];
+    if (!el || !c || floatCard.dataset.iso !== id) return;
+    var bits = [];
+    if (c.area) bits.push(fmtInt(c.area) + " km²");
+    if (c.currencies) {
+      var k = Object.keys(c.currencies)[0];
+      if (k) bits.push(CUR[k] || (c.currencies[k] && c.currencies[k].name) || k);
+    }
+    if (c.idd && c.idd.root) bits.push(c.idd.root + ((c.idd.suffixes && c.idd.suffixes[0]) || ""));
+    el.textContent = bits.join(" · ");
+  }
+  function loadExtras() {
+    if (extraByCode) return Promise.resolve(extraByCode);
+    if (!extraPromise) {
+      extraPromise = fetch("https://cdn.jsdelivr.net/gh/mledoze/countries@master/countries.json")
+        .then(function (r) { if (!r.ok) throw new Error("dados"); return r.json(); })
+        .then(function (list) {
+          extraByCode = {};
+          list.forEach(function (c) {
+            if (!c.cca2) return;
+            extraByCode[c.cca2] = c;
+            if (c.cca3) by3[c.cca3] = c.cca2;
+          });
+          return extraByCode;
+        })
+        .catch(function () { extraPromise = null; return null; });
+    }
+    return extraPromise;
+  }
+  function localNames(iso) {
+    var out = [];
+    if (NOW[iso]) out.push(NOW[iso]);
+    var path = document.getElementById(iso);
+    if (path) out.push(path.getAttribute("data-name"));
+    return out.filter(function (v, i) { return v && out.indexOf(v) === i; });
+  }
+  function loadStates(iso, names) {
+    if (stateCache[iso] && stateCache[iso].states.length) return Promise.resolve(stateCache[iso]);
+    var list = names.filter(function (v, i) { return v && names.indexOf(v) === i; });
+    function attempt(i) {
+      if (i >= list.length) {
+        if (!stateCache[iso] || !stateCache[iso].states.length) stateCache[iso] = { country: "", states: [] };
+        return Promise.resolve(stateCache[iso]);
+      }
+      return fetch("https://countriesnow.space/api/v0.1/countries/states/q?country=" + encodeURIComponent(list[i]))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var states = (d && d.data && d.data.states) || [];
+          if (!states.length) return attempt(i + 1);
+          stateCache[iso] = { country: list[i], states: states };
+          return stateCache[iso];
+        })
+        .catch(function () { return attempt(i + 1); });
+    }
+    return attempt(0);
+  }
+  function paintStates(iso, pack) {
+    var box = document.getElementById("geo");
+    if (!box || panel.dataset.iso !== iso) return;
+    var states = (pack && pack.states) || [];
+    if (!states.length) {
+      box.innerHTML = '<h3>Estados e cidades</h3><p class="note">Não há uma lista de divisões para este lugar.</p>';
+      return;
+    }
+    box.dataset.country = pack.country || "";
+    var html = '<h3>Estados e cidades</h3><p class="note">' + states.length + ' divisões. Abra uma para carregar as cidades.</p><div class="states">';
+    states.forEach(function (s) {
+      var label = s.name.replace(/ (District|Province|Region|County|Governorate|Prefecture|Municipality|Department)$/i, "");
+      if (iso === "BR" && s.name === "Federal District") label = "Distrito Federal";
+      html += '<button type="button" class="state" data-state="' + esc(s.name) + '">' + esc(label) + (s.state_code ? '<small>' + esc(s.state_code) + '</small>' : '') + '</button>';
+    });
+    box.innerHTML = html + '</div><div class="cities-box" id="cities-box" hidden></div>';
+    if (!pendingPlace) return;
+    var want = pendingPlace.kind === "estado" ? pendingPlace.name : pendingPlace.state;
+    var btn = want && findStateButton(want);
+    if (btn && !btn.classList.contains("on")) {
+      skipZoom = pendingPlace.kind !== "estado";
+      toggleState(btn);
+      skipZoom = false;
+    }
+  }
+  function revealInPanel(el) {
+    if (!el) return;
+    var pr = panel.getBoundingClientRect();
+    var er = el.getBoundingClientRect();
+    if (er.bottom > pr.bottom - 8) panel.scrollTop += er.bottom - pr.bottom + 16;
+    else if (er.top < pr.top + 8) panel.scrollTop -= pr.top + 8 - er.top;
+  }
+  function renderCities(wrap, key) {
+    var all = cityCache[key] || [];
+    var n = cityShown[key] || PAGE;
+    if (!all.length) { wrap.innerHTML = '<span>Sem cidades nesta divisão.</span>'; return; }
+    var html = all.slice(0, n).map(function (city) { return '<span>' + esc(city) + '</span>'; }).join("");
+    if (n < all.length) html += '<button type="button" class="more" data-more="' + esc(key) + '">Mais ' + Math.min(PAGE, all.length - n) + '</button>';
+    wrap.innerHTML = html;
+  }
+  function toggleState(btn, svgAt) {
+    var box = document.getElementById("geo");
+    if (!box) return;
+    var name = btn.getAttribute("data-state");
+    var shown = btn.childNodes[0] ? btn.childNodes[0].textContent : name;
+    var open = btn.classList.contains("on");
+    var wrap = document.getElementById("cities-box");
+    box.querySelectorAll(".state.on").forEach(function (b) { b.classList.remove("on"); });
+    if (open || !wrap) {
+      if (wrap) { wrap.hidden = true; wrap.innerHTML = ""; }
+      if (open) {
+        markDivision("", false);
+        if (selected) showFloat(selected, countryPoint(selected));
+      }
+      return;
+    }
+    btn.classList.add("on");
+    if (!skipZoom) {
+      pendingPlace = null;
+      fillFloatPlace();
+      if (!markDivision(name, true)) zoomDivName = name;
+      showFloat(panel.dataset.iso, svgAt || divisionPoint(name), "Estado " + shown);
+    } else markDivision(name, false);
+    wrap.hidden = false;
+    wrap.innerHTML = '<strong>Cidades de ' + esc(shown) + '</strong><div class="cities"><span class="skel">Carregando cidades…</span></div>';
+    revealInPanel(wrap);
+    wrap = wrap.querySelector(".cities");
+    var iso = panel.dataset.iso;
+    var key = iso + "|" + name;
+    var country = box.dataset.country || "";
+    var ready = cityCache[key] ? Promise.resolve(cityCache[key]) : fetch("https://countriesnow.space/api/v0.1/countries/state/cities", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ country: country, state: name })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      var cities = Array.isArray(d && d.data) ? d.data : [];
+      cityCache[key] = cities;
+      return cities;
+    }).catch(function () { return null; });
+    ready.then(function (cities) {
+      if (!btn.classList.contains("on") || panel.dataset.iso !== iso) return;
+      if (!cities) { wrap.innerHTML = '<span>Não deu para carregar as cidades.</span>'; return; }
+      cityShown[key] = PAGE;
+      renderCities(wrap, key);
+      revealInPanel(wrap.parentElement);
+    });
+  }
+  function showMore(btn) {
+    var key = btn.getAttribute("data-more");
+    cityShown[key] = (cityShown[key] || PAGE) + PAGE;
+    var wrap = btn.parentElement;
+    if (wrap) renderCities(wrap, key);
+  }
+  function applyExtra(iso, c) {
+    if (!c || panel.dataset.iso !== iso) return;
+    var f = FACTS[iso];
+    var FIX = { PT: "República Portuguesa", GY: "República Cooperativa da Guiana", KI: "República de Kiribati" };
+    var official = FIX[iso] || (c.translations && c.translations.por && c.translations.por.official) || (c.name && c.name.official) || "";
+    setSlot("oficial", official);
+    setSlot("oficial2", official);
+    if (c.cca3) setSlot("codigo", iso + " · " + c.cca3);
+    var cash = "";
+    if (c.currencies) {
+      cash = Object.keys(c.currencies).map(function (k) {
+        var item = c.currencies[k] || {};
+        var name = CUR[k] || item.name || k;
+        return name + (item.symbol ? " (" + item.symbol + ")" : "");
+      }).join(", ");
+    }
+    setSlot("moeda", cash);
+    setSlot("moeda-num", cash || "—");
+    var idd = c.idd;
+    var phone = "";
+    if (idd && idd.root) {
+      var suf = idd.suffixes || [""];
+      phone = suf.slice(0, 3).map(function (s) { return idd.root + s; }).join(", ");
+      if (suf.length > 3) phone += " e outras";
+    }
+    setSlot("telefone", phone);
+    setSlot("internet", (c.tld || []).join(", "));
+    if (c.area) {
+      setSlot("area", fmtInt(c.area) + " km²");
+      setSlot("area-num", fmtInt(c.area) + " km²");
+      var pop = popNumber(f && f[4]);
+      if (pop) setSlot("dens", fmtInt(pop / c.area) + " hab/km²");
+      else setSlot("dens", "");
+    } else {
+      setSlot("area", "");
+      setSlot("area-num", "—");
+      setSlot("dens", "");
+    }
+    if (c.latlng && c.latlng.length === 2) {
+      var lat = c.latlng[0], lng = c.latlng[1];
+      setSlot("coords", Math.abs(lat).toFixed(1).replace(".", ",") + "° " + (lat >= 0 ? "N" : "S") + ", " + Math.abs(lng).toFixed(1).replace(".", ",") + "° " + (lng >= 0 ? "L" : "O"));
+    } else setSlot("coords", "");
+    if (typeof c.landlocked === "boolean") setSlot("costa", c.landlocked ? "sem saída para o mar" : "país costeiro");
+    else setSlot("costa", "");
+    if (typeof c.unMember === "boolean" || typeof c.independent === "boolean") {
+      var bits = [];
+      if (typeof c.independent === "boolean") bits.push(c.independent ? "independente" : "território");
+      if (typeof c.unMember === "boolean") bits.push(c.unMember ? "membro da ONU" : "fora da ONU");
+      setSlot("onu", bits.join(" · "));
+    } else setSlot("onu", "");
+    setSlot("sub", SUB[c.subregion] || "");
+    var viz = "";
+    if (c.borders && c.borders.length) {
+      var bits = c.borders.map(function (a3) {
+        var a2 = by3[a3];
+        if (!a2 || !FACTS[a2]) return "";
+        return '<button type="button" data-pick="' + a2 + '">' + esc(FACTS[a2][0]) + '</button>';
+      }).filter(Boolean);
+      if (bits.length) viz = '<div class="viz">' + bits.join("") + '</div>';
+    }
+    setSlot("viz", viz, true);
+    fillFloatExtra(iso);
+  }
+  function enrich(iso, mine) {
+    var names = localNames(iso);
+    loadStates(iso, names).then(function (pack) {
+      if (mine !== gen) return;
+      paintStates(iso, pack);
+    });
+    loadExtras().then(function (map) {
+      if (mine !== gen || !map) {
+        if (mine === gen && !map) {
+          setSlot("oficial", "");
+          setSlot("area-num", "—");
+          setSlot("moeda-num", "—");
+        }
+        return;
+      }
+      var c = map[iso];
+      applyExtra(iso, c);
+      if (c && stateCache[iso] && !stateCache[iso].states.length) {
+        delete stateCache[iso];
+        var more = names.concat([c.name && c.name.common, c.name && c.name.official]).filter(Boolean);
+        loadStates(iso, more).then(function (pack) {
+          if (mine !== gen) return;
+          paintStates(iso, pack);
+        });
+      }
+    });
+  }
+  var ROBINSON = [
+    [0.9986, -0.062], [1, 0], [0.9986, 0.062], [0.9954, 0.124], [0.99, 0.186],
+    [0.9822, 0.248], [0.973, 0.31], [0.96, 0.372], [0.9427, 0.434], [0.9216, 0.4958],
+    [0.8962, 0.5571], [0.8679, 0.6176], [0.835, 0.6769], [0.7986, 0.7346], [0.7597, 0.7903],
+    [0.7186, 0.8435], [0.6732, 0.8936], [0.6213, 0.9394], [0.5722, 0.9761], [0.5322, 1]
+  ];
+  ROBINSON.forEach(function (d) { d[1] *= 1.593415793900743; });
+  function project(lon, lat) {
+    var lambda = lon * Math.PI / 180;
+    var phi = lat * Math.PI / 180;
+    var i = Math.min(18, Math.abs(phi) * 36 / Math.PI);
+    var i0 = Math.floor(i);
+    var di = i - i0;
+    var ax = ROBINSON[i0][0], ay = ROBINSON[i0][1];
+    var bx = ROBINSON[i0 + 1][0], by = ROBINSON[i0 + 1][1];
+    var cx = ROBINSON[Math.min(19, i0 + 2)][0], cy = ROBINSON[Math.min(19, i0 + 2)][1];
+    var x = lambda * (bx + di * (cx - ax) / 2 + di * di * (cx - 2 * bx + ax) / 2);
+    var y = phi === 0 ? 0 : (phi > 0 ? 1 : -1) * (by + di * (cy - ay) / 2 + di * di * (cy - 2 * by + ay) / 2);
+    return [977.2 + 321.8 * x, 571.4 - 321.2 * y];
+  }
+  function placePin() {
+    var el = document.getElementById("pin");
+    if (!el) return;
+    if (!pinLL) { el.hidden = true; return; }
+    var p = project(pinLL[0], pinLL[1]);
+    var rect = contentRect();
+    var stageBox = stage.getBoundingClientRect();
+    var x = (rect.left - stageBox.left) + ((p[0] - view.x) / view.w) * rect.width;
+    var y = (rect.top - stageBox.top) + ((p[1] - view.y) / view.h) * rect.height;
+    if (x < -30 || y < -30 || x > stage.clientWidth + 30 || y > stage.clientHeight + 30) {
+      el.hidden = true;
+      return;
+    }
+    el.hidden = false;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    var pinScale = 1;
+    if (floatAnchor) {
+      pinScale = floatAnchor.w / view.w;
+      if (pinScale < 0.12) pinScale = 0.12;
+      if (pinScale > 2.2) pinScale = 2.2;
+    }
+    el.style.transform = "scale(" + pinScale + ")";
+  }
+  function fillFloatPlace() {
+    var el = floatCard.querySelector("[data-float-place]");
+    if (!el) return;
+    if (!pendingPlace) { el.hidden = true; el.textContent = ""; return; }
+    var extra = pendingPlace.state && pendingPlace.kind !== "estado" ? " · " + pendingPlace.state : "";
+    el.hidden = false;
+    el.textContent = pendingPlace.kind.charAt(0).toUpperCase() + pendingPlace.kind.slice(1) + " " + pendingPlace.name + extra;
+  }
+  function bareName(s) {
+    return norm(s).replace(/\b(state|province|district|region|county|governorate|prefecture|municipality|department|estado|provincia)\b/g, "").replace(/\s+/g, " ").trim();
+  }
+  function namesMatch(a, b) {
+    if (!a || !b) return false;
+    var x = bareName(a), y = bareName(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    if ((x === "federal district" && y === "distrito federal") || (y === "federal district" && x === "distrito federal")) return true;
+    return false;
+  }
+  function findStateButton(name) {
+    var buttons = document.querySelectorAll("#geo .state");
+    for (var i = 0; i < buttons.length; i++) {
+      if (namesMatch(buttons[i].getAttribute("data-state"), name) || namesMatch(buttons[i].childNodes[0] ? buttons[i].childNodes[0].textContent : "", name)) return buttons[i];
+    }
+    return null;
+  }
+  function isoOfPlace(p) {
+    var cc = (p.countrycode || "").toUpperCase();
+    if (cc === "UK") cc = "GB";
+    if (FACTS[cc]) return cc;
+    var n = norm(p.country || "");
+    var found = "";
+    Object.keys(FACTS).some(function (id) {
+      if (norm(FACTS[id][0]) === n) { found = id; return true; }
+    });
+    return found;
+  }
+  function ensureVisible(iso) {
+    var f = FACTS[iso];
+    if (!f || filter === "all" || groupsOf(f).indexOf(filter) >= 0) return;
+    filter = "all";
+    document.querySelectorAll("#chips button").forEach(function (x) {
+      x.setAttribute("aria-pressed", x.dataset.g === "all" ? "true" : "false");
+    });
+  }
+  function zoomToPlace(hit) {
+    var ext = hit.extent;
+    if (ext && ext.length === 4 && ext[2] > ext[0] && ext[2] - ext[0] < 180) {
+      var pts = [project(ext[0], ext[1]), project(ext[2], ext[1]), project(ext[0], ext[3]), project(ext[2], ext[3])];
+      var minX = Math.min(pts[0][0], pts[1][0], pts[2][0], pts[3][0]);
+      var maxX = Math.max(pts[0][0], pts[1][0], pts[2][0], pts[3][0]);
+      var minY = Math.min(pts[0][1], pts[1][1], pts[2][1], pts[3][1]);
+      var maxY = Math.max(pts[0][1], pts[1][1], pts[2][1], pts[3][1]);
+      fitBox({ x: minX, y: minY, width: Math.max(2, maxX - minX), height: Math.max(2, maxY - minY) }, 0.35);
+      return;
+    }
+    var p = project(hit.lng, hit.lat);
+    fitBox({ x: p[0] - 2, y: p[1] - 2, width: 4, height: 4 }, 4);
+  }
+  function splitRing(ring) {
+    var parts = [[]];
+    ring.forEach(function (pt) {
+      var cur = parts[parts.length - 1];
+      if (cur.length && Math.abs(pt[0] - cur[cur.length - 1][0]) > 180) parts.push([]);
+      parts[parts.length - 1].push(pt);
+    });
+    return parts.filter(function (p) { return p.length > 2; });
+  }
+  function ringPath(ring) {
+    var minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+    ring.forEach(function (pt) {
+      if (pt[0] < minLon) minLon = pt[0];
+      if (pt[0] > maxLon) maxLon = pt[0];
+      if (pt[1] < minLat) minLat = pt[1];
+      if (pt[1] > maxLat) maxLat = pt[1];
+    });
+    var span = Math.max(maxLon - minLon, maxLat - minLat);
+    var tol = span > 30 ? 0.4 : span > 12 ? 0.16 : span > 4 ? 0.07 : 0.03;
+    var kept = [];
+    ring.forEach(function (pt, idx) {
+      if (!kept.length || idx === ring.length - 1) { kept.push(pt); return; }
+      var last = kept[kept.length - 1];
+      if (Math.abs(pt[0] - last[0]) >= tol || Math.abs(pt[1] - last[1]) >= tol) kept.push(pt);
+    });
+    if (kept.length < 3) return null;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var d = "";
+    kept.forEach(function (pt, idx) {
+      var p = project(pt[0], pt[1]);
+      if (p[0] < minX) minX = p[0];
+      if (p[1] < minY) minY = p[1];
+      if (p[0] > maxX) maxX = p[0];
+      if (p[1] > maxY) maxY = p[1];
+      d += (idx ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+    });
+    return { d: d + "Z", minX: minX, minY: minY, maxX: maxX, maxY: maxY, lng: (minLon + maxLon) / 2, lat: (minLat + maxLat) / 2, span: span };
+  }
+  function featureItem(f) {
+    var geom = f.geometry;
+    if (!geom) return null;
+    var polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];
+    var d = "";
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var center = null, best = 0;
+    polys.forEach(function (poly) {
+      (poly || []).forEach(function (ring) {
+        splitRing(ring).forEach(function (part) {
+          var drawn = ringPath(part);
+          if (!drawn) return;
+          d += drawn.d;
+          if (drawn.minX < minX) minX = drawn.minX;
+          if (drawn.minY < minY) minY = drawn.minY;
+          if (drawn.maxX > maxX) maxX = drawn.maxX;
+          if (drawn.maxY > maxY) maxY = drawn.maxY;
+          if (drawn.span > best) { best = drawn.span; center = drawn; }
+        });
+      });
+    });
+    if (!d || !center) return null;
+    return {
+      name: ((f.properties && (f.properties.name_pt || f.properties.shapeName || f.properties.name)) || ""),
+      d: d,
+      lng: f.properties && typeof f.properties.longitude === "number" ? f.properties.longitude : center.lng,
+      lat: f.properties && typeof f.properties.latitude === "number" ? f.properties.latitude : center.lat,
+      box: { x: minX, y: minY, width: Math.max(1, maxX - minX), height: Math.max(1, maxY - minY) }
+    };
+  }
+  function markDivision(name, zoom) {
+    var g = document.getElementById("divs");
+    var feats = divCache[g.dataset.iso] || [];
+    var box = null;
+    var feat = null;
+    g.querySelectorAll("path").forEach(function (p) {
+      var item = feats[p.getAttribute("data-div")];
+      var on = !!(name && item && namesMatch(item.name, name));
+      p.classList.toggle("on", on);
+      if (!on) return;
+      feat = item;
+      if (!box) box = { x: item.box.x, y: item.box.y, x2: item.box.x + item.box.width, y2: item.box.y + item.box.height };
+      else {
+        box.x = Math.min(box.x, item.box.x);
+        box.y = Math.min(box.y, item.box.y);
+        box.x2 = Math.max(box.x2, item.box.x + item.box.width);
+        box.y2 = Math.max(box.y2, item.box.y + item.box.height);
+      }
+    });
+    if (zoom && box) {
+      fitBox({ x: box.x, y: box.y, width: box.x2 - box.x, height: box.y2 - box.y }, 0.28);
+      if (feat) { pinLL = [feat.lng, feat.lat]; placePin(); }
+    }
+  }
+  function drawDivisions(iso, feats, mine) {
+    if (mine !== gen) return;
+    var g = document.getElementById("divs");
+    g.dataset.iso = iso;
+    g.innerHTML = feats.map(function (f, i) {
+      return '<path data-div="' + i + '" d="' + f.d + '"></path>';
+    }).join("");
+    var zoomName = zoomDivName;
+    zoomDivName = "";
+    if (zoomName) markDivision(zoomName, true);
+    else if (pendingPlace) markDivision(pendingPlace.kind === "estado" ? pendingPlace.name : pendingPlace.state, false);
+  }
+  function loadWorldDivs() {
+    if (divCache._world) return Promise.resolve(divCache._world);
+    if (!divCache._promise) {
+      divCache._promise = fetch("https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_admin_1_states_provinces.geojson")
+        .then(function (r) { if (!r.ok) throw new Error("div"); return r.json(); })
+        .then(function (gj) {
+          var byIso = {};
+          (gj.features || []).forEach(function (f) {
+            var iso = ((f.properties && f.properties.iso_a2) || "").toUpperCase();
+            if (!FACTS[iso]) return;
+            if (!byIso[iso]) byIso[iso] = [];
+            byIso[iso].push(f);
+          });
+          divCache._world = byIso;
+          return byIso;
+        })
+        .catch(function () { divCache._promise = null; return null; });
+    }
+    return divCache._promise;
+  }
+  function loadDivisions(iso, mine) {
+    if (divCache[iso]) { drawDivisions(iso, divCache[iso], mine); return; }
+    loadWorldDivs().then(function (byIso) {
+      if (mine !== gen || !byIso) return;
+      var feats = [];
+      (byIso[iso] || []).forEach(function (f) {
+        var item = featureItem(f);
+        if (item) feats.push(item);
+      });
+      byIso[iso] = null;
+      divCache[iso] = feats;
+      drawDivisions(iso, feats, mine);
+    });
+  }
+  function schedulePlaces() {
+    clearTimeout(placeTimer);
+    if (placeAbort) { placeAbort.abort(); placeAbort = null; }
+    placeGen++;
+    placeHits = [];
+    if (norm(search.value.trim()).length < 2) { placeBusy = false; return; }
+    placeBusy = true;
+    var mine = placeGen;
+    placeTimer = setTimeout(function () { fetchPlaces(mine); }, 340);
+  }
+  function fetchPlaces(mine) {
+    var q = search.value.trim();
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    placeAbort = ctrl;
+    fetch("https://photon.komoot.io/api/?limit=8&q=" + encodeURIComponent(q), ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (mine !== placeGen) return;
+        placeBusy = false;
+        var seen = {};
+        placeHits = [];
+        (data.features || []).forEach(function (f) {
+          var p = f.properties || {};
+          var kindKey = p.type || p.osm_value || "";
+          if (!KIND[kindKey]) return;
+          var iso = isoOfPlace(p);
+          if (!iso || !f.geometry || !f.geometry.coordinates) return;
+          var key = iso + "|" + kindKey + "|" + norm(p.name || "");
+          if (seen[key]) return;
+          seen[key] = true;
+          placeHits.push({
+            name: p.name || "",
+            kind: KIND[kindKey],
+            state: p.state || "",
+            country: FACTS[iso][0],
+            iso: iso,
+            lng: f.geometry.coordinates[0],
+            lat: f.geometry.coordinates[1],
+            extent: p.extent || null
+          });
+        });
+        placeHits = placeHits.slice(0, 6);
+        paintList();
+        paintMap();
+      })
+      .catch(function () {
+        if (mine !== placeGen) return;
+        placeBusy = false;
+        paintList();
+      });
+  }
+  function paintMap() {
+    var narrowing = !query || idsMatching().length > 0;
+    land.querySelectorAll("path").forEach(function (p) {
+      p.classList.toggle("off", narrowing && !match(p.id) && p.id !== selected);
+      p.classList.toggle("on", p.id === selected);
+    });
+  }
+  function paintList() {
+    var ids = idsMatching();
+    var total = ids.length + placeHits.length;
+    count.textContent = total + (total === 1 ? " lugar" : " lugares");
+    var html = ids.map(function (id) {
+      var f = FACTS[id];
+      var mark = document.getElementById(id) ? "" : " · sem desenho";
+      return '<button class="row' + (id === selected ? " on" : "") + '" type="button" data-id="' + id + '">' + flagTag(id, false) + '<span><b>' + esc(f[0]) + '</b><small>' + esc(f[1] || f[3]) + mark + '</small></span></button>';
+    }).join("");
+    if (placeBusy && query.length >= 2) html += '<p class="none">Buscando estados e cidades…</p>';
+    html += placeHits.map(function (h, i) {
+      var where = h.kind + (h.state && h.kind !== "estado" ? " · " + h.state : "") + " · " + h.country;
+      return '<button class="row" type="button" data-place="' + i + '">' + flagTag(h.iso, false) + '<span><b>' + esc(h.name) + '</b><small>' + esc(where) + '</small></span></button>';
+    }).join("");
+    list.innerHTML = html || '<p class="none">Nada encontrado. Tente o país, o estado ou a cidade.</p>';
+  }
+  function select(id, zoom, point, place) {
+    if (!FACTS[id]) return;
+    var mine = ++gen;
+    selected = id;
+    pendingPlace = place || null;
+    pinLL = place ? [place.lng, place.lat] : null;
+    zoomDivName = "";
+    var g = document.getElementById("divs");
+    g.innerHTML = "";
+    g.dataset.iso = "";
+    var path = document.getElementById(id);
+    var anchor = point ? anchorFromClient(point.x, point.y) : null;
+    if (place) zoomToPlace(place);
+    else if (path && zoom) fitBox(path.getBBox());
+    else if (!path && zoom) setView(0, 0, HOME.w, HOME.h);
+    else placePin();
+    paintMap();
+    paintList();
+    renderPanel();
+    enrich(id, mine);
+    loadDivisions(id, mine);
+    showFloat(id, anchor);
+    var btn = list.querySelector('button[data-id="' + id + '"]');
+    if (btn) list.scrollTop = Math.max(0, btn.offsetTop - (list.clientHeight - btn.offsetHeight) / 2);
+    history.replaceState(null, "", "#" + id);
+  }
+  function clearSelection() {
+    gen++;
+    selected = null;
+    pendingPlace = null;
+    pinLL = null;
+    zoomDivName = "";
+    var g = document.getElementById("divs");
+    g.innerHTML = "";
+    g.dataset.iso = "";
+    placePin();
+    floatAnchor = null;
+    floatCard.hidden = true;
+    floatCard.style.transform = "";
+    history.replaceState(null, "", location.pathname + location.search);
+    paintMap();
+    paintList();
+    renderPanel();
+  }
+
+  land.querySelectorAll("path").forEach(function (p) {
+    var f = FACTS[p.id];
+    if (f) p.setAttribute("data-r", groupsOf(f)[0]);
+  });
+
+  stage.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0 || e.target.closest("button")) return;
+    var divPath = e.target.closest ? e.target.closest("#divs path") : null;
+    stage.setPointerCapture(e.pointerId);
+    var rect = contentRect();
+    ptr = {
+      x: e.clientX, y: e.clientY, vx: view.x, vy: view.y,
+      sx: view.w / rect.width, sy: view.h / rect.height,
+      moved: false,
+      id: !divPath && e.target.id && FACTS[e.target.id] ? e.target.id : "",
+      div: divPath ? divPath.getAttribute("data-div") : ""
+    };
+    tip.hidden = true;
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (ptr) {
+      var dx = e.clientX - ptr.x;
+      var dy = e.clientY - ptr.y;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) ptr.moved = true;
+      if (ptr.moved) setView(ptr.vx - dx * ptr.sx, ptr.vy - dy * ptr.sy, view.w, view.h);
+      return;
+    }
+    var divPath = e.target.closest ? e.target.closest("#divs path") : null;
+    var path = !divPath && e.target.closest ? e.target.closest("path") : null;
+    var label = "";
+    if (divPath && divCache[selected]) {
+      var item = divCache[selected][divPath.getAttribute("data-div")];
+      if (item) label = item.name;
+    } else if (path && path.id && !path.classList.contains("off") && FACTS[path.id]) label = FACTS[path.id][0];
+    if (!label) { tip.hidden = true; return; }
+    tip.textContent = label;
+    tip.hidden = false;
+    var rect = stage.getBoundingClientRect();
+    var x = e.clientX - rect.left + 14;
+    var y = e.clientY - rect.top + 16;
+    if (x > rect.width - 150) x = e.clientX - rect.left - 150;
+    if (y > rect.height - 32) y = e.clientY - rect.top - 28;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  });
+  stage.addEventListener("pointerup", function (e) {
+    if (ptr && !ptr.moved && ptr.div !== "") {
+      var feat = (divCache[selected] || [])[ptr.div];
+      if (feat) {
+        var at = anchorFromClient(ptr.x, ptr.y);
+        var btn = findStateButton(feat.name);
+        if (btn && !btn.classList.contains("on")) toggleState(btn, at);
+        else {
+          pendingPlace = null;
+          fillFloatPlace();
+          markDivision(feat.name, true);
+          showFloat(selected, at || divisionPoint(feat.name), "Estado " + feat.name);
+        }
+        ptr = null;
+        return;
+      }
+    }
+    if (ptr && !ptr.moved && ptr.id) select(ptr.id, true, { x: ptr.x, y: ptr.y });
+    ptr = null;
+  });
+  stage.addEventListener("pointerleave", function () { if (!ptr) tip.hidden = true; });
+  stage.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    var rect = contentRect();
+    var px = (e.clientX - rect.left) / rect.width;
+    var py = (e.clientY - rect.top) / rect.height;
+    var factor = e.deltaY > 0 ? 1.16 : 1 / 1.16;
+    var nw = view.w * factor;
+    var nh = view.h * factor;
+    setView(view.x + view.w * px - nw * px, view.y + view.h * py - nh * py, nw, nh);
+  }, { passive: false });
+
+  document.getElementById("zin").addEventListener("click", function () { zoomAt(0.72); });
+  document.getElementById("zout").addEventListener("click", function () { zoomAt(1.38); });
+  document.getElementById("zhome").addEventListener("click", function () { setView(0, 0, HOME.w, HOME.h); });
+  document.getElementById("random").addEventListener("click", function () {
+    var ids = idsMatching();
+    if (!ids.length) return;
+    select(ids[Math.floor(Math.random() * ids.length)], true);
+  });
+  document.getElementById("chips").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-g]");
+    if (!b) return;
+    filter = b.dataset.g;
+    document.querySelectorAll("#chips button").forEach(function (x) {
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    if (selected && !match(selected)) clearSelection();
+    else { paintMap(); paintList(); }
+    if (filter === "all") setView(0, 0, HOME.w, HOME.h);
+    else fitGroup(filter);
+  });
+  search.addEventListener("input", function () {
+    query = norm(search.value.trim());
+    clearQ.hidden = !search.value;
+    schedulePlaces();
+    paintMap();
+    paintList();
+  });
+  clearQ.addEventListener("click", function () {
+    search.value = "";
+    search.dispatchEvent(new Event("input"));
+    search.focus();
+  });
+  list.addEventListener("click", function (e) {
+    var placeBtn = e.target.closest("button[data-place]");
+    if (placeBtn) {
+      var hit = placeHits[placeBtn.dataset.place];
+      if (!hit) return;
+      ensureVisible(hit.iso);
+      select(hit.iso, false, { x: e.clientX, y: e.clientY }, hit);
+      return;
+    }
+    var b = e.target.closest("button[data-id]");
+    if (b) select(b.dataset.id, true, { x: e.clientX, y: e.clientY });
+  });
+  panel.addEventListener("click", function (e) {
+    var more = e.target.closest("[data-more]");
+    if (more) { showMore(more); return; }
+    var st = e.target.closest(".state");
+    if (st) { toggleState(st); return; }
+    var b = e.target.closest("[data-pick]");
+    if (b) select(b.dataset.pick, true, { x: e.clientX, y: e.clientY });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+    } else if (e.key === "Escape") {
+      if (search.value) {
+        search.value = "";
+        search.dispatchEvent(new Event("input"));
+        return;
+      }
+      if (selected) clearSelection();
+    } else if (e.key === "Enter" && document.activeElement === search) {
+      var placeBtn = list.querySelector("button[data-place]");
+      var countryBtn = list.querySelector("button[data-id]");
+      if (countryBtn) select(countryBtn.dataset.id, true);
+      else if (placeBtn) {
+        var hit = placeHits[placeBtn.dataset.place];
+        if (hit) { ensureVisible(hit.iso); select(hit.iso, false, null, hit); }
+      }
+    }
+  });
+
+  function syncThemeIcon() {
+    var dark = document.documentElement.dataset.theme !== "light";
+    themeBtn.textContent = dark ? "☀" : "☾";
+    themeBtn.setAttribute("aria-label", dark ? "Usar tema claro" : "Usar tema escuro");
+  }
+  themeBtn.addEventListener("click", function () {
+    var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("devlib_atlas_theme", next); } catch (e) {}
+    syncThemeIcon();
+  });
+  document.body.addEventListener("error", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.dataset.code) return;
+    var span = document.createElement("span");
+    span.className = img.className;
+    span.textContent = flag(img.dataset.code);
+    img.replaceWith(span);
+  }, true);
+  syncThemeIcon();
+  window.addEventListener("resize", function () { placePin(); placeFloat(); });
+  setView(0, 0, HOME.w, HOME.h);
+
+  var start = (location.hash || "").replace("#", "").toUpperCase();
+  if (FACTS[start]) select(start, true);
+  else { paintMap(); paintList(); renderPanel(); }
+  setTimeout(function () { loadWorldDivs(); }, 500);
+})();
+  </script>
+</body>
+</html>

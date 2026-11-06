@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caderno de receitas – DevLib</title>
+  <meta name="description" content="Caderno de receitas com porções, nutrientes aproximados e lista de mercado.">
+  <link rel="shortcut icon" type="image/png" href="img/devlib.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("devlib_receitas_theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #16110e;
+      --paper: #241c16;
+      --paper2: #31261e;
+      --ink: #f7f0e7;
+      --muted: #cbb8a6;
+      --line: rgba(247, 240, 231, 0.12);
+      --accent: #e4895c;
+      --on: #2a140c;
+      --soft: rgba(228, 137, 92, 0.16);
+      --warn: #e2b15a;
+      --fat: #e07a72;
+      --spine: #3a2a22;
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4e7d8;
+      --paper: #fffaf4;
+      --paper2: #f6ebdd;
+      --ink: #2c2118;
+      --muted: #7a6556;
+      --line: rgba(44, 33, 24, 0.12);
+      --accent: #c2542a;
+      --on: #fff8f3;
+      --soft: rgba(194, 84, 42, 0.12);
+      --warn: #b5812c;
+      --fat: #c45b52;
+      --spine: #edd9c6;
+      --shadow: 0 16px 36px rgba(92, 52, 28, 0.08);
+    }
+    body {
+      font-family: Outfit, system-ui, sans-serif;
+      background:
+        radial-gradient(880px 420px at 100% -12%, rgba(194, 84, 42, 0.18), transparent 52%),
+        radial-gradient(640px 320px at -8% 0%, rgba(226, 177, 90, 0.16), transparent 48%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      padding: 76px 18px 36px;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .sr {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .back, .theme {
+      position: fixed; top: 14px; z-index: 20;
+      background: var(--paper); border: 1px solid var(--line); text-decoration: none;
+    }
+    .back { left: 14px; padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; }
+    .theme { right: 14px; width: 40px; height: 40px; border-radius: 999px; }
+    .back:hover, .theme:hover, .ghost:hover, .chip:hover, .recipe:hover { border-color: var(--accent); }
+    .app { max-width: 1180px; margin: 0 auto; }
+    .kicker { color: var(--accent); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    h1 { font-family: Fraunces, Georgia, serif; font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 680; letter-spacing: -0.035em; line-height: 0.95; margin: 4px 0 8px; }
+    h2 { font-family: Fraunces, Georgia, serif; font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1.05; }
+    .lead, .muted, .foot { color: var(--muted); line-height: 1.5; }
+    .lead { max-width: 58ch; }
+    .views { display: flex; gap: 8px; margin: 18px 0 14px; }
+    .views button, .primary, .ghost, .chip {
+      border-radius: 999px; border: 1px solid var(--line); background: var(--paper); padding: 8px 14px; font-weight: 650;
+    }
+    .views button[aria-pressed="true"], .primary { background: var(--accent); color: var(--on); border-color: transparent; }
+    .layout { display: grid; grid-template-columns: 332px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .panel {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: var(--shadow); padding: 14px;
+    }
+    .page {
+      background:
+        linear-gradient(90deg, var(--spine) 0 12px, transparent 12px),
+        var(--paper);
+      padding: 22px 22px 22px 28px;
+    }
+    aside.panel { position: sticky; top: 68px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+    .chip { padding: 6px 10px; font-size: 0.86rem; }
+    .chip[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); }
+    .search { width: 100%; background: var(--paper2); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; }
+    .count { margin-top: 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .book { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: calc(100dvh - 320px); overflow: auto; padding-right: 2px; }
+    .row { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+    .recipe {
+      text-align: left; width: 100%; background: transparent; border: 1px solid transparent; border-radius: 14px; padding: 9px 10px;
+    }
+    .recipe[aria-current="true"] { background: var(--soft); border-color: var(--accent); }
+    .rline { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .recipe b { font-size: 0.98rem; }
+    .recipe em { font-style: normal; color: var(--accent); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .recipe small, .include { color: var(--muted); font-size: 0.78rem; }
+    .stage-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .pill { background: var(--paper2); border-radius: 999px; padding: 5px 10px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .portion {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: var(--paper2); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .plab { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .serves { display: flex; align-items: center; gap: 8px; }
+    .serves input { width: 4.2rem; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-weight: 700; }
+    .iconbtn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-size: 1.15rem; }
+    .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 22px; margin-top: 16px; }
+    h3 { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    .ings, .steps { list-style: none; display: flex; flex-direction: column; }
+    .ings li {
+      display: grid; grid-template-columns: minmax(7.5rem, 38%) 1fr; gap: 10px;
+      padding: 8px 0; border-bottom: 1px dashed var(--line); line-height: 1.3;
+    }
+    .qty { font-weight: 700; color: var(--accent); }
+    .step { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: start; padding: 8px 0; line-height: 1.4; }
+    .step input { margin-top: 4px; accent-color: var(--accent); width: 1rem; height: 1rem; }
+    .n {
+      width: 1.55rem; height: 1.55rem; border-radius: 999px; background: var(--soft); color: var(--accent);
+      display: grid; place-items: center; font-size: 0.75rem; font-weight: 700;
+    }
+    .step.done .txt { text-decoration: line-through; color: var(--muted); }
+    .nutri { margin-top: 18px; padding-top: 8px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .stat { background: var(--paper2); border-radius: 16px; padding: 10px 12px; }
+    .stat span, .stat small { display: block; color: var(--muted); }
+    .stat span { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .stat b { font-family: Fraunces, Georgia, serif; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    .stat small { margin-top: 2px; font-size: 0.78rem; font-weight: 600; }
+    .bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; margin-top: 10px; background: var(--paper2); }
+    .bar i { display: block; height: 100%; }
+    .bar .p { background: var(--accent); }
+    .bar .c { background: var(--warn); }
+    .bar .f { background: var(--fat); }
+    .legend { display: flex; gap: 12px; margin-top: 6px; color: var(--muted); font-size: 0.8rem; }
+    .live { min-height: 1.3em; margin-top: 8px; }
+    .shop-group { margin-top: 16px; }
+    .shop-group h3 { border-bottom: 2px solid var(--soft); padding-bottom: 4px; }
+    .shop-item { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .shop-item.done span { text-decoration: line-through; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .form label { display: block; margin-bottom: 10px; }
+    .form input, .form select, .form textarea {
+      width: 100%; margin-top: 4px; background: var(--paper2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+    }
+    .ing-edit { display: grid; grid-template-columns: 72px 140px 1fr auto; gap: 6px; margin-bottom: 6px; }
+    .checks { display: flex; gap: 12px; flex-wrap: wrap; }
+    .foot { margin-top: 14px; font-size: 0.82rem; }
+    .empty { color: var(--muted); padding: 12px 0; }
+    dialog { border: 0; padding: 0; background: transparent; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+    .dialog { width: min(640px, 92vw); background: var(--paper); color: var(--ink); border-radius: 18px; padding: 16px; border: 1px solid var(--line); }
+    @media (max-width: 860px) {
+      .layout, .split, .ings li { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      aside.panel { position: static; }
+      .book { max-height: none; }
+      .page { padding: 16px; background: var(--paper); }
+      .ing-edit { grid-template-columns: 1fr 1fr; }
+      .filters { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← Biblioteca</a>
+  <button type="button" class="theme" id="themeBtn" aria-label="Usar tema claro">☀</button>
+  <div class="app">
+    <header>
+      <p class="kicker">Cozinha</p>
+      <h1>Caderno de receitas</h1>
+      <p class="lead">Mude as porções e os ingredientes acompanham. A ficha nutricional é aproximada, e a compra pode ir para a lista de mercado.</p>
+    </header>
+    <div class="views" role="group" aria-label="Modo">
+      <button type="button" id="viewBook" aria-pressed="true">Caderno</button>
+      <button type="button" id="viewShop" aria-pressed="false">Para o mercado</button>
+    </div>
+    <div class="layout">
+      <aside class="panel" aria-label="Receitas">
+        <label class="sr" for="q">Buscar receita ou ingrediente</label>
+        <input class="search" id="q" type="search" placeholder="Buscar receita ou ingrediente" autocomplete="off">
+        <div class="filters" id="filters" role="group" aria-label="Filtros"></div>
+        <p class="count" id="count"></p>
+        <div class="book" id="book"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="addBtn">Nova receita</button>
+          <button type="button" class="ghost" id="restoreBtn">Trazer as de casa</button>
+        </div>
+      </aside>
+      <section class="panel page" id="stage"></section>
+    </div>
+    <p class="foot">Os números de nutrição usam uma tabela por 100 g e são aproximados. <a href="nutrientes.html">A meta do dia fica na calculadora de nutrientes.</a> O que você alterar neste caderno fica salvo neste navegador.</p>
+  <p class="sr" id="notice" aria-live="polite"></p>
+  </div>
+  <dialog id="editor">
+    <form class="dialog form" id="editForm" method="dialog">
+      <h2 id="editTitle">Nova receita</h2>
+      <label>Nome<input id="fName" required maxlength="80"></label>
+      <div class="checks" id="fTags"></div>
+      <label>Tempo em minutos<input id="fMin" type="number" min="1" max="600" value="20" required></label>
+      <label>Rendimento, em porções<input id="fServ" type="number" min="1" max="40" value="4" required></label>
+      <h3>Ingredientes</h3>
+      <div id="fIngs"></div>
+      <button type="button" class="ghost" id="fAddIng">Mais um ingrediente</button>
+      <label>Modo de preparo, um passo por linha<textarea id="fSteps" rows="5" required></textarea></label>
+      <div class="actions">
+        <p class="muted" id="formNote"></p>
+      <button type="submit" class="primary">Guardar</button>
+        <button type="button" class="ghost" id="fCancel">Cancelar</button>
+        <button type="button" class="ghost" id="fDelete" hidden>Apagar</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+  (function () {
+    var FOODS = {
+      arroz: { nome: "arroz", secao: "mercearia", kcal: 358, p: 7.2, c: 79, g: 0.6, xicara: 185, sopa: 12 },
+      feijao: { nome: "feijão", secao: "mercearia", kcal: 336, p: 21, c: 63, g: 1.2, xicara: 180 },
+      agua: { nome: "água", secao: "outros", kcal: 0, p: 0, c: 0, g: 0, xicara: 240, ml: 1 },
+      oleo: { nome: "óleo", secao: "mercearia", kcal: 884, p: 0, c: 0, g: 100, sopa: 13, cha: 4, xicara: 200 },
+      azeite: { nome: "azeite", secao: "mercearia", kcal: 884, p: 0, c: 0, g: 100, sopa: 13 },
+      sal: { nome: "sal", secao: "mercearia", kcal: 0, p: 0, c: 0, g: 0 },
+      alho: { nome: "alho", secao: "hortifruti", kcal: 149, p: 6.4, c: 33, g: 0.5, unidade: 3 },
+      cebola: { nome: "cebola", secao: "hortifruti", kcal: 40, p: 1.1, c: 9.3, g: 0.1, unidade: 110 },
+      tomate: { nome: "tomate", secao: "hortifruti", kcal: 18, p: 0.9, c: 3.9, g: 0.2, unidade: 120 },
+      ovo: { nome: "ovo", secao: "frios", kcal: 143, p: 13, c: 0.6, g: 9.5, unidade: 50 },
+      farinha: { nome: "farinha de trigo", secao: "mercearia", kcal: 364, p: 10, c: 76, g: 1, xicara: 120, sopa: 8 },
+      acucar: { nome: "açúcar", secao: "mercearia", kcal: 387, p: 0, c: 100, g: 0, xicara: 180, sopa: 12, cha: 4 },
+      cenoura: { nome: "cenoura", secao: "hortifruti", kcal: 41, p: 0.9, c: 10, g: 0.2, unidade: 80 },
+      leite: { nome: "leite", secao: "frios", kcal: 61, p: 3.2, c: 4.7, g: 3.3, xicara: 240, ml: 1, sopa: 15 },
+      manteiga: { nome: "manteiga", secao: "frios", kcal: 717, p: 0.9, c: 0.1, g: 81, sopa: 14 },
+      macarrao: { nome: "macarrão", secao: "mercearia", kcal: 371, p: 13, c: 75, g: 1.5 },
+      frango: { nome: "peito de frango", secao: "frios", kcal: 165, p: 31, c: 0, g: 3.6 },
+      alface: { nome: "alface", secao: "hortifruti", kcal: 14, p: 1.4, c: 2.2, g: 0.2, unidade: 200 },
+      chocolate: { nome: "chocolate em pó", secao: "mercearia", kcal: 380, p: 8, c: 50, g: 13, sopa: 6 },
+      condensado: { nome: "leite condensado", secao: "mercearia", kcal: 321, p: 7.5, c: 55, g: 8 },
+      banana: { nome: "banana", secao: "hortifruti", kcal: 89, p: 1.1, c: 23, g: 0.3, unidade: 100 },
+      aveia: { nome: "aveia", secao: "mercearia", kcal: 389, p: 17, c: 66, g: 7, sopa: 10 },
+      batata: { nome: "batata", secao: "hortifruti", kcal: 77, p: 2, c: 17, g: 0.1, unidade: 150 },
+      limao: { nome: "limão", secao: "hortifruti", kcal: 29, p: 1.1, c: 9, g: 0.3, unidade: 60 },
+      fermento: { nome: "fermento", secao: "mercearia", kcal: 53, p: 0, c: 28, g: 0, sopa: 12 },
+      queijo: { nome: "queijo", secao: "frios", kcal: 350, p: 25, c: 2, g: 27, unidade: 30 },
+      pao: { nome: "pão", secao: "padaria", kcal: 270, p: 9, c: 52, g: 3.5, unidade: 50 },
+      feijaopreto: { nome: "feijão preto", secao: "mercearia", kcal: 324, p: 21, c: 59, g: 1.2, xicara: 180 },
+      carne: { nome: "carne bovina", secao: "frios", kcal: 163, p: 21, c: 0, g: 8 },
+      moida: { nome: "carne moída", secao: "frios", kcal: 176, p: 20, c: 0, g: 11 },
+      calabresa: { nome: "calabresa", secao: "frios", kcal: 310, p: 16, c: 2, g: 26, unidade: 40 },
+      bacon: { nome: "bacon", secao: "frios", kcal: 450, p: 15, c: 1, g: 42, unidade: 20 },
+      carneseca: { nome: "carne seca", secao: "frios", kcal: 313, p: 27, c: 0, g: 22 },
+      presunto: { nome: "presunto", secao: "frios", kcal: 145, p: 18, c: 1.5, g: 8, unidade: 20 },
+      peixe: { nome: "filé de peixe", secao: "frios", kcal: 100, p: 20, c: 0, g: 2 },
+      camarao: { nome: "camarão", secao: "frios", kcal: 90, p: 19, c: 0, g: 1 },
+      atum: { nome: "atum", secao: "mercearia", kcal: 120, p: 26, c: 0, g: 1 },
+      creme: { nome: "creme de leite", secao: "frios", kcal: 221, p: 2.2, c: 3.9, g: 22 },
+      leitedecoco: { nome: "leite de coco", secao: "mercearia", kcal: 166, p: 1, c: 2.2, g: 18, ml: 1, xicara: 240 },
+      dende: { nome: "azeite de dendê", secao: "mercearia", kcal: 884, p: 0, c: 0, g: 100, sopa: 13 },
+      polvilho: { nome: "polvilho", secao: "mercearia", kcal: 351, p: 0.4, c: 87, g: 0.2, xicara: 120 },
+      fuba: { nome: "fubá", secao: "mercearia", kcal: 360, p: 7, c: 78, g: 1.5, xicara: 120 },
+      farofa: { nome: "farinha de mandioca", secao: "mercearia", kcal: 365, p: 1.6, c: 88, g: 0.5, xicara: 120, sopa: 8 },
+      mandioca: { nome: "mandioca", secao: "hortifruti", kcal: 125, p: 0.6, c: 30, g: 0.3, unidade: 200 },
+      batatadoce: { nome: "batata-doce", secao: "hortifruti", kcal: 118, p: 1.3, c: 28, g: 0.1, unidade: 150 },
+      abobora: { nome: "abóbora", secao: "hortifruti", kcal: 26, p: 1, c: 6, g: 0.1, unidade: 200 },
+      abobrinha: { nome: "abobrinha", secao: "hortifruti", kcal: 19, p: 1.1, c: 4, g: 0.1, unidade: 180 },
+      berinjela: { nome: "berinjela", secao: "hortifruti", kcal: 25, p: 1, c: 6, g: 0.2, unidade: 250 },
+      pimentao: { nome: "pimentão", secao: "hortifruti", kcal: 27, p: 1, c: 6, g: 0.2, unidade: 120 },
+      couve: { nome: "couve", secao: "hortifruti", kcal: 27, p: 2.9, c: 4.3, g: 0.5, xicara: 40 },
+      brocolis: { nome: "brócolis", secao: "hortifruti", kcal: 25, p: 3, c: 4, g: 0.3, xicara: 90 },
+      repolho: { nome: "repolho", secao: "hortifruti", kcal: 25, p: 1.3, c: 6, g: 0.1, xicara: 70 },
+      pepino: { nome: "pepino", secao: "hortifruti", kcal: 12, p: 0.6, c: 2, g: 0.1, unidade: 150 },
+      milho: { nome: "milho", secao: "mercearia", kcal: 96, p: 3.2, c: 19, g: 1.2, xicara: 150 },
+      ervilha: { nome: "ervilha", secao: "mercearia", kcal: 81, p: 5, c: 14, g: 0.4, xicara: 150 },
+      grao: { nome: "grão-de-bico cozido", secao: "mercearia", kcal: 164, p: 8.9, c: 27, g: 2.6, xicara: 160 },
+      lentilha: { nome: "lentilha cozida", secao: "mercearia", kcal: 116, p: 9, c: 20, g: 0.4, xicara: 180 },
+      coco: { nome: "coco ralado", secao: "mercearia", kcal: 380, p: 4, c: 15, g: 35, xicara: 80, sopa: 6 },
+      amendoim: { nome: "amendoim", secao: "mercearia", kcal: 544, p: 25, c: 20, g: 44, xicara: 140 },
+      passas: { nome: "uva-passa", secao: "mercearia", kcal: 299, p: 2.5, c: 79, g: 0.5, xicara: 80 },
+      canela: { nome: "canela", secao: "mercearia", kcal: 247, p: 4, c: 81, g: 1, cha: 2 },
+      mel: { nome: "mel", secao: "mercearia", kcal: 309, p: 0.3, c: 82, g: 0, sopa: 21 },
+      iogurte: { nome: "iogurte", secao: "frios", kcal: 61, p: 3.5, c: 4.7, g: 3.3, ml: 1, xicara: 240 },
+      laranja: { nome: "laranja", secao: "hortifruti", kcal: 46, p: 0.9, c: 12, g: 0.1, unidade: 180 },
+      maca: { nome: "maçã", secao: "hortifruti", kcal: 56, p: 0.3, c: 15, g: 0.2, unidade: 150 },
+      morango: { nome: "morango", secao: "hortifruti", kcal: 30, p: 0.9, c: 7, g: 0.3, xicara: 150 },
+      abacate: { nome: "abacate", secao: "hortifruti", kcal: 96, p: 1.2, c: 6, g: 8, unidade: 200 },
+      ketchup: { nome: "ketchup", secao: "mercearia", kcal: 100, p: 1.2, c: 25, g: 0.2, sopa: 15 },
+      mostarda: { nome: "mostarda", secao: "mercearia", kcal: 66, p: 4, c: 6, g: 3, sopa: 15 },
+      extrato: { nome: "extrato de tomate", secao: "mercearia", kcal: 82, p: 4, c: 16, g: 0.5, sopa: 20 },
+      cogumelo: { nome: "cogumelo", secao: "hortifruti", kcal: 22, p: 3.1, c: 3.3, g: 0.3 },
+      parmesao: { nome: "queijo parmesão", secao: "frios", kcal: 392, p: 36, c: 3, g: 26, sopa: 8 },
+      requeijao: { nome: "requeijão", secao: "frios", kcal: 257, p: 9, c: 3, g: 23, sopa: 20 },
+      maionese: { nome: "maionese", secao: "mercearia", kcal: 680, p: 1, c: 2, g: 75, sopa: 15 },
+      vinagre: { nome: "vinagre", secao: "mercearia", kcal: 18, p: 0, c: 0.6, g: 0, sopa: 15 },
+      shoyu: { nome: "shoyu", secao: "mercearia", kcal: 53, p: 5, c: 6, g: 0, sopa: 15 },
+      vinho: { nome: "vinho", secao: "outros", kcal: 83, p: 0.1, c: 2.6, g: 0, xicara: 240, ml: 1 },
+      gengibre: { nome: "gengibre", secao: "hortifruti", kcal: 80, p: 1.8, c: 18, g: 0.8, unidade: 15 },
+      coentro: { nome: "coentro", secao: "hortifruti", kcal: 23, p: 2.1, c: 3.7, g: 0.5, xicara: 16 },
+      tapioca: { nome: "goma de tapioca", secao: "mercearia", kcal: 350, p: 0.2, c: 87, g: 0, sopa: 12 },
+      flocao: { nome: "flocão de milho", secao: "mercearia", kcal: 360, p: 7, c: 78, g: 1.5, xicara: 120 },
+      achocolatado: { nome: "achocolatado", secao: "mercearia", kcal: 390, p: 4, c: 85, g: 3, sopa: 10 },
+      barrinha: { nome: "chocolate", secao: "mercearia", kcal: 540, p: 6, c: 58, g: 32 },
+      docedeleite: { nome: "doce de leite", secao: "mercearia", kcal: 306, p: 5.5, c: 59, g: 6, sopa: 20 },
+      goiabada: { nome: "goiabada", secao: "mercearia", kcal: 280, p: 0.4, c: 75, g: 0.1, unidade: 40 },
+      biscoito: { nome: "biscoito", secao: "mercearia", kcal: 430, p: 8, c: 75, g: 12, unidade: 6 },
+      azeitona: { nome: "azeitona", secao: "mercearia", kcal: 145, p: 1, c: 4, g: 15, unidade: 4 },
+      trigo: { nome: "trigo para quibe", secao: "mercearia", kcal: 340, p: 12, c: 72, g: 2, xicara: 160 },
+      pipoca: { nome: "milho de pipoca", secao: "mercearia", kcal: 375, p: 12, c: 70, g: 4, xicara: 80 },
+      cafe: { nome: "café", secao: "mercearia", kcal: 2, p: 0.1, c: 0, g: 0, ml: 1, xicara: 50 },
+      colorau: { nome: "colorau", secao: "mercearia", kcal: 280, p: 10, c: 50, g: 8, cha: 2 },
+      coalho: { nome: "queijo coalho", secao: "frios", kcal: 336, p: 24, c: 2, g: 26, unidade: 40 }
+    };
+    var UNITS = ["g", "ml", "kg", "xicara", "sopa", "cha", "unidade", "pitada", "gosto"];
+    var UNIT_NAME = {
+      g: ["g", "g"], ml: ["ml", "ml"], kg: ["kg", "kg"],
+      xicara: ["xícara", "xícaras"], sopa: ["colher de sopa", "colheres de sopa"],
+      cha: ["colher de chá", "colheres de chá"], unidade: ["unidade", "unidades"],
+      pitada: ["pitada", "pitadas"], gosto: ["a gosto", "a gosto"]
+    };
+    var SECAO = { hortifruti: "Hortifruti", mercearia: "Mercearia", frios: "Frios e laticínios", padaria: "Padaria", outros: "Outros" };
+    var FILTERS = [
+      { id: "todos", label: "Todas" },
+      { id: "salgado", label: "Salgado" },
+      { id: "doce", label: "Doce" },
+      { id: "rapido", label: "Rápido" }
+    ];
+    var TAGS = [
+      { id: "salgado", label: "Salgado" },
+      { id: "doce", label: "Doce" },
+      { id: "rapido", label: "Rápido" }
+    ];
+
+    function ing(food, amount, unit) { return { food: food, amount: amount, unit: unit }; }
+    function SEEDS() {
+      return [
+        { id: "arroz", title: "Arroz branco", tags: ["salgado"], minutes: 20, servings: 4, steps: ["Lave o arroz até a água sair quase limpa.", "Aqueça o óleo e doure o alho sem queimar.", "Junte o arroz, a água e o sal. Quando ferver, baixe o fogo e tampe.", "Cozinhe cerca de 15 minutos, até a água secar. Desligue e espere 5 minutos."], ingredients: [ing("arroz", 2, "xicara"), ing("agua", 4, "xicara"), ing("oleo", 1, "sopa"), ing("alho", 1, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "feijao", title: "Feijão", tags: ["salgado"], minutes: 45, servings: 6, steps: ["Deixe o feijão de molho, se quiser, e cozinhe na pressão com água até ficar macio.", "Em outra panela, refogue alho e cebola no óleo.", "Junte o feijão com um pouco do caldo e tempere com sal.", "Deixe apurar alguns minutos e acerte o caldo."], ingredients: [ing("feijao", 2, "xicara"), ing("agua", 8, "xicara"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "molho", title: "Molho de tomate", tags: ["salgado", "rapido"], minutes: 25, servings: 4, steps: ["Pique cebola, alho e tomate.", "Refogue cebola e alho no azeite.", "Junte o tomate, uma pitada de açúcar e o sal.", "Cozinhe até o molho encorpar. Amasse os pedaços com a colher."], ingredients: [ing("tomate", 4, "unidade"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("azeite", 2, "sopa"), ing("acucar", 1, "cha"), ing("sal", 1, "pitada")] },
+        { id: "omelete", title: "Omelete", tags: ["salgado", "rapido"], minutes: 10, servings: 1, steps: ["Bata os ovos com o leite e o sal.", "Aqueça uma frigideira com o óleo.", "Despeje os ovos e cozinhe em fogo baixo.", "Dobre ao meio quando o centro ainda estiver macio."], ingredients: [ing("ovo", 2, "unidade"), ing("leite", 1, "sopa"), ing("oleo", 1, "cha"), ing("sal", 1, "pitada")] },
+        { id: "bolo", title: "Bolo de cenoura", tags: ["doce"], minutes: 50, servings: 10, steps: ["Bata no liquidificador a cenoura, os ovos e o óleo.", "Misture açúcar, farinha e fermento numa tigela e incorpore a massa.", "Asse em forno médio, cerca de 40 minutos, até um palito sair limpo.", "O tempo de forno não muda se você só repartir as fatias."], ingredients: [ing("cenoura", 3, "unidade"), ing("ovo", 3, "unidade"), ing("oleo", 0.5, "xicara"), ing("acucar", 2, "xicara"), ing("farinha", 2, "xicara"), ing("fermento", 1, "sopa")] },
+        { id: "frango", title: "Frango grelhado", tags: ["salgado", "rapido"], minutes: 20, servings: 2, steps: ["Tempere o frango com sal, azeite e limão.", "Deixe alguns minutos enquanto a frigideira aquece.", "Grelhe dos dois lados até dourar e cozinhar por dentro.", "Descanse um minuto antes de cortar."], ingredients: [ing("frango", 300, "g"), ing("azeite", 1, "sopa"), ing("limao", 1, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "salada", title: "Salada simples", tags: ["salgado", "rapido"], minutes: 10, servings: 2, steps: ["Lave a alface e rasgue as folhas.", "Corte o tomate e fatie a cebola.", "Misture com azeite e sal na hora de servir."], ingredients: [ing("alface", 1, "unidade"), ing("tomate", 1, "unidade"), ing("cebola", 0.5, "unidade"), ing("azeite", 1, "sopa"), ing("sal", 1, "gosto")] },
+        { id: "macarrao", title: "Macarrão ao alho e óleo", tags: ["salgado", "rapido"], minutes: 15, servings: 2, steps: ["Cozinhe o macarrão em água e sal até ficar al dente.", "Enquanto isso, aqueça o azeite com o alho fatiado, sem deixar escurecer.", "Escorra o macarrão e misture no azeite.", "Acerte o sal."], ingredients: [ing("macarrao", 200, "g"), ing("azeite", 3, "sopa"), ing("alho", 3, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "brigadeiro", title: "Brigadeiro", tags: ["doce"], minutes: 20, servings: 20, steps: ["Leve o leite condensado, a manteiga e o chocolate ao fogo baixo.", "Mexa sem parar até desgrudar do fundo.", "Deixe esfriar e enrole em bolinhas.", "O rendimento é de docinhos, não de pratos."], ingredients: [ing("condensado", 395, "g"), ing("manteiga", 1, "sopa"), ing("chocolate", 4, "sopa")] },
+        { id: "vitamina", title: "Vitamina de banana", tags: ["doce", "rapido"], minutes: 5, servings: 2, steps: ["Descasque as bananas.", "Bata com o leite, a aveia e o açúcar.", "Sirva na hora."], ingredients: [ing("banana", 2, "unidade"), ing("leite", 400, "ml"), ing("aveia", 2, "sopa"), ing("acucar", 1, "sopa")] },
+        { id: "sopa", title: "Sopa de legumes", tags: ["salgado"], minutes: 35, servings: 4, steps: ["Refogue cebola no óleo.", "Junte batata, cenoura e tomate em pedaços e cubra com água.", "Cozinhe até os legumes ficarem macios.", "Tempere com sal. Amasse uma parte se quiser o caldo mais cheio."], ingredients: [ing("batata", 2, "unidade"), ing("cenoura", 2, "unidade"), ing("cebola", 1, "unidade"), ing("tomate", 1, "unidade"), ing("oleo", 1, "sopa"), ing("agua", 6, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "misto", title: "Misto quente", tags: ["salgado", "rapido"], minutes: 8, servings: 1, steps: ["Monte o pão com o queijo.", "Leve à chapa até o queijo derreter e o pão dourar."], ingredients: [ing("pao", 2, "unidade"), ing("queijo", 2, "unidade")] },
+        { id: "feijoada", title: "Feijoada de casa", tags: ["salgado"], minutes: 90, servings: 8, steps: ["Deixe o feijão preto de molho e cozinhe em bastante água até amolecer.", "Doure calabresa e bacon, refogue cebola e alho e junte ao feijão.", "Cozinhe em fogo baixo até o caldo encorpar. Acerte o sal no fim."], ingredients: [ing("feijaopreto", 4, "xicara"), ing("calabresa", 6, "unidade"), ing("bacon", 4, "unidade"), ing("cebola", 2, "unidade"), ing("alho", 4, "unidade"), ing("oleo", 2, "sopa"), ing("agua", 12, "xicara"), ing("sal", 1, "gosto")] },
+        { id: "moqueca", title: "Moqueca de peixe", tags: ["salgado"], minutes: 40, servings: 4, steps: ["Tempere o peixe com limão e sal.", "Monte camadas de cebola, pimentão, tomate e peixe.", "Regue com leite de coco e dendê e cozinhe tampado até o peixe ficar macio."], ingredients: [ing("peixe", 600, "g"), ing("cebola", 1, "unidade"), ing("pimentao", 1, "unidade"), ing("tomate", 2, "unidade"), ing("leitedecoco", 200, "ml"), ing("dende", 1, "sopa"), ing("coentro", 0.5, "xicara"), ing("limao", 1, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "strogonoff", title: "Estrogonofe de frango", tags: ["salgado"], minutes: 30, servings: 4, steps: ["Doure o frango em cubos, em levas, para não soltar água.", "Refogue cebola e alho, volte o frango e junte ketchup e mostarda.", "Baixe o fogo e misture o creme de leite. Acerte o sal."], ingredients: [ing("frango", 600, "g"), ing("oleo", 2, "sopa"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("ketchup", 3, "sopa"), ing("mostarda", 1, "sopa"), ing("creme", 200, "g"), ing("sal", 1, "pitada")] },
+        { id: "escondidinho", title: "Escondidinho de carne", tags: ["salgado"], minutes: 50, servings: 6, steps: ["Cozinhe a mandioca e amasse com manteiga, leite e sal.", "Refogue cebola, alho e a carne moída até secar.", "Cubra a carne com o purê, polvilhe queijo e leve ao forno para gratinar."], ingredients: [ing("mandioca", 4, "unidade"), ing("moida", 400, "g"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("oleo", 2, "sopa"), ing("leite", 1, "xicara"), ing("manteiga", 2, "sopa"), ing("queijo", 2, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "baiao", title: "Baião de dois", tags: ["salgado"], minutes: 40, servings: 4, steps: ["Cozinhe o feijão até ficar macio e reserve um pouco do caldo.", "Refogue cebola, alho e calabresa, junte o arroz e o caldo.", "Quando secar, misture o feijão e o queijo coalho."], ingredients: [ing("arroz", 2, "xicara"), ing("feijao", 1, "xicara"), ing("calabresa", 3, "unidade"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("coalho", 2, "unidade"), ing("oleo", 2, "sopa"), ing("agua", 4, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "galinhada", title: "Galinhada", tags: ["salgado"], minutes: 50, servings: 6, steps: ["Doure o frango e reserve.", "Refogue cebola, alho, pimentão e tomate com o colorau.", "Volte o frango, junte o arroz e a água e cozinhe tampado."], ingredients: [ing("frango", 700, "g"), ing("arroz", 3, "xicara"), ing("cebola", 1, "unidade"), ing("alho", 3, "unidade"), ing("pimentao", 1, "unidade"), ing("tomate", 2, "unidade"), ing("colorau", 1, "cha"), ing("oleo", 2, "sopa"), ing("agua", 6, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "canja", title: "Canja", tags: ["salgado"], minutes: 40, servings: 6, steps: ["Cozinhe o frango na água com cebola até soltar do osso, se houver.", "Junte o arroz e a cenoura em rodelas.", "Cozinhe até o arroz abrir. Desfie um pouco do frango no caldo e acerte o sal."], ingredients: [ing("frango", 400, "g"), ing("arroz", 1, "xicara"), ing("cenoura", 1, "unidade"), ing("cebola", 1, "unidade"), ing("agua", 10, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "panela", title: "Carne de panela", tags: ["salgado"], minutes: 70, servings: 4, steps: ["Sele a carne em cubos no óleo, sem encher a panela.", "Refogue cebola e alho, junte tomate e um pouco de água.", "Tampe e cozinhe em fogo baixo até a carne ficar macia. Acerte o sal."], ingredients: [ing("carne", 600, "g"), ing("cebola", 1, "unidade"), ing("alho", 3, "unidade"), ing("tomate", 2, "unidade"), ing("oleo", 1, "sopa"), ing("agua", 1, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "picadinho", title: "Picadinho", tags: ["salgado"], minutes: 35, servings: 4, steps: ["Refogue cebola, alho e a carne moída até dourar.", "Junte extrato, batata e cenoura em cubos e cubra com água.", "Cozinhe até os legumes ficarem macios e o caldo reduzir."], ingredients: [ing("moida", 400, "g"), ing("batata", 2, "unidade"), ing("cenoura", 1, "unidade"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("extrato", 2, "sopa"), ing("oleo", 1, "sopa"), ing("agua", 2, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "acebolado", title: "Bife acebolado", tags: ["salgado", "rapido"], minutes: 20, servings: 2, steps: ["Tempere a carne com sal e doure dos dois lados.", "Na mesma frigideira, refogue a cebola em fatias até dourar.", "Volte a carne só para misturar com a cebola."], ingredients: [ing("carne", 300, "g"), ing("cebola", 2, "unidade"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "parmegiana", title: "Frango à parmegiana", tags: ["salgado"], minutes: 40, servings: 4, steps: ["Passe o frango no ovo e na farinha e doure no óleo.", "Cozinhe tomate, extrato, cebola e alho até virar molho.", "Cubra o frango com o molho e o queijo e leve ao forno até derreter."], ingredients: [ing("frango", 500, "g"), ing("ovo", 1, "unidade"), ing("farinha", 1, "xicara"), ing("tomate", 3, "unidade"), ing("extrato", 2, "sopa"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("queijo", 4, "unidade"), ing("oleo", 3, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "lasanha", title: "Lasanha", tags: ["salgado"], minutes: 60, servings: 6, steps: ["Refogue a carne com cebola, alho, tomate e extrato.", "Monte camadas de molho, macarrão, presunto e queijo.", "Asse até o queijo dourar e o macarrão amolecer. O tempo de forno não muda com a porção."], ingredients: [ing("macarrao", 300, "g"), ing("moida", 400, "g"), ing("tomate", 4, "unidade"), ing("extrato", 3, "sopa"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("presunto", 4, "unidade"), ing("queijo", 5, "unidade"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "bolonhesa", title: "Macarrão à bolonhesa", tags: ["salgado"], minutes: 35, servings: 4, steps: ["Cozinhe o macarrão em água e sal.", "Refogue cebola, alho e carne, junte tomate e extrato e deixe apurar.", "Misture o macarrão escorrido no molho."], ingredients: [ing("macarrao", 300, "g"), ing("moida", 300, "g"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("tomate", 2, "unidade"), ing("extrato", 2, "sopa"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "nhoque", title: "Nhoque de batata", tags: ["salgado"], minutes: 45, servings: 4, steps: ["Cozinhe as batatas e amasse ainda quentes.", "Misture ovo, farinha e sal até a massa soltar da mão.", "Corte nhoques e cozinhe em água fervente até subirem. Sirva com molho de tomate."], ingredients: [ing("batata", 4, "unidade"), ing("ovo", 1, "unidade"), ing("farinha", 1, "xicara"), ing("tomate", 3, "unidade"), ing("alho", 1, "unidade"), ing("azeite", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "risoto", title: "Risoto", tags: ["salgado"], minutes: 35, servings: 4, steps: ["Refogue a cebola na manteiga, junte o arroz e o vinho até secar.", "Acrescente água quente aos poucos, mexendo, até o arroz ficar cremoso.", "Finalize com parmesão. O caldo entra aos poucos, então não dobre a pressa junto com a porção."], ingredients: [ing("arroz", 1.5, "xicara"), ing("cebola", 1, "unidade"), ing("manteiga", 2, "sopa"), ing("vinho", 0.5, "xicara"), ing("agua", 4, "xicara"), ing("parmesao", 3, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "panqueca", title: "Panqueca de carne", tags: ["salgado"], minutes: 40, servings: 4, steps: ["Bata farinha, ovo, leite e sal e frite discos finos.", "Refogue a carne com cebola e extrato.", "Recheie, enrole e cubra com molho de tomate e queijo."], ingredients: [ing("farinha", 1, "xicara"), ing("ovo", 1, "unidade"), ing("leite", 1, "xicara"), ing("moida", 300, "g"), ing("cebola", 1, "unidade"), ing("extrato", 2, "sopa"), ing("tomate", 2, "unidade"), ing("queijo", 3, "unidade"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "tortafrango", title: "Torta de frango", tags: ["salgado"], minutes: 50, servings: 6, steps: ["Desfie o frango cozido e misture com milho, cebola e creme de leite.", "Bata uma massa com farinha, ovos, leite e óleo.", "Ponha metade da massa, o recheio e o resto da massa. Asse até dourar."], ingredients: [ing("frango", 400, "g"), ing("milho", 1, "xicara"), ing("creme", 200, "g"), ing("cebola", 1, "unidade"), ing("farinha", 2, "xicara"), ing("ovo", 2, "unidade"), ing("leite", 1, "xicara"), ing("oleo", 0.5, "xicara"), ing("fermento", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "frangoassado", title: "Frango assado", tags: ["salgado"], minutes: 55, servings: 4, steps: ["Tempere o frango com alho, limão, azeite e sal.", "Disponha com batatas em pedaços numa assadeira.", "Asse em forno médio até o frango dourar e a batata amaciar. O forno não encurta se a porção mudar."], ingredients: [ing("frango", 800, "g"), ing("batata", 4, "unidade"), ing("alho", 3, "unidade"), ing("limao", 1, "unidade"), ing("azeite", 2, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "peixeassado", title: "Peixe assado", tags: ["salgado", "rapido"], minutes: 25, servings: 2, steps: ["Tempere o peixe com limão, alho, azeite e sal.", "Asse ou leve à frigideira até ficar opaco por dentro.", "Sirva com o suco que soltou."], ingredients: [ing("peixe", 400, "g"), ing("limao", 1, "unidade"), ing("alho", 2, "unidade"), ing("azeite", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "bobo", title: "Bobó de camarão", tags: ["salgado"], minutes: 45, servings: 4, steps: ["Cozinhe a mandioca e bata com um pouco da água do cozimento e o leite de coco.", "Refogue cebola, alho, pimentão e camarão no dendê.", "Misture o creme de mandioca e cozinhe até encorpar."], ingredients: [ing("camarao", 400, "g"), ing("mandioca", 3, "unidade"), ing("leitedecoco", 200, "ml"), ing("dende", 1, "sopa"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("pimentao", 1, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "yakissoba", title: "Yakissoba de casa", tags: ["salgado", "rapido"], minutes: 25, servings: 3, steps: ["Cozinhe o macarrão e reserve.", "Salteie frango, cenoura e brócolis no óleo.", "Junte o macarrão e o shoyu e mexa em fogo alto."], ingredients: [ing("macarrao", 250, "g"), ing("frango", 250, "g"), ing("cenoura", 1, "unidade"), ing("brocolis", 2, "xicara"), ing("shoyu", 3, "sopa"), ing("oleo", 1, "sopa"), ing("alho", 2, "unidade")] },
+        { id: "caldoverde", title: "Caldo verde", tags: ["salgado"], minutes: 35, servings: 4, steps: ["Cozinhe a batata com água e cebola e amasse até virar creme.", "Fatie a calabresa e doure no azeite.", "Junte a couve em tiras finas e cozinhe só até murchar."], ingredients: [ing("batata", 4, "unidade"), ing("couve", 3, "xicara"), ing("calabresa", 2, "unidade"), ing("cebola", 1, "unidade"), ing("azeite", 1, "sopa"), ing("agua", 6, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "sopaabobora", title: "Sopa de abóbora", tags: ["salgado"], minutes: 30, servings: 4, steps: ["Refogue a cebola e junte a abóbora em cubos.", "Cubra com água e cozinhe até amaciar.", "Bata o caldo e finalize com um fio de creme de leite."], ingredients: [ing("abobora", 3, "unidade"), ing("cebola", 1, "unidade"), ing("agua", 4, "xicara"), ing("creme", 50, "g"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "crememilho", title: "Creme de milho", tags: ["salgado", "rapido"], minutes: 20, servings: 4, steps: ["Bata a maior parte do milho com o leite.", "Leve à panela com manteiga e o milho que sobrou.", "Mexa até engrossar e acerte o sal."], ingredients: [ing("milho", 2, "xicara"), ing("leite", 2, "xicara"), ing("manteiga", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "tropeiro", title: "Feijão tropeiro", tags: ["salgado"], minutes: 40, servings: 6, steps: ["Cozinhe o feijão até ficar macio e escorra.", "Frite bacon, calabresa, cebola e alho e junte os ovos mexidos.", "Misture o feijão, a farinha e a couve. A farinha bebe o caldo, então ponha aos poucos."], ingredients: [ing("feijao", 2, "xicara"), ing("farofa", 1.5, "xicara"), ing("ovo", 3, "unidade"), ing("bacon", 3, "unidade"), ing("calabresa", 2, "unidade"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("couve", 2, "xicara"), ing("oleo", 1, "sopa"), ing("sal", 1, "gosto")] },
+        { id: "couve", title: "Couve refogada", tags: ["salgado", "rapido"], minutes: 10, servings: 4, steps: ["Fatie a couve bem fina.", "Doure o alho no óleo sem queimar.", "Junte a couve e mexa só até murchar. Sal no fim."], ingredients: [ing("couve", 4, "xicara"), ing("alho", 2, "unidade"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "farofa", title: "Farofa", tags: ["salgado", "rapido"], minutes: 15, servings: 6, steps: ["Derreta a manteiga e refogue a cebola.", "Junte o ovo picado, se usar.", "Chuva a farinha aos poucos e mexa até ficar solta."], ingredients: [ing("farofa", 2, "xicara"), ing("manteiga", 2, "sopa"), ing("cebola", 0.5, "unidade"), ing("ovo", 1, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "vinagrete", title: "Vinagrete", tags: ["salgado", "rapido"], minutes: 10, servings: 6, steps: ["Pique tomate, cebola e pimentão bem miúdos.", "Misture azeite e vinagre.", "Tempere com sal na hora de servir, para não soltar água demais."], ingredients: [ing("tomate", 3, "unidade"), ing("cebola", 1, "unidade"), ing("pimentao", 0.5, "unidade"), ing("azeite", 2, "sopa"), ing("vinagre", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "pure", title: "Purê de batata", tags: ["salgado", "rapido"], minutes: 25, servings: 4, steps: ["Cozinhe as batatas até um garfo entrar fácil.", "Amasse com manteiga e leite quente.", "Acerte o sal. Se ficar duro, ponha mais um fio de leite."], ingredients: [ing("batata", 4, "unidade"), ing("leite", 0.5, "xicara"), ing("manteiga", 2, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "legumes", title: "Legumes assados", tags: ["salgado"], minutes: 35, servings: 4, steps: ["Corte abobrinha, berinjela e pimentão em pedaços parecidos.", "Misture com azeite e sal.", "Asse até as bordas dourarem. O forno não muda com a porção."], ingredients: [ing("abobrinha", 2, "unidade"), ing("berinjela", 1, "unidade"), ing("pimentao", 2, "unidade"), ing("azeite", 2, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "salpicao", title: "Salpicão", tags: ["salgado"], minutes: 25, servings: 6, steps: ["Cozinhe e desfie o frango.", "Misture cenoura ralada, milho, uva-passa e maionese.", "Prove o sal antes de levar à mesa."], ingredients: [ing("frango", 300, "g"), ing("cenoura", 1, "unidade"), ing("milho", 1, "xicara"), ing("passas", 0.5, "xicara"), ing("maionese", 4, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "tabule", title: "Tabule", tags: ["salgado", "rapido"], minutes: 20, servings: 4, steps: ["Hidrate o trigo em água morna e escorra bem.", "Misture tomate, pepino e cebola picados.", "Tempere com limão, azeite e sal."], ingredients: [ing("trigo", 1, "xicara"), ing("tomate", 2, "unidade"), ing("pepino", 1, "unidade"), ing("cebola", 0.5, "unidade"), ing("limao", 1, "unidade"), ing("azeite", 2, "sopa"), ing("agua", 1, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "homus", title: "Homus", tags: ["salgado", "rapido"], minutes: 15, servings: 6, steps: ["Bata o grão-de-bico cozido com alho, limão e azeite.", "Acrescente um fio de água do cozimento se a pasta ficar dura.", "Acerte o sal e sirva com pão."], ingredients: [ing("grao", 2, "xicara"), ing("alho", 1, "unidade"), ing("limao", 1, "unidade"), ing("azeite", 2, "sopa"), ing("agua", 2, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "guacamole", title: "Guacamole", tags: ["salgado", "rapido"], minutes: 10, servings: 4, steps: ["Amasse o abacate com um garfo, deixando pedaços.", "Misture tomate, cebola, limão e sal.", "Sirva na hora, para não escurecer."], ingredients: [ing("abacate", 2, "unidade"), ing("tomate", 1, "unidade"), ing("cebola", 0.25, "unidade"), ing("limao", 1, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "arrozgrega", title: "Arroz à grega", tags: ["salgado"], minutes: 30, servings: 6, steps: ["Refogue cebola e cenoura no óleo e junte o arroz.", "Acrescente água e sal e cozinhe como arroz solto.", "Misture milho, ervilha, presunto e passas no fim."], ingredients: [ing("arroz", 2, "xicara"), ing("cenoura", 1, "unidade"), ing("milho", 0.5, "xicara"), ing("ervilha", 0.5, "xicara"), ing("presunto", 3, "unidade"), ing("passas", 0.25, "xicara"), ing("cebola", 0.5, "unidade"), ing("oleo", 1, "sopa"), ing("agua", 4, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "crepioca", title: "Crepioca", tags: ["salgado", "rapido"], minutes: 8, servings: 1, steps: ["Misture o ovo com a goma e uma pitada de sal.", "Despeje numa frigideira untada e deixe firmar.", "Recheie com queijo e dobre."], ingredients: [ing("ovo", 1, "unidade"), ing("tapioca", 2, "sopa"), ing("queijo", 1, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "cuscuz", title: "Cuscuz", tags: ["salgado", "rapido"], minutes: 15, servings: 2, steps: ["Misture o flocão com água e sal e espere hidratar.", "Leve ao cuscuzeiro ou a uma peneira sobre água fervente.", "Cozinhe até firmar. Solte com um garfo."], ingredients: [ing("flocao", 1, "xicara"), ing("agua", 0.5, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "tapiocaq", title: "Tapioca de queijo", tags: ["salgado", "rapido"], minutes: 8, servings: 1, steps: ["Peneire a goma numa frigideira quente até unir.", "Quando soltar do fundo, ponha o queijo de um lado.", "Dobre e deixe derreter."], ingredients: [ing("tapioca", 3, "sopa"), ing("queijo", 2, "unidade")] },
+        { id: "paodequeijo", title: "Pão de queijo", tags: ["salgado"], minutes: 40, servings: 12, steps: ["Ferva leite, água, óleo e sal e despeje sobre o polvilho.", "Quando amornar, misture ovo e queijo até a massa soltar da mão.", "Enrole bolinhas e asse em forno médio até dourar. O forno não muda com a porção."], ingredients: [ing("polvilho", 2, "xicara"), ing("leite", 80, "ml"), ing("agua", 80, "ml"), ing("oleo", 40, "ml"), ing("ovo", 1, "unidade"), ing("queijo", 80, "g"), ing("sal", 1, "pitada")] },
+        { id: "paocaseiro", title: "Pão caseiro", tags: ["salgado"], minutes: 70, servings: 8, steps: ["Misture farinha, fermento, sal, óleo e água morna até a massa ficar lisa.", "Deixe crescer até dobrar.", "Modele, cresça de novo e asse até o fundo soar oco. O forno não encurta se você só repartir."], ingredients: [ing("farinha", 3, "xicara"), ing("agua", 1, "xicara"), ing("oleo", 2, "sopa"), ing("fermento", 1, "sopa"), ing("sal", 1, "cha")] },
+        { id: "pizza", title: "Pizza de frigideira", tags: ["salgado", "rapido"], minutes: 25, servings: 2, steps: ["Misture farinha, fermento, água, óleo e sal numa massa mole.", "Abra na frigideira untada e doure de um lado.", "Vire, cubra com molho de tomate e queijo e tampe até derreter."], ingredients: [ing("farinha", 1, "xicara"), ing("agua", 0.5, "xicara"), ing("fermento", 1, "cha"), ing("oleo", 1, "sopa"), ing("tomate", 1, "unidade"), ing("queijo", 3, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "hamburger", title: "Hambúrguer", tags: ["salgado", "rapido"], minutes: 20, servings: 4, steps: ["Tempere a carne e forme discos sem apertar demais.", "Grelhe dos dois lados.", "Monte no pão com queijo, alface e tomate."], ingredients: [ing("moida", 400, "g"), ing("pao", 4, "unidade"), ing("queijo", 4, "unidade"), ing("alface", 0.5, "unidade"), ing("tomate", 1, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "natural", title: "Sanduíche natural", tags: ["salgado", "rapido"], minutes: 15, servings: 2, steps: ["Desfie o frango e misture com cenoura ralada e maionese.", "Monte no pão com alface.", "Feche e sirva gelado."], ingredients: [ing("pao", 4, "unidade"), ing("frango", 150, "g"), ing("cenoura", 0.5, "unidade"), ing("maionese", 1, "sopa"), ing("alface", 0.5, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "kibe", title: "Quibe assado", tags: ["salgado"], minutes: 45, servings: 8, steps: ["Hidrate o trigo e esprema.", "Misture com a carne, a cebola e o sal.", "Asse numa forma untada até a superfície dourar."], ingredients: [ing("trigo", 1, "xicara"), ing("moida", 300, "g"), ing("cebola", 1, "unidade"), ing("agua", 1, "xicara"), ing("oleo", 2, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "almondega", title: "Almôndega", tags: ["salgado"], minutes: 35, servings: 4, steps: ["Misture carne, ovo, farinha, alho e sal e enrole bolinhas.", "Doure no óleo.", "Cubra com molho de tomate e cozinhe até o centro firmar."], ingredients: [ing("moida", 400, "g"), ing("ovo", 1, "unidade"), ing("farinha", 3, "sopa"), ing("alho", 2, "unidade"), ing("tomate", 3, "unidade"), ing("cebola", 1, "unidade"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "carbonara", title: "Macarrão à carbonara", tags: ["salgado", "rapido"], minutes: 20, servings: 2, steps: ["Cozinhe o macarrão e reserve um pouco da água.", "Doure o bacon. Fora do fogo, misture ovo batido e parmesão.", "Junte o macarrão quente e um fio da água do cozimento até formar um creme. Não deixe o ovo virar omelete."], ingredients: [ing("macarrao", 200, "g"), ing("bacon", 3, "unidade"), ing("ovo", 2, "unidade"), ing("parmesao", 2, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "lentilha", title: "Sopa de lentilha", tags: ["salgado"], minutes: 35, servings: 4, steps: ["Refogue cebola, alho e cenoura.", "Junte a lentilha e a água e cozinhe até amaciar.", "Amasse uma parte para o caldo engrossar e acerte o sal."], ingredients: [ing("lentilha", 2, "xicara"), ing("cenoura", 1, "unidade"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("agua", 4, "xicara"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "xadrez", title: "Frango xadrez", tags: ["salgado", "rapido"], minutes: 25, servings: 3, steps: ["Doure o frango em cubos.", "Junte pimentão, gengibre e alho.", "Regue com shoyu e misture o amendoim no fim."], ingredients: [ing("frango", 350, "g"), ing("pimentao", 1, "unidade"), ing("gengibre", 1, "unidade"), ing("alho", 2, "unidade"), ing("shoyu", 2, "sopa"), ing("amendoim", 2, "sopa"), ing("oleo", 1, "sopa")] },
+        { id: "camaraoalho", title: "Camarão ao alho", tags: ["salgado", "rapido"], minutes: 15, servings: 2, steps: ["Aqueça o azeite com o alho fatiado.", "Junte o camarão e mexa até ficar rosado.", "Finalize com limão e sal."], ingredients: [ing("camarao", 300, "g"), ing("alho", 3, "unidade"), ing("azeite", 2, "sopa"), ing("limao", 0.5, "unidade"), ing("sal", 1, "pitada")] },
+        { id: "ovosmexidos", title: "Ovos mexidos", tags: ["salgado", "rapido"], minutes: 8, servings: 1, steps: ["Bata os ovos com o leite e o sal.", "Derreta a manteiga em fogo baixo.", "Mexa sem parar até formar creme macio, ainda úmido."], ingredients: [ing("ovo", 2, "unidade"), ing("leite", 1, "sopa"), ing("manteiga", 1, "cha"), ing("sal", 1, "pitada")] },
+        { id: "atummassa", title: "Massa de atum", tags: ["salgado", "rapido"], minutes: 20, servings: 2, steps: ["Cozinhe o macarrão.", "Misture atum, tomate, cebola e azeite.", "Junte ao macarrão escorrido e acerte o sal."], ingredients: [ing("macarrao", 200, "g"), ing("atum", 120, "g"), ing("tomate", 1, "unidade"), ing("cebola", 0.5, "unidade"), ing("azeite", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "chili", title: "Chilli de carne e feijão", tags: ["salgado"], minutes: 40, servings: 4, steps: ["Doure a carne com cebola e alho.", "Junte tomate, extrato e feijão cozido.", "Deixe apurar até o molho engrossar."], ingredients: [ing("moida", 300, "g"), ing("feijao", 1, "xicara"), ing("tomate", 2, "unidade"), ing("extrato", 2, "sopa"), ing("cebola", 1, "unidade"), ing("alho", 2, "unidade"), ing("oleo", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "berinjela", title: "Berinjela à parmegiana", tags: ["salgado"], minutes: 40, servings: 4, steps: ["Fatie a berinjela, salgue e deixe suar. Seque.", "Doure no azeite.", "Cubra com molho de tomate e queijo e leve ao forno."], ingredients: [ing("berinjela", 1, "unidade"), ing("tomate", 3, "unidade"), ing("alho", 2, "unidade"), ing("queijo", 4, "unidade"), ing("azeite", 2, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "brocolis", title: "Brócolis ao alho", tags: ["salgado", "rapido"], minutes: 12, servings: 3, steps: ["Cozinhe o brócolis em água e sal até ficar macio, ainda verde.", "Doure o alho no azeite.", "Misture o brócolis escorrido no alho."], ingredients: [ing("brocolis", 3, "xicara"), ing("alho", 2, "unidade"), ing("azeite", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "angu", title: "Angu", tags: ["salgado"], minutes: 20, servings: 4, steps: ["Ferva a água com sal.", "Chuva o fubá mexendo sem parar, para não empelotar.", "Cozinhe até soltar do fundo. Finalize com manteiga."], ingredients: [ing("fuba", 1, "xicara"), ing("agua", 3, "xicara"), ing("manteiga", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "puredoce", title: "Purê de batata-doce", tags: ["salgado", "rapido"], minutes: 25, servings: 4, steps: ["Cozinhe a batata-doce até amaciar.", "Amasse com manteiga.", "Acerte o sal."], ingredients: [ing("batatadoce", 3, "unidade"), ing("manteiga", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "caprese", title: "Salada caprese", tags: ["salgado", "rapido"], minutes: 10, servings: 2, steps: ["Fatie tomate e queijo.", "Intercale os dois e regue com azeite.", "Sal só por cima."], ingredients: [ing("tomate", 2, "unidade"), ing("queijo", 4, "unidade"), ing("azeite", 1, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "isca", title: "Isca de frango", tags: ["salgado", "rapido"], minutes: 20, servings: 3, steps: ["Corte o frango em tiras e tempere com sal e limão.", "Passe no ovo e na farinha.", "Frite no óleo até dourar e escorra."], ingredients: [ing("frango", 400, "g"), ing("ovo", 1, "unidade"), ing("farinha", 0.5, "xicara"), ing("limao", 0.5, "unidade"), ing("oleo", 0.5, "xicara"), ing("sal", 1, "pitada")] },
+        { id: "queijoquente", title: "Queijo quente", tags: ["salgado", "rapido"], minutes: 8, servings: 1, steps: ["Monte o pão com bastante queijo.", "Leve à chapa dos dois lados até dourar."], ingredients: [ing("pao", 2, "unidade"), ing("queijo", 3, "unidade"), ing("manteiga", 1, "cha")] },
+        { id: "romeu", title: "Romeu e Julieta", tags: ["doce", "rapido"], minutes: 5, servings: 2, steps: ["Corte a goiabada em fatias.", "Sirva com o queijo, em pedaços do mesmo tamanho."], ingredients: [ing("goiabada", 2, "unidade"), ing("queijo", 4, "unidade")] },
+        { id: "mingau", title: "Mingau de aveia", tags: ["doce", "rapido"], minutes: 10, servings: 1, steps: ["Leve o leite ao fogo com a aveia.", "Mexa até engrossar.", "Adoce com mel e, se quiser, canela."], ingredients: [ing("aveia", 3, "sopa"), ing("leite", 200, "ml"), ing("mel", 1, "sopa"), ing("canela", 1, "pitada")] },
+        { id: "aveianoite", title: "Aveia gelada", tags: ["doce", "rapido"], minutes: 5, servings: 1, steps: ["Misture aveia, iogurte e leite num pote.", "Junte a banana em rodelas.", "Deixe na geladeira e coma no dia seguinte, ou espere 15 minutos se estiver com pressa."], ingredients: [ing("aveia", 4, "sopa"), ing("iogurte", 150, "ml"), ing("leite", 50, "ml"), ing("banana", 1, "unidade"), ing("mel", 1, "sopa")] },
+        { id: "pudim", title: "Pudim de leite", tags: ["doce"], minutes: 60, servings: 8, steps: ["Derreta o açúcar com um fio de água até virar caramelo e forre a forma.", "Bata o leite condensado, o leite e os ovos.", "Asse em banho-maria até firmar no centro. O forno não muda se você só repartir as fatias."], ingredients: [ing("condensado", 395, "g"), ing("leite", 395, "ml"), ing("ovo", 3, "unidade"), ing("acucar", 1, "xicara"), ing("agua", 2, "sopa")] },
+        { id: "mousselimao", title: "Mousse de limão", tags: ["doce", "rapido"], minutes: 15, servings: 6, steps: ["Bata o creme de leite até ficar fofo.", "Misture o leite condensado e o suco de limão.", "Leve à geladeira até firmar."], ingredients: [ing("creme", 200, "g"), ing("condensado", 200, "g"), ing("limao", 2, "unidade")] },
+        { id: "moussechoco", title: "Mousse de chocolate", tags: ["doce"], minutes: 20, servings: 6, steps: ["Derreta o chocolate com um fio de leite.", "Misture no creme de leite batido, aos poucos.", "Leve à geladeira até firmar."], ingredients: [ing("barrinha", 150, "g"), ing("creme", 200, "g"), ing("leite", 50, "ml")] },
+        { id: "beijinho", title: "Beijinho", tags: ["doce"], minutes: 20, servings: 20, steps: ["Leve o leite condensado, a manteiga e o coco ao fogo baixo.", "Mexa até desgrudar do fundo.", "Esfrie, enrole e passe no coco."], ingredients: [ing("condensado", 395, "g"), ing("coco", 2, "sopa"), ing("manteiga", 1, "sopa")] },
+        { id: "cajuzinho", title: "Cajuzinho", tags: ["doce"], minutes: 20, servings: 20, steps: ["Toste o amendoim se ainda estiver cru e pique ou bata grosso.", "Cozinhe com leite condensado e manteiga até soltar da panela.", "Esfrie e enrole."], ingredients: [ing("amendoim", 1, "xicara"), ing("condensado", 395, "g"), ing("manteiga", 1, "sopa")] },
+        { id: "bolochoco", title: "Bolo de chocolate", tags: ["doce"], minutes: 50, servings: 10, steps: ["Misture ovos, açúcar, óleo e leite.", "Junte farinha, chocolate e fermento.", "Asse em forno médio até um palito sair limpo."], ingredients: [ing("ovo", 3, "unidade"), ing("acucar", 2, "xicara"), ing("oleo", 0.5, "xicara"), ing("leite", 1, "xicara"), ing("farinha", 2, "xicara"), ing("chocolate", 4, "sopa"), ing("fermento", 1, "sopa")] },
+        { id: "bolofuba", title: "Bolo de fubá", tags: ["doce"], minutes: 45, servings: 10, steps: ["Bata ovos, açúcar, óleo e leite.", "Misture fubá, farinha e fermento.", "Asse até dourar e um palito sair limpo."], ingredients: [ing("ovo", 3, "unidade"), ing("acucar", 2, "xicara"), ing("oleo", 0.5, "xicara"), ing("leite", 1, "xicara"), ing("fuba", 1, "xicara"), ing("farinha", 1, "xicara"), ing("fermento", 1, "sopa")] },
+        { id: "bololaranja", title: "Bolo de laranja", tags: ["doce"], minutes: 50, servings: 10, steps: ["Bata ovos, açúcar, óleo e o suco das laranjas.", "Misture a farinha e o fermento.", "Asse até dourar. Se quiser, regue o bolo ainda quente com um pouco do suco."], ingredients: [ing("laranja", 2, "unidade"), ing("ovo", 3, "unidade"), ing("acucar", 1.5, "xicara"), ing("oleo", 0.5, "xicara"), ing("farinha", 2, "xicara"), ing("fermento", 1, "sopa")] },
+        { id: "bolobanana", title: "Bolo de banana", tags: ["doce"], minutes: 50, servings: 10, steps: ["Amasse as bananas e misture ovos, açúcar e óleo.", "Junte farinha e fermento.", "Asse até um palito sair limpo."], ingredients: [ing("banana", 3, "unidade"), ing("ovo", 2, "unidade"), ing("acucar", 1, "xicara"), ing("oleo", 0.5, "xicara"), ing("farinha", 2, "xicara"), ing("fermento", 1, "sopa")] },
+        { id: "brownie", title: "Brownie", tags: ["doce"], minutes: 35, servings: 12, steps: ["Derreta manteiga e chocolate.", "Misture açúcar e ovos, depois a farinha.", "Asse só até as bordas firmarem e o meio ainda tremer. Passar do ponto deixa seco."], ingredients: [ing("barrinha", 200, "g"), ing("manteiga", 100, "g"), ing("acucar", 1, "xicara"), ing("ovo", 2, "unidade"), ing("farinha", 0.5, "xicara")] },
+        { id: "cookie", title: "Cookie", tags: ["doce"], minutes: 25, servings: 16, steps: ["Misture manteiga e açúcar, depois o ovo.", "Junte farinha e chocolate picado.", "Faça bolinhas e asse até as bordas dourarem e o meio ainda macio."], ingredients: [ing("manteiga", 100, "g"), ing("acucar", 0.5, "xicara"), ing("ovo", 1, "unidade"), ing("farinha", 1.5, "xicara"), ing("barrinha", 80, "g")] },
+        { id: "chuva", title: "Bolinho de chuva", tags: ["doce", "rapido"], minutes: 20, servings: 8, steps: ["Misture farinha, açúcar, ovo, leite e fermento numa massa de colher.", "Frite colheradas em óleo quente até dourar.", "Escorra e polvilhe canela com açúcar."], ingredients: [ing("farinha", 1, "xicara"), ing("acucar", 3, "sopa"), ing("ovo", 1, "unidade"), ing("leite", 0.5, "xicara"), ing("fermento", 1, "cha"), ing("oleo", 1, "xicara"), ing("canela", 1, "cha")] },
+        { id: "rabanada", title: "Rabanada", tags: ["doce"], minutes: 20, servings: 4, steps: ["Molhe as fatias de pão no leite e passe no ovo.", "Frite no óleo até dourar.", "Passe em açúcar e canela."], ingredients: [ing("pao", 4, "unidade"), ing("leite", 200, "ml"), ing("ovo", 1, "unidade"), ing("acucar", 3, "sopa"), ing("canela", 1, "cha"), ing("oleo", 0.5, "xicara")] },
+        { id: "arrozdoce", title: "Arroz-doce", tags: ["doce"], minutes: 30, servings: 6, steps: ["Cozinhe o arroz na água até quase secar.", "Junte o leite e o açúcar e mexa até cremoso.", "Finalize com canela."], ingredients: [ing("arroz", 1, "xicara"), ing("agua", 2, "xicara"), ing("leite", 3, "xicara"), ing("acucar", 0.5, "xicara"), ing("canela", 1, "cha")] },
+        { id: "curau", title: "Curau", tags: ["doce"], minutes: 25, servings: 6, steps: ["Bata o milho com um pouco de leite.", "Leve ao fogo com o resto do leite e o açúcar, mexendo sempre.", "Cozinhe até engrossar e polvilhe canela."], ingredients: [ing("milho", 2, "xicara"), ing("leite", 3, "xicara"), ing("acucar", 0.5, "xicara"), ing("canela", 1, "cha")] },
+        { id: "vitaminaabacate", title: "Vitamina de abacate", tags: ["doce", "rapido"], minutes: 5, servings: 2, steps: ["Corte o abacate.", "Bata com leite e açúcar.", "Sirva na hora."], ingredients: [ing("abacate", 1, "unidade"), ing("leite", 400, "ml"), ing("acucar", 2, "sopa")] },
+        { id: "sucolaranja", title: "Suco de laranja", tags: ["doce", "rapido"], minutes: 5, servings: 2, steps: ["Corte as laranjas e esprema.", "Se quiser, coe.", "Sirva gelado."], ingredients: [ing("laranja", 4, "unidade")] },
+        { id: "limonada", title: "Limonada", tags: ["doce", "rapido"], minutes: 5, servings: 4, steps: ["Bata limão, água, açúcar e gelo se tiver.", "Coe para tirar o amargo da casca branca.", "Prove e acerte o açúcar."], ingredients: [ing("limao", 2, "unidade"), ing("agua", 4, "xicara"), ing("acucar", 3, "sopa")] },
+        { id: "chocolatequente", title: "Chocolate quente", tags: ["doce", "rapido"], minutes: 8, servings: 2, steps: ["Aqueça o leite.", "Dissolva o achocolatado mexendo, sem deixar ferver.", "Sirva quente."], ingredients: [ing("leite", 400, "ml"), ing("achocolatado", 2, "sopa")] },
+        { id: "cafeleite", title: "Café com leite", tags: ["doce", "rapido"], minutes: 5, servings: 1, steps: ["Prepare o café.", "Misture com o leite quente na xícara.", "Adoce se quiser."], ingredients: [ing("cafe", 100, "ml"), ing("leite", 100, "ml"), ing("acucar", 1, "cha")] },
+        { id: "pipoca", title: "Pipoca", tags: ["salgado", "rapido"], minutes: 10, servings: 4, steps: ["Aqueça o óleo e ponha o milho numa camada.", "Tampe e mexa de vez em quando até os estouros rarearem.", "Salte com sal."], ingredients: [ing("pipoca", 0.5, "xicara"), ing("oleo", 2, "sopa"), ing("sal", 1, "pitada")] },
+        { id: "bananaassada", title: "Banana assada", tags: ["doce"], minutes: 20, servings: 2, steps: ["Corte as bananas ao meio no comprimento.", "Leve ao forno ou à frigideira com manteiga e canela.", "Regue com mel no fim."], ingredients: [ing("banana", 2, "unidade"), ing("manteiga", 1, "sopa"), ing("canela", 1, "cha"), ing("mel", 1, "sopa")] },
+        { id: "macaassada", title: "Maçã assada", tags: ["doce"], minutes: 25, servings: 2, steps: ["Retire o miolo das maçãs.", "Recheie com açúcar e canela.", "Asse até a polpa ceder."], ingredients: [ing("maca", 2, "unidade"), ing("acucar", 2, "sopa"), ing("canela", 1, "cha"), ing("manteiga", 1, "sopa")] },
+        { id: "iogurtefruta", title: "Iogurte com fruta", tags: ["doce", "rapido"], minutes: 5, servings: 1, steps: ["Ponha o iogurte numa tigela.", "Cubra com morango e banana.", "Finalize com mel."], ingredients: [ing("iogurte", 200, "ml"), ing("morango", 0.5, "xicara"), ing("banana", 0.5, "unidade"), ing("mel", 1, "sopa")] },
+        { id: "docedeleitepao", title: "Pão com doce de leite", tags: ["doce", "rapido"], minutes: 5, servings: 1, steps: ["Passe manteiga no pão, se quiser.", "Cubra com doce de leite.", "Feche ou coma aberto."], ingredients: [ing("pao", 2, "unidade"), ing("docedeleite", 2, "sopa")] },
+        { id: "biscoitodoce", title: "Doce de biscoito", tags: ["doce", "rapido"], minutes: 15, servings: 8, steps: ["Misture leite condensado e manteiga e leve ao fogo até engrossar.", "Quebre o biscoito e misture fora do fogo.", "Espalhe, esfrie e corte."], ingredients: [ing("condensado", 200, "g"), ing("manteiga", 1, "sopa"), ing("biscoito", 12, "unidade"), ing("chocolate", 2, "sopa")] }
+      ];
+    }
+
+    var book = [];
+    var openId = "arroz";
+    var query = "";
+    var filter = "todos";
+    var view = "book";
+    var servings = {};
+    var checks = {};
+    var shopOn = {};
+    var bought = {};
+    var editing = null;
+
+    function norm(s) {
+      return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+    function foodOf(ing) { return ing.food && FOODS[ing.food] ? FOODS[ing.food] : null; }
+    function ingName(item) {
+      var food = foodOf(item);
+      return food ? food.nome : (item.name || "ingrediente");
+    }
+    function scales(item) { return item.unit !== "pitada" && item.unit !== "gosto"; }
+    function gramsOf(item, amount) {
+      var food = foodOf(item);
+      if (!food || !scales(item)) return null;
+      if (item.unit === "g") return amount;
+      if (item.unit === "kg") return amount * 1000;
+      if (item.unit === "ml") return amount * (food.ml || 1);
+      if (item.unit === "xicara") return food.xicara ? amount * food.xicara : null;
+      if (item.unit === "sopa") return food.sopa ? amount * food.sopa : null;
+      if (item.unit === "cha") return food.cha ? amount * food.cha : null;
+      if (item.unit === "unidade") return food.unidade ? amount * food.unidade : null;
+      return null;
+    }
+    function tidy(n) { return Math.round(n * 1000) / 1000; }
+    function formatQty(n) {
+      if (!isFinite(n)) return "—";
+      var neg = n < 0;
+      n = Math.abs(tidy(n));
+      var whole = Math.floor(n + 1e-9);
+      var frac = n - whole;
+      var table = [[1, 8], [1, 4], [1, 3], [3, 8], [1, 2], [5, 8], [2, 3], [3, 4], [7, 8]];
+      var best = null, err = 0.045;
+      table.forEach(function (pair) {
+        var diff = Math.abs(frac - pair[0] / pair[1]);
+        if (diff < err) { err = diff; best = pair; }
+      });
+      var body;
+      if (frac < 0.04) body = String(whole);
+      else if (best) body = (whole ? whole + " " : "") + best[0] + "/" + best[1];
+      else body = n.toLocaleString("pt-BR", { maximumFractionDigits: n >= 10 ? 0 : 1 });
+      if (body === "0" && n > 0) body = n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+      return (neg ? "−" : "") + body;
+    }
+    function formatAmount(n, unit) {
+      if (unit === "g" || unit === "ml") return Math.round(n).toLocaleString("pt-BR");
+      if (unit === "kg") return tidy(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      return formatQty(n);
+    }
+    function unitWord(unit, n) {
+      var pair = UNIT_NAME[unit] || [unit, unit];
+      return Math.abs(n) > 1.001 ? pair[1] : pair[0];
+    }
+    function bitsOf(item, factor) {
+      var name = ingName(item);
+      if (item.unit === "gosto") return { qty: "a gosto", name: name };
+      var amount = scales(item) ? tidy(item.amount * factor) : item.amount;
+      var unit = item.unit === "pitada" ? "pitada" : item.unit;
+      var shown = item.unit === "pitada" ? item.amount : amount;
+      return { qty: formatAmount(shown, unit) + " " + unitWord(unit, shown), name: name };
+    }
+    function lineOf(item, factor) {
+      var bits = bitsOf(item, factor);
+      if (item.unit === "gosto") return bits.name + " a gosto";
+      return bits.qty + " de " + bits.name;
+    }
+    function factorOf(recipe) {
+      var want = servings[recipe.id] || recipe.servings;
+      return want / recipe.servings;
+    }
+    function portionCount(recipe) { return servings[recipe.id] || recipe.servings; }
+    function nutrition(recipe) {
+      var factor = factorOf(recipe);
+      var total = { kcal: 0, p: 0, c: 0, g: 0 };
+      var missing = 0;
+      recipe.ingredients.forEach(function (item) {
+        var grams = gramsOf(item, scales(item) ? item.amount * factor : item.amount);
+        var food = foodOf(item);
+        if (grams == null || !food) {
+          if (item.unit !== "pitada" && item.unit !== "gosto") missing += 1;
+          return;
+        }
+        total.kcal += food.kcal * grams / 100;
+        total.p += food.p * grams / 100;
+        total.c += food.c * grams / 100;
+        total.g += food.g * grams / 100;
+      });
+      return { total: total, missing: missing, each: portionCount(recipe) };
+    }
+    function fmtNum(n, d) {
+      if (!isFinite(n)) return "—";
+      return n.toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+    }
+    function recipeById(id) {
+      for (var i = 0; i < book.length; i++) if (book[i].id === id) return book[i];
+      return null;
+    }
+    function visible() {
+      var q = norm(query);
+      return book.filter(function (recipe) {
+        if (filter !== "todos" && recipe.tags.indexOf(filter) < 0) return false;
+        if (!q) return true;
+        if (norm(recipe.title).indexOf(q) >= 0) return true;
+        return recipe.ingredients.some(function (item) { return norm(ingName(item)).indexOf(q) >= 0; });
+      });
+    }
+    function el(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function renderFilters() {
+      var box = document.getElementById("filters");
+      box.innerHTML = "";
+      FILTERS.forEach(function (item) {
+        var btn = el("button", "chip", item.label);
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", filter === item.id ? "true" : "false");
+        btn.addEventListener("click", function () { filter = item.id; render(); save(); });
+        box.appendChild(btn);
+      });
+    }
+    function renderBook() {
+      var box = document.getElementById("book");
+      var count = document.getElementById("count");
+      box.innerHTML = "";
+      var list = visible().slice().sort(function (a, b) { return a.title.localeCompare(b.title, "pt"); });
+      if (count) count.textContent = list.length + (list.length === 1 ? " receita" : " receitas");
+      if (!list.length) {
+        box.appendChild(el("p", "empty", "Nenhuma receita com essa busca."));
+        return;
+      }
+      list.forEach(function (recipe) {
+        var row = el("div", "row");
+        var mark = el("label", "include");
+        var boxIn = document.createElement("input");
+        boxIn.type = "checkbox";
+        boxIn.checked = !!shopOn[recipe.id];
+        boxIn.setAttribute("aria-label", "Incluir " + recipe.title + " na compra");
+        boxIn.addEventListener("change", function () {
+          shopOn[recipe.id] = boxIn.checked;
+          save();
+          if (view === "shop") renderStage();
+        });
+        mark.appendChild(boxIn);
+        var btn = el("button", "recipe");
+        btn.type = "button";
+        if (recipe.id === openId) btn.setAttribute("aria-current", "true");
+        var line = el("span", "rline");
+        line.appendChild(el("b", "", recipe.title));
+        line.appendChild(el("em", "", recipe.minutes + " min"));
+        btn.appendChild(line);
+        btn.appendChild(el("small", "", "Rende " + recipe.servings + (recipe.servings > 1 ? " porções" : " porção")));
+        btn.addEventListener("click", function () { openId = recipe.id; view = "book"; render(); });
+        row.appendChild(mark);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+    }
+    function renderStage() {
+      document.getElementById("viewBook").setAttribute("aria-pressed", view === "book" ? "true" : "false");
+      document.getElementById("viewShop").setAttribute("aria-pressed", view === "shop" ? "true" : "false");
+      if (view === "shop") renderShop();
+      else renderRecipe();
+    }
+    function renderRecipe(focusId) {
+      var stage = document.getElementById("stage");
+      var recipe = recipeById(openId) || book[0];
+      if (!recipe) {
+        stage.innerHTML = "";
+        stage.appendChild(el("p", "empty", "O caderno está vazio. Crie uma receita ou traga as de casa."));
+        return;
+      }
+      openId = recipe.id;
+      stage.innerHTML = "";
+      var top = el("div", "stage-top");
+      var head = el("div");
+      head.appendChild(el("h2", "", recipe.title));
+      var meta = el("div", "meta");
+      meta.appendChild(el("span", "pill", recipe.minutes + " min"));
+      meta.appendChild(el("span", "pill", "Rende " + recipe.servings + (recipe.servings > 1 ? " porções" : " porção")));
+      recipe.tags.forEach(function (tag) {
+        var found = TAGS.filter(function (item) { return item.id === tag; })[0];
+        if (found) meta.appendChild(el("span", "pill", found.label));
+      });
+      head.appendChild(meta);
+      var edit = el("button", "ghost", "Editar");
+      edit.type = "button";
+      edit.addEventListener("click", function () { openEditor(recipe); });
+      top.appendChild(head);
+      top.appendChild(edit);
+      stage.appendChild(top);
+
+      var serves = el("div", "serves");
+      var less = el("button", "iconbtn", "−");
+      less.type = "button";
+      less.setAttribute("aria-label", "Menos porções");
+      var field = document.createElement("input");
+      field.type = "number";
+      field.min = "1";
+      field.max = "40";
+      field.value = String(portionCount(recipe));
+      field.setAttribute("aria-label", "Porções");
+      var more = el("button", "iconbtn", "+");
+      more.type = "button";
+      more.setAttribute("aria-label", "Mais porções");
+      function setPortions(n, back) {
+        n = Math.max(1, Math.min(40, Math.round(Number(n) || 1)));
+        servings[recipe.id] = n;
+        save();
+        renderRecipe(back);
+        var notice = document.getElementById("notice");
+        if (notice) notice.textContent = n + (n > 1 ? " porções. As quantidades foram recalculadas." : " porção. As quantidades foram recalculadas.");
+      }
+      less.addEventListener("click", function () { setPortions(portionCount(recipe) - 1, "less"); });
+      more.addEventListener("click", function () { setPortions(portionCount(recipe) + 1, "more"); });
+      field.addEventListener("change", function () { setPortions(field.value, "field"); });
+      serves.appendChild(less);
+      serves.appendChild(field);
+      serves.appendChild(more);
+      serves.appendChild(el("span", "muted", portionCount(recipe) === 1 ? "porção" : "porções"));
+      var portion = el("div", "portion");
+      portion.appendChild(el("span", "plab", "Porções"));
+      portion.appendChild(serves);
+      stage.appendChild(portion);
+      if (focusId === "less") less.focus();
+      else if (focusId === "more") more.focus();
+      else if (focusId === "field") field.focus();
+      stage.appendChild(el("p", "muted", "O tempo de preparo fica o mesmo. Só as quantidades mudam."));
+
+      var split = el("div", "split");
+      var left = el("div");
+      left.appendChild(el("h3", "", "Ingredientes"));
+      var ings = el("ul", "ings");
+      var factor = factorOf(recipe);
+      recipe.ingredients.forEach(function (item) {
+        var bits = bitsOf(item, factor);
+        var li = el("li");
+        li.appendChild(el("span", "qty", bits.qty));
+        li.appendChild(el("span", "", bits.name));
+        ings.appendChild(li);
+      });
+      left.appendChild(ings);
+      var right = el("div");
+      right.appendChild(el("h3", "", "Preparo"));
+      var steps = el("ol", "steps");
+      if (!checks[recipe.id]) checks[recipe.id] = [];
+      recipe.steps.forEach(function (text, index) {
+        var li = el("li", "step" + (checks[recipe.id][index] ? " done" : ""));
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = !!checks[recipe.id][index];
+        box.setAttribute("aria-label", "Passo " + (index + 1));
+        box.addEventListener("change", function () {
+          checks[recipe.id][index] = box.checked;
+          li.classList.toggle("done", box.checked);
+        });
+        li.appendChild(box);
+        li.appendChild(el("span", "n", String(index + 1)));
+        li.appendChild(el("span", "txt", text));
+        steps.appendChild(li);
+      });
+      right.appendChild(steps);
+      split.appendChild(left);
+      split.appendChild(right);
+      stage.appendChild(split);
+
+      var nutri = nutrition(recipe);
+      var each = nutri.each || 1;
+      var stats = el("div", "stats");
+      [
+        ["Energia", fmtNum(nutri.total.kcal / each, 0) + " kcal", "Total " + fmtNum(nutri.total.kcal, 0) + " kcal"],
+        ["Proteína", fmtNum(nutri.total.p / each, 1) + " g", "Total " + fmtNum(nutri.total.p, 1) + " g"],
+        ["Carboidrato", fmtNum(nutri.total.c / each, 1) + " g", "Total " + fmtNum(nutri.total.c, 1) + " g"],
+        ["Gordura", fmtNum(nutri.total.g / each, 1) + " g", "Total " + fmtNum(nutri.total.g, 1) + " g"]
+      ].forEach(function (pair) {
+        var card = el("div", "stat");
+        card.appendChild(el("span", "", pair[0] + " por porção"));
+        card.appendChild(el("b", "", pair[1]));
+        card.appendChild(el("small", "", pair[2]));
+        stats.appendChild(card);
+      });
+      var nutriBox = el("div", "nutri");
+      nutriBox.appendChild(el("h3", "", "Nutrição aproximada"));
+      nutriBox.appendChild(stats);
+      stage.appendChild(nutriBox);
+      var pCal = nutri.total.p * 4, cCal = nutri.total.c * 4, fCal = nutri.total.g * 9;
+      var sum = pCal + cCal + fCal || 1;
+      var bar = el("div", "bar");
+      bar.setAttribute("aria-hidden", "true");
+      var ip = el("i", "p"); ip.style.width = (pCal / sum * 100) + "%";
+      var ic = el("i", "c"); ic.style.width = (cCal / sum * 100) + "%";
+      var ig = el("i", "f"); ig.style.width = (fCal / sum * 100) + "%";
+      bar.appendChild(ip); bar.appendChild(ic); bar.appendChild(ig);
+      stage.appendChild(bar);
+      var legend = el("p", "legend");
+      legend.textContent = "Proteína " + fmtNum(pCal / sum * 100, 0) + "% · Carboidrato " + fmtNum(cCal / sum * 100, 0) + "% · Gordura " + fmtNum(fCal / sum * 100, 0) + "% da energia dos macros.";
+      stage.appendChild(legend);
+      var note = nutri.missing
+        ? "Há ingredientes sem peso na tabela, então eles ficam de fora da conta."
+        : "Valores por 100 g, ajustados à porção. Não substituem a tabela de um rótulo.";
+      stage.appendChild(el("p", "muted", note));
+      var live = el("p", "live muted");
+      live.id = "live";
+      live.textContent = portionCount(recipe) + (portionCount(recipe) > 1 ? " porções. " : " porção. ") + lineOf(recipe.ingredients[0], factor) + ".";
+      stage.appendChild(live);
+    }
+    function shopBuckets() {
+      var chosen = book.filter(function (recipe) { return shopOn[recipe.id]; });
+      var map = {};
+      var extras = [];
+      chosen.forEach(function (recipe) {
+        var factor = factorOf(recipe);
+        recipe.ingredients.forEach(function (item) {
+          var name = ingName(item);
+          var food = foodOf(item);
+          var secao = food ? food.secao : "outros";
+          if (!scales(item)) {
+            extras.push({ key: "x|" + norm(name) + "|" + item.unit, text: lineOf(item, 1), secao: secao });
+            return;
+          }
+          var grams = gramsOf(item, tidy(item.amount * factor));
+          if (food && grams != null) {
+            var key = "g|" + item.food;
+            if (!map[key]) map[key] = { grams: 0, nome: food.nome, secao: secao };
+            map[key].grams += grams;
+          } else {
+            var ukey = "u|" + norm(name) + "|" + item.unit;
+            if (!map[ukey]) map[ukey] = { amount: 0, unit: item.unit, nome: name, secao: secao };
+            map[ukey].amount += tidy(item.amount * factor);
+          }
+        });
+      });
+      return { chosen: chosen, map: map, extras: extras };
+    }
+    function shopLines() {
+      var data = shopBuckets();
+      var lines = [];
+      Object.keys(data.map).forEach(function (key) {
+        var item = data.map[key];
+        var text = item.grams != null
+          ? (item.grams >= 1000 ? formatAmount(item.grams / 1000, "kg") + " kg de " + item.nome : Math.round(item.grams).toLocaleString("pt-BR") + " g de " + item.nome)
+          : formatAmount(item.amount, item.unit) + " " + unitWord(item.unit, item.amount) + " de " + item.nome;
+        lines.push({ key: key, text: text, secao: item.secao });
+      });
+      var seen = {};
+      data.extras.forEach(function (item) {
+        if (seen[item.key]) return;
+        seen[item.key] = true;
+        lines.push(item);
+      });
+      return { chosen: data.chosen, lines: lines };
+    }
+    function renderShop() {
+      var stage = document.getElementById("stage");
+      stage.innerHTML = "";
+      stage.appendChild(el("h2", "", "Para o mercado"));
+      var data = shopLines();
+      if (!data.chosen.length) {
+        stage.appendChild(el("p", "empty", "Marque as receitas na lista. A compra usa a porção que estiver no caderno."));
+        return;
+      }
+      stage.appendChild(el("p", "muted", data.chosen.map(function (recipe) {
+        return recipe.title + " (" + portionCount(recipe) + ")";
+      }).join(" · ")));
+      var order = ["hortifruti", "mercearia", "frios", "padaria", "outros"];
+      order.forEach(function (secao) {
+        var group = data.lines.filter(function (line) { return line.secao === secao; });
+        if (!group.length) return;
+        var block = el("div", "shop-group");
+        block.appendChild(el("h3", "", SECAO[secao]));
+        group.sort(function (a, b) { return a.text.localeCompare(b.text, "pt"); }).forEach(function (line) {
+          var row = el("label", "shop-item" + (bought[line.key] ? " done" : ""));
+          var box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = !!bought[line.key];
+          box.addEventListener("change", function () { bought[line.key] = box.checked; row.classList.toggle("done", box.checked); });
+          row.appendChild(box);
+          row.appendChild(el("span", "", line.text));
+          block.appendChild(row);
+        });
+        stage.appendChild(block);
+      });
+      var actions = el("div", "actions");
+      function addBtn(label, fn) {
+        var btn = el("button", "ghost", label);
+        btn.type = "button";
+        btn.addEventListener("click", fn);
+        actions.appendChild(btn);
+      }
+      addBtn("Copiar", function () { copyShop(data.lines); });
+      addBtn("Baixar", function () { downloadShop(data.lines); });
+      addBtn("Levar à lista de mercado", function () { pushMarket(data.lines); });
+      stage.appendChild(actions);
+      var note = el("p", "live muted");
+      note.id = "shopNote";
+      stage.appendChild(note);
+    }
+    function shopText(lines) {
+      var order = ["hortifruti", "mercearia", "frios", "padaria", "outros"];
+      var parts = [];
+      order.forEach(function (secao) {
+        var group = lines.filter(function (line) { return line.secao === secao; });
+        if (!group.length) return;
+        parts.push(SECAO[secao]);
+        group.forEach(function (line) { parts.push("· " + line.text); });
+        parts.push("");
+      });
+      return parts.join("\n").trim();
+    }
+    function copyShop(lines) {
+      var text = shopText(lines);
+      var note = document.getElementById("shopNote");
+      function done(ok) { if (note) note.textContent = ok ? "Lista copiada." : "Não deu para copiar. Use Baixar."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else done(false);
+    }
+    function downloadShop(lines) {
+      var blob = new Blob([shopText(lines)], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "lista-de-receitas.txt";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }
+    function pushMarket(lines) {
+      var key = "devlib_listamercado_v1";
+      var raw = null;
+      try { raw = localStorage.getItem(key); } catch (e) { raw = null; }
+      var data = [];
+      if (raw) {
+        try { data = JSON.parse(raw); } catch (e) { data = null; }
+      }
+      var note = document.getElementById("shopNote");
+      if (!Array.isArray(data)) {
+        if (note) note.textContent = "A lista de mercado não pôde ser lida, então nada foi acrescentado.";
+        return;
+      }
+      var have = {};
+      var uid = 1;
+      data.forEach(function (row) {
+        if (row && typeof row.text === "string") have[norm(row.text)] = true;
+        if (row && typeof row.id === "number" && row.id >= uid) uid = row.id + 1;
+      });
+      var added = 0;
+      lines.forEach(function (line) {
+        if (have[norm(line.text)]) return;
+        have[norm(line.text)] = true;
+        data.push({ id: uid++, text: line.text, done: false });
+        added += 1;
+      });
+      try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { added = -1; }
+      if (note) note.textContent = added < 0 ? "Não deu para gravar a lista." : added ? added + (added === 1 ? " item foi para a lista de mercado." : " itens foram para a lista de mercado.") : "Esses itens já estavam na lista de mercado.";
+    }
+
+    function render() { renderFilters(); renderBook(); renderStage(); }
+
+    function blankIng() { return { food: "", name: "", amount: 1, unit: "g" }; }
+    function openEditor(recipe) {
+      editing = recipe ? recipe.id : null;
+      document.getElementById("editTitle").textContent = recipe ? "Editar receita" : "Nova receita";
+      document.getElementById("fName").value = recipe ? recipe.title : "";
+      document.getElementById("fMin").value = recipe ? recipe.minutes : 20;
+      document.getElementById("fServ").value = recipe ? recipe.servings : 4;
+      document.getElementById("fSteps").value = recipe ? recipe.steps.join("\n") : "";
+      document.getElementById("fDelete").hidden = !recipe;
+      var tags = document.getElementById("fTags");
+      tags.innerHTML = "";
+      TAGS.forEach(function (tag) {
+        var label = el("label", "include");
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.value = tag.id;
+        box.checked = recipe ? recipe.tags.indexOf(tag.id) >= 0 : tag.id === "salgado";
+        label.appendChild(box);
+        label.appendChild(document.createTextNode(" " + tag.label));
+        tags.appendChild(label);
+      });
+      var box = document.getElementById("fIngs");
+      box.innerHTML = "";
+      (recipe ? recipe.ingredients : [blankIng()]).forEach(addIngRow);
+      document.getElementById("editor").showModal();
+      document.getElementById("fName").focus();
+    }
+    function addIngRow(item) {
+      var row = el("div", "ing-edit");
+      var amount = document.createElement("input");
+      amount.type = "number";
+      amount.min = "0";
+      amount.step = "0.25";
+      amount.value = item && item.amount != null ? item.amount : 1;
+      amount.setAttribute("aria-label", "Quantidade");
+      var unit = document.createElement("select");
+      unit.setAttribute("aria-label", "Unidade");
+      UNITS.forEach(function (id) {
+        var opt = el("option", "", UNIT_NAME[id][1]);
+        opt.value = id;
+        unit.appendChild(opt);
+      });
+      unit.value = item && item.unit ? item.unit : "g";
+      var name = document.createElement("input");
+      name.setAttribute("aria-label", "Ingrediente");
+      name.value = item ? ingName(item) : "";
+      name.setAttribute("list", "foodList");
+      var remove = el("button", "ghost", "Tirar");
+      remove.type = "button";
+      remove.addEventListener("click", function () { row.remove(); });
+      row.appendChild(amount);
+      row.appendChild(unit);
+      row.appendChild(name);
+      row.appendChild(remove);
+      document.getElementById("fIngs").appendChild(row);
+    }
+    function matchFood(name) {
+      var n = norm(name);
+      var found = "";
+      Object.keys(FOODS).some(function (id) {
+        if (norm(FOODS[id].nome) === n || id === n) { found = id; return true; }
+      });
+      return found;
+    }
+    function readForm() {
+      var title = document.getElementById("fName").value.trim();
+      var minutes = Math.max(1, Number(document.getElementById("fMin").value) || 1);
+      var base = Math.max(1, Math.min(40, Number(document.getElementById("fServ").value) || 1));
+      var tags = Array.prototype.map.call(document.querySelectorAll("#fTags input:checked"), function (box) { return box.value; });
+      if (!tags.length) tags = ["salgado"];
+      var ingredients = [];
+      Array.prototype.forEach.call(document.querySelectorAll(".ing-edit"), function (row) {
+        var fields = row.querySelectorAll("input, select");
+        var amount = Number(String(fields[0].value).replace(",", "."));
+        var unit = fields[1].value;
+        var name = fields[2].value.trim();
+        if (!name) return;
+        var food = matchFood(name);
+        var item = { amount: isFinite(amount) ? amount : 1, unit: unit };
+        if (food) item.food = food;
+        else item.name = name;
+        ingredients.push(item);
+      });
+      var steps = document.getElementById("fSteps").value.split(/\n+/).map(function (line) { return line.trim(); }).filter(Boolean);
+      if (!title || !ingredients.length || !steps.length) return null;
+      return { title: title, tags: tags, minutes: minutes, servings: base, ingredients: ingredients, steps: steps };
+    }
+
+    function save() {
+      try {
+        localStorage.setItem("devlib_receitas", JSON.stringify({
+          rev: 2, book: book, openId: openId, servings: servings, shopOn: shopOn, filter: filter
+        }));
+      } catch (e) {}
+    }
+    function load() {
+      book = SEEDS();
+      try {
+        var raw = JSON.parse(localStorage.getItem("devlib_receitas") || "null");
+        if (raw && Array.isArray(raw.book)) {
+          book = raw.book.filter(function (recipe) {
+            return recipe && recipe.id && recipe.title && Array.isArray(recipe.ingredients) && Array.isArray(recipe.steps);
+          });
+          if ((raw.rev || 0) < 2) {
+            var have = {};
+            var base = { arroz: 1, feijao: 1, molho: 1, omelete: 1, bolo: 1, frango: 1, salada: 1, macarrao: 1, brigadeiro: 1, vitamina: 1, sopa: 1, misto: 1 };
+            book.forEach(function (recipe) { have[recipe.id] = true; });
+            SEEDS().forEach(function (recipe) {
+              if (!base[recipe.id] && !have[recipe.id]) book.push(recipe);
+            });
+            save();
+          }
+        }
+        if (raw && raw.servings) servings = raw.servings;
+        if (raw && raw.shopOn) shopOn = raw.shopOn;
+        if (raw && raw.openId) openId = raw.openId;
+        if (raw && FILTERS.some(function (item) { return item.id === raw.filter; })) filter = raw.filter;
+      } catch (e) {}
+      if (!recipeById(openId) && book[0]) openId = book[0].id;
+    }
+    function restoreSeeds() {
+      var have = {};
+      book.forEach(function (recipe) { have[recipe.id] = true; });
+      SEEDS().forEach(function (recipe) { if (!have[recipe.id]) book.push(recipe); });
+      save();
+      render();
+    }
+
+    document.getElementById("q").addEventListener("input", function (e) { query = e.target.value; renderBook(); });
+    document.getElementById("viewBook").addEventListener("click", function () { view = "book"; renderStage(); });
+    document.getElementById("viewShop").addEventListener("click", function () { view = "shop"; renderStage(); });
+    document.getElementById("addBtn").addEventListener("click", function () { openEditor(null); });
+    document.getElementById("restoreBtn").addEventListener("click", restoreSeeds);
+    document.getElementById("fAddIng").addEventListener("click", function () { addIngRow(blankIng()); });
+    document.getElementById("fCancel").addEventListener("click", function () { document.getElementById("editor").close(); });
+    document.getElementById("fDelete").addEventListener("click", function () {
+      book = book.filter(function (recipe) { return recipe.id !== editing; });
+      if (!recipeById(openId)) openId = book[0] ? book[0].id : "";
+      document.getElementById("editor").close();
+      save();
+      render();
+    });
+    document.getElementById("editForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var data = readForm();
+      var formNote = document.getElementById("formNote");
+      if (!data) {
+        if (formNote) formNote.textContent = "A receita precisa de nome, um ingrediente e um passo.";
+        return;
+      }
+      if (formNote) formNote.textContent = "";
+      if (editing && recipeById(editing)) {
+        var current = recipeById(editing);
+        data.id = current.id;
+        book = book.map(function (recipe) { return recipe.id === editing ? data : recipe; });
+        if (servings[data.id] && data.servings !== current.servings) servings[data.id] = data.servings;
+      } else {
+        data.id = "r" + Date.now();
+        book.unshift(data);
+        openId = data.id;
+      }
+      document.getElementById("editor").close();
+      view = "book";
+      save();
+      render();
+    });
+    var list = document.createElement("datalist");
+    list.id = "foodList";
+    Object.keys(FOODS).forEach(function (id) {
+      var opt = document.createElement("option");
+      opt.value = FOODS[id].nome;
+      list.appendChild(opt);
+    });
+    document.body.appendChild(list);
+
+    var themeBtn = document.getElementById("themeBtn");
+    function syncTheme() {
+      var dark = document.documentElement.dataset.theme !== "light";
+      themeBtn.textContent = dark ? "☀" : "☾";
+      themeBtn.setAttribute("aria-label", dark ? "Usar tema claro" : "Usar tema escuro");
+    }
+    themeBtn.addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("devlib_receitas_theme", next); } catch (e) {}
+      syncTheme();
+    });
+    syncTheme();
+    load();
+    render();
+  })();
+  </script>
+</body>
+</html>
