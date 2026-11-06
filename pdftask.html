@@ -203,6 +203,11 @@
   .tool-card:nth-child(4){animation-delay:.20s}
   .tool-card:nth-child(5){animation-delay:.25s}
   .tool-card:nth-child(6){animation-delay:.30s}
+  .tool-card:nth-child(7){animation-delay:.35s}
+  .tool-card:nth-child(8){animation-delay:.40s}
+  .tool-card:nth-child(9){animation-delay:.45s}
+  .tool-card:nth-child(10){animation-delay:.50s}
+  .tool-card:nth-child(11){animation-delay:.55s}
   @keyframes cardReveal {
     from{opacity:0;transform:translateY(20px)}
     to{opacity:1;transform:translateY(0)}
@@ -502,6 +507,7 @@
     border-radius: 8px;
     box-shadow: var(--shadow-lg);
     max-width: 100%;
+    height: auto;
   }
 
   .viewer-container:fullscreen,
@@ -562,7 +568,8 @@
   .thumb-item.selected { border-color: var(--accent); }
   .thumb-item.drag-target { border-color: var(--accent2); background: var(--accent-light); }
   .thumb-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-  .thumb-item canvas { width: 100%; display: block; }
+  .thumb-item canvas { width: 100%; height: auto; display: block; }
+  .file-item.drag-target { border-color: var(--accent); background: var(--accent-light); }
   .thumb-label {
     text-align: center;
     font-size: 11px;
@@ -862,7 +869,7 @@
   <div class="home-hero">
     <div class="hero-eyebrow">100% no navegador — sem upload para servidores</div>
     <h1 class="hero-title">Tudo que você<br>precisa para <em>PDF</em></h1>
-    <p class="hero-subtitle">Visualize, junte, separe, reorganize e converta seus arquivos PDF com total privacidade — tudo processado localmente.</p>
+    <p class="hero-subtitle">Visualize, junte, separe, reorganize, comprima e converta seus arquivos PDF com total privacidade — tudo processado localmente.</p>
   </div>
 
   <div class="section-label">Ferramentas disponíveis</div>
@@ -954,6 +961,39 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6560" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </div>
     </div>
+
+    <div class="tool-card" onclick="openTool('rotate')">
+      <div class="tool-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#D4541A"><path d="M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z"/></svg>
+      </div>
+      <div class="tool-name">Rotacionar</div>
+      <div class="tool-desc">Gire páginas de 90 em 90 graus e, se quiser, numere o rodapé antes de baixar.</div>
+      <div class="tool-arrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6560" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+    </div>
+
+    <div class="tool-card" onclick="openTool('compress')">
+      <div class="tool-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#D4541A"><path d="M4 4h16v2H4V4zm2 4h12v2H6V8zm2 4h8v2H8v-2zm2 4h4v2h-4v-2z"/></svg>
+      </div>
+      <div class="tool-name">Comprimir</div>
+      <div class="tool-desc">Reduza o tamanho do PDF regravando as páginas. O texto deixa de ser selecionável.</div>
+      <div class="tool-arrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6560" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+    </div>
+
+    <div class="tool-card" onclick="openTool('meta')">
+      <div class="tool-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#D4541A"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+      </div>
+      <div class="tool-name">Informações</div>
+      <div class="tool-desc">Veja páginas e tamanho, e edite título, autor e assunto do documento.</div>
+      <div class="tool-arrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6560" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+    </div>
   </div>
 
   <footer>
@@ -988,12 +1028,13 @@
         <span class="page-info" id="viewer-page-info">
           <span class="page-label" id="page-label" onclick="openPageJump()" title="Clique para ir a uma página">Página 1 de 1</span>
           <input class="page-jump-input" type="number" id="page-jump-input" min="1" placeholder="nº"
-            onkeydown="handlePageJumpKey(event)" onblur="closePageJump()">
+            onkeydown="handlePageJumpKey(event)" onblur="confirmPageJump()">
         </span>
         <button class="btn btn-secondary" id="viewer-next" onclick="viewerChangePage(1)">Próxima →</button>
         <div class="zoom-control">
           Zoom:
           <select id="viewer-zoom" onchange="viewerRender()">
+            <option value="fit">Ajustar</option>
             <option value="0.5">50%</option>
             <option value="0.75">75%</option>
             <option value="1" selected>100%</option>
@@ -1021,7 +1062,7 @@
   <div class="tool-page-inner">
     <button class="back-btn" onclick="goHome()">← Voltar ao início</button>
     <h2 class="page-title">🔗 Juntar PDFs</h2>
-    <p class="page-subtitle">Selecione dois ou mais PDFs e combine-os em um único arquivo.</p>
+    <p class="page-subtitle">Selecione dois ou mais PDFs, arraste para definir a ordem e combine-os em um único arquivo.</p>
 
     <div class="dropzone" id="merge-drop" onclick="document.getElementById('merge-file').click()">
       <input type="file" id="merge-file" accept=".pdf" multiple onchange="mergeAdd(this.files)">
@@ -1070,7 +1111,10 @@
     <div class="btn-row" id="split-actions" style="display:none">
       <button class="btn btn-secondary" onclick="splitSelectAll()">Selecionar Todas</button>
       <button class="btn btn-secondary" onclick="splitClearSel()">Desmarcar Todas</button>
-      <button class="btn btn-primary" onclick="splitExport()">⬇️ Exportar Selecionadas</button>
+      <input id="split-range" type="text" placeholder="Intervalo: 1-3, 5, 8-10" autocomplete="off" style="flex:1;min-width:200px;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;">
+      <button class="btn btn-secondary" type="button" onclick="splitApplyRange()">Aplicar intervalo</button>
+      <button class="btn btn-primary" type="button" onclick="splitExport()">⬇️ Exportar Selecionadas</button>
+      <button class="btn btn-secondary" type="button" onclick="splitExportEach()">Baixar páginas separadas</button>
     </div>
   </div>
 </div>
@@ -1205,7 +1249,7 @@
 
     <div class="output-box" id="extract-output">
       <div class="output-box-title">Texto extraído</div>
-      <textarea class="text-output" id="extract-text" readonly></textarea>
+      <textarea class="text-output" id="extract-text"></textarea>
       <div class="btn-row">
         <button class="btn btn-primary" onclick="extractDownload()">⬇️ Baixar como .txt</button>
         <button class="btn btn-secondary" onclick="extractCopy()">📋 Copiar texto</button>
@@ -1286,17 +1330,125 @@
   </div>
 </div>
 
+<div class="page" id="page-rotate">
+  <div class="tool-page-inner">
+    <button class="back-btn" onclick="goHome()">← Voltar ao início</button>
+    <h2 class="page-title">↻ Rotacionar</h2>
+    <p class="page-subtitle">Clique numa miniatura para girá-la 90°. A numeração entra no rodapé, se estiver marcada.</p>
+
+    <div class="dropzone" id="rotate-drop" onclick="document.getElementById('rotate-file').click()">
+      <input type="file" id="rotate-file" accept=".pdf,application/pdf" onchange="rotateLoad(this.files[0])">
+      <span class="dropzone-icon">↻</span>
+      <div class="dropzone-title">Selecione o PDF</div>
+      <div class="dropzone-sub">Cada clique na página gira no sentido horário</div>
+      <button class="dropzone-btn" type="button">Escolher PDF</button>
+    </div>
+
+    <div class="progress-wrap" id="rotate-progress">
+      <div class="progress-bar" id="rotate-prog-bar"></div>
+    </div>
+
+    <div class="thumb-grid" id="rotate-thumbs" style="display:none"></div>
+
+    <div class="btn-row" id="rotate-actions" style="display:none">
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;">
+        <input type="checkbox" id="rotate-numbers"> Numerar páginas
+      </label>
+      <button class="btn btn-secondary" type="button" onclick="rotateAll()">Girar todas +90°</button>
+      <button class="btn btn-secondary" type="button" onclick="rotateReset()">Desfazer giros</button>
+      <button class="btn btn-primary" type="button" onclick="rotateExport()">⬇️ Baixar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-compress">
+  <div class="tool-page-inner">
+    <button class="back-btn" onclick="goHome()">← Voltar ao início</button>
+    <h2 class="page-title">📦 Comprimir</h2>
+    <p class="page-subtitle">Regrava as páginas como imagem JPEG. O arquivo fica menor e o texto deixa de ser selecionável.</p>
+
+    <div class="dropzone" id="compress-drop" onclick="document.getElementById('compress-file').click()">
+      <input type="file" id="compress-file" accept=".pdf,application/pdf" onchange="compressLoad(this.files[0])">
+      <span class="dropzone-icon">📦</span>
+      <div class="dropzone-title" id="compress-name">Selecione o PDF</div>
+      <div class="dropzone-sub">Escolha a intensidade e comprima no seu navegador</div>
+      <button class="dropzone-btn" type="button">Escolher PDF</button>
+    </div>
+
+    <div class="conv-fmt-grid">
+      <label class="conv-fmt-card">
+        <input type="radio" name="compress-level" value="high" checked>
+        <span class="conv-fmt-icon">🪶</span><span>Leve</span>
+      </label>
+      <label class="conv-fmt-card">
+        <input type="radio" name="compress-level" value="medium">
+        <span class="conv-fmt-icon">⚖️</span><span>Média</span>
+      </label>
+      <label class="conv-fmt-card">
+        <input type="radio" name="compress-level" value="low">
+        <span class="conv-fmt-icon">📉</span><span>Forte</span>
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button" id="compress-btn" onclick="compressDo()" disabled>📦 Comprimir e baixar</button>
+    </div>
+
+    <div class="progress-wrap" id="compress-progress">
+      <div class="progress-bar" id="compress-prog-bar"></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-meta">
+  <div class="tool-page-inner">
+    <button class="back-btn" onclick="goHome()">← Voltar ao início</button>
+    <h2 class="page-title">ℹ️ Informações</h2>
+    <p class="page-subtitle">Consulte os dados do arquivo e atualize título, autor e assunto.</p>
+
+    <div class="dropzone" id="meta-drop" onclick="document.getElementById('meta-file').click()">
+      <input type="file" id="meta-file" accept=".pdf,application/pdf" onchange="metaLoad(this.files[0])">
+      <span class="dropzone-icon">ℹ️</span>
+      <div class="dropzone-title">Selecione o PDF</div>
+      <div class="dropzone-sub">Nada é enviado para um servidor</div>
+      <button class="dropzone-btn" type="button">Escolher PDF</button>
+    </div>
+
+    <div class="progress-wrap" id="meta-progress">
+      <div class="progress-bar" id="meta-prog-bar"></div>
+    </div>
+
+    <div class="output-box" id="meta-output">
+      <div class="output-box-title">Documento</div>
+      <p id="meta-stats" style="font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:16px;"></p>
+      <label style="font-size:13px;font-weight:600;color:var(--ink2);display:block;margin-bottom:6px;">Título</label>
+      <input id="meta-title" type="text" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:12px;">
+      <label style="font-size:13px;font-weight:600;color:var(--ink2);display:block;margin-bottom:6px;">Autor</label>
+      <input id="meta-author" type="text" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:12px;">
+      <label style="font-size:13px;font-weight:600;color:var(--ink2);display:block;margin-bottom:6px;">Assunto</label>
+      <input id="meta-subject" type="text" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;">
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="metaSave()">⬇️ Baixar com estes dados</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 // ── SETUP PDF.JS ────────────────────────────────────────────────────────
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 // ── STATE ───────────────────────────────────────────────────────────────
-let viewerPDF = null, viewerPage = 1;
-let mergeFiles = [];
+let viewerPDF = null, viewerPage = 1, viewerRenderToken = 0;
+let mergeFiles = [], mergeDragIdx = null;
 let splitPDF = null, splitPageCount = 0, splitSelected = new Set();
 let reorderPDF = null, reorderOrder = [], reorderDragIdx = null;
 let convertPDF = null, convertImages = [];
 let extractPDF = null;
+let webpdfMode = 'url';
+let rotatePDF = null, rotateToken = 0;
+let compressBytes = null;
+let metaBytes = null;
 
 // ── NAVIGATION ──────────────────────────────────────────────────────────
 function openTool(id) {
@@ -1348,7 +1500,20 @@ document.querySelectorAll('.dropzone').forEach(dz => {
     else if (id==='extract-drop') extractLoad(files[0]);
     else if (id==='topdf-drop') convertFileToPdf(files);
     else if (id==='remove-drop') removeLoad(files[0]);
+    else if (id==='rotate-drop') rotateLoad(files[0]);
+    else if (id==='compress-drop') compressLoad(files[0]);
+    else if (id==='meta-drop') metaLoad(files[0]);
   });
+});
+document.querySelectorAll('.dropzone input[type="file"]').forEach(function (input) {
+  input.addEventListener('click', function (e) { e.stopPropagation(); });
+});
+document.addEventListener('keydown', function (e) {
+  const viewerOpen = document.getElementById('page-viewer').classList.contains('active');
+  if (!viewerOpen || !viewerPDF) return;
+  if (e.target && e.target.matches('input, textarea, select')) return;
+  if (e.key === 'ArrowLeft') viewerChangePage(-1);
+  if (e.key === 'ArrowRight') viewerChangePage(1);
 });
 
 // ── FORMAT SIZE ─────────────────────────────────────────────────────────
@@ -1358,36 +1523,120 @@ function fmtSize(b) {
   return (b/1048576).toFixed(1) + ' MB';
 }
 
+function escHtml(value) {
+  return String(value).replace(/[&<>"']/g, function (char) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+  });
+}
+
+function isPdf(file) {
+  if (!file) return false;
+  const type = (file.type || '').toLowerCase();
+  return type === 'application/pdf' || type === 'application/x-pdf' || /\.pdf$/i.test(file.name || '');
+}
+
+function resetFileInput(id) {
+  const el = document.getElementById(id);
+  if (el) el.value = '';
+}
+
+function openPdfJs(bytes) {
+  return pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+}
+
+function openPdfLib(bytes) {
+  return PDFLib.PDFDocument.load(bytes.slice(0), { ignoreEncryption: true });
+}
+
+function itemsToText(items) {
+  const rows = [];
+  items.forEach(function (it) {
+    const str = it.str || '';
+    if (!str) return;
+    const y = it.transform ? it.transform[5] : 0;
+    const x = it.transform ? it.transform[4] : 0;
+    let row = null;
+    for (let i = 0; i < rows.length; i++) {
+      if (Math.abs(rows[i].y - y) < 3) { row = rows[i]; break; }
+    }
+    if (!row) { row = { y: y, parts: [] }; rows.push(row); }
+    row.parts.push({ x: x, str: str, width: it.width || 0 });
+  });
+  rows.sort(function (a, b) { return b.y - a.y; });
+  return rows.map(function (row) {
+    row.parts.sort(function (a, b) { return a.x - b.x; });
+    let line = '';
+    let right = null;
+    row.parts.forEach(function (part) {
+      if (right != null && part.x - right > 1.5 && line && !/\s$/.test(line) && !/^\s/.test(part.str)) line += ' ';
+      line += part.str;
+      right = part.x + (part.width || 0);
+    });
+    return line.replace(/[ \t]{2,}/g, ' ').trim();
+  }).filter(Boolean).join('\n');
+}
+
+function parsePageRange(spec, max) {
+  const selected = new Set();
+  String(spec || '').split(/[,;]+/).forEach(function (raw) {
+    const part = raw.trim();
+    if (!part) return;
+    const range = part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (range) {
+      let start = parseInt(range[1], 10);
+      let end = parseInt(range[2], 10);
+      if (start > end) { const swap = start; start = end; end = swap; }
+      for (let n = start; n <= end; n++) if (n >= 1 && n <= max) selected.add(n);
+      return;
+    }
+    if (!/^\d+$/.test(part)) throw new Error(part);
+    const n = parseInt(part, 10);
+    if (n >= 1 && n <= max) selected.add(n);
+  });
+  return selected;
+}
+
 // ════════════════════════════════════════════════════════════════════════
 // 1. VIEWER
 // ════════════════════════════════════════════════════════════════════════
 async function viewerLoad(file) {
-  if (!file || file.type !== 'application/pdf') { toast('Por favor selecione um arquivo PDF.', 'error'); return; }
+  resetFileInput('viewer-file');
+  if (!isPdf(file)) { toast('Por favor selecione um arquivo PDF.', 'error'); return; }
   setProgress('viewer-prog-bar','viewer-progress',10);
   try {
-    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(await file.arrayBuffer());
     setProgress('viewer-prog-bar','viewer-progress',50);
-    viewerPDF = await pdfjsLib.getDocument({ data: buf }).promise;
+    viewerPDF = await openPdfJs(bytes);
     viewerPage = 1;
     setProgress('viewer-prog-bar','viewer-progress',90);
     document.getElementById('viewer-container').style.display = '';
     await viewerRender();
     setProgress('viewer-prog-bar','viewer-progress',null);
-    toast(`PDF carregado — ${viewerPDF.numPages} página(s)`, 'success');
-  } catch(e) { toast('Erro ao carregar PDF.', 'error'); setProgress('viewer-prog-bar','viewer-progress',null); }
+    toast('PDF carregado — ' + viewerPDF.numPages + ' página(s)', 'success');
+  } catch(e) { toast('Erro ao carregar PDF. Se tiver senha, o arquivo não abre aqui.', 'error'); setProgress('viewer-prog-bar','viewer-progress',null); }
 }
 async function viewerRender() {
   if (!viewerPDF) return;
-  const page = await viewerPDF.getPage(viewerPage);
-  const zoom = parseFloat(document.getElementById('viewer-zoom').value);
+  const token = ++viewerRenderToken;
+  const pageNum = viewerPage;
+  const page = await viewerPDF.getPage(pageNum);
+  if (token !== viewerRenderToken) return;
+  const zoomValue = document.getElementById('viewer-zoom').value;
+  let zoom = parseFloat(zoomValue);
+  if (zoomValue === 'fit') {
+    const base = page.getViewport({ scale: 1 });
+    const wrap = document.querySelector('#viewer-container .canvas-wrap');
+    zoom = Math.max(0.25, (wrap.clientWidth - 48) / base.width);
+  }
   const vp = page.getViewport({ scale: zoom });
   const canvas = document.getElementById('pdf-canvas');
   const ctx = canvas.getContext('2d');
   canvas.width = vp.width; canvas.height = vp.height;
   await page.render({ canvasContext: ctx, viewport: vp }).promise;
-  document.getElementById('page-label').textContent = `Página ${viewerPage} de ${viewerPDF.numPages}`;
-  document.getElementById('viewer-prev').disabled = viewerPage <= 1;
-  document.getElementById('viewer-next').disabled = viewerPage >= viewerPDF.numPages;
+  if (token !== viewerRenderToken) return;
+  document.getElementById('page-label').textContent = 'Página ' + pageNum + ' de ' + viewerPDF.numPages;
+  document.getElementById('viewer-prev').disabled = pageNum <= 1;
+  document.getElementById('viewer-next').disabled = pageNum >= viewerPDF.numPages;
 }
 function viewerChangePage(delta) {
   if (!viewerPDF) return;
@@ -1416,7 +1665,8 @@ function closePageJump() {
 
 function confirmPageJump() {
   const input = document.getElementById('page-jump-input');
-  const n = parseInt(input.value);
+  if (!input || input.style.display === 'none') return;
+  const n = parseInt(input.value, 10);
   if (!isNaN(n) && viewerPDF) {
     viewerPage = Math.max(1, Math.min(viewerPDF.numPages, n));
     viewerRender();
@@ -1433,13 +1683,19 @@ function handlePageJumpKey(e) {
 // 2. MERGE
 // ════════════════════════════════════════════════════════════════════════
 function mergeAdd(files) {
+  resetFileInput('merge-file');
+  let added = 0;
   for (const f of files) {
-    if (f.type !== 'application/pdf') { toast(`"${f.name}" não é um PDF.`, 'error'); continue; }
+    if (!isPdf(f)) { toast('"' + f.name + '" não é um PDF.', 'error'); continue; }
     mergeFiles.push(f);
+    added++;
   }
   mergeRenderList();
+  mergeUpdateBtn();
+  if (added && mergeFiles.length === 1) toast('Adicione pelo menos mais um PDF para juntar.', 'info');
+}
+function mergeUpdateBtn() {
   document.getElementById('merge-btn').disabled = mergeFiles.length < 2;
-  if (mergeFiles.length === 1) toast('Adicione pelo menos mais um PDF para juntar.', 'info');
 }
 function mergeRenderList() {
   const el = document.getElementById('merge-list');
@@ -1447,15 +1703,36 @@ function mergeRenderList() {
   mergeFiles.forEach((f, i) => {
     const item = document.createElement('div');
     item.className = 'file-item';
-    item.innerHTML = `<span class="file-item-icon">📄</span>
-      <span class="file-item-name">${f.name}</span>
-      <span class="file-item-size">${fmtSize(f.size)}</span>
-      <button class="file-item-remove" onclick="mergeRemove(${i})">✕</button>`;
+    item.draggable = true;
+    item.innerHTML = '<span class="file-item-icon">📄</span>' +
+      '<span class="file-item-name">' + escHtml(f.name) + '</span>' +
+      '<span class="file-item-size">' + fmtSize(f.size) + '</span>' +
+      '<button class="file-item-remove" type="button" onclick="mergeRemove(' + i + ')">✕</button>';
+    item.addEventListener('dragstart', function (e) {
+      mergeDragIdx = i;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(i));
+      item.style.opacity = '.45';
+    });
+    item.addEventListener('dragend', function () {
+      item.style.opacity = '1';
+      el.querySelectorAll('.file-item').forEach(function (node) { node.classList.remove('drag-target'); });
+    });
+    item.addEventListener('dragover', function (e) { e.preventDefault(); item.classList.add('drag-target'); });
+    item.addEventListener('dragleave', function () { item.classList.remove('drag-target'); });
+    item.addEventListener('drop', function (e) {
+      e.preventDefault();
+      if (mergeDragIdx === null || mergeDragIdx === i) return;
+      const moved = mergeFiles.splice(mergeDragIdx, 1)[0];
+      mergeFiles.splice(i, 0, moved);
+      mergeDragIdx = null;
+      mergeRenderList();
+    });
     el.appendChild(item);
   });
 }
-function mergeRemove(i) { mergeFiles.splice(i,1); mergeRenderList(); document.getElementById('merge-btn').disabled = mergeFiles.length < 2; }
-function mergeClear() { mergeFiles=[]; mergeRenderList(); document.getElementById('merge-btn').disabled=true; }
+function mergeRemove(i) { mergeFiles.splice(i,1); mergeRenderList(); mergeUpdateBtn(); }
+function mergeClear() { mergeFiles=[]; mergeRenderList(); mergeUpdateBtn(); }
 async function mergeDo() {
   if (mergeFiles.length < 2) return;
   const btn = document.getElementById('merge-btn');
@@ -1463,33 +1740,36 @@ async function mergeDo() {
   btn.disabled = true;
   setProgress('merge-prog-bar','merge-progress',5);
   try {
-    const { PDFDocument } = PDFLib;
-    const merged = await PDFDocument.create();
+    const merged = await PDFLib.PDFDocument.create();
     for (let i=0; i<mergeFiles.length; i++) {
-      const buf = await mergeFiles[i].arrayBuffer();
-      const doc = await PDFDocument.load(buf);
+      const bytes = new Uint8Array(await mergeFiles[i].arrayBuffer());
+      const doc = await openPdfLib(bytes);
       const pages = await merged.copyPages(doc, doc.getPageIndices());
       pages.forEach(p => merged.addPage(p));
       setProgress('merge-prog-bar','merge-progress', Math.round(((i+1)/mergeFiles.length)*90));
     }
     const bytes = await merged.save();
-    download(bytes, 'merged.pdf', 'application/pdf');
+    download(bytes, 'juntado.pdf', 'application/pdf');
     setProgress('merge-prog-bar','merge-progress',null);
     toast('PDFs juntados com sucesso!', 'success');
-  } catch(e) { toast('Erro ao juntar PDFs.','error'); }
+  } catch(e) {
+    setProgress('merge-prog-bar','merge-progress',null);
+    toast('Erro ao juntar PDFs. Um deles pode estar protegido ou corrompido.','error');
+  }
   btn.innerHTML = '🔗 Juntar e Baixar';
-  btn.disabled = false;
+  mergeUpdateBtn();
 }
 
 // ════════════════════════════════════════════════════════════════════════
 // 3. SPLIT
 // ════════════════════════════════════════════════════════════════════════
 async function splitLoad(file) {
-  if (!file || file.type !== 'application/pdf') { toast('Por favor selecione um arquivo PDF.','error'); return; }
+  resetFileInput('split-file');
+  if (!isPdf(file)) { toast('Por favor selecione um arquivo PDF.','error'); return; }
   setProgress('split-prog-bar','split-progress',10);
   try {
-    const buf = await file.arrayBuffer();
-    splitPDF = { buf, pdfjs: await pdfjsLib.getDocument({data: buf.slice(0)}).promise };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    splitPDF = { bytes: bytes, pdfjs: await openPdfJs(bytes) };
     splitPageCount = splitPDF.pdfjs.numPages;
     splitSelected.clear();
     setProgress('split-prog-bar','split-progress',40);
@@ -1497,7 +1777,7 @@ async function splitLoad(file) {
     document.getElementById('split-thumbs').style.display = '';
     document.getElementById('split-actions').style.display = '';
     setProgress('split-prog-bar','split-progress',null);
-    toast(`PDF carregado — ${splitPageCount} página(s)`, 'success');
+    toast('PDF carregado — ' + splitPageCount + ' página(s)', 'success');
   } catch(e) { toast('Erro ao carregar PDF.','error'); setProgress('split-prog-bar','split-progress',null); }
 }
 async function splitRenderThumbs() {
@@ -1531,30 +1811,69 @@ function splitClearSel() {
   splitSelected.clear();
   document.querySelectorAll('#split-thumbs .thumb-item').forEach(el=>el.classList.remove('selected'));
 }
+function splitSyncThumbs() {
+  document.querySelectorAll('#split-thumbs .thumb-item').forEach(function (el) {
+    el.classList.toggle('selected', splitSelected.has(+el.dataset.page));
+  });
+}
+function splitApplyRange() {
+  if (!splitPDF) { toast('Carregue um PDF primeiro.', 'error'); return; }
+  try {
+    splitSelected = parsePageRange(document.getElementById('split-range').value, splitPageCount);
+  } catch (e) {
+    toast('Intervalo inválido: "' + e.message + '". Use 1-3, 5, 8-10.', 'error');
+    return;
+  }
+  if (!splitSelected.size) { toast('Nenhuma página desse intervalo existe no PDF.', 'error'); return; }
+  splitSyncThumbs();
+  toast(splitSelected.size + ' página(s) marcada(s).', 'success');
+}
+async function splitBuild(indexes) {
+  const src = await openPdfLib(splitPDF.bytes);
+  const out = await PDFLib.PDFDocument.create();
+  const pages = await out.copyPages(src, indexes);
+  pages.forEach(function (p) { out.addPage(p); });
+  return out.save();
+}
 async function splitExport() {
   if (!splitSelected.size) { toast('Selecione pelo menos uma página.','error'); return; }
   try {
-    const { PDFDocument } = PDFLib;
-    const src = await PDFDocument.load(splitPDF.buf);
-    const out = await PDFDocument.create();
     const sorted = [...splitSelected].sort((a,b)=>a-b);
-    const pages = await out.copyPages(src, sorted.map(n=>n-1));
-    pages.forEach(p=>out.addPage(p));
-    const bytes = await out.save();
-    download(bytes, `paginas_${sorted.join('-')}.pdf`, 'application/pdf');
-    toast(`${sorted.length} página(s) exportadas com sucesso!`, 'success');
+    const bytes = await splitBuild(sorted.map(function (n) { return n - 1; }));
+    const name = sorted.length > 8 ? 'paginas_selecionadas.pdf' : 'paginas_' + sorted.join('-') + '.pdf';
+    download(bytes, name, 'application/pdf');
+    toast(sorted.length + ' página(s) exportadas com sucesso!', 'success');
   } catch(e) { toast('Erro ao exportar páginas.','error'); }
+}
+async function splitExportEach() {
+  if (!splitSelected.size) { toast('Selecione pelo menos uma página.','error'); return; }
+  const sorted = [...splitSelected].sort(function (a, b) { return a - b; });
+  if (sorted.length > 20) { toast('Selecione no máximo 20 páginas para baixar separadas.', 'error'); return; }
+  try {
+    for (let i = 0; i < sorted.length; i++) {
+      const n = sorted[i];
+      const bytes = await splitBuild([n - 1]);
+      await new Promise(function (resolve) {
+        setTimeout(function () {
+          download(bytes, 'pagina_' + n + '.pdf', 'application/pdf');
+          resolve();
+        }, i * 250);
+      });
+    }
+    toast(sorted.length + ' arquivo(s) baixado(s). O navegador pode pedir permissão.', 'success');
+  } catch (e) { toast('Erro ao separar páginas.', 'error'); }
 }
 
 // ════════════════════════════════════════════════════════════════════════
 // 4. REORDER
 // ════════════════════════════════════════════════════════════════════════
 async function reorderLoad(file) {
-  if (!file || file.type !== 'application/pdf') { toast('Por favor selecione um arquivo PDF.','error'); return; }
+  resetFileInput('reorder-file');
+  if (!isPdf(file)) { toast('Por favor selecione um arquivo PDF.','error'); return; }
   setProgress('reorder-prog-bar','reorder-progress',10);
   try {
-    const buf = await file.arrayBuffer();
-    reorderPDF = { buf, pdfjs: await pdfjsLib.getDocument({data: buf.slice(0)}).promise };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    reorderPDF = { bytes: bytes, pdfjs: await openPdfJs(bytes) };
     const n = reorderPDF.pdfjs.numPages;
     reorderOrder = Array.from({length:n},(_,i)=>i+1);
     setProgress('reorder-prog-bar','reorder-progress',40);
@@ -1562,7 +1881,7 @@ async function reorderLoad(file) {
     document.getElementById('reorder-thumbs').style.display='';
     document.getElementById('reorder-actions').style.display='';
     setProgress('reorder-prog-bar','reorder-progress',null);
-    toast(`PDF carregado — ${n} página(s)`, 'success');
+    toast('PDF carregado — ' + n + ' página(s)', 'success');
   } catch(e) { toast('Erro ao carregar PDF.','error'); setProgress('reorder-prog-bar','reorder-progress',null); }
 }
 async function reorderRenderThumbs() {
@@ -1581,11 +1900,11 @@ async function reorderRenderThumbs() {
     item.prepend(canvas);
     item.insertAdjacentHTML('beforeend',`<div class="thumb-label">Página ${pageNum}</div>`);
     // Drag events
-    item.addEventListener('dragstart', e=>{ reorderDragIdx=idx; e.dataTransfer.effectAllowed='move'; item.style.opacity='.4'; });
+    item.addEventListener('dragstart', e=>{ reorderDragIdx=idx; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', String(idx)); item.style.opacity='.4'; });
     item.addEventListener('dragend', ()=>{ item.style.opacity='1'; document.querySelectorAll('#reorder-thumbs .thumb-item').forEach(i=>i.classList.remove('drag-target')); });
     item.addEventListener('dragover', e=>{ e.preventDefault(); item.classList.add('drag-target'); });
     item.addEventListener('dragleave', ()=>item.classList.remove('drag-target'));
-    item.addEventListener('drop', e=>{ e.preventDefault(); if (reorderDragIdx===null||reorderDragIdx===idx) return; const moved=reorderOrder.splice(reorderDragIdx,1)[0]; reorderOrder.splice(idx,0,moved); reorderRenderThumbs(); toast('Página movida!','info'); });
+    item.addEventListener('drop', e=>{ e.preventDefault(); if (reorderDragIdx===null||reorderDragIdx===idx) return; const moved=reorderOrder.splice(reorderDragIdx,1)[0]; reorderOrder.splice(idx,0,moved); reorderDragIdx=null; reorderRenderThumbs(); });
     grid.appendChild(item);
     setProgress('reorder-prog-bar','reorder-progress', 40+Math.round(((idx+1)/reorderOrder.length)*55));
   }
@@ -1593,9 +1912,8 @@ async function reorderRenderThumbs() {
 function reorderReset() { const n=reorderPDF.pdfjs.numPages; reorderOrder=Array.from({length:n},(_,i)=>i+1); reorderRenderThumbs(); toast('Ordem resetada.','info'); }
 async function reorderExport() {
   try {
-    const { PDFDocument } = PDFLib;
-    const src = await PDFDocument.load(reorderPDF.buf);
-    const out = await PDFDocument.create();
+    const src = await openPdfLib(reorderPDF.bytes);
+    const out = await PDFLib.PDFDocument.create();
     const pages = await out.copyPages(src, reorderOrder.map(n=>n-1));
     pages.forEach(p=>out.addPage(p));
     const bytes = await out.save();
@@ -1616,11 +1934,15 @@ function convertSetTab(tab) {
 
 let convertBuf = null;
 function convertPdfLoad(file) {
-  if (!file || file.type !== 'application/pdf') { toast('Selecione um PDF.', 'error'); return; }
+  resetFileInput('convert-file');
+  if (!isPdf(file)) { toast('Selecione um PDF.', 'error'); return; }
   convertBuf = null;
   document.getElementById('conv-from-name').textContent = file.name;
   document.getElementById('convert-output').classList.remove('visible');
-  file.arrayBuffer().then(buf => { convertBuf = buf; toast('PDF carregado. Escolha o formato e clique em Converter.', 'info'); });
+  file.arrayBuffer().then(function (buf) {
+    convertBuf = new Uint8Array(buf);
+    toast('PDF carregado. Escolha o formato e clique em Converter.', 'info');
+  }).catch(function () { toast('Não foi possível ler o PDF.', 'error'); });
 }
 
 function isCorruptedExtractedText(text) {
@@ -1634,23 +1956,21 @@ function isCorruptedExtractedText(text) {
 
 async function extractPageTextSmart(page, pageNumber) {
   const content = await page.getTextContent();
-  const nativeText = content.items.map(it => it.str).join(' ').trim();
-  if (!isCorruptedExtractedText(nativeText)) {
-    return nativeText;
-  }
+  const nativeText = itemsToText(content.items);
+  if (!isCorruptedExtractedText(nativeText)) return nativeText;
 
-  toast(`Texto da página ${pageNumber} estava ilegível. Aplicando OCR...`, 'info');
+  toast('Texto da página ' + pageNumber + ' estava ilegível. Aplicando OCR…', 'info');
   const viewport = page.getViewport({ scale: 2 });
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   canvas.width = viewport.width;
   canvas.height = viewport.height;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvasContext: ctx, viewport }).promise;
 
-  const result = await Tesseract.recognize(canvas, 'por+eng', {
-    logger: () => {}
-  });
-  return (result?.data?.text || nativeText || '').trim();
+  const result = await Tesseract.recognize(canvas, 'por+eng', { logger: function () {} });
+  return ((result && result.data && result.data.text) || nativeText || '').trim();
 }
 
 async function convertDoConvert() {
@@ -1667,14 +1987,13 @@ async function convertDoConvert() {
       grid.classList.add('doc-preview-mode');
       const pdf = await pdfjsLib.getDocument({data: convertBuf.slice(0)}).promise;
       const n = pdf.numPages;
-      let fullText = '';
+      const pageTexts = [];
       for (let i = 1; i <= n; i++) {
         const pg = await pdf.getPage(i);
-        const pageText = await extractPageTextSmart(pg, i);
-        fullText += `\n\n=== Página ${i} ===\n\n` + pageText;
+        pageTexts.push(await extractPageTextSmart(pg, i));
         setProgress('convert-prog-bar', 'convert-progress', 5 + Math.round((i/n)*80));
       }
-      fullText = fullText.trim();
+      const fullText = pageTexts.map(function (text, i) { return '=== Página ' + (i + 1) + ' ===\n\n' + text; }).join('\n\n').trim();
       if (fmt === 'txt') {
         const ta = document.createElement('textarea');
         ta.className = 'text-output doc-preview-area'; ta.value = fullText; ta.readOnly = true;
@@ -1686,14 +2005,9 @@ async function convertDoConvert() {
           toast('TXT baixado!', 'success');
         };
       } else {
-        const pageBlocks = fullText.split(/={3} Página \d+ ===/g).filter(Boolean);
-        const esc = (s) => String(s)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-        const bodyContent = pageBlocks.map((b, i) => {
-          const safeText = esc(b.trim()).replace(/\n/g, '<br>');
-          return '<h2>Página ' + (i + 1) + '</' + 'h2><p>' + safeText + '</' + 'p>';
+        const bodyContent = pageTexts.map(function (b, i) {
+          const safeText = escHtml(b.trim()).replace(/\n/g, '<br>');
+          return '<h2>Página ' + (i + 1) + '</h2><p>' + safeText + '</p>';
         }).join('');
         const htmlParts = [
           '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PDF exportado</title>',
@@ -1725,7 +2039,10 @@ async function convertDoConvert() {
         const vp = pg.getViewport({scale: 2});
         const canvas = document.createElement('canvas');
         canvas.width = vp.width; canvas.height = vp.height;
-        await pg.render({canvasContext: canvas.getContext('2d'), viewport: vp}).promise;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await pg.render({canvasContext: ctx, viewport: vp}).promise;
         const dataUrl = canvas.toDataURL(mime, 0.92);
         convertImages.push({dataUrl, name: `pagina_${i}.${ext}`});
         const wrap = document.createElement('div'); wrap.className = 'img-preview-item';
@@ -1755,64 +2072,123 @@ async function convertDoConvert() {
 }
 
 async function convertFileToPdf(files) {
+  resetFileInput('topdf-file');
   if (!files || !files.length) return;
   const arr = Array.from(files);
-  if (arr[0].type === 'text/plain' || arr[0].name.endsWith('.txt')) {
-    const text = await arr[0].text();
-    await convertTxtToPdf(text, arr[0].name);
+  const texts = arr.filter(function (f) { return f.type === 'text/plain' || /\.txt$/i.test(f.name); });
+  const images = arr.filter(function (f) { return texts.indexOf(f) === -1; });
+  if (texts.length && images.length) {
+    toast('Envie só texto ou só imagens de cada vez.', 'error');
     return;
   }
-  await convertImagesToPdf(arr);
+  if (texts.length) {
+    const chunks = [];
+    for (const file of texts) chunks.push(await file.text());
+    await convertTxtToPdf(chunks.join('\n\n'), texts[0].name);
+    return;
+  }
+  await convertImagesToPdf(images);
+}
+
+function loadImageElement(url) {
+  return new Promise(function (resolve, reject) {
+    const img = new Image();
+    img.onload = function () { resolve(img); };
+    img.onerror = function () { reject(new Error('imagem inválida')); };
+    img.src = url;
+  });
+}
+
+async function embedRaster(pdfDoc, file) {
+  const type = (file.type || '').toLowerCase();
+  const name = file.name || '';
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (type === 'image/jpeg' || type === 'image/jpg' || /\.jpe?g$/i.test(name)) return pdfDoc.embedJpg(bytes);
+  if (type === 'image/png' || /\.png$/i.test(name)) {
+    try { return await pdfDoc.embedPng(bytes); } catch (e) { /* desenha no canvas */ }
+  }
+  const url = URL.createObjectURL(new Blob([bytes], { type: type || 'image/png' }));
+  try {
+    const img = await loadImageElement(url);
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || img.width;
+    canvas.height = img.naturalHeight || img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0);
+    const blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/png'); });
+    if (!blob) throw new Error('não foi possível ler ' + (file.name || 'a imagem'));
+    return pdfDoc.embedPng(new Uint8Array(await blob.arrayBuffer()));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 async function convertImagesToPdf(files) {
   try {
     setProgress('topdf-prog-bar', 'topdf-progress', 5);
-    const { PDFDocument } = PDFLib;
-    const pdfDoc = await PDFDocument.create();
+    const pdfDoc = await PDFLib.PDFDocument.create();
     for (let i = 0; i < files.length; i++) {
-      const buf = await files[i].arrayBuffer();
-      const bytes = new Uint8Array(buf);
-      const type = files[i].type;
-      let image;
-      if (type === 'image/jpeg' || type === 'image/jpg') image = await pdfDoc.embedJpg(bytes);
-      else image = await pdfDoc.embedPng(bytes);
-      const pg = pdfDoc.addPage([image.width, image.height]);
-      pg.drawImage(image, {x:0, y:0, width: image.width, height: image.height});
+      const image = await embedRaster(pdfDoc, files[i]);
+      const maxSide = 1400;
+      let w = image.width, h = image.height;
+      if (w > maxSide || h > maxSide) {
+        const ratio = Math.min(maxSide / w, maxSide / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      const pg = pdfDoc.addPage([w, h]);
+      pg.drawImage(image, { x: 0, y: 0, width: w, height: h });
       setProgress('topdf-prog-bar', 'topdf-progress', 5 + Math.round(((i+1)/files.length)*90));
     }
     const bytes = await pdfDoc.save();
     download(bytes, 'imagens.pdf', 'application/pdf');
     setProgress('topdf-prog-bar', 'topdf-progress', null);
-    toast(`${files.length} imagem(ns) convertida(s) em PDF!`, 'success');
+    toast(files.length + ' imagem(ns) convertida(s) em PDF!', 'success');
   } catch(e) { setProgress('topdf-prog-bar', 'topdf-progress', null); toast('Erro: ' + e.message, 'error'); }
 }
 
 async function convertTxtToPdf(text, filename) {
   try {
     setProgress('topdf-prog-bar', 'topdf-progress', 10);
-    const { PDFDocument, StandardFonts, rgb } = PDFLib;
-    const pdfDoc = await PDFDocument.create();
-    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const pdfDoc = await PDFLib.PDFDocument.create();
+    const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
     const sz = 12, lh = sz * 1.5, margin = 60;
     const pw = 595, ph = 842, maxW = pw - margin * 2;
-    const rawLines = text.split('\n');
+    const safe = String(text || '').replace(/[^\u0000-\u00ff]/g, function (ch) {
+      return ({ '\u2018': "'", '\u2019': "'", '\u201C': '"', '\u201D': '"', '\u2013': '-', '\u2014': '-', '\u2026': '...', '\u00A0': ' ' })[ch] || '?';
+    });
     const lines = [];
-    for (const raw of rawLines) {
-      if (!raw.trim()) { lines.push(''); continue; }
+    safe.split('\n').forEach(function (raw) {
+      if (!raw.trim()) { lines.push(''); return; }
       let cur = '';
-      for (const w of raw.split(' ')) {
-        const test = cur ? cur + ' ' + w : w;
-        if (font.widthOfTextAtSize(test, sz) > maxW) { if (cur) lines.push(cur); cur = w; }
-        else cur = test;
-      }
+      raw.split(' ').forEach(function (word) {
+        let chunk = '';
+        const pieces = [];
+        for (const ch of word) {
+          const testChunk = chunk + ch;
+          if (font.widthOfTextAtSize(testChunk, sz) > maxW) { if (chunk) pieces.push(chunk); chunk = ch; }
+          else chunk = testChunk;
+        }
+        if (chunk) pieces.push(chunk);
+        if (!pieces.length) pieces.push('');
+        pieces.forEach(function (piece) {
+          const test = cur ? cur + ' ' + piece : piece;
+          if (cur && font.widthOfTextAtSize(test, sz) > maxW) { lines.push(cur); cur = piece; }
+          else cur = test;
+        });
+      });
       if (cur) lines.push(cur);
-    }
+    });
     setProgress('topdf-prog-bar', 'topdf-progress', 50);
     let page = pdfDoc.addPage([pw, ph]), y = ph - margin;
     for (const ln of lines) {
       if (y < margin + lh) { page = pdfDoc.addPage([pw, ph]); y = ph - margin; }
-      if (ln) page.drawText(ln, {x: margin, y, size: sz, font, color: rgb(0,0,0)});
+      if (ln) {
+        try { page.drawText(ln, { x: margin, y: y, size: sz, font: font, color: PDFLib.rgb(0,0,0) }); }
+        catch (e) { page.drawText(ln.replace(/[^\x20-\x7E]/g, '?'), { x: margin, y: y, size: sz, font: font, color: PDFLib.rgb(0,0,0) }); }
+      }
       y -= lh;
     }
     const bytes = await pdfDoc.save();
@@ -1827,33 +2203,31 @@ async function convertTxtToPdf(text, filename) {
 // 6. EXTRACT TEXT
 // ════════════════════════════════════════════════════════════════════════
 async function extractLoad(file) {
-  if (!file || file.type !== 'application/pdf') { toast('Por favor selecione um arquivo PDF.','error'); return; }
+  resetFileInput('extract-file');
+  if (!isPdf(file)) { toast('Por favor selecione um arquivo PDF.','error'); return; }
   setProgress('extract-prog-bar','extract-progress',5);
   try {
-    const buf = await file.arrayBuffer();
-    extractPDF = await pdfjsLib.getDocument({data:buf}).promise;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    extractPDF = await openPdfJs(bytes);
     const n = extractPDF.numPages;
-    let fullText='';
+    const pages = [];
     for (let i=1;i<=n;i++) {
       const page = await extractPDF.getPage(i);
-      const content = await page.getTextContent();
-      const pageText = content.items.map(item=>item.str).join(' ');
-      fullText += `\n\n=== Página ${i} ===\n\n${pageText}`;
+      pages.push(await extractPageTextSmart(page, i));
       setProgress('extract-prog-bar','extract-progress',5+Math.round((i/n)*90));
     }
-    document.getElementById('extract-text').value = fullText.trim();
+    document.getElementById('extract-text').value = pages.map(function (text, i) {
+      return '=== Página ' + (i + 1) + ' ===\n\n' + text;
+    }).join('\n\n').trim();
     document.getElementById('extract-output').classList.add('visible');
     setProgress('extract-prog-bar','extract-progress',null);
-    toast(`Texto extraído de ${n} página(s)!`, 'success');
+    toast('Texto extraído de ' + n + ' página(s)!', 'success');
   } catch(e) { toast('Erro ao extrair texto.','error'); setProgress('extract-prog-bar','extract-progress',null); }
 }
 function extractDownload() {
   const text = document.getElementById('extract-text').value;
-  if (!text) return;
-  const blob = new Blob([text],{type:'text/plain;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href=url; a.download='texto_extraido.txt'; a.click();
-  URL.revokeObjectURL(url);
+  if (!text) { toast('Não há texto para baixar.', 'error'); return; }
+  download(new TextEncoder().encode(text), 'texto_extraido.txt', 'text/plain;charset=utf-8');
   toast('Arquivo .txt baixado!','success');
 }
 function extractCopy() {
@@ -1894,83 +2268,83 @@ function updateFullscreenBtn() {
 // WEBPAGE TO PDF (URL → PDF: validação + fetch via proxy CORS)
 // ════════════════════════════════════════════════════════════════════════
 function webpdfIsUrlValid(url) {
-  if (!url || !url.trim()) return false;
-  var invalid = ['http://www.example.com', 'https://www.example.com', 'http://example.com', 'https://example.com', 'http://', 'https://', 'http://www', 'https://www', 'http://www.', 'https://www.'];
-  if (invalid.indexOf(url.trim()) >= 0) return false;
-  var u = url.trim().toLowerCase();
-  if (u.indexOf('http://') !== 0 && u.indexOf('https://') !== 0) return false;
-  var urlregex = /^(http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!\-\/]))?$/;
-  return urlregex.test(u);
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (!host || host === 'example.com' || host === 'www.example.com') return false;
+    return host === 'localhost' || host.includes('.');
+  } catch (e) {
+    return false;
+  }
 }
 
 function webpdfToggleHtml() {
-  const urlSection = document.getElementById('webpdf-url-section');
-  const htmlWrap = document.getElementById('webpdf-html-wrap');
-  const btn = document.getElementById('webpdf-toggle-html');
-  if (htmlWrap.style.display === 'none') {
-    urlSection.style.display = 'none';
-    htmlWrap.style.display = 'block';
-    btn.textContent = '📋 Colocar código-fonte';
-  } else {
-    urlSection.style.display = 'block';
-    htmlWrap.style.display = 'none';
-    btn.textContent = '📋 Colocar código-fonte';
-  }
+  webpdfMode = webpdfMode === 'url' ? 'html' : 'url';
+  document.getElementById('webpdf-url-section').style.display = webpdfMode === 'url' ? 'block' : 'none';
+  document.getElementById('webpdf-html-wrap').style.display = webpdfMode === 'html' ? 'block' : 'none';
 }
 
 async function webpdfConvert() {
   const urlInput = document.getElementById('webpdf-url').value.trim();
   const htmlContent = document.getElementById('webpdf-html').value.trim();
-  let htmlToUse = htmlContent;
-  if (urlInput && !htmlToUse) {
-    const fullUrl = /^https?:\/\//i.test(urlInput) ? urlInput : 'https://' + urlInput;
+  let htmlToUse = '';
+  if (webpdfMode === 'html') {
+    htmlToUse = htmlContent;
+    if (!htmlToUse) { toast('Cole o código-fonte da página.', 'error'); return; }
+  } else {
+    const fullUrl = /^https?:\/\//i.test(urlInput) ? urlInput : (urlInput ? 'https://' + urlInput : '');
     if (!webpdfIsUrlValid(fullUrl)) {
       toast('Informe uma URL válida (ex: https://exemplo.com/pagina).', 'error');
       return;
     }
     setProgress('webpdf-prog-bar', 'webpdf-progress', 5);
     try {
-      // Proxy CORS para conseguir buscar o HTML da página (navegador bloqueia fetch direto por CORS)
       const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(fullUrl);
       const res = await fetch(proxyUrl, { mode: 'cors', credentials: 'omit' });
       if (!res.ok) throw new Error('Página não acessível');
       htmlToUse = await res.text();
       if (!htmlToUse || htmlToUse.length < 50) throw new Error('Resposta vazia ou inválida');
-      // Injetar <base href="..."> para recursos relativos (imagens, CSS) carregarem em relação à URL original
-      var baseTag = '<base href="' + fullUrl.replace(/\/?$/, '/') + '">';
-      if (/<head[^>]*>/i.test(htmlToUse)) {
-        htmlToUse = htmlToUse.replace(/(<head[^>]*>)/i, '$1' + baseTag);
-      } else {
-        htmlToUse = '<head>' + baseTag + '</head>' + htmlToUse;
+      const base = new URL(fullUrl);
+      if (!base.pathname.endsWith('/')) base.pathname = base.pathname.replace(/[^/]*$/, '');
+      const baseTag = '<base href="' + base.href.replace(/"/g, '%22') + '">';
+      if (!/<base[\s>]/i.test(htmlToUse)) {
+        if (/<head[^>]*>/i.test(htmlToUse)) htmlToUse = htmlToUse.replace(/(<head[^>]*>)/i, '$1' + baseTag);
+        else htmlToUse = '<head>' + baseTag + '</head>' + htmlToUse;
       }
-    } catch(e) {
+    } catch (e) {
       setProgress('webpdf-prog-bar', 'webpdf-progress', null);
       toast('Não foi possível acessar a URL. Tente "Colocar código-fonte" e cole o HTML da página.', 'error');
       return;
     }
   }
-  if (!htmlToUse) { toast('Informe a URL da página ou cole o HTML.', 'error'); return; }
   setProgress('webpdf-prog-bar', 'webpdf-progress', 10);
+  let iframe = null;
+  let blobUrl = '';
   try {
     const blob = new Blob([htmlToUse], {type:'text/html;charset=utf-8'});
-    const url = URL.createObjectURL(blob);
-    const iframe = document.createElement('iframe');
+    blobUrl = URL.createObjectURL(blob);
+    iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', 'allow-same-origin');
     iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1024px;height:1px;border:none;visibility:hidden;';
     document.body.appendChild(iframe);
-    await new Promise(res => { iframe.onload = res; iframe.src = url; });
+    await new Promise(function (res, rej) {
+      const timer = setTimeout(function () { rej(new Error('A página demorou demais para abrir')); }, 12000);
+      iframe.onload = function () { clearTimeout(timer); res(); };
+      iframe.src = blobUrl;
+    });
     setProgress('webpdf-prog-bar', 'webpdf-progress', 30);
-    await new Promise(res => setTimeout(res, 600));
+    await new Promise(function (res) { setTimeout(res, 400); });
     const iDoc = iframe.contentDocument || iframe.contentWindow.document;
-    iframe.style.height = iDoc.documentElement.scrollHeight + 'px';
-    await new Promise(res => setTimeout(res, 200));
+    const height = Math.max(iDoc.body.scrollHeight, iDoc.documentElement.scrollHeight, 800);
+    iframe.style.height = height + 'px';
+    await new Promise(function (res) { setTimeout(res, 200); });
     setProgress('webpdf-prog-bar', 'webpdf-progress', 55);
     const canvas = await html2canvas(iDoc.body, {
       useCORS: true, allowTaint: true, scale: 1.5,
-      width: 1024, height: iDoc.body.scrollHeight,
-      windowWidth: 1024,
+      width: 1024, height: height,
+      windowWidth: 1024
     });
-    document.body.removeChild(iframe);
-    URL.revokeObjectURL(url);
     setProgress('webpdf-prog-bar', 'webpdf-progress', 80);
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({orientation:'portrait', unit:'px', format:'a4'});
@@ -1995,6 +2369,9 @@ async function webpdfConvert() {
     setProgress('webpdf-prog-bar', 'webpdf-progress', null);
     toast('Erro ao converter: ' + e.message, 'error');
     console.error(e);
+  } finally {
+    if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
   }
 }
 
@@ -2004,14 +2381,15 @@ async function webpdfConvert() {
 let removePDF = null, removeSelected = new Set();
 
 async function removeLoad(file) {
-  if (!file || file.type !== 'application/pdf') { toast('Selecione um PDF.', 'error'); return; }
+  resetFileInput('remove-file');
+  if (!isPdf(file)) { toast('Selecione um PDF.', 'error'); return; }
   setProgress('remove-prog-bar', 'remove-progress', 5);
   removeSelected.clear();
   try {
-    const buf = await file.arrayBuffer();
-    const pdfjs = await pdfjsLib.getDocument({data: buf.slice(0)}).promise;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const pdfjs = await openPdfJs(bytes);
     const n = pdfjs.numPages;
-    removePDF = { pdfjs, buf, count: n };
+    removePDF = { pdfjs: pdfjs, bytes: bytes, count: n };
     const grid = document.getElementById('remove-thumbs');
     grid.innerHTML = ''; grid.style.display = 'grid';
     for (let i = 1; i <= n; i++) {
@@ -2069,9 +2447,8 @@ async function removeExport() {
   if (removeSelected.size === removePDF.count) { toast('Não é possível remover todas as páginas!', 'error'); return; }
   try {
     setProgress('remove-prog-bar', 'remove-progress', 20);
-    const { PDFDocument } = PDFLib;
-    const src = await PDFDocument.load(removePDF.buf);
-    const out = await PDFDocument.create();
+    const src = await openPdfLib(removePDF.bytes);
+    const out = await PDFLib.PDFDocument.create();
     const keepIdx = [];
     for (let i = 1; i <= removePDF.count; i++) { if (!removeSelected.has(i)) keepIdx.push(i - 1); }
     const pages = await out.copyPages(src, keepIdx);
@@ -2084,12 +2461,211 @@ async function removeExport() {
   } catch(e) { setProgress('remove-prog-bar', 'remove-progress', null); toast('Erro: ' + e.message, 'error'); }
 }
 
+// ════════════════════════════════════════════════════════════════════════
+// ROTATE / COMPRESS / METADATA
+// ════════════════════════════════════════════════════════════════════════
+async function rotateLoad(file) {
+  resetFileInput('rotate-file');
+  if (!isPdf(file)) { toast('Selecione um PDF.', 'error'); return; }
+  setProgress('rotate-prog-bar', 'rotate-progress', 10);
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const pdfjs = await openPdfJs(bytes);
+    rotatePDF = { bytes: bytes, pdfjs: pdfjs, angles: Array(pdfjs.numPages).fill(0) };
+    await rotateRender();
+    document.getElementById('rotate-thumbs').style.display = '';
+    document.getElementById('rotate-actions').style.display = '';
+    setProgress('rotate-prog-bar', 'rotate-progress', null);
+    toast(pdfjs.numPages + ' página(s). Clique para girar.', 'success');
+  } catch (e) {
+    setProgress('rotate-prog-bar', 'rotate-progress', null);
+    toast('Erro ao carregar PDF.', 'error');
+  }
+}
+
+async function rotateRender() {
+  const token = ++rotateToken;
+  const grid = document.getElementById('rotate-thumbs');
+  grid.innerHTML = '';
+  const total = rotatePDF.pdfjs.numPages;
+  for (let i = 1; i <= total; i++) {
+    if (token !== rotateToken) return;
+    const page = await rotatePDF.pdfjs.getPage(i);
+    const angle = (page.rotate + rotatePDF.angles[i - 1]) % 360;
+    const vp = page.getViewport({ scale: 0.3, rotation: angle });
+    const canvas = document.createElement('canvas');
+    canvas.width = vp.width; canvas.height = vp.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    if (token !== rotateToken) return;
+    const item = document.createElement('div');
+    item.className = 'thumb-item';
+    item.append(canvas);
+    const extra = rotatePDF.angles[i - 1];
+    item.insertAdjacentHTML('beforeend', '<div class="thumb-label">Página ' + i + (extra ? ' · ' + extra + '°' : '') + '</div>');
+    item.onclick = function () { rotateStep(i - 1); };
+    grid.appendChild(item);
+    setProgress('rotate-prog-bar', 'rotate-progress', Math.round((i / total) * 100));
+  }
+  setProgress('rotate-prog-bar', 'rotate-progress', null);
+}
+
+function rotateStep(index) {
+  rotatePDF.angles[index] = (rotatePDF.angles[index] + 90) % 360;
+  rotateRender();
+}
+function rotateAll() {
+  rotatePDF.angles = rotatePDF.angles.map(function (angle) { return (angle + 90) % 360; });
+  rotateRender();
+}
+function rotateReset() {
+  rotatePDF.angles = rotatePDF.angles.map(function () { return 0; });
+  rotateRender();
+  toast('Giros desfeitos.', 'info');
+}
+
+function drawPageNumber(page, label, font) {
+  const angle = ((page.getRotation().angle % 360) + 360) % 360;
+  const sizeBox = page.getSize();
+  const width = sizeBox.width;
+  const height = sizeBox.height;
+  const size = 10;
+  const textWidth = font.widthOfTextAtSize(label, size);
+  let x = (width - textWidth) / 2;
+  let y = 18;
+  let rotate = PDFLib.degrees(0);
+  if (angle === 90) { x = 18; y = (height - textWidth) / 2; rotate = PDFLib.degrees(90); }
+  else if (angle === 180) { x = (width + textWidth) / 2; y = height - 18; rotate = PDFLib.degrees(180); }
+  else if (angle === 270) { x = width - 18; y = (height + textWidth) / 2; rotate = PDFLib.degrees(270); }
+  page.drawText(label, { x: x, y: y, size: size, font: font, color: PDFLib.rgb(0.35, 0.35, 0.35), rotate: rotate });
+}
+
+async function rotateExport() {
+  if (!rotatePDF) return;
+  try {
+    setProgress('rotate-prog-bar', 'rotate-progress', 20);
+    const src = await openPdfLib(rotatePDF.bytes);
+    const out = await PDFLib.PDFDocument.create();
+    const indexes = src.getPageIndices();
+    const pages = await out.copyPages(src, indexes);
+    pages.forEach(function (page, i) {
+      const current = ((page.getRotation().angle || 0) + rotatePDF.angles[i]) % 360;
+      page.setRotation(PDFLib.degrees(current));
+      out.addPage(page);
+    });
+    if (document.getElementById('rotate-numbers').checked) {
+      const font = await out.embedFont(PDFLib.StandardFonts.Helvetica);
+      out.getPages().forEach(function (page, i) { drawPageNumber(page, String(i + 1), font); });
+    }
+    download(await out.save(), 'rotacionado.pdf', 'application/pdf');
+    setProgress('rotate-prog-bar', 'rotate-progress', null);
+    toast('PDF baixado.', 'success');
+  } catch (e) {
+    setProgress('rotate-prog-bar', 'rotate-progress', null);
+    toast('Erro ao girar o PDF.', 'error');
+  }
+}
+
+async function compressLoad(file) {
+  resetFileInput('compress-file');
+  if (!isPdf(file)) { toast('Selecione um PDF.', 'error'); return; }
+  try {
+    compressBytes = new Uint8Array(await file.arrayBuffer());
+    document.getElementById('compress-name').textContent = file.name + ' · ' + fmtSize(file.size);
+    document.getElementById('compress-btn').disabled = false;
+    toast('PDF pronto para comprimir.', 'info');
+  } catch (e) { toast('Não foi possível ler o PDF.', 'error'); }
+}
+
+async function compressDo() {
+  if (!compressBytes) { toast('Selecione um PDF.', 'error'); return; }
+  const level = document.querySelector('input[name="compress-level"]:checked').value;
+  const preset = level === 'low' ? { scale: 1, quality: 0.42 } : level === 'medium' ? { scale: 1.35, quality: 0.68 } : { scale: 1.8, quality: 0.86 };
+  const btn = document.getElementById('compress-btn');
+  btn.disabled = true;
+  setProgress('compress-prog-bar', 'compress-progress', 5);
+  try {
+    const pdfjs = await openPdfJs(compressBytes);
+    const out = await PDFLib.PDFDocument.create();
+    const n = pdfjs.numPages;
+    for (let i = 1; i <= n; i++) {
+      const page = await pdfjs.getPage(i);
+      const base = page.getViewport({ scale: 1 });
+      let scale = preset.scale;
+      if (base.width * scale > 1800) scale = 1800 / base.width;
+      const vp = page.getViewport({ scale: scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(vp.width));
+      canvas.height = Math.max(1, Math.round(vp.height));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      const blob = await new Promise(function (resolve) { canvas.toBlob(resolve, 'image/jpeg', preset.quality); });
+      const jpg = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+      const dest = out.addPage([base.width, base.height]);
+      dest.drawImage(jpg, { x: 0, y: 0, width: base.width, height: base.height });
+      setProgress('compress-prog-bar', 'compress-progress', 5 + Math.round((i / n) * 90));
+    }
+    const bytes = await out.save();
+    download(bytes, 'comprimido.pdf', 'application/pdf');
+    setProgress('compress-prog-bar', 'compress-progress', null);
+    toast('De ' + fmtSize(compressBytes.length) + ' para ' + fmtSize(bytes.length) + '.', 'success');
+  } catch (e) {
+    setProgress('compress-prog-bar', 'compress-progress', null);
+    toast('Erro ao comprimir: ' + e.message, 'error');
+  }
+  btn.disabled = false;
+}
+
+async function metaLoad(file) {
+  resetFileInput('meta-file');
+  if (!isPdf(file)) { toast('Selecione um PDF.', 'error'); return; }
+  setProgress('meta-prog-bar', 'meta-progress', 30);
+  try {
+    metaBytes = new Uint8Array(await file.arrayBuffer());
+    const doc = await openPdfLib(metaBytes);
+    const pages = doc.getPages();
+    const first = pages[0] ? pages[0].getSize() : { width: 0, height: 0 };
+    const blank = function (value) { return value || '—'; };
+    document.getElementById('meta-stats').textContent =
+      pages.length + ' página(s) · ' + fmtSize(file.size) +
+      ' · primeira página ' + Math.round(first.width) + ' × ' + Math.round(first.height) + ' pt' +
+      ' · criador ' + blank(doc.getCreator()) +
+      ' · produtor ' + blank(doc.getProducer());
+    document.getElementById('meta-title').value = doc.getTitle() || '';
+    document.getElementById('meta-author').value = doc.getAuthor() || '';
+    document.getElementById('meta-subject').value = doc.getSubject() || '';
+    document.getElementById('meta-output').classList.add('visible');
+    setProgress('meta-prog-bar', 'meta-progress', null);
+  } catch (e) {
+    setProgress('meta-prog-bar', 'meta-progress', null);
+    toast('Não foi possível ler os dados do PDF.', 'error');
+  }
+}
+
+async function metaSave() {
+  if (!metaBytes) { toast('Selecione um PDF.', 'error'); return; }
+  try {
+    const doc = await openPdfLib(metaBytes);
+    doc.setTitle(document.getElementById('meta-title').value.trim());
+    doc.setAuthor(document.getElementById('meta-author').value.trim());
+    doc.setSubject(document.getElementById('meta-subject').value.trim());
+    download(await doc.save(), 'informacoes.pdf', 'application/pdf');
+    toast('PDF baixado com os novos dados.', 'success');
+  } catch (e) { toast('Erro ao salvar os dados.', 'error'); }
+}
+
 // ── UTIL: download blob ──────────────────────────────────────────────────
 function download(bytes, filename, mime) {
-  const blob = new Blob([bytes],{type:mime});
+  const blob = bytes instanceof Blob ? bytes : new Blob([bytes], { type: mime || 'application/octet-stream' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href=url; a.download=filename; a.click();
-  URL.revokeObjectURL(url);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
 }
 </script>
 </body>

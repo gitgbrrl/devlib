@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
 
     :root, [data-theme="dark"] {
       --bg: #0a0a0f;
@@ -17,427 +18,578 @@
       --surface2: #1c1c27;
       --border: #2a2a3a;
       --text: #e8e8f0;
-      --muted: #6b6b85;
+      --muted: #8b8ba3;
       --accent: #7c6cfc;
       --accent2: #06b6d4;
+      --ok: #34d399;
+      --warn: #fbbf24;
     }
     [data-theme="light"] {
-      --bg: #f5f5f7;
+      --bg: #f4f4f7;
       --surface: #fff;
-      --surface2: #e8e8ed;
-      --border: #d1d1d6;
+      --surface2: #ececf1;
+      --border: #d6d6de;
       --text: #1a1a1f;
-      --muted: #6b6b85;
+      --muted: #5c5c72;
+      --ok: #059669;
+      --warn: #b45309;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(900px 420px at 8% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+        radial-gradient(700px 380px at 110% 0%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 55%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 64px 20px 40px;
-      transition: background 0.2s, color 0.2s;
+      padding: 76px 16px 48px;
     }
 
     .back-btn {
-      position: fixed; top: 16px; left: 16px; z-index: 100;
-      padding: 10px 18px; font-size: 0.9rem; font-weight: 600;
+      position: fixed; top: 16px; left: 16px; z-index: 20;
+      padding: 8px 14px; font-size: 13px; font-weight: 600;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; text-decoration: none; color: var(--text);
+      border-radius: 999px; text-decoration: none; color: var(--text);
       display: inline-flex; align-items: center; gap: 6px;
-      transition: background 0.2s, border-color 0.2s;
     }
-    .back-btn:hover { background: var(--surface2); border-color: var(--accent); }
-    .back-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .back-btn:hover { border-color: var(--accent); }
+    .back-btn:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
 
-    .container { max-width: 520px; margin: 0 auto; }
+    .container { max-width: 680px; margin: 0 auto; }
 
     .header {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
+      gap: 12px; margin-bottom: 22px;
     }
-    .logo-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo-icon {
-      width: 40px; height: 40px; border-radius: 10px;
+      width: 42px; height: 42px; border-radius: 12px; flex: none;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem;
+      display: grid; place-items: center; font-size: 1.25rem;
     }
-    .logo-title { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+    .logo-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+    .logo-sub { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
 
-    .theme-btn {
-      width: 44px; height: 44px; border-radius: 10px;
-      background: var(--surface); border: 1px solid var(--border);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      color: var(--text); font-size: 1.25rem;
-      transition: background 0.2s, border-color 0.2s;
+    .head-actions { display: flex; gap: 8px; }
+    .icon-btn, .text-btn {
+      height: 40px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer; font: inherit; font-weight: 650;
     }
-    .theme-btn:hover { background: var(--surface2); border-color: var(--accent); }
-    .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .icon-btn { width: 40px; font-size: 1.05rem; }
+    .text-btn { padding: 0 12px; font-size: 0.82rem; }
+    .icon-btn:hover, .text-btn:hover { border-color: var(--accent); }
 
     .main-title {
-      font-size: clamp(1.35rem, 4vw, 1.75rem); font-weight: 800;
-      margin-bottom: 8px; color: var(--text); letter-spacing: -0.02em;
+      font-size: clamp(1.45rem, 4vw, 1.9rem); font-weight: 800;
+      letter-spacing: -0.03em; margin-bottom: 6px;
     }
-    .subtitle { font-size: 0.9rem; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+    .subtitle { font-size: 0.92rem; color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
 
-    .field { margin-bottom: 20px; }
-    .field label {
-      display: block; font-size: 0.8rem; font-weight: 600;
-      color: var(--muted); margin-bottom: 8px;
-    }
-    .field input[type="number"] {
-      width: 100%; padding: 14px 16px; font-size: 1.05rem; font-weight: 600;
-      font-family: inherit;
+    .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; color: var(--text);
-      transition: border-color 0.2s, box-shadow 0.2s;
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
     }
-    .field input::placeholder { color: var(--muted); opacity: 0.7; }
-    .field input:focus {
-      outline: none; border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(124, 108, 252, 0.2);
-    }
-    .field .unit { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
-
-    .consumo-box {
-      margin: 0 0 20px;
-      padding: 18px 18px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
-    .consumo-box legend {
-      display: block;
-      width: 100%;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-      padding: 0;
-    }
-    .consumo-box .consumo-lead {
-      font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.45;
-      margin-bottom: 14px;
+    .card h2 {
+      font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 12px; font-weight: 700;
     }
 
-    .mode-segment {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 4px;
-      margin-bottom: 14px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-    .mode-pill {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-    }
-    .mode-pill input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      margin: 0;
-      cursor: pointer;
-    }
-    .mode-pill:has(input:checked) {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-      border: 1px solid var(--border);
-    }
-    [data-theme="dark"] .mode-pill:has(input:checked) {
-      box-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
-    }
-    .mode-pill:has(input:focus-visible) {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 620px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .consumo-value-label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
+    label.lbl, .lbl {
+      display: block; font-size: 0.78rem; font-weight: 650; color: var(--muted); margin-bottom: 6px;
     }
-    .consumo-input-wrap {
-      display: flex;
-      align-items: stretch;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      overflow: hidden;
-      background: var(--surface2);
-      transition: border-color 0.2s, box-shadow 0.2s;
+    .hint { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+
+    input[type="number"], select {
+      width: 100%; height: 46px; padding: 0 12px; font: inherit; font-size: 1rem; font-weight: 650;
+      color: var(--text); background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
     }
-    .consumo-input-wrap:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(124, 108, 252, 0.2);
-    }
-    .consumo-input {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-      padding: 14px 16px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      font-family: inherit;
-      color: var(--text);
-    }
-    .consumo-input::placeholder { color: var(--muted); opacity: 0.7; }
-    .consumo-input:focus { outline: none; }
-    .consumo-unit-badge {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-      padding: 0 14px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: var(--accent);
+    input::placeholder { color: var(--muted); font-weight: 500; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+    .with-unit { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface2); }
+    .with-unit:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+    .with-unit input { border: 0; border-radius: 0; background: transparent; box-shadow: none; height: 46px; }
+    .unit-badge {
+      display: flex; align-items: center; padding: 0 12px; font-size: 0.75rem; font-weight: 800;
+      color: var(--accent); white-space: nowrap;
       background: color-mix(in srgb, var(--accent) 12%, var(--surface2));
       border-left: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    .consumo-box .unit {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.4;
     }
 
-    fieldset.consumo-box {
-      min-width: 0;
-      margin-inline: 0;
+    .seg { display: grid; gap: 6px; padding: 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; }
+    .seg.two { grid-template-columns: 1fr 1fr; }
+    .seg.three { grid-template-columns: repeat(3, 1fr); }
+    .pill {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      min-height: 40px; border-radius: 9px; border: 1px solid transparent;
+      font-size: 0.82rem; font-weight: 700; color: var(--muted); cursor: pointer; text-align: center;
     }
+    .pill input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .pill:has(input:checked) { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .pill:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .result-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px; margin-top: 8px; margin-bottom: 20px;
-    }
-    .result-card.empty { opacity: 0.85; }
-    .cost-row {
-      display: flex; align-items: baseline; justify-content: space-between;
-      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
-    }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .result { padding: 18px; }
+    .cost-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
     .cost-value {
-      font-size: clamp(2rem, 7vw, 2.75rem); font-weight: 800;
-      letter-spacing: -0.03em; line-height: 1;
+      margin-top: 4px; font-size: clamp(2rem, 7vw, 2.7rem); font-weight: 800;
+      letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums;
       background: linear-gradient(90deg, var(--accent), var(--accent2));
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .cost-label { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
-
-    .litros-row {
-      padding: 16px; border-radius: 12px; background: var(--surface2);
-      font-size: 0.95rem; line-height: 1.5;
+    .resumo { margin: 12px 0 14px; font-size: 0.9rem; line-height: 1.45; color: var(--text); }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .metrics { grid-template-columns: 1fr; } }
+    .metric {
+      background: var(--surface2); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 4px;
     }
-    .litros-row strong { font-weight: 700; color: var(--text); }
+    .metric span { font-size: 0.72rem; font-weight: 650; color: var(--muted); letter-spacing: 0.02em; }
+    .metric strong { font-size: 1rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 
-    .disclaimer {
-      font-size: 0.75rem; color: var(--muted); line-height: 1.5;
-      padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border);
+    .callout {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; line-height: 1.45;
+      background: color-mix(in srgb, var(--accent2) 12%, var(--surface2));
+      border: 1px solid color-mix(in srgb, var(--accent2) 40%, var(--border));
     }
+    .callout strong { font-weight: 750; }
+    .callout.eta { background: color-mix(in srgb, var(--ok) 12%, var(--surface2)); border-color: color-mix(in srgb, var(--ok) 40%, var(--border)); }
+    .callout.gas { background: color-mix(in srgb, var(--warn) 12%, var(--surface2)); border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
 
-    .visually-hidden {
-      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    .result-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .result-actions .text-btn { flex: 1; }
+
+    .empty-msg { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+
+    details.how { margin-top: 4px; }
+    details.how summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    details.how p { margin-top: 8px; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+    .disclaimer { margin-top: 14px; font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(8px);
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; z-index: 30;
     }
+    .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(15, 23, 42, 0.8);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #f8fafc;
-    padding: 8px 16px;
-    border-radius: 99px;
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    margin-bottom: 12px;
-" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 18l-6-6 6-6"/>
-    </svg>
-    <span>DevLib</span>
-</a>
+  <a class="back-btn" href="index.html">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    DevLib
+  </a>
 
   <div class="container">
     <header class="header">
       <div class="logo-wrap">
         <div class="logo-icon" aria-hidden="true">🚗</div>
-        <span class="logo-title">Viagens</span>
+        <div>
+          <div class="logo-title">Viagens</div>
+          <div class="logo-sub">Combustível, tempo e custo</div>
+        </div>
       </div>
-      <button type="button" class="theme-btn" id="themeBtn" aria-label="Alternar tema claro/escuro">
-        <span id="themeIcon">☀</span>
-      </button>
+      <div class="head-actions">
+        <button type="button" class="text-btn" id="clearBtn">Limpar</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Alternar tema claro ou escuro"><span id="themeIcon">☀</span></button>
+      </div>
     </header>
 
-    <main>
-      <h1 class="main-title">Calculadora de viagens</h1>
-      <p class="subtitle">Informe a distância, o consumo do veículo e o preço do litro para estimar combustível e custo total do trajeto.</p>
+    <h1 class="main-title">Calculadora de viagens</h1>
+    <p class="subtitle">Estime litros, tempo de estrada e o custo do trajeto. Dá para incluir ida e volta, pedágio, outros gastos e dividir entre as pessoas.</p>
 
-      <div class="field">
-        <label for="distancia">Distância</label>
-        <input type="number" id="distancia" inputmode="decimal" min="0" step="0.1" placeholder="300" aria-describedby="distUnit">
-        <span class="unit" id="distUnit">quilômetros (km)</span>
-      </div>
-
-      <fieldset class="consumo-box">
-        <legend>Consumo do veículo</legend>
-        <p class="consumo-lead">Escolha como o painel ou a ficha do carro informa o consumo, depois digite o valor.</p>
-        <div class="mode-segment" role="radiogroup" aria-label="Formato do consumo">
-          <label class="mode-pill">
-            <input type="radio" name="consumoMode" value="kml" checked>
-            <span>km/L</span>
-          </label>
-          <label class="mode-pill">
-            <input type="radio" name="consumoMode" value="l100">
-            <span>L/100 km</span>
-          </label>
+    <form id="trip" autocomplete="off">
+      <section class="card">
+        <h2>Trajeto</h2>
+        <div class="field">
+          <label class="lbl" for="rota">Rota de referência</label>
+          <select id="rota">
+            <option value="">Digitar a distância</option>
+            <option value="100">São Paulo → Campinas · cerca de 100 km</option>
+            <option value="210">Brasília → Goiânia · cerca de 210 km</option>
+            <option value="300">Curitiba → Florianópolis · cerca de 300 km</option>
+            <option value="410">São Paulo → Curitiba · cerca de 410 km</option>
+            <option value="430">São Paulo → Rio · cerca de 430 km</option>
+            <option value="440">Rio → Belo Horizonte · cerca de 440 km</option>
+            <option value="580">São Paulo → Belo Horizonte · cerca de 580 km</option>
+          </select>
+          <span class="hint">Distâncias de estrada aproximadas, só para preencher o campo. Confira a rota no mapa.</span>
         </div>
-        <label class="consumo-value-label" for="consumo">Valor do consumo</label>
-        <div class="consumo-input-wrap">
-          <input class="consumo-input" type="number" id="consumo" inputmode="decimal" min="0" step="0.1" placeholder="Ex.: 12" aria-describedby="consumoUnit">
-          <span class="consumo-unit-badge" id="consumoBadge">km/L</span>
-        </div>
-        <span class="unit" id="consumoUnit">Quantos quilômetros o carro roda com um litro (km/L).</span>
-      </fieldset>
-
-      <div class="field">
-        <label for="preco">Preço do combustível</label>
-        <input type="number" id="preco" inputmode="decimal" min="0" step="0.01" placeholder="6,00" aria-describedby="precoUnit">
-        <span class="unit" id="precoUnit">reais por litro (R$/L)</span>
-      </div>
-
-      <section class="result-card empty" id="resultCard" aria-live="polite">
-        <div class="cost-row">
-          <div>
-            <div class="cost-label">Custo total estimado</div>
-            <div class="cost-value" id="costDisplay">—</div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl" for="distancia">Distância</label>
+            <div class="with-unit">
+              <input type="number" id="distancia" inputmode="decimal" min="0" step="0.1" placeholder="300">
+              <span class="unit-badge">km</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="velocidade">Velocidade média</label>
+            <div class="with-unit">
+              <input type="number" id="velocidade" inputmode="decimal" min="0" step="1" placeholder="80">
+              <span class="unit-badge">km/h</span>
+            </div>
+            <span class="hint">Opcional. Serve para estimar o tempo, sem contar paradas.</span>
           </div>
         </div>
-        <div class="litros-row" id="litrosRow">
-          Combustível estimado: <strong id="litrosDisplay">—</strong>
+        <div class="seg two" role="radiogroup" aria-label="Trecho">
+          <label class="pill"><input type="radio" name="trecho" value="ida" checked><span>Só ida</span></label>
+          <label class="pill"><input type="radio" name="trecho" value="volta"><span>Ida e volta</span></label>
         </div>
-        <p class="disclaimer">
-          Valores aproximados: consumo real varia com trânsito, carga e estilo de condução. Não inclui pedágios nem outros custos da viagem.
-        </p>
       </section>
-    </main>
+
+      <section class="card">
+        <h2>Veículo</h2>
+        <div class="seg two" role="radiogroup" aria-label="Formato do consumo" style="margin-bottom:12px">
+          <label class="pill"><input type="radio" name="consumoMode" value="kml" checked><span>km/L</span></label>
+          <label class="pill"><input type="radio" name="consumoMode" value="l100"><span>L/100 km</span></label>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl" for="consumo" id="consumoLabel">Consumo</label>
+            <div class="with-unit">
+              <input class="consumo-input" type="number" id="consumo" inputmode="decimal" min="0" step="0.1" placeholder="12">
+              <span class="unit-badge" id="consumoBadge">km/L</span>
+            </div>
+            <span class="hint" id="consumoHint">Quilômetros com um litro.</span>
+          </div>
+          <div class="field">
+            <label class="lbl" for="tanque">Tanque</label>
+            <div class="with-unit">
+              <input type="number" id="tanque" inputmode="decimal" min="0" step="0.1" placeholder="50">
+              <span class="unit-badge">L</span>
+            </div>
+            <span class="hint">Opcional. Mostra se a viagem cabe em um tanque cheio.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Custos</h2>
+        <div class="field">
+          <span class="lbl">Combustível desta conta</span>
+          <div class="seg three" role="radiogroup" aria-label="Tipo de combustível">
+            <label class="pill"><input type="radio" name="combustivel" value="gasolina" checked><span>Gasolina</span></label>
+            <label class="pill"><input type="radio" name="combustivel" value="etanol"><span>Etanol</span></label>
+            <label class="pill"><input type="radio" name="combustivel" value="diesel"><span>Diesel</span></label>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl" for="preco" id="precoLabel">Preço da gasolina</label>
+            <div class="with-unit">
+              <input type="number" id="preco" inputmode="decimal" min="0" step="0.01" placeholder="6,00">
+              <span class="unit-badge">R$/L</span>
+            </div>
+          </div>
+          <div class="field" id="outroWrap">
+            <label class="lbl" for="outroPreco" id="outroLabel">Preço do etanol</label>
+            <div class="with-unit">
+              <input type="number" id="outroPreco" inputmode="decimal" min="0" step="0.01" placeholder="4,20">
+              <span class="unit-badge">R$/L</span>
+            </div>
+            <span class="hint">Opcional. Compara gasolina e etanol pela regra dos 70%.</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl" for="pedagio">Pedágios</label>
+            <div class="with-unit">
+              <input type="number" id="pedagio" inputmode="decimal" min="0" step="0.01" placeholder="0">
+              <span class="unit-badge">R$</span>
+            </div>
+            <span class="hint">Soma do trecho. Na ida e volta, coloque os dois sentidos.</span>
+          </div>
+          <div class="field">
+            <label class="lbl" for="outros">Outros gastos</label>
+            <div class="with-unit">
+              <input type="number" id="outros" inputmode="decimal" min="0" step="0.01" placeholder="0">
+              <span class="unit-badge">R$</span>
+            </div>
+            <span class="hint">Estacionamento, alimentação ou hospedagem.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="pessoas">Dividir entre</label>
+          <div class="with-unit">
+            <input type="number" id="pessoas" inputmode="numeric" min="1" max="30" step="1" value="1">
+            <span class="unit-badge">pessoas</span>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <section class="card result" id="resultCard" aria-live="polite">
+      <div class="cost-label">Custo total estimado</div>
+      <div class="cost-value" id="costDisplay">—</div>
+      <p class="empty-msg" id="emptyMsg">Preencha distância, consumo e o preço do litro.</p>
+      <div id="resultBody" hidden>
+        <p class="resumo" id="resumo"></p>
+        <div class="metrics" id="metrics"></div>
+        <p class="callout" id="flexCall" hidden></p>
+        <div class="result-actions">
+          <button type="button" class="text-btn" id="copyBtn">Copiar resumo</button>
+        </div>
+      </div>
+      <details class="how">
+        <summary>Como a conta é feita</summary>
+        <p>No modo km/L, os litros são a distância dividida pelo consumo. No modo L/100 km, são a distância vezes o consumo, dividido por 100. Ida e volta dobra a distância. O total soma combustível, pedágios e outros gastos. A regra do flex é prática: o etanol costuma compensar quando o litro custa até 70% da gasolina, porque o consumo em km/L cai cerca de 30%.</p>
+      </details>
+      <p class="disclaimer">Valores aproximados. O consumo real muda com trânsito, carga, ar-condicionado e o jeito de dirigir. O tempo não inclui paradas, e as rotas prontas são só uma referência.</p>
+    </section>
   </div>
 
+  <div class="toast" id="toast" role="status"></div>
+
   <script>
-    (function() {
-      var STORAGE_THEME = 'devlib_viagens_theme';
-      var distEl = document.getElementById('distancia');
-      var consumoEl = document.getElementById('consumo');
-      var precoEl = document.getElementById('preco');
-      var costDisplay = document.getElementById('costDisplay');
-      var litrosDisplay = document.getElementById('litrosDisplay');
-      var resultCard = document.getElementById('resultCard');
-      var consumoUnit = document.getElementById('consumoUnit');
-      var consumoBadge = document.getElementById('consumoBadge');
-      var themeBtn = document.getElementById('themeBtn');
-      var themeIcon = document.getElementById('themeIcon');
-      var modeInputs = document.querySelectorAll('input[name="consumoMode"]');
+    (function () {
+      const THEME_KEY = "devlib_viagens_theme";
+      const FORM_KEY = "devlib_viagens";
+      const $ = id => document.getElementById(id);
+      const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+      const dec = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const dec2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      var moneyFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-      var decFmt = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fields = ["distancia", "velocidade", "consumo", "tanque", "preco", "outroPreco", "pedagio", "outros", "pessoas"];
+      let toastTimer = 0;
+      let lastFuel = "gasolina";
 
-      function parseNum(el) {
-        var v = parseFloat(String(el.value).replace(',', '.'), 10);
-        return isFinite(v) ? v : NaN;
+      function num(el) {
+        const v = parseFloat(String(el.value).replace(",", "."));
+        return Number.isFinite(v) ? v : NaN;
+      }
+      function checked(name) {
+        const el = document.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : "";
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("on");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("on"), 2200);
+      }
+      function formatDuration(hours) {
+        const total = Math.round(hours * 60);
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        if (h <= 0) return m + " min";
+        if (m === 0) return h + " h";
+        return h + " h " + m + " min";
       }
 
-      function isKml() {
-        var checked = document.querySelector('input[name="consumoMode"]:checked');
-        return checked && checked.value === 'kml';
+      function fuelName(kind) {
+        if (kind === "etanol") return "etanol";
+        if (kind === "diesel") return "diesel";
+        return "gasolina";
       }
 
-      function updateConsumoHint() {
-        if (isKml()) {
-          consumoBadge.textContent = 'km/L';
-          consumoUnit.textContent = 'Quantos quilômetros o carro roda com um litro (km/L).';
+      function syncLabels() {
+        const kml = checked("consumoMode") === "kml";
+        $("consumoBadge").textContent = kml ? "km/L" : "L/100 km";
+        $("consumo").placeholder = kml ? "12" : "8";
+        $("consumoHint").textContent = kml ? "Quilômetros com um litro." : "Litros gastos a cada 100 km.";
+        const fuel = checked("combustivel");
+        const flex = fuel !== "diesel";
+        $("outroWrap").hidden = !flex;
+        if (fuel === "etanol") {
+          $("precoLabel").textContent = "Preço do etanol";
+          $("outroLabel").textContent = "Preço da gasolina";
         } else {
-          consumoBadge.textContent = 'L/100 km';
-          consumoUnit.textContent = 'Litros gastos para percorrer 100 km (L/100 km).';
+          $("precoLabel").textContent = fuel === "diesel" ? "Preço do diesel" : "Preço da gasolina";
+          $("outroLabel").textContent = "Preço do etanol";
         }
+      }
+
+      function metric(label, value) {
+        return '<div class="metric"><span>' + esc(label) + "</span><strong>" + esc(value) + "</strong></div>";
+      }
+
+      function flexVerdict(fuel, preco, outro) {
+        if (fuel === "diesel" || !(outro > 0) || !(preco > 0)) return null;
+        const gas = fuel === "etanol" ? outro : preco;
+        const eta = fuel === "etanol" ? preco : outro;
+        const gasCents = Math.round(gas * 100);
+        const etaCents = Math.round(eta * 100);
+        if (gasCents <= 0) return null;
+        const pct = dec.format(etaCents / gasCents * 100);
+        if (etaCents * 10 <= gasCents * 7) {
+          return { cls: "callout eta", text: "O etanol está a " + pct + "% do preço da gasolina. Até 70%, o etanol costuma compensar." };
+        }
+        return { cls: "callout gas", text: "O etanol está a " + pct + "% do preço da gasolina. Acima de 70%, a gasolina costuma compensar mais." };
+      }
+
+      function maybeSwapFuel() {
+        const fuel = checked("combustivel");
+        const flip = (lastFuel === "gasolina" && fuel === "etanol") || (lastFuel === "etanol" && fuel === "gasolina");
+        if (flip) {
+          const a = $("preco").value;
+          $("preco").value = $("outroPreco").value;
+          $("outroPreco").value = a;
+          save();
+        }
+        lastFuel = fuel;
       }
 
       function update() {
-        updateConsumoHint();
-        var d = parseNum(distEl);
-        var c = parseNum(consumoEl);
-        var p = parseNum(precoEl);
+        maybeSwapFuel();
+        syncLabels();
+        const idaVolta = checked("trecho") === "volta";
+        const fuel = checked("combustivel");
+        const kml = checked("consumoMode") === "kml";
+        const distancia = num($("distancia"));
+        const consumo = num($("consumo"));
+        const preco = num($("preco"));
+        const velocidade = num($("velocidade"));
+        const tanque = num($("tanque"));
+        const pedagio = num($("pedagio"));
+        const outros = num($("outros"));
+        const outroPreco = num($("outroPreco"));
+        let pessoas = Math.round(num($("pessoas")));
+        if (!Number.isFinite(pessoas) || pessoas < 1) pessoas = 1;
+        if (pessoas > 30) pessoas = 30;
 
-        if (!isFinite(d) || !isFinite(c) || !isFinite(p) || d <= 0 || c <= 0 || p < 0) {
-          costDisplay.textContent = '—';
-          litrosDisplay.textContent = '—';
-          resultCard.classList.add('empty');
+        const ready = distancia > 0 && consumo > 0 && preco >= 0 && Number.isFinite(preco);
+        if (!ready) {
+          $("costDisplay").textContent = "—";
+          $("emptyMsg").hidden = false;
+          $("resultBody").hidden = true;
           return;
         }
 
-        var litros;
-        if (isKml()) {
-          litros = d / c;
-        } else {
-          litros = (d * c) / 100;
-        }
+        const km = idaVolta ? distancia * 2 : distancia;
+        const kmPorLitro = kml ? consumo : 100 / consumo;
+        const litros = km / kmPorLitro;
+        const custoComb = litros * preco;
+        const custoPed = Number.isFinite(pedagio) && pedagio > 0 ? pedagio : 0;
+        const custoOut = Number.isFinite(outros) && outros > 0 ? outros : 0;
+        const total = custoComb + custoPed + custoOut;
 
-        var custo = litros * p;
-        resultCard.classList.remove('empty');
-        litrosDisplay.textContent = decFmt.format(litros) + ' L';
-        costDisplay.textContent = moneyFmt.format(custo);
+        const bits = [dec2.format(litros) + " L de " + fuelName(fuel) + " (" + money.format(custoComb) + ")"];
+        if (custoPed) bits.push(money.format(custoPed) + " de pedágio");
+        if (custoOut) bits.push(money.format(custoOut) + " em outros gastos");
+        const trechoTxt = idaVolta ? dec.format(km) + " km, ida e volta" : dec.format(km) + " km";
+
+        const tiles = [
+          metric("Distância", trechoTxt),
+          metric("Combustível", dec2.format(litros) + " L"),
+          metric("Custo do combustível", money.format(custoComb)),
+          metric("Custo por km", money.format(total / km))
+        ];
+        if (Number.isFinite(velocidade) && velocidade > 0) tiles.push(metric("Tempo na estrada", formatDuration(km / velocidade)));
+        if (Number.isFinite(tanque) && tanque > 0) {
+          const autonomia = kmPorLitro * tanque;
+          if (litros <= tanque) tiles.push(metric("Tanque", "Cabe em um tanque · " + dec.format(autonomia) + " km"));
+          else {
+            const cheios = Math.ceil(litros / tanque);
+            const paradas = Math.max(0, cheios - 1);
+            const tanquesTxt = cheios === 1 ? "1 tanque" : cheios + " tanques";
+            const paradasTxt = paradas === 1 ? "1 parada" : paradas + " paradas";
+            tiles.push(metric("Abastecimentos", tanquesTxt + " · " + paradasTxt));
+          }
+        }
+        if (custoPed) tiles.push(metric("Pedágios", money.format(custoPed)));
+        if (custoOut) tiles.push(metric("Outros gastos", money.format(custoOut)));
+        if (pessoas > 1) tiles.push(metric("Por pessoa", money.format(total / pessoas)));
+
+        $("costDisplay").textContent = money.format(total);
+        $("resumo").textContent = trechoTxt + ": " + bits.join(", ") + ".";
+        $("metrics").innerHTML = tiles.join("");
+        const verdict = flexVerdict(fuel, preco, outroPreco);
+        const flex = $("flexCall");
+        if (verdict) {
+          flex.hidden = false;
+          flex.className = verdict.cls;
+          flex.textContent = verdict.text;
+        } else flex.hidden = true;
+        $("emptyMsg").hidden = true;
+        $("resultBody").hidden = false;
+      }
+
+      function snapshot() {
+        const data = { trecho: checked("trecho"), mode: checked("consumoMode"), fuel: checked("combustivel") };
+        fields.forEach(id => { data[id] = $(id).value; });
+        return data;
+      }
+      function save() {
+        try { localStorage.setItem(FORM_KEY, JSON.stringify(snapshot())); } catch (e) {}
+      }
+      function restore() {
+        let data = null;
+        try { data = JSON.parse(localStorage.getItem(FORM_KEY) || "null"); } catch (e) { data = null; }
+        if (!data || typeof data !== "object") return;
+        fields.forEach(id => { if (typeof data[id] === "string") $(id).value = data[id]; });
+        if (data.trecho) { const el = document.querySelector('input[name="trecho"][value="' + data.trecho + '"]'); if (el) el.checked = true; }
+        if (data.mode) { const el = document.querySelector('input[name="consumoMode"][value="' + data.mode + '"]'); if (el) el.checked = true; }
+        if (data.fuel) { const el = document.querySelector('input[name="combustivel"][value="' + data.fuel + '"]'); if (el) el.checked = true; }
+      }
+      function clearForm() {
+        fields.forEach(id => { $(id).value = id === "pessoas" ? "1" : ""; });
+        document.querySelector('input[name="trecho"][value="ida"]').checked = true;
+        document.querySelector('input[name="consumoMode"][value="kml"]').checked = true;
+        document.querySelector('input[name="combustivel"][value="gasolina"]').checked = true;
+        $("rota").value = "";
+        try { localStorage.removeItem(FORM_KEY); } catch (e) {}
+        update();
+        $("distancia").focus();
+      }
+
+      function copySummary() {
+        const total = $("costDisplay").textContent;
+        const resumo = $("resumo").textContent;
+        if ($("resultBody").hidden) { toast("Preencha a viagem antes de copiar."); return; }
+        const text = "Viagem DevLib\nTotal: " + total + "\n" + resumo;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast("Resumo copiado.")).catch(() => toast("Não foi possível copiar."));
+        } else toast("Não foi possível copiar.");
       }
 
       function initTheme() {
-        var saved = localStorage.getItem(STORAGE_THEME) || 'dark';
-        document.documentElement.setAttribute('data-theme', saved);
-        themeIcon.textContent = saved === 'light' ? '🌙' : '☀';
+        let saved = "dark";
+        try { saved = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
+        document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+        $("themeIcon").textContent = saved === "light" ? "🌙" : "☀";
       }
-
       function toggleTheme() {
-        var current = document.documentElement.getAttribute('data-theme') || 'dark';
-        var next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem(STORAGE_THEME, next);
-        themeIcon.textContent = next === 'light' ? '🌙' : '☀';
+        const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        $("themeIcon").textContent = next === "light" ? "🌙" : "☀";
       }
 
-      distEl.addEventListener('input', update);
-      consumoEl.addEventListener('input', update);
-      precoEl.addEventListener('input', update);
-      modeInputs.forEach(function(r) { r.addEventListener('change', update); });
-      themeBtn.addEventListener('click', toggleTheme);
+      $("trip").addEventListener("submit", e => e.preventDefault());
+      $("trip").addEventListener("input", () => { save(); update(); });
+      $("trip").addEventListener("change", () => { save(); update(); });
+      $("rota").addEventListener("change", () => {
+        if ($("rota").value) {
+          $("distancia").value = $("rota").value;
+          save();
+          update();
+        }
+      });
+      $("distancia").addEventListener("input", () => {
+        if ($("rota").value && $("distancia").value !== $("rota").value) $("rota").value = "";
+      });
+      $("clearBtn").addEventListener("click", clearForm);
+      $("themeBtn").addEventListener("click", toggleTheme);
+      $("copyBtn").addEventListener("click", copySummary);
+
       initTheme();
+      restore();
+      lastFuel = checked("combustivel") || "gasolina";
       update();
     })();
   </script>

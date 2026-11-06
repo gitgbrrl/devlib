@@ -343,13 +343,17 @@
 
     /* ─── DADOS ─── */
     const PROJECTS = [
-      { id: 1, name: "WarmOS", desc: "Sistema operacional simulado no navegador, com área de trabalho, apps, menu iniciar e muito mais.", cat: "Simulação", tags: ["Simulação", "Desktop"], date: "2026-03-02", emoji: "💻", color: "tool", url: "sistema.html" },
+      { id: 1, name: "WarmOS", desc: "Escolha Windows 11, Windows 10 ou Linux Mint: área de trabalho, arquivos, terminal e apps no navegador.", cat: "Simulação", tags: ["Simulação", "Desktop", "Windows", "Linux"], date: "2026-03-02", emoji: "💻", color: "tool", url: "sistema.html" },
       { id: 2, name: "Máquina de Ritmo", desc: "Crie batidas e ritmos com uma drum machine interativa.", cat: "Música", tags: ["Música", "Ritmo"], date: "2026-03-02", emoji: "🥁", color: "utilidade", url: "bateria.html" },
       { id: 3, name: "Círculo Perfeito", desc: "Desenhe o círculo mais perfeito que conseguir e veja sua pontuação.", cat: "Jogos", tags: ["Jogo", "Desenho"], date: "2026-03-02", emoji: "⭕", color: "jogo", url: "circle.html" },
       { id: 4, name: "Trivia", desc: "Teste seus conhecimentos com perguntas de múltipla escolha em 12 categorias.", cat: "Jogos", tags: ["Quiz", "Conhecimento"], date: "2026-03-02", emoji: "🧠", color: "jogo", url: "trivia.html" },
       { id: 5, name: "Charadas de Emoji", desc: "Descubra ditados e expressões brasileiras a partir de emojis.", cat: "Jogos", tags: ["Charada", "Emoji"], date: "2026-03-02", emoji: "🤔", color: "jogo", url: "charada.html" },
-      { id: 6, name: "Duolingo", desc: "Aprenda inglês ou Python no estilo Duolingo.", cat: "Educação", tags: ["Idiomas", "Python"], date: "2026-03-02", emoji: "🦉", color: "tool", url: "duolingo.html" },
-      { id: 7, name: "Organização Escolar", desc: "Matérias e conteúdos para organização de estudos.", cat: "Educação", tags: ["Estudos", "Organização"], date: "2026-03-02", emoji: "📚", color: "tool", url: "material.html" },
+      { id: 6, name: "Duolingo", desc: "Aprenda inglês, espanhol, Python ou a carreira em JavaScript.", cat: "Educação", tags: ["Idiomas", "Python", "JavaScript"], date: "2026-03-02", emoji: "🦉", color: "tool", url: "duolingo.html" },
+      { id: 7, name: "Organizador Escolar", desc: "Agenda da semana, horário, matérias, provas, notas, mochila e a biblioteca de conteúdos de cada matéria.", cat: "Educação", tags: ["Escola", "Agenda", "Notas", "Conteúdos"], date: "2026-11-02", emoji: "📚", color: "educacao", url: "organizador.html", history: [
+        { label: "Versão atual", date: "2026-11-02", note: "Os dois juntados neste app: agenda completa e biblioteca de conteúdos." },
+        { label: "Organizador escolar", date: "2026-03-21", note: "Semana, horário, matérias, provas, notas e mochila." },
+        { label: "Organização Escolar", date: "2026-03-02", note: "Matérias com provas, resumos, deveres e materiais." }
+      ] },
       { id: 8, name: "A vida em semanas", desc: "Visualize sua vida em semanas e reflita sobre a passagem do tempo.", cat: "Reflexão", tags: ["Reflexão", "Tempo"], date: "2026-03-02", emoji: "🗓️", color: "utilidade", url: "year.html" },
       { id: 9, name: "Calculadora", desc: "Calculadora com vários estilos: skeumorphism, neumorphism, iPhone, Google, Doodle.", cat: "Ferramentas", tags: ["Calculadora", "UI"], date: "2026-03-02", emoji: "🧮", color: "tool", url: "calculadora.html" },
       { id: 10, name: "Kindle", desc: "Loja e biblioteca de livros em PDF. Adicione à estante e leia no navegador.", cat: "Ferramentas", tags: ["Livros", "PDF"], date: "2026-03-02", emoji: "📖", color: "tool", url: "kindle.html" },
@@ -370,8 +374,7 @@
       { id: 22, name: "Simulador de ordenação", desc: "Bubble, selection, insertion, merge e quick sort com barras no canvas.", cat: "Educação", tags: ["Algoritmos", "Visualização", "Ordenação"], date: "2026-03-19", emoji: "📶", color: "educacao", url: "sort.html" },
       { id: 23, name: "Frases motivacionais", desc: "Gere frases inspiradoras, copie ou partilhe.", cat: "Reflexão", tags: ["Motivação", "Frases", "Bem-estar"], date: "2026-03-20", emoji: "✨", color: "utilidade", url: "frases.html" },
       { id: 24, name: "Gerador de usernames", desc: "Crie nicks e usernames com estilos, separadores e opções.", cat: "Ferramentas", tags: ["Username", "Nick", "Redes sociais"], date: "2026-03-20", emoji: "👤", color: "tool", url: "username.html" },
-      { id: 25, name: "Simulador de chuva", desc: "Simulação visual de chuva no navegador. Ambiente relaxante.", cat: "Reflexão", tags: ["Chuva", "Ambiente", "Visual"], date: "2026-03-21", emoji: "🌧️", color: "utilidade", url: "chuva.html" },
-      { id: 26, name: "Organizador semanal", desc: "Planeie a sua semana: vista por dias, tarefas e rotina.", cat: "Produtividade", tags: ["Semana", "Agenda", "Organização"], date: "2026-03-21", emoji: "📅", color: "tool", url: "organizador.html" },
+      { id: 25, name: "Simulador de chuva", desc: "Chuva em camadas, com vento, vidro, relâmpago e som.", cat: "Reflexão", tags: ["Chuva", "Ambiente", "Som"], date: "2026-03-21", emoji: "🌧️", color: "utilidade", url: "chuva.html" },
       { id: 27, name: "Jogo de digitação", desc: "Quanto mais rápido você digita, mais acelera o ritmo.", cat: "Jogos", tags: ["Digitação", "Velocidade", "Teclado"], date: "2026-03-24", emoji: "⌨️", color: "jogo", url: "digitar.html" },
       { id: 28, name: "Conversor de unidades", desc: "Converta tempo, distância, massa, temperatura e mais.", cat: "Ferramentas", tags: ["Unidades", "Conversão", "Medidas"], date: "2026-03-24", emoji: "📐", color: "tool", url: "conversor.html" },
       { id: 29, name: "Cronômetro e timer", desc: "Cronômetro com centésimos, timer regressivo, presets e alarme.", cat: "Ferramentas", tags: ["Cronômetro", "Timer", "Alarme"], date: "2026-03-24", emoji: "⏱️", color: "tool", url: "cronometro.html" },
@@ -390,7 +393,7 @@
       { id: 42, name: "Gerador de currículo", desc: "Monte seu currículo com formulário, pré-visualize, copie ou imprima; analise um texto colado com pontuação heurística e sugestões.", cat: "Ferramentas", tags: ["Currículo", "RH", "Carreira"], date: "2026-03-29", emoji: "📄", color: "tool", url: "curriculo.html" },
       { id: 43, name: "Gerador de cores", desc: "Converta e copie cores em HEX, RGB e HSL com seletor integrado.", cat: "Design", tags: ["Cores", "HEX", "RGB", "HSL", "Design"], date: "2026-03-29", emoji: "🌈", color: "tool", url: "geradorcores.html" },
       { id: 44, name: "Gerador de Lorem Ipsum", desc: "Gere texto placeholder em palavras, frases, parágrafos ou caracteres; opção de início clássico e copiar rápido.", cat: "Ferramentas", tags: ["Texto", "Lorem", "Placeholder"], date: "2026-03-29", emoji: "📜", color: "tool", url: "lorem.html" },
-      { id: 45, name: "Calculadora de viagens", desc: "Distância, consumo (km/L ou L/100 km), preço do litro: estime litros e custo total do trajeto.", cat: "Ferramentas", tags: ["Viagem", "Combustível", "Calculadora"], date: "2026-03-29", emoji: "🚗", color: "tool", url: "viagens.html" },
+      { id: 45, name: "Calculadora de viagens", desc: "Distância, consumo, pedágio e divisão: estime litros, tempo e custo da viagem.", cat: "Ferramentas", tags: ["Viagem", "Combustível", "Calculadora"], date: "2026-03-29", emoji: "🚗", color: "tool", url: "viagens.html" },
       { id: 46, name: "Tradutor de código Morse", desc: "Texto para Morse com som ITU, decodifique Morse de volta; acentos viram letra base.", cat: "Ferramentas", tags: ["Morse", "Áudio", "Texto"], date: "2026-03-29", emoji: "📻", color: "tool", url: "morse.html" },
       { id: 47, name: "Rastreador de humor diário", desc: "Emoji e observação por dia, gráfico semanal e calendário com mês e ano; dados no navegador.", cat: "Saúde", tags: ["Humor", "Calendário", "Bem-estar"], date: "2026-03-29", emoji: "📅", color: "tool", url: "humormensal.html" },
       { id: 48, name: "Tabela periódica", desc: "Grade interativa dos 118 elementos: nomes em português, massa atômica, categorias com cores; busca e painel ao clicar.", cat: "Educação", tags: ["Química", "Tabela periódica", "Educação"], date: "2026-03-29", emoji: "🧪", color: "educacao", url: "tabelaperiodica.html" },
@@ -400,7 +403,7 @@
       { id: 52, name: "Análise de WiFi", desc: "Simula tempo de transferência (MB/GB e Mbps) e mostra online, Network Information API e latência HTTP; visual moderno.", cat: "Ferramentas", tags: ["WiFi", "Rede", "Internet", "Velocidade"], date: "2026-03-30", emoji: "📶", color: "tool", url: "wifi.html" },
       { id: 53, name: "Piano virtual", desc: "Oitava cromática com teclas estilo piano, som Web Audio (ADSR + harmónicos) e teclado do PC (Z–M, pretas S D G H J); oitava com [ ] ou botões.", cat: "Música", tags: ["Piano", "Web Audio", "Teclado", "Instrumento"], date: "2026-03-30", emoji: "🎹", color: "utilidade", url: "piano.html" },
       { id: 54, name: "Visualizador de partículas", desc: "Canvas interativo: clique ou arraste para partículas e tons; escala musical, volume e densidade ajustáveis.", cat: "Música", tags: ["Partículas", "Canvas", "Web Audio", "Visual"], date: "2026-03-31", emoji: "✨", color: "utilidade", url: "particula.html" },
-      { id: 55, name: "SlideCraft", desc: "Monte e apresente slides no navegador.", cat: "Ferramentas", tags: ["Slides", "Apresentação", "HTML"], date: "2026-03-31", emoji: "📽️", color: "tool", url: "slidecraft.html" },
+      { id: 55, name: "SlideCraft", desc: "Editor de apresentações com cards, layouts, temas, notas e exportação para PowerPoint.", cat: "Ferramentas", tags: ["Slides", "Apresentação", "HTML"], date: "2026-03-31", emoji: "📽️", color: "tool", url: "slidecraft.html" },
       { id: 56, name: "Simulador de rotina", desc: "Distribua tempo disponível em blocos: barra proporcional, tempo livre ou excedente e resumo em percentagens.", cat: "Ferramentas", tags: ["Rotina", "Tempo", "Produtividade"], date: "2026-04-01", emoji: "⏳", color: "tool", url: "rotina.html" },
       { id: 57, name: "Checklist", desc: "Tarefas com checkbox, progresso em % e lista guardada no navegador.", cat: "Produtividade", tags: ["Checklist", "Produtividade", "Tarefas"], date: "2026-04-03", emoji: "✅", color: "tool", url: "checklist.html" },
       { id: 58, name: "Lista de mercado", desc: "Monte sua lista de compras, marque itens no carrinho e mantenha tudo salvo no navegador.", cat: "Ferramentas", tags: ["Mercado", "Lista", "Compras"], date: "2026-04-03", emoji: "🥬", color: "tool", url: "listamercado.html" },
@@ -408,7 +411,7 @@
       { id: 60, name: "Cronômetro de Academia", desc: "Timer para treino: séries, descanso e fluxo entre telas para acompanhar o treino na academia.", cat: "Ferramentas", tags: ["Academia", "Treino", "Cronômetro"], date: "2026-04-06", emoji: "🏋️", color: "tool", url: "academia.html" },
       { id: 61, name: "MovieCinema", desc: "Lista pessoal de filmes com TMDB: já vi / quero ver, gêneros, ordenação e filtros; dados no navegador.", cat: "Ferramentas", tags: ["Filmes", "TMDB", "Lista"], date: "2026-04-06", emoji: "🎬", color: "tool", url: "filmes.html" },
       { id: 62, name: "PDFTask", desc: "Visualize, junte, separe e converta PDFs no navegador — processamento local, sem enviar arquivos a servidores.", cat: "Ferramentas", tags: ["PDF", "Privacidade", "Ferramentas"], date: "2026-04-08", emoji: "📄", color: "tool", url: "pdftask.html" },
-      { id: 63, name: "ImageForge", desc: "Editor de imagens no navegador: crop, ajustes, filtros, zoom, rotação e exportação — tudo no seu dispositivo.", cat: "Design", tags: ["Imagem", "Editor", "Canvas", "Privacidade"], date: "2026-04-08", emoji: "🖼️", color: "tool", url: "imagem.html" },
+      { id: 63, name: "ImageForge", desc: "Editor com camadas, texto, formas, pincel, recorte, ajustes e exportação no navegador.", cat: "Design", tags: ["Imagem", "Editor", "Camadas", "Privacidade"], date: "2026-04-08", emoji: "🖼️", color: "tool", url: "imagem.html" },
       { id: 64, name: "Pomodoro Focus", desc: "Timer Pomodoro com ciclos automáticos: foco, pausa curta e pausa longa configurável.", cat: "Produtividade", tags: ["Pomodoro", "Foco", "Timer", "Produtividade"], date: "2026-04-09", emoji: "🍅", color: "tool", url: "pomodoro.html" },
       { id: 65, name: "Preview HTML", desc: "Cole ou escreva HTML e veja o preview ao vivo; alterne entre código, split e preview só.", cat: "Ferramentas", tags: ["HTML", "Preview", "Editor"], date: "2026-04-09", emoji: "🌐", color: "tool", url: "previewhtml.html" },
       { id: 66, name: "Testador de Regex", desc: "Teste expressões JavaScript: flags, grupos, substituição com $1 e $&, destaque no texto e lista de correspondências.", cat: "Ferramentas", tags: ["Regex", "Texto", "Desenvolvimento"], date: "2026-04-09", emoji: "🔍", color: "tool", url: "regex.html" },
@@ -471,6 +474,11 @@
 
     /* ─── LÓGICA PRINCIPAL ─── */
     let FAVS = loadFavSet();
+    if (FAVS.has(26)) {
+      FAVS.delete(26);
+      FAVS.add(7);
+      localStorage.setItem('devlib_fav', JSON.stringify([...FAVS]));
+    }
     function loadFavSet() {
       try { return new Set(JSON.parse(localStorage.getItem('devlib_fav') || '[]').map(Number)); }
       catch (e) { return new Set(); }
@@ -739,14 +747,18 @@
       </div>
     </div>
     <div class="modal-content-body p-5 md:p-9 bg-slate-900 border-t border-slate-800 flex-1 relative z-10 rounded-t-3xl md:rounded-none -mt-5 md:mt-0 overflow-y-auto">
-      <div class="flex items-center justify-between mb-3 anim-fadeUp">
+      <div class="flex items-start justify-between mb-3 anim-fadeUp">
         <span class="inline-flex items-center gap-1.5 text-[0.6rem] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md ${c.bg} ${c.text} border border-white/10">
           <i class="ri-price-tag-3-fill"></i> ${p.cat}
         </span>
-        <div class="flex items-center gap-1.5 text-[0.7rem] text-slate-500 font-bold bg-slate-800/50 px-2.5 py-1 rounded-full border border-slate-700/50">
-          <i class="ri-calendar-event-fill ${c.text}"></i> ${formatDate(p.date)}
+        <div class="flex flex-col items-end gap-1.5">
+          <div class="flex items-center gap-1.5 text-[0.7rem] text-slate-500 font-bold bg-slate-800/50 px-2.5 py-1 rounded-full border border-slate-700/50">
+            <i class="ri-calendar-event-fill ${c.text}"></i> ${formatDate(p.date)}
+          </div>
+          ${Array.isArray(p.history) && p.history.length ? `<button type="button" id="histToggle" class="text-[0.68rem] font-bold ${c.text} hover:underline">Mais detalhes</button>` : ''}
         </div>
       </div>
+      ${Array.isArray(p.history) && p.history.length ? `<div id="histPanel" hidden class="mb-4 space-y-2">${p.history.map(h => `<div class="flex items-start gap-3 bg-slate-800/60 border border-slate-700/60 rounded-xl px-3.5 py-2.5"><i class="ri-calendar-event-fill ${c.text} mt-0.5"></i><div class="min-w-0"><div class="text-sm font-bold text-slate-100">${h.label} <span class="font-semibold ${c.text}">· ${formatDate(h.date)}</span></div>${h.note ? `<div class="text-xs text-slate-400 mt-0.5 leading-relaxed">${h.note}</div>` : ''}</div></div>`).join('')}</div>` : ''}
       <h2 class="text-2xl md:text-3xl font-black text-white leading-tight mb-3 drop-shadow-sm anim-fadeUp d1">${p.name}</h2>
       <p class="text-sm md:text-base text-slate-300 leading-relaxed mb-5 font-medium anim-fadeUp d2">${p.desc}</p>
       ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mb-6 anim-fadeUp d3">${tagsHtml}</div>` : '<div class="mb-4"></div>'}
@@ -760,6 +772,13 @@
       </div>
     </div>
   `;
+      const histToggle = document.getElementById('histToggle');
+      if (histToggle) histToggle.addEventListener('click', () => {
+        const panel = document.getElementById('histPanel');
+        const open = panel.hidden;
+        panel.hidden = !open;
+        histToggle.textContent = open ? 'Menos detalhes' : 'Mais detalhes';
+      });
       const bg = document.getElementById('modalOverlay');
       bg.classList.remove('hidden'); bg.classList.add('flex');
       requestAnimationFrame(() => requestAnimationFrame(() => {

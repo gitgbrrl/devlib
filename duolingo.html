@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Duolingo - Aprenda Inglês ou Python</title>
+  <title>Duolingo - Inglês, Espanhol, Python e JavaScript</title>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -265,9 +265,9 @@
       font-size: 0.75rem;
     }
 
-    .profile-trigger .course-badge.python {
-      background: var(--blue);
-    }
+    .profile-trigger .course-badge.python { background: var(--blue); }
+    .profile-trigger .course-badge.spanish { background: var(--orange); }
+    .profile-trigger .course-badge.javascript { background: #ffc800; color: var(--gray-800); }
 
     .profile-menu {
       position: absolute;
@@ -276,7 +276,7 @@
       background: white;
       border-radius: var(--radius-sm);
       box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-      min-width: 220px;
+      min-width: 260px;
       overflow: hidden;
       display: none;
     }
@@ -390,8 +390,10 @@
       flex-shrink: 0;
     }
 
-    .unit-card.english .unit-icon { background: #e3f2fd; color: var(--blue); }
-    .unit-card.python .unit-icon { background: #e8eaf6; color: #5c6bc0; }
+    .unit-card.english .unit-icon { background: #e3f2fd; }
+    .unit-card.python .unit-icon { background: #e8eaf6; }
+    .unit-card.spanish .unit-icon { background: #fff3e0; }
+    .unit-card.javascript .unit-icon { background: #fff8e1; }
 
     .unit-info { flex: 1; min-width: 0; }
     .unit-info h3 { font-size: 1.1rem; margin-bottom: 4px; }
@@ -461,6 +463,13 @@
       background: var(--gray-200);
       border-radius: 999px;
       overflow: hidden;
+    }
+
+    .exercise-count {
+      font-weight: 800;
+      color: var(--gray-600);
+      min-width: 52px;
+      text-align: right;
     }
 
     .progress-bar-fill {
@@ -540,6 +549,11 @@
       cursor: pointer;
       transition: all 0.2s;
       text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .options-grid.single {
+      grid-template-columns: 1fr;
     }
 
     .option-btn:hover:not(.correct):not(.wrong) {
@@ -653,35 +667,28 @@
     }
 
     .skip-btn:hover { color: var(--gray-600); }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .result-actions .skip-btn { margin-top: 0; }
+
+    @media (max-width: 720px) {
+      .header { flex-wrap: wrap; gap: 10px; padding: 12px; }
+      .header-left, .header-right { flex-wrap: wrap; gap: 10px; }
+      .options-grid { grid-template-columns: 1fr; }
+      .welcome-screen h1 { font-size: 1.4rem; }
+    }
   </style>
 </head>
 <body>
   <!-- Tela de entrada -->
   <section class="welcome-screen" id="welcomeScreen">
-    <div class="back-bar"><a href="index.html" class="devlib-back-btn" aria-label="Voltar ao DevLib" style="
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(15, 23, 42, 0.8);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #f8fafc;
-    padding: 8px 16px;
-    border-radius: 99px;
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    margin-bottom: 12px;
-" onmouseover="this.style.background='rgba(30, 41, 59, 1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(139, 92, 246, 0.6)';" onmouseout="this.style.background='rgba(15, 23, 42, 0.8)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(255, 255, 255, 0.15)';">
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 18l-6-6 6-6"/>
-    </svg>
-    <span>DevLib</span>
-</a></div>
+    <div class="back-bar"><a href="index.html" class="back-btn" aria-label="Voltar ao DevLib">← DevLib</a></div>
     <div class="logo">🦉 Duolingo</div>
     <h1>O que você quer aprender hoje?</h1>
     <form class="welcome-form" id="welcomeForm">
@@ -693,9 +700,17 @@
           <span class="icon">🇺🇸</span>
           Inglês
         </button>
+        <button type="button" class="course-btn" data-course="spanish">
+          <span class="icon">🇪🇸</span>
+          Espanhol
+        </button>
         <button type="button" class="course-btn" data-course="python">
           <span class="icon">🐍</span>
           Python
+        </button>
+        <button type="button" class="course-btn" data-course="javascript">
+          <span class="icon">💼</span>
+          Carreira JS
         </button>
       </div>
       <button type="submit" class="start-btn" id="startBtn" disabled>Começar</button>
@@ -718,8 +733,14 @@
             <button type="button" class="menu-item" data-switch="english">
               <span class="flag">🇺🇸</span> Aprender Inglês
             </button>
+            <button type="button" class="menu-item" data-switch="spanish">
+              <span class="flag">🇪🇸</span> Aprender Espanhol
+            </button>
             <button type="button" class="menu-item" data-switch="python">
               <span class="flag">🐍</span> Aprender Python
+            </button>
+            <button type="button" class="menu-item" data-switch="javascript">
+              <span class="flag">💼</span> Carreira em JavaScript
             </button>
           </div>
         </div>
@@ -743,6 +764,7 @@
       <div class="progress-bar-container">
         <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
       </div>
+      <span class="exercise-count" id="exerciseCount"></span>
       <div class="hearts" id="hearts">❤️❤️❤️❤️❤️</div>
     </div>
     <div class="exercise-body">
@@ -754,48 +776,83 @@
           <input type="text" class="input-answer" id="inputAnswer" placeholder="Sua resposta">
           <button type="button" class="check-btn" id="checkBtn">Verificar</button>
         </div>
-        <div class="feedback" id="feedback"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
         <button type="button" class="next-btn" id="nextBtn">Próximo</button>
         <button type="button" class="skip-btn" id="skipBtn">Pular</button>
+      </div>
+      <div class="question-card" id="resultPanel" hidden>
+        <p class="instruction" id="resultKicker"></p>
+        <p class="prompt" id="resultTitle"></p>
+        <p class="instruction" id="resultDetail"></p>
+        <div class="result-actions">
+          <button type="button" class="check-btn" id="resultContinue">Continuar</button>
+          <button type="button" class="skip-btn" id="resultRetry">Tentar de novo</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Estado
+const COURSES = {
+      english: { name: 'Inglês', path: 'Caminho do Inglês', badge: '' },
+      spanish: { name: 'Espanhol', path: 'Caminho do Espanhol', badge: 'spanish' },
+      python: { name: 'Python', path: 'Caminho do Python', badge: 'python' },
+      javascript: { name: 'JavaScript', path: 'Carreira em JavaScript', badge: 'javascript' }
+    };
+
     const state = {
       userName: '',
       course: 'english',
       xp: 0,
       streak: 0,
       lastPracticeDate: null,
-      progress: { english: {}, python: {} },
+      progress: { english: {}, spanish: {}, python: {}, javascript: {} },
       hearts: 5,
       currentUnit: null,
-      currentLessonIndex: 0,
       currentExerciseIndex: 0,
-      exercises: []
+      exercises: [],
+      lessonCorrect: 0,
+      answered: false
     };
 
     const STORAGE_KEY = 'duolingo_data';
 
+    function todayKey() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function dayDiff(from, to) {
+      const a = from.split('-').map(Number);
+      const b = to.split('-').map(Number);
+      const utcA = Date.UTC(a[0], a[1] - 1, a[2]);
+      const utcB = Date.UTC(b[0], b[1] - 1, b[2]);
+      return Math.round((utcB - utcA) / 86400000);
+    }
+
+    function ensureProgress() {
+      Object.keys(COURSES).forEach(function (id) {
+        if (!state.progress[id] || typeof state.progress[id] !== 'object') state.progress[id] = {};
+      });
+    }
+
     function loadState() {
       try {
-        const data = localStorage.getItem(STORAGE_KEY);
-        if (data) {
-          const parsed = JSON.parse(data);
-          state.userName = parsed.userName || state.userName;
-          const c = parsed.course || state.course;
-          state.course = (c === 'python' || c === 'english') ? c : 'english';
-          state.xp = parsed.xp ?? state.xp;
-          state.streak = parsed.streak ?? state.streak;
-          state.lastPracticeDate = parsed.lastPracticeDate;
-          state.progress = parsed.progress || state.progress;
-        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state.userName = parsed.userName || '';
+        state.course = COURSES[parsed.course] ? parsed.course : 'english';
+        state.xp = Number.isFinite(parsed.xp) ? parsed.xp : 0;
+        state.streak = Number.isFinite(parsed.streak) ? parsed.streak : 0;
+        state.lastPracticeDate = parsed.lastPracticeDate || null;
+        state.progress = Object.assign({ english: {}, spanish: {}, python: {}, javascript: {} }, parsed.progress || {});
+        ensureProgress();
       } catch (e) {}
     }
 
     function saveState() {
+      ensureProgress();
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         userName: state.userName,
         course: state.course,
@@ -806,363 +863,403 @@
       }));
     }
 
-    // Conteúdo das lições
+    function choice(instruction, prompt, options, answer, explain) {
+      return { type: 'choice', instruction: instruction, prompt: prompt, options: options, answer: answer, explain: explain || '' };
+    }
+    function write(instruction, prompt, answers, placeholder, mode, explain) {
+      return { type: 'write', instruction: instruction, prompt: prompt, answers: answers, placeholder: placeholder || 'Sua resposta', mode: mode || 'text', explain: explain || '' };
+    }
+
     const CURRICULUM = {
       english: [
         {
           id: 'basics',
-          title: 'Básico 1',
-          description: 'Saudações, artigos e verbos simples',
+          title: 'Saudações',
+          description: 'Cumprimentos e as primeiras frases',
           icon: '👋',
           lessons: [
-            {
-              type: 'multiple',
-              instruction: 'Traduza para o inglês:',
-              prompt: 'Olá',
-              options: ['Hello', 'Bye', 'Good', 'Yes'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Complete: "Good _____" (manhã)',
-              prompt: 'Bom dia',
-              options: ['morning', 'night', 'afternoon', 'evening'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Como se diz "obrigado" em inglês?',
-              prompt: 'Escolha a opção correta para "obrigado":',
-              options: ['Please', 'Thanks', 'Sorry', 'Welcome'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Escolha o artigo correto:',
-              prompt: '___ apple (uma maçã)',
-              options: ['a', 'an', 'the', 'one'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Conjugue no presente: I ___ (ser) happy.',
-              prompt: 'I ___ happy.',
-              options: ['is', 'am', 'are', 'be'],
-              correct: 1
-            }
+            choice('Traduza para o inglês:', 'Olá', ['Hello', 'Bye', 'Please', 'Thanks'], 'Hello'),
+            choice('Qual cumprimento combina com a manhã?', 'Bom dia', ['Good morning', 'Good night', 'Good afternoon', 'Goodbye'], 'Good morning'),
+            choice('Como se diz "obrigado"?', 'Obrigado', ['Please', 'Thanks', 'Sorry', 'Welcome'], 'Thanks'),
+            choice('Escolha o artigo: ___ apple', 'Uma maçã', ['a', 'an', 'the', 'one'], 'an', 'Usa-se "an" antes de som de vogal.'),
+            choice('Complete: I ___ happy.', 'Eu estou feliz.', ['is', 'am', 'are', 'be'], 'am'),
+            write('Escreva em inglês:', 'Boa noite', ['good night'], 'Em inglês', 'text', '"Good night" encerra o dia.')
           ]
         },
         {
           id: 'basics2',
-          title: 'Básico 2',
-          description: 'Perguntas e números',
+          title: 'Perguntas e números',
+          description: 'Perguntar, responder e contar',
           icon: '🔢',
           lessons: [
-            {
-              type: 'multiple',
-              instruction: 'Como perguntar o nome em inglês?',
-              prompt: 'Qual frase está correta?',
-              options: ['What your name?', 'What is your name?', 'Your name what?', 'Name is what?'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Traduza para o português: "How are you?"',
-              prompt: 'How are you?',
-              options: ['Como você está?', 'Quem é você?', 'Onde você está?', 'O que é isso?'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Como se escreve o número 5 em inglês?',
-              prompt: '5',
-              options: ['fiv', 'five', 'fife', 'fivve'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Escolha a forma correta:',
-              prompt: 'She ___ a student.',
-              options: ['am', 'is', 'are', 'be'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Traduza para o inglês: "Eu tenho um livro."',
-              prompt: 'Eu tenho um livro.',
-              options: ['I have a book.', 'I has a book.', 'I am a book.', 'I have one book.'],
-              correct: 0
-            }
+            choice('Qual frase pergunta o nome?', 'O nome da pessoa', ['What your name?', 'What is your name?', 'Your name what?', 'Name is what?'], 'What is your name?'),
+            choice('Traduza: How are you?', 'How are you?', ['Como você está?', 'Quem é você?', 'Onde você está?', 'O que é isso?'], 'Como você está?'),
+            choice('Como se escreve 5?', '5', ['fiv', 'five', 'fife', 'fivve'], 'five'),
+            choice('Complete: She ___ a student.', 'Ela é estudante.', ['am', 'is', 'are', 'be'], 'is'),
+            choice('Traduza: Eu tenho um livro.', 'Eu tenho um livro.', ['I have a book.', 'I has a book.', 'I am a book.', 'I have book.'], 'I have a book.'),
+            write('Escreva o número 12 em inglês:', '12', ['twelve'], 'Em inglês')
           ]
         },
         {
           id: 'verbs',
-          title: 'Verbos',
-          description: 'Presente simples e vocabulário',
+          title: 'Verbos no presente',
+          description: 'Afirmações, negativas e perguntas',
           icon: '📝',
           lessons: [
-            {
-              type: 'multiple',
-              instruction: 'Complete no presente: He ___ (comer) breakfast.',
-              prompt: 'He ___ breakfast.',
-              options: ['eat', 'eats', 'eating', 'eated'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual é o passado do verbo "go"?',
-              prompt: 'go →',
-              options: ['goed', 'went', 'gone', 'going'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Traduza para o inglês: "Eu estudo inglês."',
-              prompt: 'Eu estudo inglês.',
-              options: ['I study English.', 'I studies English.', 'I studying English.', 'I studied English.'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Forma negativa: I ___ like coffee.',
-              prompt: "I ___ like coffee.",
-              options: ["don't", "doesn't", "not", "no"],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Complete a pergunta: ___ you speak English?',
-              prompt: '___ you speak English?',
-              options: ['Do', 'Does', 'Is', 'Are'],
-              correct: 0
-            }
+            choice('He ___ breakfast every day.', 'Ele come', ['eat', 'eats', 'eating', 'eated'], 'eats', 'Com he/she/it, o verbo ganha -s.'),
+            choice('Qual é o passado de go?', 'go', ['goed', 'went', 'gone', 'going'], 'went'),
+            choice('Traduza: Eu estudo inglês.', 'Eu estudo inglês.', ['I study English.', 'I studies English.', 'I studying English.', 'I am study English.'], 'I study English.'),
+            choice('Negativa: I ___ like coffee.', 'Eu não gosto de café.', ["don't", "doesn't", 'not', 'no'], "don't"),
+            choice('Pergunta: ___ you speak English?', 'Você fala inglês?', ['Do', 'Does', 'Is', 'Are'], 'Do'),
+            write('Complete com uma palavra: They ___ students.', 'Eles são estudantes.', ['are'], 'are, is, am...')
           ]
         },
         {
           id: 'food',
           title: 'Comida e bebida',
-          description: 'Vocabulário do dia a dia',
+          description: 'Pedir e entender o cardápio',
           icon: '🍎',
           lessons: [
-            {
-              type: 'multiple',
-              instruction: 'Traduza "water" para português:',
-              prompt: 'water',
-              options: ['água', 'leite', 'suco', 'café'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Como dizer em inglês: "Eu quero um café."',
-              prompt: 'Eu quero um café.',
-              options: ['I want coffee.', 'I would like a coffee.', 'I need coffee.', 'I take coffee.'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'O que significa "breakfast"?',
-              prompt: 'breakfast',
-              options: ['almoço', 'jantar', 'café da manhã', 'lanche'],
-              correct: 2
-            }
+            choice('Traduza water:', 'water', ['água', 'leite', 'suco', 'café'], 'água'),
+            choice('Como dizer "eu quero um café"?', 'Eu quero um café.', ['I want a coffee.', 'I am a coffee.', 'I coffee want.', 'I have the coffee.'], 'I want a coffee.'),
+            choice('O que é breakfast?', 'breakfast', ['almoço', 'jantar', 'café da manhã', 'sobremesa'], 'café da manhã'),
+            choice('Traduza bread:', 'bread', ['pão', 'arroz', 'queijo', 'fruta'], 'pão'),
+            choice('I am hungry significa:', 'I am hungry.', ['Estou com fome.', 'Estou com sede.', 'Estou cansado.', 'Estou atrasado.'], 'Estou com fome.'),
+            write('Escreva em inglês:', 'maçã', ['apple', 'an apple'], 'Uma palavra')
+          ]
+        },
+        {
+          id: 'travel',
+          title: 'Viagem',
+          description: 'Aeroporto, direção e transporte',
+          icon: '✈️',
+          lessons: [
+            choice('Traduza airport:', 'airport', ['aeroporto', 'estação', 'hotel', 'mapa'], 'aeroporto'),
+            choice('Como perguntar pelo banheiro?', 'O banheiro', ['Where is the bathroom?', 'What is the bathroom?', 'Who is the bathroom?', 'Bathroom is where?'], 'Where is the bathroom?'),
+            choice('Ticket, neste contexto, é:', 'ticket', ['passagem', 'janela', 'mala', 'piloto'], 'passagem'),
+            choice('Turn left significa:', 'Turn left.', ['Vire à esquerda.', 'Vire à direita.', 'Siga reto.', 'Pare aqui.'], 'Vire à esquerda.'),
+            write('Escreva em inglês: Eu preciso de um táxi.', 'Eu preciso de um táxi.', ['i need a taxi'], 'Em inglês')
+          ]
+        },
+        {
+          id: 'past',
+          title: 'Passado',
+          description: 'O que aconteceu ontem',
+          icon: '⏪',
+          lessons: [
+            choice('Pergunta no passado: ___ you study yesterday?', 'Você estudou ontem?', ['Do', 'Did', 'Does', 'Was'], 'Did'),
+            choice('I ___ to school yesterday.', 'Eu fui', ['go', 'goed', 'went', 'going'], 'went'),
+            choice('Yesterday significa:', 'yesterday', ['ontem', 'hoje', 'amanhã', 'sempre'], 'ontem'),
+            choice('She ___ tired yesterday.', 'Ela estava cansada.', ['is', 'were', 'was', 'be'], 'was'),
+            write('Escreva a negativa curta: I ____ go.', 'Eu não fui.', ['did not', "didn't"], 'did...')
+          ]
+        },
+        {
+          id: 'work',
+          title: 'No trabalho',
+          description: 'Reunião, prazo e e-mail',
+          icon: '💼',
+          lessons: [
+            choice('Meeting é:', 'meeting', ['reunião', 'férias', 'salário', 'escritório'], 'reunião'),
+            choice('Traduza: Eu trabalho de casa.', 'Eu trabalho de casa.', ['I work from home.', 'I work to home.', 'I home work.', 'I work of house.'], 'I work from home.'),
+            choice('Deadline significa:', 'deadline', ['prazo', 'chefe', 'contrato', 'intervalo'], 'prazo'),
+            choice('Qual pedido é educado?', 'Enviar o arquivo', ['Send file now.', 'Could you send the file?', 'You send the file.', 'File send please you.'], 'Could you send the file?'),
+            write('Escreva em inglês:', 'e-mail', ['email', 'e-mail'], 'Uma palavra')
+          ]
+        }
+      ],
+      spanish: [
+        {
+          id: 'hola',
+          title: 'Saudações',
+          description: 'Chegar, cumprimentar e se despedir',
+          icon: '👋',
+          lessons: [
+            choice('Traduza para o espanhol:', 'Olá', ['Hola', 'Adiós', 'Gracias', 'Por favor'], 'Hola'),
+            choice('Bom dia:', 'Bom dia', ['Buenos días', 'Buenas noches', 'Buenas tardes', 'Hasta luego'], 'Buenos días'),
+            choice('Obrigado:', 'Obrigado', ['Por favor', 'Gracias', 'Perdón', 'De nada'], 'Gracias'),
+            choice('Como você está?', 'Como você está?', ['¿Cómo estás?', '¿Cómo te llamas?', '¿Dónde estás?', '¿Qué es eso?'], '¿Cómo estás?'),
+            write('Escreva em espanhol:', 'Tchau', ['adios', 'hasta luego'], 'Uma palavra ou expressão')
+          ]
+        },
+        {
+          id: 'articulos',
+          title: 'Pessoas e artigos',
+          description: 'El, la, un, una e o verbo ser',
+          icon: '👤',
+          lessons: [
+            choice('O livro:', 'o livro', ['el libro', 'la libro', 'los libro', 'un libro'], 'el libro'),
+            choice('A casa:', 'a casa', ['el casa', 'la casa', 'los casa', 'una casas'], 'la casa'),
+            choice('Eu sou:', 'eu sou', ['yo soy', 'yo eres', 'tú soy', 'yo es'], 'yo soy'),
+            choice('Um café (masculino):', 'um café', ['un café', 'una café', 'unos café', 'el cafés'], 'un café'),
+            write('Escreva em espanhol:', 'menino', ['nino', 'el nino'], 'Uma palavra')
+          ]
+        },
+        {
+          id: 'comida-es',
+          title: 'Comida',
+          description: 'Pedir água, pão e a conta',
+          icon: '🍞',
+          lessons: [
+            choice('Água:', 'água', ['agua', 'leche', 'pan', 'café'], 'agua'),
+            choice('Eu quero um café.', 'Eu quero um café.', ['Quiero un café.', 'Soy un café.', 'Tengo un café quiero.', 'Quieres un café.'], 'Quiero un café.'),
+            choice('Pão:', 'pão', ['pan', 'arroz', 'queso', 'fruta'], 'pan'),
+            choice('A conta, por favor:', 'a conta', ['la cuenta', 'la casa', 'el pan', 'la mesa'], 'la cuenta'),
+            write('Escreva em espanhol: estou com fome.', 'Estou com fome.', ['tengo hambre'], 'tengo...')
+          ]
+        },
+        {
+          id: 'verbos-es',
+          title: 'Verbos',
+          description: 'Falar, comer e gostar no presente',
+          icon: '🗣️',
+          lessons: [
+            choice('Eu falo:', 'eu falo', ['yo hablo', 'yo hablas', 'yo habla', 'yo hablar'], 'yo hablo'),
+            choice('Ele come:', 'ele come', ['él como', 'él comes', 'él come', 'él comen'], 'él come'),
+            choice('Nós somos:', 'nós somos', ['nosotros soy', 'nosotros somos', 'nosotros son', 'nosotros es'], 'nosotros somos'),
+            choice('Eu não gosto:', 'eu não gosto', ['no me gusta', 'no yo gusto', 'me no gusta', 'no gusta me'], 'no me gusta'),
+            write('Escreva em espanhol:', 'Eu falo espanhol.', ['hablo espanol', 'yo hablo espanol'], 'hablo...')
+          ]
+        },
+        {
+          id: 'viaje',
+          title: 'Viagem',
+          description: 'Preço, lugar e direção',
+          icon: '🧳',
+          lessons: [
+            choice('Onde fica o banheiro?', 'o banheiro', ['¿Dónde está el baño?', '¿Qué es el baño?', '¿Cuándo está el baño?', '¿Por qué el baño?'], '¿Dónde está el baño?'),
+            choice('A estação:', 'a estação', ['la estación', 'el estación', 'la calle', 'el mapa'], 'la estación'),
+            choice('Quanto custa?', 'o preço', ['¿Cuánto cuesta?', '¿Cuánto es hora?', '¿Dónde cuesta?', '¿Quién cuesta?'], '¿Cuánto cuesta?'),
+            choice('Esquerda:', 'esquerda', ['izquierda', 'derecha', 'recto', 'lejos'], 'izquierda'),
+            write('Escreva em espanhol:', 'hotel', ['hotel', 'el hotel'], 'Uma palavra')
           ]
         }
       ],
       python: [
         {
           id: 'intro',
-          title: 'Introdução ao Python',
-          description: 'Variáveis e print',
+          title: 'Primeiros passos',
+          description: 'Print, variáveis e tipos',
           icon: '🐍',
           lessons: [
-            {
-              type: 'multiple',
-              instruction: 'Como exibir o texto "Olá" na tela em Python?',
-              prompt: 'Escolha a sintaxe correta:',
-              options: ['echo("Olá")', 'print("Olá")', 'console.log("Olá")', 'puts "Olá"'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual a forma correta de criar uma variável "nome" com valor "Maria" em Python?',
-              prompt: 'Variável nome = "Maria"',
-              options: ['var nome = "Maria"', 'nome = "Maria"', 'let nome = "Maria"', 'nome := "Maria"'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual o resultado de: print(2 + 3)',
-              prompt: 'print(2 + 3)',
-              options: ['23', '5', '2 + 3', 'Erro'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual o tipo de dado de x = 10?',
-              prompt: 'x = 10',
-              options: ['str', 'int', 'float', 'bool'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Como escrever um comentário em Python?',
-              prompt: 'Escolha a sintaxe correta:',
-              options: ['// comentário', '/* comentário */', '# comentário', '-- comentário'],
-              correct: 2
-            }
+            choice('Como mostrar Olá na tela?', 'Mostrar um texto', ['echo("Olá")', 'print("Olá")', 'console.log("Olá")', 'puts "Olá"'], 'print("Olá")'),
+            choice('Crie a variável nome com o valor Maria:', 'nome = Maria', ['var nome = "Maria"', 'nome = "Maria"', 'let nome = "Maria"', 'nome := "Maria"'], 'nome = "Maria"'),
+            choice('Qual o resultado de print(2 + 3)?', 'print(2 + 3)', ['23', '5', '2 + 3', 'Erro'], '5'),
+            choice('Qual o tipo de x = 10?', 'x = 10', ['str', 'int', 'float', 'bool'], 'int'),
+            choice('Como escrever um comentário?', 'Um comentário', ['// comentário', '/* comentário */', '# comentário', '-- comentário'], '# comentário'),
+            write('Qual função mostra texto no terminal?', 'Mostrar texto', ['print', 'print()'], 'Uma palavra', 'code')
           ]
         },
         {
           id: 'strings',
           title: 'Strings',
-          description: 'Texto e formatação',
+          description: 'Juntar, medir e formatar texto',
           icon: '📄',
           lessons: [
-            {
-              type: 'multiple',
-              instruction: 'Qual o resultado de: "Olá" + " mundo"',
-              prompt: '"Olá" + " mundo"',
-              options: ['"Olá mundo"', '"Olá" + " mundo"', 'Erro', '"Olámundo"'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual o resultado de: len("abc")',
-              prompt: 'len("abc")',
-              options: ['"abc"', '3', '0', '1'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual método transforma "ola" em "OLA" em Python?',
-              prompt: '"ola" → "OLA"',
-              options: ['.upper()', '.maiusculo()', '.toUpperCase()', '.up()'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Se idade=20, qual o resultado de: f"Idade: {idade}"',
-              prompt: 'idade = 20  →  f"Idade: {idade}"',
-              options: ['Idade: 20', 'Idade: {idade}', 'Erro', 'Idade: idade'],
-              correct: 0
-            }
+            choice('Qual texto resulta de "Olá" + " mundo"?', '"Olá" + " mundo"', ['Olá mundo', 'Olámundo', 'Olá + mundo', 'Erro'], 'Olá mundo'),
+            choice('Qual o resultado de len("abc")?', 'len("abc")', ['abc', '3', '0', '1'], '3'),
+            choice('Como transformar "ola" em "OLA"?', '"ola"', ['.upper()', '.maiusculo()', '.toUpperCase()', '.up()'], '.upper()'),
+            choice('idade = 20. O que vale f"Idade: {idade}"?', 'f-string', ['Idade: 20', 'Idade: {idade}', 'Erro', 'Idade: idade'], 'Idade: 20'),
+            write('Qual método deixa o texto minúsculo?', '"OLA" → "ola"', ['lower', '.lower()', 'lower()'], 'lower', 'code', 'O método é lower.')
           ]
         },
         {
           id: 'control',
-          title: 'Condicionais',
-          description: 'if, else, elif',
+          title: 'Condições',
+          description: 'if, elif, else e comparações',
           icon: '🔀',
           lessons: [
-            {
-              type: 'multiple',
-              instruction: 'Qual a sintaxe correta do if em Python?',
-              prompt: 'Se x for maior que 0:',
-              options: ['if (x > 0)', 'if x > 0:', 'if x > 0 {', 'if: x > 0'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'O que significa "elif" em Python?',
-              prompt: 'elif =',
-              options: ['else', 'else if', 'end if', 'else for'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual o resultado? x=5; print("ok" if x>0 else "no")',
-              prompt: 'x = 5',
-              options: ['ok', 'no', 'Nenhum', 'Erro'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual o operador para "diferente" em Python?',
-              prompt: 'x diferente de 5',
-              options: ['<>', '!=', 'not=', 'diferente'],
-              correct: 1
-            }
+            choice('Qual if está correto?', 'Se x for maior que 0', ['if (x > 0)', 'if x > 0:', 'if x > 0 {', 'if: x > 0'], 'if x > 0:'),
+            choice('O que significa elif?', 'elif', ['else', 'else if', 'end if', 'else for'], 'else if'),
+            choice('x = 5. Qual o resultado de "ok" if x > 0 else "no"?', 'x = 5', ['ok', 'no', 'Nenhum', 'Erro'], 'ok'),
+            choice('Qual operador significa diferente?', 'x diferente de 5', ['<>', '!=', 'not=', '=/='], '!='),
+            write('Escreva a condição: se a nota for maior ou igual a 7.', 'nota >= 7', ['if nota >= 7:', 'if nota >= 7'], 'if ...', 'code')
           ]
         },
         {
           id: 'loops',
           title: 'Laços',
-          description: 'for e while',
+          description: 'for, while, break e continue',
           icon: '🔄',
           lessons: [
-            {
-              type: 'multiple',
-              instruction: 'Quais valores i assume em: for i in range(3):',
-              prompt: 'for i in range(3):',
-              options: ['i = 0, 1, 2', 'i = 1, 2, 3', 'i = 3', 'Erro'],
-              correct: 0
-            },
-            {
-              type: 'multiple',
-              instruction: 'No loop for x in [1,2,3]: o que x assume?',
-              prompt: 'for x in [1, 2, 3]:',
-              options: ['x = [1,2,3]', 'x assume 1, 2, 3', 'Erro', 'x = 1'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual palavra-chave interrompe um loop em Python?',
-              prompt: 'Sair do loop antes do fim:',
-              options: ['stop', 'break', 'exit', 'end'],
-              correct: 1
-            },
-            {
-              type: 'multiple',
-              instruction: 'Qual palavra-chave pula para a próxima iteração do loop?',
-              prompt: 'Pular para o próximo:',
-              options: ['skip', 'continue', 'next', 'pass'],
-              correct: 1
-            }
+            choice('Quais valores i assume?', 'for i in range(3):', ['0, 1, 2', '1, 2, 3', '3', '0, 1, 2, 3'], '0, 1, 2'),
+            choice('No for x in [1, 2, 3], o que x assume?', 'for x in [1, 2, 3]:', ['a lista inteira de uma vez', '1, depois 2, depois 3', 'só o 1', 'um erro'], '1, depois 2, depois 3'),
+            choice('Qual palavra interrompe o laço?', 'Sair antes do fim', ['stop', 'break', 'exit', 'end'], 'break'),
+            choice('Qual palavra pula para a próxima volta?', 'Próxima iteração', ['skip', 'continue', 'next', 'pass'], 'continue'),
+            write('Qual laço repete enquanto a condição for verdadeira?', 'Repetir com condição', ['while'], 'Uma palavra', 'code')
+          ]
+        },
+        {
+          id: 'lists',
+          title: 'Listas',
+          description: 'Itens, índices e append',
+          icon: '📋',
+          lessons: [
+            choice('Qual é uma lista?', 'Uma coleção ordenada', ['(1, 2, 3)', '[1, 2, 3]', '{1, 2, 3}', '"1, 2, 3"'], '[1, 2, 3]'),
+            choice('Como acrescentar Ana no fim de nomes?', 'nomes', ['nomes.add("Ana")', 'nomes.append("Ana")', 'nomes.push("Ana")', 'append(nomes, "Ana")'], 'nomes.append("Ana")'),
+            choice('Qual o resultado de len([10, 20, 30])?', 'len([10, 20, 30])', ['10', '3', '30', '2'], '3'),
+            choice('O primeiro item de letras = ["a", "b"] é:', 'letras[0]', ['a', 'b', '0', 'Erro'], 'a', 'O índice começa em 0.'),
+            write('Qual índice pega o último item?', 'item final da lista', ['-1'], '-1', 'code', 'lista[-1] é o último item.')
+          ]
+        },
+        {
+          id: 'functions',
+          title: 'Funções',
+          description: 'def, return e chamada',
+          icon: '🧩',
+          lessons: [
+            choice('Como começa a definição de uma função?', 'Definir soma', ['function soma(a, b):', 'def soma(a, b):', 'fun soma(a, b):', 'soma(a, b) {'], 'def soma(a, b):'),
+            choice('Qual palavra devolve um valor?', 'Devolver o resultado', ['return', 'back', 'yields', 'give'], 'return'),
+            choice('soma(2, 3) faz o quê, se a função soma os dois números?', 'soma(2, 3)', ['mostra 23', 'devolve 5', 'cria uma lista', 'dá erro sempre'], 'devolve 5'),
+            choice('O que acontece se o código da função não estiver recuado?', 'Indentação', ['funciona do mesmo jeito', 'o Python acusa erro', 'vira um comentário', 'roda só uma vez'], 'o Python acusa erro'),
+            write('Escreva a palavra que define uma função:', 'definir', ['def'], 'Uma palavra', 'code')
+          ]
+        }
+      ],
+      javascript: [
+        {
+          id: 'js-start',
+          title: 'Primeiro script',
+          description: 'Console, comentário e tipos',
+          icon: '💼',
+          lessons: [
+            choice('Como mostrar Olá no console?', 'Mostrar texto', ['print("Olá")', 'console.log("Olá")', 'echo("Olá")', 'System.out("Olá")'], 'console.log("Olá")'),
+            choice('Qual é um comentário de uma linha?', 'Comentário', ['# comentário', '// comentário', '<!-- comentário -->', '-- comentário'], '// comentário'),
+            choice('typeof "oi" vale:', 'typeof "oi"', ['string', 'text', 'str', 'char'], 'string'),
+            choice('Qual valor é booleano?', 'Verdadeiro ou falso', ['"true"', 'true', '1', 'yes'], 'true'),
+            write('Qual comando escreve no console?', 'Mostrar uma mensagem', ['console.log', 'console.log()'], 'console...', 'code')
+          ]
+        },
+        {
+          id: 'js-vars',
+          title: 'Variáveis',
+          description: 'let, const e concatenação',
+          icon: '📦',
+          lessons: [
+            choice('Qual declaração não deixa trocar a variável por outro valor?', 'Valor fixo', ['let', 'var', 'const', 'def'], 'const'),
+            choice('Qual linha cria idade valendo 20?', 'idade = 20', ['idade := 20', 'let idade = 20', 'int idade = 20', 'idade = int(20)'], 'let idade = 20'),
+            choice('Qual o resultado de "10" + 2?', '"10" + 2', ['12', '102', '8', 'Erro'], '102', 'O + junta texto quando um dos lados é string.'),
+            choice('Qual nome segue o costume do JavaScript?', 'Duas palavras', ['nome_completo', 'nomeCompleto', 'Nome-Completo', 'nome completo'], 'nomeCompleto'),
+            write('Declare uma constante chamada ano com o valor 2026.', 'ano = 2026', ['const ano = 2026', 'const ano=2026'], 'const ...', 'code')
+          ]
+        },
+        {
+          id: 'js-fn',
+          title: 'Funções',
+          description: 'function, return e arrow',
+          icon: '⚙️',
+          lessons: [
+            choice('Qual função devolve a soma?', 'soma de a e b', ['function soma(a, b) { return a + b; }', 'def soma(a, b): return a + b', 'fun soma(a, b) => a + b', 'soma(a, b) { give a + b }'], 'function soma(a, b) { return a + b; }'),
+            choice('Qual palavra devolve o resultado?', 'Sair da função com um valor', ['return', 'back', 'yield', 'echo'], 'return'),
+            choice('Se dobra = n => n * 2, quanto vale dobra(4)?', 'dobra(4)', ['8', '44', '2', 'Erro'], '8'),
+            choice('Como chamar a função soma com 2 e 3?', 'Chamar', ['call soma 2 3', 'soma(2, 3)', 'soma[2, 3]', 'run soma(2, 3)'], 'soma(2, 3)'),
+            write('Escreva a palavra que devolve um valor.', 'devolver', ['return'], 'Uma palavra', 'code')
+          ]
+        },
+        {
+          id: 'js-arrays',
+          title: 'Arrays',
+          description: 'Índice, length e push',
+          icon: '📚',
+          lessons: [
+            choice('Qual é um array?', 'Lista', ['(1, 2, 3)', '[1, 2, 3]', '{1, 2, 3}', '"1, 2, 3"'], '[1, 2, 3]'),
+            choice('Quanto vale [10, 20, 30][1]?', '[10, 20, 30][1]', ['10', '20', '30', '1'], '20'),
+            choice('Como saber quantos itens há?', 'Tamanho', ['itens.size()', 'itens.length', 'len(itens)', 'itens.count'], 'itens.length'),
+            choice('Como acrescentar um item no fim?', 'Acrescentar', ['itens.add(4)', 'itens.push(4)', 'itens.append(4)', 'push itens 4'], 'itens.push(4)'),
+            write('Qual é o índice do primeiro item?', 'O começo do array', ['0'], 'Um número', 'code')
+          ]
+        },
+        {
+          id: 'js-if',
+          title: 'Decisões',
+          description: 'if, comparação e operadores',
+          icon: '🧭',
+          lessons: [
+            choice('Qual if está correto?', 'Se x for maior que 0', ['if x > 0:', 'if (x > 0) {', 'if x > 0 then', 'se (x > 0) {'], 'if (x > 0) {'),
+            choice('Qual operador compara valor e tipo?', 'Igualdade estrita', ['=', '==', '===', ':='], '==='),
+            choice('Qual operador exige as duas condições?', 'E lógico', ['&&', '||', 'and', '&'], '&&'),
+            choice('x = 3. Qual o resultado de x > 5 ? "sim" : "não"?', 'x = 3', ['sim', 'não', '3', 'Erro'], 'não'),
+            write('Escreva o operador de "ou" lógico.', 'Uma condição ou outra', ['||'], '||', 'code')
           ]
         }
       ]
     };
 
-    // Welcome screen
+    function shuffle(list) {
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function normAnswer(value, mode) {
+      let text = String(value || '').trim();
+      if (mode === 'code') return text.replace(/;\s*$/, '').toLowerCase().replace(/\s+/g, '');
+      return text.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[¿¡]/g, '')
+        .replace(/[.!?]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function expectedText(ex) {
+      if (ex.type === 'write') return ex.answers[0];
+      return ex.answer;
+    }
+
+    function isRight(ex, value) {
+      const mode = ex.mode || 'text';
+      if (ex.type === 'write') {
+        const typed = normAnswer(value, mode);
+        return ex.answers.some(function (item) { return normAnswer(item, mode) === typed; });
+      }
+      return value === ex.answer;
+    }
+
     const welcomeForm = document.getElementById('welcomeForm');
     const userNameInput = document.getElementById('userName');
     const startBtn = document.getElementById('startBtn');
     const courseBtns = document.querySelectorAll('.course-btn');
-
     let selectedCourse = null;
 
-    courseBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        courseBtns.forEach(b => b.classList.remove('selected'));
+    courseBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        courseBtns.forEach(function (item) { item.classList.remove('selected'); });
         btn.classList.add('selected');
         selectedCourse = btn.dataset.course;
         startBtn.disabled = !userNameInput.value.trim();
       });
     });
 
-    userNameInput.addEventListener('input', () => {
+    userNameInput.addEventListener('input', function () {
       startBtn.disabled = !userNameInput.value.trim() || !selectedCourse;
     });
 
-    welcomeForm.addEventListener('submit', (e) => {
+    welcomeForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!selectedCourse || !userNameInput.value.trim()) return;
       state.userName = userNameInput.value.trim();
       state.course = selectedCourse;
       saveState();
       document.getElementById('welcomeScreen').classList.add('hidden');
       document.getElementById('app').classList.add('visible');
+      document.getElementById('app').style.display = '';
       initApp();
     });
 
-    // Profile dropdown
-    document.getElementById('profileTrigger').addEventListener('click', () => {
+    document.getElementById('profileTrigger').addEventListener('click', function () {
       document.getElementById('profileMenu').classList.toggle('open');
     });
 
-    document.querySelectorAll('.profile-menu .menu-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const course = item.dataset.switch;
-        state.course = course;
+    document.querySelectorAll('.profile-menu .menu-item').forEach(function (item) {
+      item.addEventListener('click', function () {
+        if (!COURSES[item.dataset.switch]) return;
+        state.course = item.dataset.switch;
         saveState();
         document.getElementById('profileMenu').classList.remove('open');
         updateHeader();
@@ -1170,109 +1267,138 @@
       });
     });
 
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', function (e) {
       if (!e.target.closest('.profile-dropdown')) {
         document.getElementById('profileMenu').classList.remove('open');
       }
     });
 
-    document.getElementById('backBtnApp').addEventListener('click', (e) => {
-      e.preventDefault();
+    function showWelcome() {
       document.getElementById('exerciseScreen').classList.remove('visible');
       document.getElementById('app').classList.remove('visible');
       document.getElementById('app').style.display = '';
       document.getElementById('welcomeScreen').classList.remove('hidden');
       userNameInput.value = state.userName || '';
-      selectedCourse = (state.course === 'python' || state.course === 'english') ? state.course : 'english';
-      courseBtns.forEach(b => b.classList.toggle('selected', b.dataset.course === selectedCourse));
+      selectedCourse = COURSES[state.course] ? state.course : 'english';
+      courseBtns.forEach(function (btn) {
+        btn.classList.toggle('selected', btn.dataset.course === selectedCourse);
+      });
       startBtn.disabled = !userNameInput.value.trim() || !selectedCourse;
-    });
+    }
 
-    document.getElementById('logoHomeBtn').addEventListener('click', () => {
-      document.getElementById('exerciseScreen').classList.remove('visible');
-      document.getElementById('app').classList.remove('visible');
-      document.getElementById('app').style.display = '';
-      document.getElementById('welcomeScreen').classList.remove('hidden');
-      userNameInput.value = state.userName || '';
-      selectedCourse = (state.course === 'python' || state.course === 'english') ? state.course : 'english';
-      courseBtns.forEach(b => b.classList.toggle('selected', b.dataset.course === selectedCourse));
-      startBtn.disabled = !userNameInput.value.trim() || !selectedCourse;
+    document.getElementById('backBtnApp').addEventListener('click', function (e) {
+      e.preventDefault();
+      showWelcome();
     });
+    document.getElementById('logoHomeBtn').addEventListener('click', showWelcome);
 
     function updateHeader() {
-      document.getElementById('headerUserName').textContent = state.userName;
+      const course = COURSES[state.course] || COURSES.english;
+      document.getElementById('headerUserName').textContent = state.userName || 'Usuário';
       const badge = document.getElementById('headerCourseBadge');
-      badge.textContent = state.course === 'english' ? 'Inglês' : 'Python';
-      badge.classList.toggle('python', state.course === 'python');
+      badge.textContent = course.name;
+      badge.className = 'course-badge' + (course.badge ? ' ' + course.badge : '');
       document.getElementById('headerXP').textContent = state.xp;
       document.getElementById('headerStreak').textContent = state.streak;
-      document.getElementById('pathTitle').textContent = state.course === 'english' ? '📚 Caminho do Inglês' : '🐍 Caminho do Python';
+      document.getElementById('pathTitle').textContent = course.path;
     }
 
     function initApp() {
-      loadState();
+      ensureProgress();
       updateHeader();
       renderUnits();
     }
 
-    function getUnitProgress(course, unitId) {
-      const p = state.progress[course][unitId];
-      if (!p) return { completed: 0, total: 0 };
-      const unit = CURRICULUM[course].find(u => u.id === unitId);
+    function readUnit(course, unitId) {
+      ensureProgress();
+      const record = state.progress[course][unitId];
+      const unit = (CURRICULUM[course] || []).find(function (item) { return item.id === unitId; });
       const total = unit ? unit.lessons.length : 0;
-      return { completed: p.completed || 0, total };
+      if (!record) return { done: false, best: 0, bonus: false, total: total };
+      if (record.done) return { done: true, best: record.best || total, bonus: !!record.bonus, total: total };
+      if (typeof record.completed === 'number' && record.completed > 0 && record.best == null) {
+        return { done: true, best: total, bonus: true, total: total };
+      }
+      return { done: false, best: record.best || 0, bonus: !!record.bonus, total: total };
+    }
+
+    function writeUnit(course, unitId, patch) {
+      const prev = readUnit(course, unitId);
+      state.progress[course][unitId] = {
+        done: !!(patch.done || prev.done),
+        best: Math.max(prev.best || 0, patch.best || 0),
+        bonus: !!(prev.bonus || patch.bonus)
+      };
     }
 
     function isUnitLocked(course, unitIndex) {
       if (unitIndex === 0) return false;
-      const prevUnit = CURRICULUM[course][unitIndex - 1];
-      const prevProgress = getUnitProgress(course, prevUnit.id);
-      return prevProgress.completed < prevProgress.total;
+      const prev = CURRICULUM[course][unitIndex - 1];
+      return !readUnit(course, prev.id).done;
     }
 
     function renderUnits() {
       const list = document.getElementById('unitsList');
-      const units = CURRICULUM[state.course];
-      list.innerHTML = units.map((unit, index) => {
-        const prog = getUnitProgress(state.course, unit.id);
+      const units = CURRICULUM[state.course] || [];
+      list.innerHTML = units.map(function (unit, index) {
+        const prog = readUnit(state.course, unit.id);
         const locked = isUnitLocked(state.course, index);
-        const completed = prog.completed >= prog.total && prog.total > 0;
-        const cardClass = ['unit-card', state.course, locked ? 'locked' : '', completed ? 'completed' : ''].filter(Boolean).join(' ');
-        return `
-          <div class="${cardClass}" data-unit-index="${index}" data-unit-id="${unit.id}">
-            <div class="unit-header">
-              <div class="unit-icon">${unit.icon}</div>
-              <div class="unit-info">
-                <h3>${unit.title}</h3>
-                <p>${unit.description}</p>
-              </div>
-              <div class="unit-progress">
-                <div class="unit-progress-fill" style="width: ${prog.total ? (prog.completed / prog.total) * 100 : 0}%"></div>
-              </div>
-            </div>
-          </div>
-        `;
+        const cardClass = ['unit-card', state.course, locked ? 'locked' : '', prog.done ? 'completed' : ''].filter(Boolean).join(' ');
+        const width = prog.total ? Math.round(((prog.done ? prog.total : prog.best) / prog.total) * 100) : 0;
+        return '<div class="' + cardClass + '" data-unit-index="' + index + '">' +
+          '<div class="unit-header">' +
+            '<div class="unit-icon">' + unit.icon + '</div>' +
+            '<div class="unit-info"><h3>' + unit.title + '</h3><p>' + unit.description + ' · ' + unit.lessons.length + ' exercícios</p></div>' +
+            '<div class="unit-progress"><div class="unit-progress-fill" style="width:' + width + '%"></div></div>' +
+          '</div></div>';
       }).join('');
 
-      list.querySelectorAll('.unit-card:not(.locked)').forEach(card => {
-        card.addEventListener('click', () => {
-          const index = parseInt(card.dataset.unitIndex, 10);
-          const unitId = card.dataset.unitId;
-          startLesson(index, unitId);
+      list.querySelectorAll('.unit-card:not(.locked)').forEach(function (card) {
+        card.addEventListener('click', function () {
+          startLesson(parseInt(card.dataset.unitIndex, 10));
         });
       });
     }
 
-    function startLesson(unitIndex, unitId) {
-      const unit = CURRICULUM[state.course][unitIndex];
-      if (!unit || !unit.lessons || unit.lessons.length === 0) {
-        alert('Esta unidade não tem exercícios ainda.');
-        return;
+    function renderHearts() {
+      const hearts = Math.max(0, Math.min(5, state.hearts));
+      let html = '';
+      for (let i = 0; i < 5; i++) {
+        html += i < hearts ? '❤️' : '<span class="heart lost">❤️</span>';
       }
-      state.currentUnit = { unitIndex, unitId, unit };
+      document.getElementById('hearts').innerHTML = html;
+    }
+
+    function markStreak() {
+      const today = todayKey();
+      if (state.lastPracticeDate === today) return;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(state.lastPracticeDate || '')) {
+        const diff = dayDiff(state.lastPracticeDate, today);
+        state.streak = diff === 1 ? state.streak + 1 : 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastPracticeDate = today;
+    }
+
+    function leaveExercise() {
+      document.getElementById('exerciseScreen').classList.remove('visible');
+      document.getElementById('app').style.display = '';
+      document.getElementById('app').classList.add('visible');
+      renderUnits();
+    }
+
+    function startLesson(unitIndex) {
+      const unit = CURRICULUM[state.course][unitIndex];
+      if (!unit || !unit.lessons.length) return;
+      state.currentUnit = { unitIndex: unitIndex, unitId: unit.id };
+      state.exercises = shuffle(unit.lessons);
       state.currentExerciseIndex = 0;
-      state.exercises = [...unit.lessons];
+      state.lessonCorrect = 0;
       state.hearts = 5;
+      state.answered = false;
+      document.getElementById('resultPanel').hidden = true;
+      document.getElementById('questionCard').hidden = false;
       document.getElementById('app').style.display = 'none';
       document.getElementById('exerciseScreen').classList.add('visible');
       showExercise();
@@ -1281,106 +1407,184 @@
     function showExercise() {
       const total = state.exercises.length;
       const current = state.currentExerciseIndex;
-      const progress = total ? (current / total) * 100 : 0;
-      document.getElementById('progressBarFill').style.width = progress + '%';
-
-      const heartsEl = document.getElementById('hearts');
-      heartsEl.innerHTML = '❤️'.repeat(state.hearts) + '<span class="heart lost">❤️</span>'.repeat(5 - state.hearts);
-
+      if (state.hearts <= 0) {
+        endLesson(false);
+        return;
+      }
       if (current >= total) {
-        finishLesson();
+        endLesson(true);
         return;
       }
 
+      state.answered = false;
       const ex = state.exercises[current];
+      document.getElementById('questionCard').hidden = false;
+      document.getElementById('resultPanel').hidden = true;
+      document.getElementById('progressBarFill').style.width = Math.round((current / total) * 100) + '%';
+      document.getElementById('exerciseCount').textContent = (current + 1) + '/' + total;
+      renderHearts();
       document.getElementById('instruction').textContent = ex.instruction;
       document.getElementById('prompt').textContent = ex.prompt;
-      document.getElementById('feedback').classList.remove('show', 'correct', 'wrong');
-      document.getElementById('feedback').textContent = '';
+      const feedback = document.getElementById('feedback');
+      feedback.className = 'feedback';
+      feedback.textContent = '';
       document.getElementById('nextBtn').classList.remove('show');
-      document.getElementById('inputContainer').style.display = 'none';
-      document.getElementById('optionsContainer').innerHTML = '';
+      document.getElementById('skipBtn').style.display = '';
 
-      if (ex.type === 'multiple' && ex.options) {
-        const container = document.getElementById('optionsContainer');
-        container.className = 'options-grid';
-        container.style.display = 'grid';
-        ex.options.forEach((opt, i) => {
+      const optionsContainer = document.getElementById('optionsContainer');
+      const inputContainer = document.getElementById('inputContainer');
+      optionsContainer.innerHTML = '';
+      inputContainer.style.display = 'none';
+
+      if (ex.type === 'write') {
+        optionsContainer.style.display = 'none';
+        inputContainer.style.display = 'block';
+        const input = document.getElementById('inputAnswer');
+        input.value = '';
+        input.placeholder = ex.placeholder || 'Sua resposta';
+        input.spellcheck = ex.mode !== 'code';
+        input.focus();
+        document.getElementById('checkBtn').disabled = true;
+      } else {
+        optionsContainer.style.display = 'grid';
+        const options = shuffle(ex.options);
+        const long = options.some(function (opt) { return opt.length > 36; });
+        optionsContainer.className = 'options-grid' + (long ? ' single' : '');
+        options.forEach(function (opt) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'option-btn';
           btn.textContent = opt;
-          btn.dataset.index = i;
-          btn.addEventListener('click', () => handleOptionClick(btn, ex, i));
-          container.appendChild(btn);
+          btn.addEventListener('click', function () { grade(ex, opt, btn); });
+          optionsContainer.appendChild(btn);
         });
       }
-
-      document.getElementById('skipBtn').onclick = () => {
-        state.currentExerciseIndex++;
-        showExercise();
-      };
     }
 
-    document.getElementById('backToPathBtn').addEventListener('click', () => {
-      document.getElementById('exerciseScreen').classList.remove('visible');
-      document.getElementById('app').style.display = 'flex';
-      document.getElementById('mainContent').style.display = 'block';
-      renderUnits();
-    });
-
-    function handleOptionClick(btn, ex, chosenIndex) {
-      const options = document.querySelectorAll('.option-btn');
-      options.forEach(b => b.disabled = true);
-      const correct = ex.correct === chosenIndex;
-      btn.classList.add(correct ? 'correct' : 'wrong');
-      if (!correct) {
-        options[ex.correct].classList.add('correct');
-        state.hearts--;
+    function grade(ex, value, button) {
+      if (state.answered) return;
+      state.answered = true;
+      const correct = isRight(ex, value);
+      if (ex.type === 'choice') {
+        document.querySelectorAll('.option-btn').forEach(function (item) {
+          item.disabled = true;
+          if (item.textContent === ex.answer) item.classList.add('correct');
+        });
+        if (button && !correct) button.classList.add('wrong');
+      }
+      if (correct) {
+        state.lessonCorrect += 1;
+        const already = readUnit(state.course, state.currentUnit.unitId).done;
+        if (!already) state.xp += 10;
+        markStreak();
+        state._xpGain = already ? 0 : 10;
       } else {
-        state.xp += 10;
-        updateStreak();
+        state.hearts = Math.max(0, state.hearts - 1);
+        state._xpGain = 0;
       }
       const feedback = document.getElementById('feedback');
-      feedback.textContent = correct ? '✓ Correto! +10 XP' : '✗ Errado. Tente novamente na próxima!';
-      feedback.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
-      saveState();
-      updateHeader();
-      document.getElementById('nextBtn').classList.add('show');
-      document.getElementById('nextBtn').onclick = () => {
-        state.currentExerciseIndex++;
-        showExercise();
-      };
-    }
-
-    function updateStreak() {
-      const today = new Date().toDateString();
-      if (state.lastPracticeDate) {
-        const last = new Date(state.lastPracticeDate);
-        const diff = (new Date() - last) / (1000 * 60 * 60 * 24);
-        if (diff > 1) state.streak = 0;
+      if (correct) {
+        feedback.textContent = state._xpGain ? 'Correto! +10 XP' : 'Correto!';
+        feedback.className = 'feedback show correct';
+      } else {
+        const extra = ex.explain ? ' ' + ex.explain : '';
+        feedback.textContent = 'A resposta é: ' + expectedText(ex) + '.' + extra;
+        feedback.className = 'feedback show wrong';
       }
-      state.streak++;
-      state.lastPracticeDate = today;
+      renderHearts();
+      updateHeader();
+      saveState();
+      document.getElementById('skipBtn').style.display = 'none';
+      document.getElementById('checkBtn').disabled = true;
+      const next = document.getElementById('nextBtn');
+      next.classList.add('show');
+      next.textContent = state.hearts <= 0 ? 'Encerrar' : 'Próximo';
     }
 
-    function finishLesson() {
+    document.getElementById('checkBtn').addEventListener('click', function () {
+      const ex = state.exercises[state.currentExerciseIndex];
+      if (!ex || ex.type !== 'write') return;
+      grade(ex, document.getElementById('inputAnswer').value);
+    });
+
+    document.getElementById('inputAnswer').addEventListener('input', function () {
+      document.getElementById('checkBtn').disabled = state.answered || !this.value.trim();
+    });
+
+    document.getElementById('inputAnswer').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('checkBtn').click();
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', function () {
+      if (!state.answered) return;
+      state.currentExerciseIndex += 1;
+      showExercise();
+    });
+
+    document.getElementById('skipBtn').addEventListener('click', function () {
+      const ex = state.exercises[state.currentExerciseIndex];
+      if (!ex || state.answered) return;
+      state.answered = true;
+      state.hearts = Math.max(0, state.hearts - 1);
+      if (ex.type === 'choice') {
+        document.querySelectorAll('.option-btn').forEach(function (item) {
+          item.disabled = true;
+          if (item.textContent === ex.answer) item.classList.add('correct');
+        });
+      }
+      const feedback = document.getElementById('feedback');
+      feedback.textContent = 'Pulado. A resposta é: ' + expectedText(ex) + '.';
+      feedback.className = 'feedback show wrong';
+      renderHearts();
+      this.style.display = 'none';
+      const next = document.getElementById('nextBtn');
+      next.classList.add('show');
+      next.textContent = state.hearts <= 0 ? 'Encerrar' : 'Próximo';
+    });
+
+    document.getElementById('backToPathBtn').addEventListener('click', leaveExercise);
+
+    function endLesson(reachedEnd) {
+      const total = state.exercises.length || 1;
+      const correct = state.lessonCorrect;
+      const passed = reachedEnd && state.hearts > 0 && (correct / state.exercises.length) >= 0.6;
       const unitId = state.currentUnit.unitId;
-      if (!state.progress[state.course][unitId]) state.progress[state.course][unitId] = { completed: 0 };
-      const unit = CURRICULUM[state.course].find(u => u.id === unitId);
-      state.progress[state.course][unitId].completed = unit.lessons.length;
-      state.xp += 20;
-      updateStreak();
+      const prev = readUnit(state.course, unitId);
+      let bonus = 0;
+      if (passed && !prev.bonus) {
+        bonus = 20;
+        state.xp += bonus;
+      }
+      writeUnit(state.course, unitId, { done: passed, best: correct, bonus: passed });
+      if (correct > 0) markStreak();
       saveState();
       updateHeader();
-      document.getElementById('exerciseScreen').classList.remove('visible');
-      document.getElementById('app').style.display = 'flex';
-      alert('🎉 Parabéns! Unidade concluída. +20 XP');
-      renderUnits();
+      renderHearts();
+      document.getElementById('progressBarFill').style.width = '100%';
+      document.getElementById('exerciseCount').textContent = total + '/' + state.exercises.length;
+      document.getElementById('questionCard').hidden = true;
+      const panel = document.getElementById('resultPanel');
+      panel.hidden = false;
+      const needed = Math.ceil(state.exercises.length * 0.6);
+      document.getElementById('resultKicker').textContent = passed ? 'Unidade concluída' : (state.hearts <= 0 ? 'Sem vidas' : 'Ainda não');
+      document.getElementById('resultTitle').textContent = passed
+        ? (bonus ? 'Parabéns! +' + bonus + ' XP' : 'Unidade já concluída. Bom treino.')
+        : 'A próxima unidade continua fechada.';
+      document.getElementById('resultDetail').textContent = 'Você acertou ' + correct + ' de ' + state.exercises.length + '. Para concluir, acerte pelo menos ' + needed + ' e termine com uma vida.';
+      document.getElementById('resultContinue').textContent = passed ? 'Continuar' : 'Voltar ao caminho';
     }
+
+    document.getElementById('resultContinue').addEventListener('click', leaveExercise);
+    document.getElementById('resultRetry').addEventListener('click', function () {
+      if (!state.currentUnit) return;
+      startLesson(state.currentUnit.unitIndex);
+    });
 
     loadState();
-    if (state.userName && state.course) {
+    if (state.userName && COURSES[state.course]) {
       document.getElementById('welcomeScreen').classList.add('hidden');
       document.getElementById('app').classList.add('visible');
       initApp();
